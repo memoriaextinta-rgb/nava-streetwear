@@ -1,0 +1,19 @@
+NAVA STREETWEAR - web lista para publicar
+
+Contenido:
+  index.html   la tienda completa (catálogo, ficha de producto, pedido por WhatsApp)
+  img/         las 16 fotos de los productos
+
+Publicar gratis en 2 minutos (Netlify Drop):
+  1. Descomprimí este zip en tu computadora.
+  2. Entrá a https://app.netlify.com/drop
+  3. Arrastrá la carpeta "nava-web" entera a la página.
+  4. Te da un link tipo https://algo-al-azar.netlify.app que ya funciona.
+  5. Creá una cuenta gratis (te lo pide para que el sitio no se borre en 1 hora).
+  6. En "Site configuration" > "Change site name" ponele "nava-streetwear"
+     y queda: https://nava-streetwear.netlify.app (si el nombre está libre).
+
+Para cambiar productos o precios:
+  El panel "Administrar tienda" solo funciona en la versión de claude.ai.
+  Hacé los cambios ahí y pedile a Claude que vuelva a exportar este zip;
+  después arrastrá la carpeta nueva en Netlify > Deploys.
