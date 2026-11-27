@@ -1,9 +1,9 @@
-# Sitio estático. El único paso de "build" completa la dirección real del sitio en las etiquetas
-# de vista previa (og:image necesita una URL absoluta). URL la define Netlify: es la dirección
-# principal del sitio, y cambia sola si se renombra el proyecto o se conecta un dominio.
+# Sitio estático. El paso de publicación (herramientas/build.mjs) arma index.html con los datos de
+# la marca de esta rama (marca.json, tienda.json) y con la dirección real del sitio (variable URL de
+# Netlify), que necesita la vista previa del link y cambia sola si se renombra el proyecto.
 [build]
   publish = "."
-  command = 'sed -i "s#__SITE_URL__#${URL}#g" index.html'
+  command = "node herramientas/build.mjs"
 
 [functions]
   directory = "netlify/functions"

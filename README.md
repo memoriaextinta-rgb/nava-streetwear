@@ -1,36 +1,35 @@
-# Nava streetwear
+# Tienda de ropa con pedidos por WhatsApp
 
-Tienda online de ropa: catálogo, ficha de producto con colores y talles, pedido por WhatsApp
-y panel de administración para cargar prendas, precios, talles y fotos.
+Tienda online para marcas de ropa: catálogo, ficha de producto con colores y talles, pedido por WhatsApp
+y panel de administración para cargar prendas, precios, fotos, estilo, color y logo.
 
-## Cómo funciona
+El mismo código sirve para muchas marcas: cada una tiene su rama `marca/<nombre>` (la rama `main` es
+Nava streetwear). **Para sumar una marca, seguí [NUEVA-MARCA.md](NUEVA-MARCA.md).**
 
-- `index.html`: la tienda y el panel (`/#admin`). Trae una copia de los productos para que la
-  tienda se vea aunque el servidor no responda.
-- `netlify/functions/`: el servidor del panel (Netlify Functions).
-  - `POST /api/login`: inicia sesión con la contraseña y devuelve una sesión de 12 horas.
-  - `GET /api/store`: productos y ajustes guardados. `PUT` (con sesión) los guarda.
-  - `POST /api/foto` (con sesión): sube una foto. `GET /api/foto/<id>` la muestra.
-  - `POST /api/password` (con sesión): cambia la contraseña del panel.
-- Los datos y las fotos se guardan en **Netlify Blobs** (incluido en el plan gratis).
-- `img/`: fotos originales de los productos.
+## Qué hay en cada parte
+
+| Archivo o carpeta | Qué es |
+| --- | --- |
+| `index.html` | La tienda y el panel (`/#admin`). Igual para todas las marcas. |
+| `marca.json` | Nombre, descripción y estilo de la marca (título, Google y vista previa del link). |
+| `tienda.json` | Datos iniciales: WhatsApp, estilo, color y prendas. El panel los reemplaza al guardar. |
+| `img/` | Fotos de la marca, `og.jpg` (vista previa del link) e `icono.png`. |
+| `herramientas/estilos.json` | Los estilos de diseño: urbano, minimal, boutique, deportivo y pastel. |
+| `herramientas/build.mjs` | Paso de publicación: arma `index.html` con los datos de la marca. |
+| `herramientas/nueva-marca.mjs` | Prepara una rama para una marca nueva a partir de una ficha (`marcas/*.json`). |
+| `herramientas/imagenes.mjs` | Diseña la vista previa y el ícono de la marca (necesita Playwright). |
+| `netlify/functions/` | El servidor del panel: login, datos de la tienda, fotos y contraseña. |
+
+## Servidor del panel (Netlify Functions + Netlify Blobs)
+
+- `POST /api/login`: inicia sesión con la contraseña y devuelve una sesión de 12 horas.
+- `GET /api/store`: datos guardados desde el panel. `PUT` (con sesión) los guarda.
+- `POST /api/foto` (con sesión): sube una foto. `GET /api/foto/<id>` la muestra.
+- `POST /api/password` (con sesión): cambia la contraseña del panel.
+
+Los datos y las fotos se guardan en Netlify Blobs, por separado en cada proyecto de Netlify.
 
 ## Publicar en Netlify
 
-| Campo | Valor |
-| --- | --- |
-| Branch | `main` |
-| Build command | (vacío) |
-| Publish directory | `.` |
-
-**Obligatorio para el panel:** en Netlify → *Project configuration* → *Environment variables*
-agregar `ADMIN_PASSWORD` con la contraseña inicial del panel (mínimo 6 caracteres). Después,
-*Deploys* → *Trigger deploy* para que las funciones la lean. Desde el panel se puede cambiar
-la contraseña; `ADMIN_PASSWORD` también firma las sesiones, así que no hay que borrarla.
-
-## Usar el panel
-
-1. Entrar a `https://<tu-sitio>.netlify.app/#admin` (o al enlace *Administrar tienda* del pie).
-2. Escribir la contraseña.
-3. Editar prendas, precios, talles, colores, estado (disponible, agotada u oculta) y fotos.
-4. Tocar **Guardar cambios**: la tienda se actualiza al instante, sin volver a publicar.
+Branch: la de la marca. Build command y publish directory: los define `netlify.toml`.
+**Obligatorio:** variable `ADMIN_PASSWORD` (scope *Functions*) y volver a publicar después de crearla.

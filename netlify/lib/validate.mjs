@@ -8,7 +8,13 @@ const ID = /^[a-z0-9-]{1,60}$/;
 export function cleanState(input) {
   if (!input || typeof input !== "object") return { error: "Datos inválidos." };
   const s = input.store || {};
-  const store = { name: str(s.name, 80), whatsapp: str(s.whatsapp, 20).replace(/[^\d]/g, ""), waName: str(s.waName, 80) };
+  const t = s.theme || {};
+  const theme = {
+    preset: /^[a-z]{3,20}$/.test(t.preset || "") ? t.preset : "",
+    accent: /^#[0-9a-f]{6}$/i.test(t.accent || "") ? t.accent : "",
+    logo: typeof t.logo === "string" && IMG.test(t.logo) ? t.logo : "",
+  };
+  const store = { name: str(s.name, 80), whatsapp: str(s.whatsapp, 20).replace(/[^\d]/g, ""), waName: str(s.waName, 80), theme };
   if (!store.name) return { error: "Falta el nombre de la tienda." };
   if (store.whatsapp && (store.whatsapp.length < 10 || store.whatsapp.length > 15)) return { error: "El WhatsApp debe tener entre 10 y 15 dígitos." };
   if (!Array.isArray(input.products) || input.products.length > 300) return { error: "Lista de prendas inválida." };

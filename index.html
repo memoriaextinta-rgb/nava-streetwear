@@ -1,35 +1,37 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>Nava streetwear · Tienda de ropa</title>
-<meta name="description" content="Remeras, jeans, camperas, joggins y neceseres. Elegí color y talle y hacé tu pedido por WhatsApp.">
-<!-- Vista previa al compartir el link (WhatsApp, Instagram, Facebook, X). La dirección del sitio la completa Netlify al publicar (ver netlify.toml). -->
+<!doctype html><html lang="es" data-estilo="__ESTILO__"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>__NOMBRE__ · Tienda online</title>
+<meta name="description" content="__DESCRIPCION__">
+<!-- Vista previa al compartir el link (WhatsApp, Instagram, Facebook, X). Los textos y la dirección del sitio los completa herramientas/build.mjs al publicar. -->
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Nava streetwear">
+<meta property="og:site_name" content="__NOMBRE__">
 <meta property="og:locale" content="es_AR">
 <meta property="og:url" content="__SITE_URL__/">
-<meta property="og:title" content="Nava streetwear · Tienda online">
-<meta property="og:description" content="Remeras, jeans, camperas, joggins y neceseres. Elegí color y talle y pedí directo por WhatsApp.">
+<meta property="og:title" content="__NOMBRE__ · Tienda online">
+<meta property="og:description" content="__DESCRIPCION__">
 <meta property="og:image" content="__SITE_URL__/img/og.jpg">
 <meta property="og:image:secure_url" content="__SITE_URL__/img/og.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Nava streetwear: remeras, jeans, camperas y más. Pedí por WhatsApp.">
+<meta property="og:image:alt" content="__NOMBRE__ · Tienda online">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Nava streetwear · Tienda online">
-<meta name="twitter:description" content="Remeras, jeans, camperas, joggins y neceseres. Pedí directo por WhatsApp.">
+<meta name="twitter:title" content="__NOMBRE__ · Tienda online">
+<meta name="twitter:description" content="__DESCRIPCION__">
 <meta name="twitter:image" content="__SITE_URL__/img/og.jpg">
 <link rel="icon" type="image/png" href="img/icono.png">
 <link rel="apple-touch-icon" href="img/icono.png">
-<meta name="theme-color" content="#0a0b0e">
+<meta name="theme-color" content="__COLOR_FONDO__">
 </head><body>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" id="fontsLink" href="__FUENTES__">
 <style id="css">
-/* Layout: sticky store bar, 2-col photo grid (3-4 on desktop), product page with sticky buy bar, side drawer for the order, admin panel behind a password. Single dark look. */
+/* Layout: sticky store bar, 2-col photo grid (3-4 on desktop), product page with sticky buy bar, side drawer for the order, admin panel behind a password.
+   Colores y fuentes: estos son los del estilo "urbano"; el estilo elegido en el panel los reemplaza al cargar (ver herramientas/estilos.json). */
 :root {
   --bg: #0a0b0e;
   --surface: #111319;
   --raised: #171a21;
   --line: #262a33;
   --fg: #eef0f4;
+  --soft: #c3c7d0;
   --muted: #8a909c;
   --accent: #a8c7fa;
   --accent-ink: #0a0b0e;
@@ -67,7 +69,7 @@ button { cursor: pointer; }
 .ph img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s ease; }
 .card:hover .ph { border-color: var(--accent); }
 .card:hover .ph img { transform: scale(1.03); }
-.tag { position: absolute; top: 10px; left: 10px; background: rgba(10, 11, 14, .86); color: var(--fg); padding: 5px 10px; font-family: var(--f-mono); font-size: 11px; letter-spacing: .2em; text-transform: uppercase; }
+.tag { position: absolute; top: 10px; left: 10px; background: rgba(10, 11, 14, .86); color: #fff; padding: 5px 10px; font-family: var(--f-mono); font-size: 11px; letter-spacing: .2em; text-transform: uppercase; }
 .tag.out { left: auto; right: 10px; background: var(--fg); color: var(--bg); }
 .card h3 { margin: 8px 0 0; font-family: var(--f-display); font-weight: 500; font-size: clamp(16px, 2.2vw, 20px); line-height: 1.2; min-height: 2.4em; text-wrap: balance; overflow-wrap: anywhere; }
 .price { font-family: var(--f-display); font-weight: 600; font-size: clamp(18px, 2.6vw, 22px); font-variant-numeric: tabular-nums; }
@@ -92,9 +94,9 @@ button { cursor: pointer; }
 .frame::after { bottom: -6px; right: -6px; border-bottom-width: 1px; border-right-width: 1px; }
 .stage { position: relative; aspect-ratio: 4 / 5; overflow: hidden; touch-action: pan-y; max-width: 100%; }
 .stage img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.arr { position: absolute; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; display: grid; place-items: center; background: rgba(10, 11, 14, .72); border: 1px solid rgba(255, 255, 255, .12); font-size: 20px; }
+.arr { position: absolute; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; display: grid; place-items: center; background: rgba(10, 11, 14, .72); color: #fff; border: 1px solid rgba(255, 255, 255, .12); font-size: 20px; }
 .arr.l { left: 12px; } .arr.r { right: 12px; }
-.counter { position: absolute; left: 12px; bottom: 12px; background: rgba(10, 11, 14, .86); padding: 6px 12px; font-family: var(--f-mono); font-size: 13px; letter-spacing: .14em; font-variant-numeric: tabular-nums; }
+.counter { position: absolute; left: 12px; bottom: 12px; background: rgba(10, 11, 14, .86); color: #fff; padding: 6px 12px; font-family: var(--f-mono); font-size: 13px; letter-spacing: .14em; font-variant-numeric: tabular-nums; }
 .thumbs { display: flex; gap: 10px; padding-top: 14px; overflow-x: auto; }
 .thumbs button { flex: 0 0 auto; width: 74px; aspect-ratio: 4 / 5; padding: 0; border: 1px solid var(--line); background: var(--surface); opacity: .65; }
 .thumbs button[aria-current="true"] { border-color: var(--accent); opacity: 1; }
@@ -102,7 +104,7 @@ button { cursor: pointer; }
 .eyebrow { color: var(--muted); }
 .info h1 { font-family: var(--f-display); font-weight: 500; font-size: clamp(30px, 5vw, 44px); line-height: 1.08; margin: 12px 0 14px; text-wrap: balance; overflow-wrap: anywhere; }
 .big { font-family: var(--f-display); font-weight: 500; font-size: clamp(30px, 5vw, 40px); font-variant-numeric: tabular-nums; }
-.desc { color: #c3c7d0; font-size: 17px; margin: 16px 0 0; max-width: 60ch; white-space: pre-line; }
+.desc { color: var(--soft); font-size: 17px; margin: 16px 0 0; max-width: 60ch; white-space: pre-line; }
 .opt-block { border-top: 1px solid var(--line); margin-top: 22px; padding-top: 20px; }
 .opt-block .mono { color: var(--muted); display: block; margin-bottom: 14px; }
 .chips { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -141,7 +143,7 @@ button { cursor: pointer; }
 
 /* forms */
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.field label { font-size: 13px; color: #c3c7d0; }
+.field label { font-size: 13px; color: var(--soft); }
 .field label .req { color: var(--accent); }
 .field label .opt { color: var(--muted); }
 .in { width: 100%; background: var(--bg); border: 1px solid var(--line); padding: 11px 12px; border-radius: 0; }
@@ -190,18 +192,27 @@ textarea.in { min-height: 78px; resize: vertical; }
 .ed-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
 .settings { padding: 16px; display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 620px) { .settings { grid-template-columns: minmax(0, 1fr); } }
+/* logo y sección Diseño del panel */
+.brand img { height: clamp(26px, 6vw, 38px); width: auto; max-width: 60vw; object-fit: contain; display: block; }
+.design { padding: 16px; display: grid; gap: 20px; }
+.estilos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.estilo { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; padding: 12px; background: var(--bg); border: 1px solid var(--line); min-width: 0; }
+.estilo:hover { border-color: var(--muted); }
+.estilo[aria-checked="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.estilo .sw { display: flex; gap: 6px; padding: 8px; border: 1px solid; width: 100%; }
+.estilo .sw i { width: 18px; height: 18px; border-radius: 50%; display: block; }
+.estilo b { font-size: 14px; }
+.estilo small { color: var(--muted); font-size: 12px; line-height: 1.35; }
+.row2 { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+input[type="color"] { width: 54px; height: 40px; padding: 2px; border: 1px solid var(--line); background: var(--bg); cursor: pointer; }
+.logo-prev { height: 44px; width: auto; max-width: 200px; object-fit: contain; border: 1px solid var(--line); padding: 4px; background: var(--surface); }
+.file-btn { position: relative; }
+.file-btn input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 <div id="root"></div>
-<script type="application/json" id="state">{"store":{"name":"Nava streetwear","whatsapp":"5492215716576","waName":"Nava streetwear"},"products":[
-{"id":"remera-emotions","name":"Remera Emotions “never die”","category":"Remeras","price":25000,"desc":"Corte boxy fit. Talles del M al XXL.","optLabel":"Color","options":["Negra","Blanca"],"sizes":["M","L","XL","XXL"],"note":"Boxy fit","status":"ok","images":["img/e5bfac39e92e0c735a31f5ee10e547a1.jpg","img/8deb5ffdc61553d1b80cdb68c8b217af.jpg","img/8323acb3df9875ad4a76866f59dd8153.jpg","img/7dbcdf4f4a8ce7c1ac18e9851ad410f9.jpg"]},
-{"id":"jean-flared","name":"Jean Flared","category":"Jeans","price":38000,"desc":"Jean de corte flared con ruedo desflecado. Talles del 38 al 46.","optLabel":"Color","options":["Celeste","Negro","Gris"],"sizes":["38","40","42","44","46"],"note":"3 colores","status":"ok","images":["img/979d5918efc990a90fbb452767e3e39f.jpg","img/b3b761b6d5a13cc0ca654d201ba39dc7.jpg","img/7c8da474060411db6c678837d84005cf.jpg","img/5acddae44bdf61b21794b37963de95f7.jpg"]},
-{"id":"neceser-chico","name":"Neceser chico","category":"Neceseres","price":18000,"desc":"Neceser de mano con correa lateral. Stock limitado.","optLabel":"Modelo","options":[],"sizes":[],"note":"Stock limitado","status":"ok","images":["img/629999ad4bded504e7f034b17a668825.jpg"]},
-{"id":"neceser","name":"Neceser","category":"Neceseres","price":24000,"desc":"Neceser con correa de mano y bolsillo frontal con cierre.","optLabel":"Modelo","options":["Matelasé","Camuflado","Liso","Trenzado"],"sizes":[],"note":"4 modelos","status":"ok","images":["img/b48bf0de8cc1f5286490ca93ddaf76c0.jpg","img/206b82c0b6285b9c3958b67eb9bbfe40.jpg","img/ea38463e5b9462cc72cc4257709194db.jpg","img/3b9c89e62c9ae9a8b39c961d38074963.jpg"]},
-{"id":"campera-puma","name":"Campera PUMA","category":"Camperas","price":35000,"desc":"Campera deportiva con cierre y vivos blancos. Talles del S al XXL.","optLabel":"Color","options":["Azul","Roja","Negra"],"sizes":["S","M","L","XL","XXL"],"note":"3 colores","status":"ok","images":["img/3747b6ac38b25d19ace40b7d8290c74b.jpg"]},
-{"id":"remera-slim-fit","name":"Remera slim fit importadas","category":"Remeras","price":22000,"desc":"Remera de corte slim fit. Talles del S al XXL.","optLabel":"Modelo","options":["Blanca","Negra"],"sizes":["S","M","L","XL","XXL"],"note":"2 modelos","status":"ok","images":["img/e5d192d1307a6cc392d79dfa3cc2ce73.jpg"]},
-{"id":"joggin-jdn","name":"Joggin JDN","category":"Joggins","price":35000,"desc":"Joggin recto con cordón en la cintura y en el ruedo. Sin friza.","optLabel":"Color","options":["Gris"],"sizes":["S","M","L","XL","XXL"],"note":"Sin friza","status":"ok","images":["img/71e9da8cdd3f7130ac4108283e2b20ba.jpg"]}
-]}</script>
+<script type="application/json" id="estilos">__ESTILOS__</script>
+<script type="application/json" id="state">__TIENDA__</script>
 <script id="app">
 (() => {
   "use strict";
@@ -216,7 +227,25 @@ textarea.in { min-height: 78px; resize: vertical; }
   const LS = store("localStorage"), SS = store("sessionStorage");
   const imgSrc = (u) => (typeof u === "string" && (u.startsWith("https://") || u.startsWith("/") || u.startsWith("img/")) ? u : "");
 
-  let state = JSON.parse($("#state").textContent);
+  const readJson = (sel, fallback) => { try { return JSON.parse($(sel).textContent); } catch { return fallback; } };
+  const ESTILOS = readJson("#estilos", {});
+  let state = readJson("#state", { store: { name: "Tienda online", whatsapp: "", waName: "" }, products: [] });
+
+  /* ---------- estilo visual (elegido en el panel, ver herramientas/estilos.json) ---------- */
+  const defaultEstilo = () => { const k = document.documentElement.dataset.estilo; return ESTILOS[k] ? k : (ESTILOS.urbano ? "urbano" : Object.keys(ESTILOS)[0]); };
+  const HEX = /^#[0-9a-f]{6}$/i;
+  const themeOf = (t) => ({ preset: t && ESTILOS[t.preset] ? t.preset : defaultEstilo(), accent: t && HEX.test(t.accent || "") ? t.accent : "", logo: (t && imgSrc(t.logo)) || "" });
+  const inkFor = (hex) => { const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return (.2126 * c[0] + .7152 * c[1] + .0722 * c[2]) > .45 ? "#0a0b0e" : "#ffffff"; };
+  function applyTheme(raw) {
+    const t = themeOf(raw), e = ESTILOS[t.preset]; if (!e) return;
+    const rs = document.documentElement.style;
+    for (const [k, v] of Object.entries(e.vars)) rs.setProperty(k, v);
+    if (t.accent) { rs.setProperty("--accent", t.accent); rs.setProperty("--accent-ink", inkFor(t.accent)); }
+    rs.setProperty("--f-display", e.fuentes.display); rs.setProperty("--f-body", e.fuentes.body); rs.setProperty("--f-mono", e.fuentes.mono);
+    rs.colorScheme = e.esquema;
+    const fl = $("#fontsLink"); if (fl && fl.getAttribute("href") !== e.fuentes.url) fl.setAttribute("href", e.fuentes.url);
+    const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute("content", e.vars["--bg"]);
+  }
   const root = $("#root");
   let cart = LS.get("hs-cart", []);
   let drawerOpen = false;
@@ -242,6 +271,7 @@ textarea.in { min-height: 78px; resize: vertical; }
 
   function render() {
     const r = route();
+    applyTheme(r.name === "admin" && adm.draft ? adm.draft.store.theme : state.store.theme);
     document.body.style.overflow = drawerOpen ? "hidden" : "";
     let html = header(r.name);
     if (r.name === "list") html += listView();
@@ -258,7 +288,9 @@ textarea.in { min-height: 78px; resize: vertical; }
     const right = name === "admin"
       ? `<a class="cart-btn" href="#">VER TIENDA</a>`
       : `<button class="cart-btn" id="cartBtn" type="button" aria-label="Ver pedido">PEDIDO <span class="count-pill">${cartCount()}</span></button>`;
-    return `<header class="top"><div class="wrap top-in"><a class="brand" href="#">${esc(state.store.name)}</a>${right}</div></header>`;
+    const st = name === "admin" && adm.draft ? adm.draft.store : state.store, logo = themeOf(st.theme).logo;
+    const brand = logo ? `<img src="${esc(logo)}" alt="${esc(st.name)}">` : esc(st.name);
+    return `<header class="top"><div class="wrap top-in"><a class="brand" href="#">${brand}</a>${right}</div></header>`;
   }
 
   /* ---------- catalog ---------- */
@@ -456,13 +488,32 @@ textarea.in { min-height: 78px; resize: vertical; }
       <p class="small">Los cambios quedan en borrador hasta que tocás «Guardar cambios». Al guardar, se publican para todos los clientes.</p>
       <section class="sec"><div class="sec-h"><h2>Prendas (${d.products.length})</h2><button class="btn" id="addProd" type="button">+ Agregar prenda</button></div>${rows}</section>
       <datalist id="cats">${cats.map((c) => `<option value="${esc(c)}"></option>`).join("")}</datalist>
+      ${designView(d)}
       <section class="sec"><div class="sec-h"><h2>Ajustes de la tienda</h2></div><div class="settings">
         <div class="field"><label for="s-name">Nombre de la tienda <span class="req">*</span></label><input class="in" id="s-name" data-s="name" value="${esc(d.store.name)}" required><p class="err">${esc(E["store.name"] || "")}</p></div>
         <div class="field"><label for="s-wa">WhatsApp para pedidos <span class="req">*</span></label><input class="in" id="s-wa" data-s="whatsapp" inputmode="tel" value="${esc(d.store.whatsapp)}" placeholder="Ej: 5491123456789"><p class="help">Con código de país y área, sin 0 ni 15. Argentina: 549 + área + número.</p><p class="err">${esc(E["store.whatsapp"] || "")}</p></div>
-        <div class="field"><label for="s-wan">Saludo del mensaje de WhatsApp <span class="opt">(opcional)</span></label><input class="in" id="s-wan" data-s="waName" value="${esc(d.store.waName || "")}" placeholder="Ej: Nava streetwear"><p class="help">El pedido empieza con «Hola» + este nombre. Vacío: usa el nombre de la tienda.</p></div>
+        <div class="field"><label for="s-wan">Saludo del mensaje de WhatsApp <span class="opt">(opcional)</span></label><input class="in" id="s-wan" data-s="waName" value="${esc(d.store.waName || "")}" placeholder="Ej: el nombre de tu marca"><p class="help">El pedido empieza con «Hola» + este nombre. Vacío: usa el nombre de la tienda.</p></div>
         <div class="field"><label for="s-pw1">Nueva contraseña <span class="opt">(opcional)</span></label><input class="in" id="s-pw1" type="password" autocomplete="new-password" value="${esc(adm.pw1)}"><p class="help">Mínimo 6 caracteres. Dejalo vacío para no cambiarla.</p><p class="err">${esc(E["pw"] || "")}</p></div>
         <div class="field"><label for="s-pw2">Repetir nueva contraseña</label><input class="in" id="s-pw2" type="password" autocomplete="new-password" value="${esc(adm.pw2)}"></div>
       </div></section></main>`;
+  }
+
+  function designView(d) {
+    const th = themeOf(d.store.theme), base = ESTILOS[th.preset];
+    const cards = Object.entries(ESTILOS).map(([k, e]) => `<button type="button" class="estilo" role="radio" aria-checked="${k === th.preset}" data-estilo="${esc(k)}">
+        <span class="sw" style="background:${esc(e.vars["--bg"])};border-color:${esc(e.vars["--line"])}"><i style="background:${esc(e.vars["--fg"])}"></i><i style="background:${esc(e.vars["--accent"])}"></i></span>
+        <b style="font-family:${esc(e.fuentes.display)}">${esc(e.nombre)}</b><small>${esc(e.desc)}</small></button>`).join("");
+    return `<section class="sec"><div class="sec-h"><h2>Diseño</h2><span class="help">Los cambios se ven al instante en esta página</span></div><div class="design">
+      <div class="field"><label>Estilo</label><div class="estilos" role="radiogroup" aria-label="Estilo de la tienda">${cards}</div></div>
+      <div class="field"><label for="s-accent">Color principal <span class="opt">(opcional)</span></label>
+        <div class="row2"><input type="color" id="s-accent" value="${esc(th.accent || (base ? base.vars["--accent"] : "#000000"))}"><button class="btn sm" type="button" id="accentReset" ${th.accent ? "" : "disabled"}>Usar el del estilo</button></div>
+        <p class="help">Se usa en botones, etiquetas y detalles. Ideal: el color de la marca.</p></div>
+      <div class="field"><label for="s-logo">Logo <span class="opt">(opcional)</span></label>
+        <div class="row2">${th.logo ? `<img class="logo-prev" src="${esc(th.logo)}" alt="Logo actual">` : ""}
+          <label class="btn sm file-btn" for="s-logo">${adm.busy === "logo" ? "Subiendo…" : th.logo ? "Cambiar logo" : "+ Subir logo"}<input type="file" id="s-logo" accept="image/png,image/jpeg,image/webp"></label>
+          ${th.logo ? `<button class="btn sm" type="button" id="logoDel">Quitar logo</button>` : ""}</div>
+        <p class="help">Mejor en PNG horizontal con fondo transparente. Sin logo, arriba se ve el nombre de la tienda.</p></div>
+    </div></section>`;
   }
 
   function setMsg(t, kind = "") { adm.msg = t; adm.msgKind = kind; const m = $("#admMsg"); if (m) { m.textContent = t; m.className = "status " + kind; } }
@@ -496,6 +547,22 @@ textarea.in { min-height: 78px; resize: vertical; }
     }));
     root.querySelectorAll("[data-s]").forEach((el) => el.addEventListener("input", () => { adm.draft.store[el.dataset.s] = el.value; refreshSave(); }));
     $("#s-pw1").addEventListener("input", (e) => { adm.pw1 = e.target.value; refreshSave(); });
+    const theme = () => (adm.draft.store.theme = { ...themeOf(adm.draft.store.theme) });
+    root.querySelectorAll("[data-estilo]").forEach((b) => b.addEventListener("click", () => { const t = theme(); t.preset = b.dataset.estilo; adm.draft.store.theme = t; render(); }));
+    $("#s-accent").addEventListener("input", (e) => { const t = theme(); t.accent = e.target.value; adm.draft.store.theme = t; applyTheme(t); $("#accentReset").disabled = false; refreshSave(); });
+    $("#accentReset").addEventListener("click", () => { const t = theme(); t.accent = ""; adm.draft.store.theme = t; render(); });
+    $("#logoDel")?.addEventListener("click", () => { const t = theme(); t.logo = ""; adm.draft.store.theme = t; render(); });
+    $("#s-logo").addEventListener("change", async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      adm.busy = "logo"; render(); setMsg("Subiendo logo…");
+      try {
+        const blob = /png|webp/.test(f.type) && f.size < 1500000 ? f : await shrink(f);
+        const r = await assetsApi.upload(blob);
+        const t = theme(); t.logo = r.url; adm.draft.store.theme = t;
+        setMsg("Logo subido. Tocá «Guardar cambios» para publicarlo.", "good");
+      } catch (err) { setMsg("No se pudo subir el logo: " + err.message, "bad"); }
+      adm.busy = false; render();
+    });
     $("#s-pw2").addEventListener("input", (e) => { adm.pw2 = e.target.value; });
     root.querySelectorAll("[data-preset]").forEach((b) => b.addEventListener("click", () => { findP(b.dataset.p).sizes = list(b.dataset.preset); render(); }));
     root.querySelectorAll("[data-toggle]").forEach((b) => b.addEventListener("click", () => { adm.open = adm.open === b.dataset.toggle ? null : b.dataset.toggle; adm.confirmDel = null; render(); }));
