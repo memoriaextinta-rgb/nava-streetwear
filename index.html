@@ -177,7 +177,7 @@ textarea.in { min-height: 78px; resize: vertical; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 <div id="root"></div>
-<script type="application/json" id="state">{"store":{"name":"Nava streetwear","whatsapp":"5492215716576","waName":"Nava streetwear"},"auth":{"salt":"hs-7f3a91","hash":"edffb69d0c3754d44da4508741c1ce2b9239f6a5fc7780b5503adc752892278e"},"products":[
+<script type="application/json" id="state">{"store":{"name":"Nava streetwear","whatsapp":"5492215716576","waName":"Nava streetwear"},"products":[
 {"id":"remera-emotions","name":"Remera Emotions “never die”","category":"Remeras","price":25000,"desc":"Corte boxy fit. Talles del M al XXL.","optLabel":"Color","options":["Negra","Blanca"],"sizes":["M","L","XL","XXL"],"note":"Boxy fit","status":"ok","images":["img/e5bfac39e92e0c735a31f5ee10e547a1.jpg","img/8deb5ffdc61553d1b80cdb68c8b217af.jpg","img/8323acb3df9875ad4a76866f59dd8153.jpg","img/7dbcdf4f4a8ce7c1ac18e9851ad410f9.jpg"]},
 {"id":"jean-flared","name":"Jean Flared","category":"Jeans","price":38000,"desc":"Jean de corte flared con ruedo desflecado. Talles del 38 al 46.","optLabel":"Color","options":["Celeste","Negro","Gris"],"sizes":["38","40","42","44","46"],"note":"3 colores","status":"ok","images":["img/979d5918efc990a90fbb452767e3e39f.jpg","img/b3b761b6d5a13cc0ca654d201ba39dc7.jpg","img/7c8da474060411db6c678837d84005cf.jpg","img/5acddae44bdf61b21794b37963de95f7.jpg"]},
 {"id":"neceser-chico","name":"Neceser chico","category":"Neceseres","price":18000,"desc":"Neceser de mano con correa lateral. Stock limitado.","optLabel":"Modelo","options":[],"sizes":[],"note":"Stock limitado","status":"ok","images":["img/629999ad4bded504e7f034b17a668825.jpg"]},
@@ -205,7 +205,8 @@ textarea.in { min-height: 78px; resize: vertical; }
   let cart = LS.get("hs-cart", []);
   let drawerOpen = false;
   let pv = null; // product view state
-  const adm = { unlocked: SS.get("hs-admin", false), draft: null, open: null, errors: {}, msg: "", msgKind: "", confirmDel: null, busy: false, pw1: "", pw2: "" };
+  let token = SS.get("hs-token", "");
+  const adm = { unlocked: !!token, lockMsg: "", draft: null, open: null, errors: {}, msg: "", msgKind: "", confirmDel: null, busy: false, pw1: "", pw2: "" };
 
   const visible = () => state.products.filter((p) => p.status !== "hidden");
   const range = (s) => (!s || !s.length ? "" : s.length === 1 ? s[0] : s[0] + " – " + s[s.length - 1]);
@@ -254,7 +255,7 @@ textarea.in { min-height: 78px; resize: vertical; }
         <h3>${esc(p.name)}</h3><div class="price">${money(p.price)}</div><div class="meta">${esc(metaLine(p)) || "&nbsp;"}</div></a>`;
     }).join("");
     return `<main class="wrap">${ps.length ? `<div class="grid">${cards}</div>` : `<p class="empty">Todavía no hay prendas publicadas.</p>`}
-      <p class="foot mono">Los pedidos se envían por WhatsApp</p></main>`;
+      <p class="foot mono">Los pedidos se envían por WhatsApp</p><a class="admin-link" href="#admin">Administrar tienda</a></main>`;
   }
 
   /* ---------- product ---------- */
@@ -368,23 +369,40 @@ textarea.in { min-height: 78px; resize: vertical; }
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && drawerOpen) { drawerOpen = false; render(); } });
 
   /* ---------- admin ---------- */
-  async function sha(text) {
-    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-    return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  /* El panel habla con las funciones de Netlify (/api/*): login, datos de la tienda y fotos. */
+  function setToken(t) { token = t || ""; if (token) SS.set("hs-token", token); else SS.del("hs-token"); }
+  function lock(msg) { setToken(""); adm.unlocked = false; adm.draft = null; adm.open = null; adm.lockMsg = msg || ""; if (route().name === "admin") render(); }
+  async function api(path, opts = {}, auth = true) {
+    const headers = { ...(opts.headers || {}) };
+    if (auth && token) headers.authorization = "Bearer " + token;
+    let res;
+    try { res = await fetch(path, { ...opts, headers, cache: "no-store" }); }
+    catch { return { ok: false, error: "No hay conexión. Revisá internet y volvé a intentar." }; }
+    let data = null;
+    try { data = await res.json(); } catch {}
+    if (!data && res.status === 404) return { ok: false, status: 404, error: "El panel necesita el servidor de la tienda: abrila desde su dirección de Netlify." };
+    if (res.status === 401 && auth) { lock((data && data.error) || "La sesión venció. Volvé a entrar."); return { ok: false, status: 401, error: (data && data.error) || "La sesión venció." }; }
+    return res.ok ? { ok: true, data } : { ok: false, status: res.status, error: (data && data.error) || "No se pudo completar. Probá de nuevo." };
   }
   const clone = (o) => JSON.parse(JSON.stringify(o));
   const dirty = () => adm.draft && (JSON.stringify(adm.draft) !== JSON.stringify(state) || adm.pw1 !== "");
   const list = (s) => String(s).split(",").map((x) => x.trim()).filter(Boolean);
   const slug = (s) => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "prenda";
   const PRESETS = [["S – XXL", "S, M, L, XL, XXL"], ["M – XXL", "M, L, XL, XXL"], ["38 – 46", "38, 40, 42, 44, 46"], ["Talle único", "Único"], ["Sin talle", ""]];
-  let assetsApi; // undefined = not asked yet, null = unavailable
+  const assetsApi = {
+    async upload(blob) {
+      const r = await api("/api/foto", { method: "POST", headers: { "content-type": blob.type || "image/jpeg" }, body: blob });
+      if (!r.ok) throw new Error(r.error);
+      return r.data;
+    },
+  };
 
   function adminView() {
     if (!adm.unlocked) {
       return `<main class="wrap"><form class="gate" id="gate" autocomplete="off">
         <h1>Administración</h1><p class="small">Ingresá la contraseña de la tienda para cargar prendas y cambiar precios y talles.</p>
         <div class="field"><label for="pw">Contraseña <span class="req">*</span></label><input class="in" id="pw" type="password" required autocomplete="current-password"></div>
-        <p class="err" id="pwErr"></p><button class="btn primary" type="submit">Entrar</button></form></main>`;
+        <p class="err" id="pwErr">${esc(adm.lockMsg)}</p><button class="btn primary" id="pwBtn" type="submit">Entrar</button></form></main>`;
     }
     if (!adm.draft) adm.draft = clone(state);
     const d = adm.draft, E = adm.errors;
@@ -442,15 +460,15 @@ textarea.in { min-height: 78px; resize: vertical; }
         e.preventDefault();
         const v = $("#pw").value;
         if (!v) { $("#pwErr").textContent = "Escribí la contraseña."; return; }
-        let h = "";
-        try { h = await sha(state.auth.salt + v); } catch { $("#pwErr").textContent = "Este navegador no permite verificar la contraseña. Probá con otro."; return; }
-        if (h !== state.auth.hash) { $("#pwErr").textContent = "Contraseña incorrecta. Revisá mayúsculas y volvé a intentar."; return; }
-        adm.unlocked = true; SS.set("hs-admin", true); render();
+        const btn = $("#pwBtn"); btn.disabled = true; btn.textContent = "Entrando…"; $("#pwErr").textContent = "";
+        const r = await api("/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: v }) }, false);
+        if (!r.ok) { btn.disabled = false; btn.textContent = "Entrar"; $("#pwErr").textContent = r.error; return; }
+        setToken(r.data.token); adm.unlocked = true; adm.lockMsg = "";
+        const fresh = await api("/api/store", {}, false);
+        if (fresh.ok && fresh.data && fresh.data.state) state = fresh.data.state;
+        render();
       });
       return;
-    }
-    if (assetsApi === undefined) {
-      window.claude?.use?.("assets").then((a) => { assetsApi = a; if (route().name === "admin" && adm.open) render(); }).catch(() => { assetsApi = null; });
     }
     root.querySelectorAll("[data-k]").forEach((el) => el.addEventListener("input", () => {
       const p = findP(el.dataset.p), k = el.dataset.k;
@@ -485,7 +503,7 @@ textarea.in { min-height: 78px; resize: vertical; }
       adm.open = id; render(); document.getElementById("f-name-" + id)?.focus();
     });
     root.querySelectorAll("[data-up]").forEach((inp) => inp.addEventListener("change", () => upload(inp)));
-    $("#logout").addEventListener("click", () => { adm.unlocked = false; adm.draft = null; adm.errors = {}; adm.pw1 = adm.pw2 = ""; setMsg(""); SS.del("hs-admin"); location.hash = ""; });
+    $("#logout").addEventListener("click", () => { adm.unlocked = false; adm.draft = null; adm.errors = {}; adm.pw1 = adm.pw2 = ""; setMsg(""); setToken(""); location.hash = ""; });
     $("#saveBtn").addEventListener("click", save);
   }
 
@@ -502,8 +520,7 @@ textarea.in { min-height: 78px; resize: vertical; }
   async function upload(inp) {
     const p = findP(inp.dataset.up), files = [...inp.files];
     if (!files.length) return;
-    if (!assetsApi) { setMsg("Las fotos solo se pueden subir con la cuenta dueña de la página.", "bad"); return; }
-    adm.busy = p.id; render(); setMsg(`Subiendo ${files.length} foto${files.length > 1 ? "s" : ""}…`);
+        adm.busy = p.id; render(); setMsg(`Subiendo ${files.length} foto${files.length > 1 ? "s" : ""}…`);
     let ok = 0, fail = 0;
     for (const f of files) {
       try { const r = await assetsApi.upload(await shrink(f)); p.images.push(r.url); ok++; } catch (e) { fail++; }
@@ -528,19 +545,6 @@ textarea.in { min-height: 78px; resize: vertical; }
     return E;
   }
 
-  function buildDoc(s) {
-    const json = JSON.stringify(s).replace(/</g, "\\u003c");
-    const reset = document.head.querySelector("style")?.textContent ?? "";
-    const css = $("#css").textContent, app = $("#app").textContent;
-    const fonts = $("link[rel=stylesheet]")?.getAttribute("href") || "";
-    return '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>' + reset + "</style></head><body>" +
-      "<title>Nava streetwear</title>\n" + '<meta name="claude:viewport-fit-sides" content="cover">\n' +
-      (fonts ? '<link rel="stylesheet" href="' + esc(fonts) + '">\n' : "") +
-      '<style id="css">' + css + "</style>\n" + '<div id="root"></div>\n' +
-      '<script type="application/json" id="state">' + json + "<\/script>\n" +
-      '<script id="app">' + app + "<\/script>" + "</body></html>";
-  }
-
   async function save() {
     const E = validate(); adm.errors = E;
     const keys = Object.keys(E);
@@ -552,27 +556,26 @@ textarea.in { min-height: 78px; resize: vertical; }
     const next = clone(adm.draft);
     next.store.name = next.store.name.trim();
     next.products.forEach((p) => { p.name = p.name.trim(); if (/^prenda-/.test(p.id)) { let b = slug(p.name), id = b, n = 2; while (next.products.some((q) => q !== p && q.id === id)) id = b + "-" + n++; p.id = id; } });
-    if (adm.pw1) { const salt = "hs-" + Math.random().toString(36).slice(2, 10); next.auth = { salt, hash: await sha(salt + adm.pw1) }; }
-    const art = await window.claude?.use?.("artifact");
-    if (!art) { setMsg("No se puede guardar desde esta vista. Abrí la página en claude.ai con la cuenta dueña.", "bad"); return; }
-    const b = $("#saveBtn"); b.disabled = true; setMsg("Publicando…");
-    SS.set("hs-admin", true); SS.set("hs-return", "admin");
-    try {
-      await art.publish(buildDoc(next));
-      setMsg("Guardado. Actualizando la tienda…", "good");
-    } catch (e) {
-      SS.del("hs-return");
-      const c = e && e.code;
-      if (c === "conflict") setMsg("Hubo otro guardado al mismo tiempo. La página se recarga con la última versión; repetí tus cambios.", "bad");
-      else if (c === "not_writer" || c === "not_granted") setMsg("Esta cuenta puede ver la tienda pero no publicar cambios. Entrá con la cuenta dueña.", "bad");
-      else if (c === "rate_limited") setMsg("Demasiados guardados seguidos. Esperá un minuto y volvé a intentar.", "bad");
-      else setMsg("No se pudo guardar. Revisá la conexión y volvé a intentar.", "bad");
-      b.disabled = false;
+    const b = $("#saveBtn"); b.disabled = true; setMsg("Guardando…");
+    const r = await api("/api/store", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ store: next.store, products: next.products }) });
+    if (!r.ok) { if (adm.unlocked) { setMsg(r.error, "bad"); b.disabled = false; } return; }
+    state = r.data.state;
+    if (adm.pw1) {
+      const pr = await api("/api/password", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: adm.pw1 }) });
+      if (!pr.ok) { adm.draft = clone(state); render(); setMsg("Las prendas se guardaron, pero la contraseña no: " + pr.error, "bad"); return; }
+      setToken(pr.data.token); adm.pw1 = adm.pw2 = "";
     }
+    adm.draft = clone(state); adm.errors = {}; render();
+    setMsg("Guardado. La tienda ya muestra los cambios.", "good");
   }
 
-  if (SS.get("hs-return", "") === "admin") { SS.del("hs-return"); if (location.hash !== "#admin") location.hash = "admin"; }
-  render();
+  let booted = false;
+  const firstRender = () => { if (!booted) { booted = true; render(); } };
+  setTimeout(firstRender, 1200);
+  api("/api/store", {}, false).then((r) => {
+    if (r.ok && r.data && r.data.state && Array.isArray(r.data.state.products)) { state = r.data.state; if (booted && !adm.draft) render(); }
+    firstRender();
+  });
 })();
 </script>
 

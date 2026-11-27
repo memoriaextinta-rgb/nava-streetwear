@@ -1,19 +1,20 @@
-NAVA STREETWEAR - web lista para publicar
+NAVA STREETWEAR - tienda online con panel de administración
 
-Contenido:
-  index.html   la tienda completa (catálogo, ficha de producto, pedido por WhatsApp)
-  img/         las 16 fotos de los productos
+PARA EL DUEÑO DE LA TIENDA
+  Panel:      https://<tu-sitio>.netlify.app/#admin
+              (también: enlace "Administrar tienda" al pie de la tienda)
+  Contraseña: la que te pasaron. Podés cambiarla desde el mismo panel,
+              en "Ajustes de la tienda".
 
-Publicar gratis en 2 minutos (Netlify Drop):
-  1. Descomprimí este zip en tu computadora.
-  2. Entrá a https://app.netlify.com/drop
-  3. Arrastrá la carpeta "nava-web" entera a la página.
-  4. Te da un link tipo https://algo-al-azar.netlify.app que ya funciona.
-  5. Creá una cuenta gratis (te lo pide para que el sitio no se borre en 1 hora).
-  6. En "Site configuration" > "Change site name" ponele "nava-streetwear"
-     y queda: https://nava-streetwear.netlify.app (si el nombre está libre).
+  En el panel podés:
+   - Agregar, editar, ocultar o eliminar prendas
+   - Cambiar precios, talles, colores o modelos
+   - Subir fotos (la primera es la portada) y ordenarlas
+   - Marcar una prenda como agotada
+   - Cambiar el número de WhatsApp que recibe los pedidos
+  Al tocar "Guardar cambios", la tienda se actualiza al instante.
 
-Para cambiar productos o precios:
-  El panel "Administrar tienda" solo funciona en la versión de claude.ai.
-  Hacé los cambios ahí y pedile a Claude que vuelva a exportar este zip;
-  después arrastrá la carpeta nueva en Netlify > Deploys.
+CONFIGURACIÓN INICIAL EN NETLIFY (una sola vez)
+  1. Project configuration > Environment variables > Add a variable
+     Nombre: ADMIN_PASSWORD   Valor: la contraseña inicial del panel
+  2. Deploys > Trigger deploy > Deploy site

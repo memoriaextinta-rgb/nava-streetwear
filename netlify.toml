@@ -1,0 +1,7 @@
+# Sitio estático: no hay build. Netlify publica la raíz y empaqueta las funciones del panel.
+[build]
+  publish = "."
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"

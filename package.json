@@ -1,0 +1,9 @@
+{
+  "name": "nava-streetwear",
+  "private": true,
+  "type": "module",
+  "description": "Tienda de ropa con panel de administración (Netlify Functions + Netlify Blobs)",
+  "dependencies": {
+    "@netlify/blobs": "11.1.5"
+  }
+}
