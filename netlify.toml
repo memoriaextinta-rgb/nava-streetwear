@@ -1,6 +1,9 @@
-# Sitio estático: no hay build. Netlify publica la raíz y empaqueta las funciones del panel.
+# Sitio estático. El único paso de "build" completa la dirección real del sitio en las etiquetas
+# de vista previa (og:image necesita una URL absoluta). URL la define Netlify: es la dirección
+# principal del sitio, y cambia sola si se renombra el proyecto o se conecta un dominio.
 [build]
   publish = "."
+  command = 'sed -i "s#__SITE_URL__#${URL}#g" index.html'
 
 [functions]
   directory = "netlify/functions"
