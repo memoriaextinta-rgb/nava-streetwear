@@ -1,7 +1,8 @@
 NAVA STREETWEAR - tienda online con panel de administración
 
 PARA EL DUEÑO DE LA TIENDA
-  Panel:      https://<tu-sitio>.netlify.app/#admin
+  Tienda:     https://nava-street-sdxa01bphs.netlify.app
+  Panel:      https://nava-street-sdxa01bphs.netlify.app/#admin
               (también: enlace "Administrar tienda" al pie de la tienda)
   Contraseña: la que te pasaron. Podés cambiarla desde el mismo panel,
               en "Ajustes de la tienda".
@@ -18,3 +19,4 @@ CONFIGURACIÓN INICIAL EN NETLIFY (una sola vez)
   1. Project configuration > Environment variables > Add a variable
      Nombre: ADMIN_PASSWORD   Valor: la contraseña inicial del panel
   2. Deploys > Trigger deploy > Deploy site
+     (la variable solo llega a la tienda en una publicación posterior a crearla)
