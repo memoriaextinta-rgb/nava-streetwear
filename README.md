@@ -33,3 +33,6 @@ Los datos y las fotos se guardan en Netlify Blobs, por separado en cada proyecto
 
 Branch: la de la marca. Build command y publish directory: los define `netlify.toml`.
 **Obligatorio:** variable `ADMIN_PASSWORD` (scope *Functions*) y volver a publicar después de crearla.
+
+**Si el dueño olvida la contraseña:** cambiá `ADMIN_PASSWORD` en Netlify por una nueva y volvé a publicar
+(**Trigger deploy**). La contraseña que había puesto en el panel deja de valer y entra con la nueva.

@@ -25,26 +25,34 @@ function envPassword() {
 const sha = (v) => crypto.createHash("sha256").update(v).digest();
 const safeEqual = (a, b) => crypto.timingSafeEqual(sha(String(a)), sha(String(b)));
 
-/** Contraseña vigente: la cambiada desde el panel (guardada con scrypt) o, si nunca se cambió, ADMIN_PASSWORD. */
-export async function checkPassword(candidate) {
+const scrypt = (value, salt) => crypto.scryptSync(String(value), salt, 32).toString("hex");
+
+/**
+ * Contraseña guardada desde el panel, solo si se guardó con el ADMIN_PASSWORD actual.
+ * Así, cambiar ADMIN_PASSWORD en Netlify (y volver a publicar) descarta la del panel: es el reseteo.
+ */
+async function panelAuth() {
   const env = envPassword();
   const auth = await dataStore().get("auth", { type: "json" });
-  if (auth && auth.salt && auth.hash) {
-    const h = crypto.scryptSync(String(candidate), auth.salt, 32).toString("hex");
-    return safeEqual(h, auth.hash);
-  }
-  return safeEqual(candidate, env);
+  if (!auth?.salt || !auth?.hash || !auth?.env) return null;
+  return safeEqual(scrypt(env, auth.salt + "|env"), auth.env) ? auth : null;
+}
+
+/** Contraseña vigente: la cambiada desde el panel o, si no hay una válida, ADMIN_PASSWORD. */
+export async function checkPassword(candidate) {
+  const auth = await panelAuth();
+  if (auth) return safeEqual(scrypt(candidate, auth.salt), auth.hash);
+  return safeEqual(candidate, envPassword());
 }
 
 export async function setPassword(next) {
   const salt = crypto.randomBytes(16).toString("hex");
-  const hash = crypto.scryptSync(String(next), salt, 32).toString("hex");
-  await dataStore().setJSON("auth", { salt, hash });
+  await dataStore().setJSON("auth", { salt, hash: scrypt(next, salt), env: scrypt(envPassword(), salt + "|env") });
 }
 
 /** La firma incluye el hash de la contraseña vigente: al cambiarla, las sesiones anteriores dejan de valer. */
 async function signingKey() {
-  const auth = await dataStore().get("auth", { type: "json" });
+  const auth = await panelAuth();
   return envPassword() + "|" + (auth?.hash || "");
 }
 

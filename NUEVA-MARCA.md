@@ -51,6 +51,8 @@ quita las fotos de otras marcas y diseña la vista previa y el ícono), lo prueb
 Mandá el link de la tienda (en un mensaje aparte, para que se vea la tarjeta con la foto). Si te la compra,
 pasale el link del panel y la contraseña, y pedile que la cambie en *Ajustes de la tienda*.
 
+Si después la olvida: en Netlify cambiá `ADMIN_PASSWORD` por una nueva, tocá **Trigger deploy** y pasale esa.
+
 ## Mejoras para todas las marcas
 
 Las mejoras al código se hacen en `main` y Claude las pasa a cada rama `marca/*`. Como los datos de cada
