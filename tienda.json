@@ -6,7 +6,8 @@
     "theme": {
       "preset": "urbano",
       "accent": "",
-      "logo": ""
+      "logo": "",
+      "font": "clasica"
     }
   },
   "products": [
