@@ -9,6 +9,34 @@
   "saludo": "Esto es Ropa",
   "productos": [
     {
+      "name": "Camiseta Boca Juniors Titular Quilmes",
+      "category": "Camisetas retro",
+      "price": 200000,
+      "desc": "Camiseta Nike titular de Boca Juniors, azul con franja amarilla, sponsor Quilmes adelante y atrás y XENEIZES en la espalda. Años 90.\nTalle XL.\nPieza de colección.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "XL"
+      ],
+      "note": "Original · pieza única",
+      "images": [
+        "eer/t01.jpg",
+        "eer/t03.jpg",
+        "eer/t04.jpg",
+        "eer/t05.jpg",
+        "eer/t10.jpg",
+        "eer/t11.jpg",
+        "eer/t12.jpg",
+        "eer/t02.jpg",
+        "eer/t07.jpg",
+        "eer/t08.jpg",
+        "eer/t09.jpg",
+        "eer/t06.jpg",
+        "eer/t13.jpg",
+        "eer/t14.jpg"
+      ]
+    },
+    {
       "name": "Campera Boca Juniors 2024",
       "category": "Camperas",
       "price": 150000,

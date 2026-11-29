@@ -13,6 +13,36 @@
   },
   "products": [
     {
+      "id": "camiseta-boca-juniors-titular-quilmes",
+      "name": "Camiseta Boca Juniors Titular Quilmes",
+      "category": "Camisetas retro",
+      "price": 200000,
+      "desc": "Camiseta Nike titular de Boca Juniors, azul con franja amarilla, sponsor Quilmes adelante y atrás y XENEIZES en la espalda. Años 90.\nTalle XL.\nPieza de colección.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "XL"
+      ],
+      "note": "Original · pieza única",
+      "status": "ok",
+      "images": [
+        "img/7a9154c4bee15a7a03c4c45fc064fb7f.jpg",
+        "img/be5faea3d869fb951b93b9883f14768c.jpg",
+        "img/b485b96edd8dc870d5c266e76b3d8f54.jpg",
+        "img/c488bffc05b2bc1cd980074c75912dc6.jpg",
+        "img/353ab13fd53bba22dea6699be5ada097.jpg",
+        "img/f58574ef50ae230148999f983c6aa131.jpg",
+        "img/b498b38b684c5bdd8a44505f9a46296d.jpg",
+        "img/2be822bc51b73b4d768c5f4a0feeaaba.jpg",
+        "img/6e873eb2a83ff022ca100efe0b46f5e7.jpg",
+        "img/c2aff37212ed8af18726b5a9d5e77e8a.jpg",
+        "img/5155dc4fd922a94bb0574a4ddd6f068d.jpg",
+        "img/005edd5c2ede9390d9acb2c8ededef66.jpg",
+        "img/0000dc3b1f576225d779be74aaa68fb3.jpg",
+        "img/2c3f29287b040e3c3499d3bd0ba65f15.jpg"
+      ]
+    },
+    {
       "id": "campera-boca-juniors-2024",
       "name": "Campera Boca Juniors 2024",
       "category": "Camperas",
