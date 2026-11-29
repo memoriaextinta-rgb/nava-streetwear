@@ -1,5 +1,6 @@
 {
-  "nombre": "Nava streetwear",
-  "descripcion": "Remeras, jeans, camperas, joggins y neceseres. Elegí color y talle y pedí directo por WhatsApp.",
-  "estilo": "urbano"
+  "nombre": "Esto es Ropa",
+  "descripcion": "Camisetas de fútbol retro originales. Piezas únicas con temporada, talle y estado detallados. Pedí por WhatsApp.",
+  "estilo": "minimal",
+  "prototipo": true
 }

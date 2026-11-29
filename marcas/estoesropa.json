@@ -1,0 +1,35 @@
+{
+  "nombre": "Esto es Ropa",
+  "descripcion": "Camisetas de fútbol retro originales. Piezas únicas con temporada, talle y estado detallados. Pedí por WhatsApp.",
+  "estilo": "minimal",
+  "color": "#1f4e8c",
+  "tipografia": "oswald",
+  "prototipo": true,
+  "whatsapp": "5491131939242",
+  "saludo": "Esto es Ropa",
+  "productos": [
+    {
+      "name": "Camiseta Boca Juniors 1990/91",
+      "category": "Camisetas retro",
+      "price": 180000,
+      "desc": "Camiseta adidas de Boca Juniors, temporada 1990/1991, manga larga, sponsors FIAT y SEVEL. Versión comercial.\nTalle 4: 53 cm de ancho y 73 cm de largo.\nEstado: leve desgaste en los sponsors y en el escudo, mínima descocida en la franja de la parte de atrás.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "4"
+      ],
+      "note": "Original · pieza única",
+      "images": [
+        "eer/10.jpg",
+        "eer/08.jpg",
+        "eer/09.jpg",
+        "eer/07.jpg",
+        "eer/05.jpg",
+        "eer/06.jpg",
+        "eer/04.jpg",
+        "eer/02.jpg",
+        "eer/01.jpg"
+      ]
+    }
+  ]
+}
