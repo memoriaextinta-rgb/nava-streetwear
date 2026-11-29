@@ -55,6 +55,8 @@ button { cursor: pointer; }
 
 /* top bar */
 .top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); }
+[data-estilo="azuloro"] .top { border-bottom: 10px solid var(--accent); }
+[data-estilo="azuloro"] .foot { border-top: 10px solid var(--accent); padding-top: 18px; margin-top: 40px; }
 .top-in { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 14px; }
 .brand { font-family: var(--f-display); font-weight: 700; font-size: clamp(16px, 4.4vw, 22px); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; min-width: 0; }
 .cart-btn { display: inline-flex; align-items: center; gap: 14px; background: transparent; border: 1px solid var(--line); padding: 9px 12px 9px 18px; font-family: var(--f-mono); letter-spacing: .2em; font-size: 13px; }
@@ -263,6 +265,7 @@ input[type="color"] { width: 54px; height: 40px; padding: 2px; border: 1px solid
     document.documentElement.toggleAttribute("data-tipografia", !!tp);
     fontSheet("fontLink2", tp?.url || "");
     rs.colorScheme = e.esquema;
+    document.documentElement.dataset.estilo = t.preset;
     const fl = $("#fontsLink"); if (fl && fl.getAttribute("href") !== e.fuentes.url) fl.setAttribute("href", e.fuentes.url);
     const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute("content", e.vars["--bg"]);
   }
