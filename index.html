@@ -479,7 +479,7 @@ input[type="color"] { width: 54px; height: 40px; padding: 2px; border: 1px solid
         <textarea class="in ig-text" id="igText" rows="6" aria-label="Tu pedido">${esc(orderText())}</textarea>
         <button class="wa" type="button" id="igCopy">1 · Copiar pedido</button>
         <a class="ig-open" id="igBtn" href="https://ig.me/m/${esc(encodeURIComponent(igUser()))}" target="_blank" rel="noopener">2 · Abrir chat de Instagram</a>
-        <p class="small" id="igHint">En el chat, mantené apretado, tocá «Pegar» y envialo.</p>`
+        <p class="small" id="igHint">En el chat, pegalo (en el celu: mantené apretado y «Pegar»; en la compu: Ctrl+V) y envialo.</p>`
         : `<p class="small">La tienda todavía no cargó dónde recibir pedidos. Volvé a intentar más tarde.</p>`}</div>` : ""}
     </aside>`;
   }
@@ -497,7 +497,7 @@ input[type="color"] { width: 54px; height: 40px; padding: 2px; border: 1px solid
     const igText = $("#igText"), igCopy = $("#igCopy"), igHint = $("#igHint");
     $("#buyerName")?.addEventListener("input", () => { if (igText) igText.value = orderText(); });
     igCopy?.addEventListener("click", () => {
-      const done = () => { igCopy.textContent = "✓ Pedido copiado"; igHint.textContent = "Ahora tocá «Abrir chat de Instagram», mantené apretado en el chat, tocá «Pegar» y envialo."; };
+      const done = () => { igCopy.textContent = "✓ Pedido copiado"; igHint.textContent = "Ahora tocá «Abrir chat de Instagram» y pegalo en el chat (en el celu: mantené apretado y «Pegar»; en la compu: Ctrl+V)."; };
       const manual = () => { igText.focus(); igText.select(); igText.setSelectionRange(0, igText.value.length);
         let ok = false; try { ok = document.execCommand("copy"); } catch {}
         if (ok) done(); else igHint.textContent = "Tu navegador no dejó copiar: mantené apretado el texto de arriba, tocá «Seleccionar todo» y «Copiar»."; };
