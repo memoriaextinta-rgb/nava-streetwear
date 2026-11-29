@@ -1,7 +1,7 @@
 // Validación y limpieza de los datos de la tienda antes de guardarlos.
 const str = (v, max) => String(v ?? "").trim().slice(0, max);
 const list = (v, maxItems, maxLen) => (Array.isArray(v) ? v : []).map((x) => str(x, maxLen)).filter(Boolean).slice(0, maxItems);
-const IMG = /^(img\/[0-9a-f]{32}\.jpg|\/api\/foto\/[0-9a-f]{32})$/;
+const IMG = /^(img\/[0-9a-f]{32}\.(?:jpg|png)|\/api\/foto\/[0-9a-f]{32})$/;
 const ID = /^[a-z0-9-]{1,60}$/;
 
 /** Devuelve { state } limpio o { error } con un mensaje para mostrar en el panel. */
@@ -15,7 +15,8 @@ export function cleanState(input) {
     logo: typeof t.logo === "string" && IMG.test(t.logo) ? t.logo : "",
     font: /^[a-z]{3,20}$/.test(t.font || "") ? t.font : "",
   };
-  const store = { name: str(s.name, 80), whatsapp: str(s.whatsapp, 20).replace(/[^\d]/g, ""), waName: str(s.waName, 80), theme };
+  const ig = str(s.instagram, 31).replace(/^@/, "");
+  const store = { name: str(s.name, 80), whatsapp: str(s.whatsapp, 20).replace(/[^\d]/g, ""), instagram: /^[A-Za-z0-9._]{1,30}$/.test(ig) ? ig : "", waName: str(s.waName, 80), theme };
   if (!store.name) return { error: "Falta el nombre de la tienda." };
   if (store.whatsapp && (store.whatsapp.length < 10 || store.whatsapp.length > 15)) return { error: "El WhatsApp debe tener entre 10 y 15 dígitos." };
   if (!Array.isArray(input.products) || input.products.length > 300) return { error: "Lista de prendas inválida." };
