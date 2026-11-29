@@ -59,7 +59,7 @@ fs.writeFileSync(path.join(ROOT, "tienda.json"), JSON.stringify(tienda, null, 2)
 const enUso = new Set([...productos.flatMap((p) => p.images), tienda.store.theme.logo].filter(Boolean).map((u) => path.basename(u)));
 let borradas = 0;
 for (const f of fs.readdirSync(path.join(ROOT, "img"))) {
-  if (f === "og.jpg" || f === "icono.png" || enUso.has(f)) continue;
+  if (f === "og.jpg" || f === "icono.png" || f === "portada.jpg" || enUso.has(f)) continue;
   fs.unlinkSync(path.join(ROOT, "img", f)); borradas++;
 }
 
