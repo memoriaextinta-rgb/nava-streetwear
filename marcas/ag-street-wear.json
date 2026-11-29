@@ -5,14 +5,115 @@
   "color": "#d64040",
   "tipografia": "inter",
   "prototipo": true,
-  "whatsapp": "",
+  "whatsapp": "5493794909895",
   "saludo": "",
   "productos": [
-    {"name": "Buzo Over Batik Street", "category": "Buzos", "price": 26999, "desc": "Buzo oversize con lavado batik y estampa «Neutral Vibes Streetwear» en la espalda.", "optLabel": "Color", "options": ["Gris", "Violeta"], "sizes": [], "note": "Oferta · antes $42.000", "images": ["ag/01.jpg", "ag/02.jpg"]},
-    {"name": "Buzo Over Batik Studio", "category": "Buzos", "price": 42000, "desc": "Buzo oversize con lavado batik, estampa gótica en la espalda y logo Duet Studios al frente.", "optLabel": "Color", "options": [], "sizes": ["M"], "note": "Batik", "images": ["ag/03.jpg", "ag/04.jpg"]},
-    {"name": "Buzo Over Llest 97 Batik", "category": "Buzos", "price": 42000, "desc": "Buzo oversize con lavado batik y estampa roja «llest97» en espalda y frente.", "optLabel": "Color", "options": [], "sizes": ["L"], "note": "Batik", "images": ["ag/05.jpg", "ag/06.jpg"]},
-    {"name": "Remera Oversize Vivo Boomy", "category": "Remeras", "price": 25000, "desc": "Remera oversize con vivos en contraste y logo Boomy SWT al frente.", "optLabel": "Color", "options": ["Negro", "Gris", "Crudo"], "sizes": [], "note": "Oversize", "images": ["ag/07.jpg", "ag/08.jpg", "ag/09.jpg"]},
-    {"name": "Remera Over Insstudios", "category": "Remeras", "price": 28000, "desc": "Remera oversize estilo camiseta, número 33 y vivos en mangas y cuello.", "optLabel": "Color", "options": ["Chocolate"], "sizes": ["XL"], "note": "Oversize", "images": ["ag/11.jpg", "ag/10.jpg"]},
-    {"name": "Remeras Oversize PLK", "category": "Remeras", "price": 28000, "desc": "Remera oversize con paneles en contraste y logo PLK al frente.", "optLabel": "Color", "options": ["Natural"], "sizes": ["M", "L", "XL"], "note": "Oversize", "images": ["ag/14.jpg", "ag/12.jpg", "ag/13.jpg"]}
+    {
+      "name": "Buzo Over Batik Street",
+      "category": "Buzos",
+      "price": 26999,
+      "desc": "Buzo oversize con lavado batik y estampa «Neutral Vibes Streetwear» en la espalda.",
+      "optLabel": "Color",
+      "options": [
+        "Gris",
+        "Violeta"
+      ],
+      "sizes": [],
+      "note": "Oferta · antes $42.000",
+      "images": [
+        "ag/01.jpg",
+        "ag/02.jpg"
+      ]
+    },
+    {
+      "name": "Buzo Over Batik Studio",
+      "category": "Buzos",
+      "price": 42000,
+      "desc": "Buzo oversize con lavado batik, estampa gótica en la espalda y logo Duet Studios al frente.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "M"
+      ],
+      "note": "Batik",
+      "images": [
+        "ag/03.jpg",
+        "ag/04.jpg"
+      ]
+    },
+    {
+      "name": "Buzo Over Llest 97 Batik",
+      "category": "Buzos",
+      "price": 42000,
+      "desc": "Buzo oversize con lavado batik y estampa roja «llest97» en espalda y frente.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "L"
+      ],
+      "note": "Batik",
+      "images": [
+        "ag/05.jpg",
+        "ag/06.jpg"
+      ]
+    },
+    {
+      "name": "Remera Oversize Vivo Boomy",
+      "category": "Remeras",
+      "price": 25000,
+      "desc": "Remera oversize con vivos en contraste y logo Boomy SWT al frente.",
+      "optLabel": "Color",
+      "options": [
+        "Negro",
+        "Gris",
+        "Crudo"
+      ],
+      "sizes": [],
+      "note": "Oversize",
+      "images": [
+        "ag/07.jpg",
+        "ag/08.jpg",
+        "ag/09.jpg"
+      ]
+    },
+    {
+      "name": "Remera Over Insstudios",
+      "category": "Remeras",
+      "price": 28000,
+      "desc": "Remera oversize estilo camiseta, número 33 y vivos en mangas y cuello.",
+      "optLabel": "Color",
+      "options": [
+        "Chocolate"
+      ],
+      "sizes": [
+        "XL"
+      ],
+      "note": "Oversize",
+      "images": [
+        "ag/11.jpg",
+        "ag/10.jpg"
+      ]
+    },
+    {
+      "name": "Remeras Oversize PLK",
+      "category": "Remeras",
+      "price": 28000,
+      "desc": "Remera oversize con paneles en contraste y logo PLK al frente.",
+      "optLabel": "Color",
+      "options": [
+        "Natural"
+      ],
+      "sizes": [
+        "M",
+        "L",
+        "XL"
+      ],
+      "note": "Oversize",
+      "images": [
+        "ag/14.jpg",
+        "ag/12.jpg",
+        "ag/13.jpg"
+      ]
+    }
   ]
 }
