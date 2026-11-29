@@ -79,7 +79,7 @@ button { cursor: pointer; }
 .meta { color: var(--muted); font-family: var(--f-mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; }
 .card.is-out .ph img { opacity: .45; }
 .foot { color: var(--muted); padding-block: 48px 8px; margin: 0; }
-[data-prototipo="si"] body::after { content: "Demostración · tienda de muestra"; position: fixed; z-index: 50; left: max(12px, env(safe-area-inset-left, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); padding: 6px 10px; background: var(--fg); color: var(--bg); font: 500 11px/1.2 var(--f-body); letter-spacing: .04em; opacity: .85; pointer-events: none; }
+[data-prototipo="si"] body::after { content: "Demostración · tienda de muestra"; position: fixed; z-index: 50; right: max(12px, env(safe-area-inset-right, 0px)); top: calc(86px + env(safe-area-inset-top, 0px)); padding: 4px 8px; background: var(--fg); color: var(--bg); font: 500 10px/1.2 var(--f-body); letter-spacing: .04em; opacity: .85; pointer-events: none; }
 .admin-link { display: inline-block; color: var(--muted); font-size: 12px; padding-block: 4px 40px; text-decoration: underline; text-underline-offset: 3px; opacity: .7; }
 .empty { color: var(--muted); padding-block: 60px; text-align: center; }
 
@@ -206,7 +206,7 @@ textarea.in { min-height: 78px; resize: vertical; }
 /* ---------- estilo Neón: brillo y movimiento ---------- */
 [data-estilo="neon"] body { background: radial-gradient(120% 60% at 50% -10%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 60%), radial-gradient(80% 50% at 100% 100%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%), var(--bg); background-attachment: fixed; }
 [data-estilo="neon"] .top { background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
-[data-estilo="neon"] .brand img { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 70%, transparent)); animation: neo-glow 3.2s ease-in-out infinite; }
+[data-estilo="neon"] .brand img { filter: drop-shadow(0 0 6px var(--accent)); animation: neo-glow 3.2s ease-in-out infinite; }
 [data-estilo="neon"] .count-pill { box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 70%, transparent); }
 .cinta { overflow: hidden; border-bottom: 1px solid var(--line); background: var(--accent); color: var(--accent-ink); }
 .cinta-in { display: flex; width: max-content; gap: 18px; padding: 9px 0; animation: neo-cinta 28s linear infinite; font-family: var(--f-mono); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; white-space: nowrap; }
@@ -234,7 +234,7 @@ textarea.in { min-height: 78px; resize: vertical; }
 @keyframes neo-cinta { to { transform: translateX(-50%); } }
 @keyframes neo-shine { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
 @keyframes neo-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-@keyframes neo-glow { 0%, 100% { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 50%, transparent)); } 50% { filter: drop-shadow(0 0 12px var(--accent)); } }
+@keyframes neo-glow { 0%, 100% { filter: drop-shadow(0 0 3px var(--accent)); } 50% { filter: drop-shadow(0 0 11px var(--accent)); } }
 @keyframes neo-pulse { 0%, 100% { box-shadow: 0 0 18px -6px color-mix(in srgb, var(--accent) 70%, transparent); } 50% { box-shadow: 0 0 34px -2px var(--accent); } }
 @media (prefers-reduced-motion: reduce) { .cinta-in, .neo-title, [data-estilo="neon"] .card, [data-estilo="neon"] .brand img, [data-estilo="neon"] .add, [data-estilo="neon"] .wa { animation: none; } }
 .estilos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
