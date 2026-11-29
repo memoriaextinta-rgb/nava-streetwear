@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>T&amp;E Barber Shop · Reservá tu turno</title>
+<meta name="description" content="Barbería en Corrientes Capital. Elegí servicio, día y horario, y reservá tu turno por WhatsApp.">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="T&amp;E Barber Shop · Reservá tu turno">
+<meta property="og:description" content="Elegí servicio, día y horario, y reservá tu turno por WhatsApp. Catamarca 1520, Corrientes Capital.">
+<meta property="og:image" content="https://tye-barbershop-turnos.netlify.app/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0a08">
+<link rel="icon" type="image/png" href="img/icono.png">
+<link rel="apple-touch-icon" href="img/icono.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Una sola columna, pensada para el celular: portada, servicios, día, horario, datos y botón de WhatsApp fijo abajo. */
+:root{
+  --bg:#0a0a0b; --surface:#141416; --raised:#1c1c1f; --line:#2c2c31; --fg:#f4f4f2; --muted:#9d9da5;
+  --gold:#e8e6e1; --gold-2:#ffffff; --ink:#0b0a08; --ok:#7fd39a;
+  --f-display:"Oswald","Arial Narrow",system-ui,sans-serif; --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--f-body);padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+img{max-width:100%;display:block}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);
+  background:radial-gradient(80% 70% at 50% 0%,rgba(255,255,255,.12),transparent 70%),var(--bg)}
+.hero-in{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding-block:calc(28px + env(safe-area-inset-top,0px)) 26px}
+.logo{width:132px;height:132px;border-radius:50%;box-shadow:0 0 0 2px var(--gold),0 0 40px -6px rgba(255,255,255,.5)}
+.kick{font:600 12px/1 var(--f-body);letter-spacing:.28em;text-transform:uppercase;color:var(--gold)}
+h1{margin:0;font:700 clamp(38px,11vw,64px)/.95 var(--f-display);letter-spacing:.02em;text-transform:uppercase;
+  background:linear-gradient(180deg,var(--gold-2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.info{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px;color:var(--muted);font-size:14px}
+.info a{color:var(--fg);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.pole{display:inline-block;width:10px;height:22px;border-radius:5px;vertical-align:-5px;margin-right:4px;
+  background:repeating-linear-gradient(135deg,#c8102e 0 5px,#fff 5px 10px,#1d4fd8 10px 15px,#fff 15px 20px);background-size:28px 28px;animation:pole 1.2s linear infinite}
+@keyframes pole{to{background-position:0 28px}}
+.fotos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px;width:100%}
+.fotos img{aspect-ratio:3/4;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+
+section{padding-block:26px 4px}
+.step{display:flex;align-items:baseline;gap:10px;margin:0 0 14px}
+.step b{font:700 13px/1 var(--f-display);color:var(--ink);background:var(--gold);border-radius:999px;width:26px;height:26px;display:grid;place-items:center;flex:none}
+.step h2{margin:0;font:600 22px/1.1 var(--f-display);letter-spacing:.03em;text-transform:uppercase}
+.hint{margin:-6px 0 14px;color:var(--muted);font-size:13px}
+
+.servicios{display:grid;gap:10px}
+.serv{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px;width:100%;text-align:left;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:14px;transition:border-color .2s,background .2s,transform .15s}
+.serv:hover{border-color:#55555c}
+.serv:active{transform:scale(.99)}
+.serv[aria-pressed="true"]{border-color:var(--gold);background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03));box-shadow:0 0 0 1px var(--gold) inset}
+.serv .n{font-weight:600;font-size:16px}
+.serv .d{grid-column:1;color:var(--muted);font-size:13px}
+.serv .p{grid-row:1/3;grid-column:2;font:600 20px/1 var(--f-display);color:var(--gold-2);font-variant-numeric:tabular-nums}
+
+.dias{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory;margin-inline:calc(-1*max(18px,env(safe-area-inset-left,0px)));padding-inline:max(18px,env(safe-area-inset-left,0px))}
+.dias::-webkit-scrollbar{display:none}
+.dia{flex:0 0 auto;scroll-snap-align:start;width:64px;padding:10px 0;border-radius:14px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;align-items:center;gap:2px}
+.dia small{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.dia strong{font:600 24px/1 var(--f-display);font-variant-numeric:tabular-nums}
+.dia[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.dia[aria-pressed="true"] small{color:var(--ink)}
+.dia:disabled{opacity:.35;cursor:not-allowed}
+
+.horas{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.hora{padding:11px 0;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-variant-numeric:tabular-nums}
+.hora[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.empty{color:var(--muted);font-size:14px;padding:14px;border:1px dashed var(--line);border-radius:12px;text-align:center}
+
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field label{font-size:13px;color:var(--muted)}
+.field label span{color:var(--gold)}
+.in{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit}
+.in:focus{border-color:var(--gold);outline:none}
+
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(11,10,8,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.bar-in{display:flex;align-items:center;gap:12px;padding-block:12px}
+.resumen{flex:1;min-width:0;font-size:13px;color:var(--muted);line-height:1.35}
+.resumen strong{display:block;color:var(--fg);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{flex:none;display:inline-flex;align-items:center;gap:8px;padding:14px 18px;border-radius:999px;border:0;background:#25d366;color:#06240f;font:700 15px/1 var(--f-body);text-decoration:none;box-shadow:0 8px 24px -8px rgba(37,211,102,.7)}
+.btn[aria-disabled="true"]{background:var(--raised);color:var(--muted);box-shadow:none;pointer-events:none}
+.btn svg{width:18px;height:18px}
+footer{color:var(--muted);font-size:13px;text-align:center;padding-block:34px 10px}
+footer a{color:var(--fg)}
+@media (prefers-reduced-motion:reduce){.pole{animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<!-- Datos de la barbería: editá acá servicios, precios, horarios y WhatsApp. -->
+<script type="application/json" id="config">
+{
+  "nombre": "T&E Barber Shop",
+  "whatsapp": "",
+  "waLink": "https://wa.link/usk92p",
+  "direccion": "Catamarca 1520, Corrientes Capital",
+  "mapa": "https://maps.google.com/?q=Catamarca+1520,+Corrientes,+Argentina",
+  "instagram": "barbershop.tye",
+  "horario": { "dias": [1,2,3,4,5,6], "desde": "10:00", "hasta": "20:00", "cadaMinutos": 30 },
+  "diasAdelante": 14,
+  "servicios": [
+    { "nombre": "Corte", "detalle": "Degradé, taper o clásico. Lavado y peinado", "precio": 10000, "minutos": 30 },
+    { "nombre": "Corte + barba", "detalle": "Corte completo y perfilado de barba", "precio": 13000, "minutos": 45 },
+    { "nombre": "Barba", "detalle": "Perfilado y arreglo de barba con navaja", "precio": 6000, "minutos": 30 },
+    { "nombre": "Corte niños", "detalle": "Hasta 12 años", "precio": 8000, "minutos": 30 },
+    { "nombre": "Cejas / diseño", "detalle": "Perfilado de cejas o diseño con navaja", "precio": 3000, "minutos": 30 }
+  ]
+}
+</script>
+
+<header class="hero">
+  <div class="wrap hero-in">
+    <img class="logo" src="img/logo.png" alt="T&amp;E Barber Shop" width="132" height="132">
+    <div class="kick"><span class="pole" aria-hidden="true"></span> Barbería</div>
+    <h1>T&amp;E</h1><div class="kick" style="letter-spacing:.4em">Barber Shop</div>
+    <div class="info">
+      <a id="mapLink" href="#" target="_blank" rel="noopener">📍 <span id="dir"></span></a>
+      <span>⏰ Lunes a sábado · 10 a 20 hs</span>
+    </div>
+    <div class="fotos">
+      <img src="img/corte1.jpg" alt="Corte degradé" loading="lazy">
+      <img src="img/corte2.jpg" alt="Cliente en el sillón" loading="lazy">
+      <img src="img/local.jpg" alt="El local" loading="lazy">
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section aria-labelledby="s1">
+    <div class="step"><b>1</b><h2 id="s1">Elegí el servicio</h2></div>
+    <div class="servicios" id="servicios"></div>
+  </section>
+
+  <section aria-labelledby="s2">
+    <div class="step"><b>2</b><h2 id="s2">Elegí el día</h2></div>
+    <p class="hint">Domingos cerrado. Con turno no hacés fila.</p>
+    <div class="dias" id="dias"></div>
+  </section>
+
+  <section aria-labelledby="s3">
+    <div class="step"><b>3</b><h2 id="s3">Elegí el horario</h2></div>
+    <div class="horas" id="horas"></div>
+  </section>
+
+  <section aria-labelledby="s4">
+    <div class="step"><b>4</b><h2 id="s4">Tus datos</h2></div>
+    <div class="field"><label for="nombre">Nombre <span>*</span></label><input class="in" id="nombre" autocomplete="name" placeholder="Ej: Juan Pérez"></div>
+    <div class="field"><label for="nota">Comentario <small>(opcional)</small></label><input class="in" id="nota" placeholder="Ej: degradé bajo, traigo foto"></div>
+  </section>
+
+  <footer>
+    El turno queda confirmado cuando la barbería te responde por WhatsApp.<br>
+    <a id="igLink" href="#" target="_blank" rel="noopener">Instagram @<span id="ig"></span></a>
+  </footer>
+</main>
+
+<div class="bar">
+  <div class="wrap bar-in">
+    <div class="resumen" id="resumen"><strong>Elegí servicio, día y horario</strong>Te lleva a WhatsApp con el turno escrito</div>
+    <a class="btn" id="reservar" href="#" target="_blank" rel="noopener" aria-disabled="true">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.2.1.7-.2 1.4z"/></svg>
+      Reservar
+    </a>
+  </div>
+</div>
+
+<script>
+(() => {
+  const C = JSON.parse(document.getElementById("config").textContent);
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const money = (n) => "$" + Number(n).toLocaleString("es-AR");
+  const DIAS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+  const DIAS_L = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+  const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+  const toMin = (h) => { const [a, b] = h.split(":").map(Number); return a * 60 + b; };
+  const hhmm = (m) => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+
+  const st = { serv: null, dia: null, hora: null };
+
+  $("#dir").textContent = C.direccion; $("#mapLink").href = C.mapa;
+  $("#ig").textContent = C.instagram; $("#igLink").href = "https://instagram.com/" + encodeURIComponent(C.instagram);
+
+  // Servicios
+  $("#servicios").innerHTML = C.servicios.map((s, i) =>
+    `<button type="button" class="serv" data-i="${i}" aria-pressed="false"><span class="n">${esc(s.nombre)}</span><span class="d">${esc(s.detalle)} · ${s.minutos} min</span><span class="p">${money(s.precio)}</span></button>`).join("");
+  $("#servicios").addEventListener("click", (e) => {
+    const b = e.target.closest(".serv"); if (!b) return;
+    st.serv = C.servicios[+b.dataset.i]; st.hora = null;
+    document.querySelectorAll(".serv").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    renderHoras(); update();
+  });
+
+  // Días: los próximos N, con los días cerrados deshabilitados.
+  const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+  const dias = Array.from({ length: C.diasAdelante }, (_, i) => { const d = new Date(hoy); d.setDate(d.getDate() + i); return d; });
+  $("#dias").innerHTML = dias.map((d, i) => {
+    const abierto = C.horario.dias.includes(d.getDay());
+    return `<button type="button" class="dia" data-i="${i}" aria-pressed="false" ${abierto ? "" : "disabled"} aria-label="${DIAS_L[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}${abierto ? "" : ", cerrado"}"><small>${i === 0 ? "Hoy" : DIAS[d.getDay()]}</small><strong>${d.getDate()}</strong></button>`;
+  }).join("");
+  $("#dias").addEventListener("click", (e) => {
+    const b = e.target.closest(".dia"); if (!b || b.disabled) return;
+    st.dia = dias[+b.dataset.i]; st.hora = null;
+    document.querySelectorAll(".dia").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    renderHoras(); update();
+  });
+
+  // Horarios: desde la apertura hasta que el servicio termine antes del cierre; hoy, solo los que faltan.
+  function renderHoras() {
+    const box = $("#horas");
+    if (!st.dia) { box.innerHTML = `<div class="empty" style="grid-column:1/-1">Primero elegí un día.</div>`; return; }
+    const dur = st.serv ? st.serv.minutos : 30, ini = toMin(C.horario.desde), fin = toMin(C.horario.hasta);
+    const ahora = new Date(), esHoy = st.dia.getTime() === hoy.getTime();
+    const minAhora = ahora.getHours() * 60 + ahora.getMinutes() + 30;
+    const slots = [];
+    for (let m = ini; m + dur <= fin; m += C.horario.cadaMinutos) if (!esHoy || m >= minAhora) slots.push(m);
+    box.innerHTML = slots.length
+      ? slots.map((m) => `<button type="button" class="hora" data-h="${hhmm(m)}" aria-pressed="${st.hora === hhmm(m)}">${hhmm(m)}</button>`).join("")
+      : `<div class="empty" style="grid-column:1/-1">No quedan horarios para este día. Elegí otro.</div>`;
+  }
+  $("#horas").addEventListener("click", (e) => {
+    const b = e.target.closest(".hora"); if (!b) return;
+    st.hora = b.dataset.h;
+    document.querySelectorAll(".hora").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    update();
+    $("#nombre").focus({ preventScroll: true });
+  });
+
+  ["#nombre", "#nota"].forEach((s) => $(s).addEventListener("input", update));
+
+  function update() {
+    const nombre = $("#nombre").value.trim(), nota = $("#nota").value.trim();
+    const listo = st.serv && st.dia && st.hora && nombre;
+    const fecha = st.dia ? `${DIAS_L[st.dia.getDay()]} ${st.dia.getDate()} de ${MESES[st.dia.getMonth()]}` : "";
+    const partes = [st.serv?.nombre, fecha, st.hora && st.hora + " hs"].filter(Boolean);
+    $("#resumen").innerHTML = partes.length
+      ? `<strong>${esc(partes.join(" · "))}</strong>${st.serv ? money(st.serv.precio) : ""}${listo ? "" : " · " + (!st.serv ? "falta el servicio" : !st.dia ? "falta el día" : !st.hora ? "falta el horario" : "falta tu nombre")}`
+      : `<strong>Elegí servicio, día y horario</strong>Te lleva a WhatsApp con el turno escrito`;
+    const btn = $("#reservar");
+    btn.setAttribute("aria-disabled", String(!listo));
+    if (listo) {
+      const txt = `Hola ${C.nombre}! Quiero reservar un turno:\n\n✂️ ${st.serv.nombre} (${money(st.serv.precio)})\n📅 ${fecha[0].toUpperCase() + fecha.slice(1)}\n🕐 ${st.hora} hs\n👤 ${nombre}${nota ? "\n📝 " + nota : ""}\n\n¿Me lo confirmás?`;
+      btn.href = C.whatsapp ? `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(txt)}` : C.waLink;
+      btn.dataset.txt = txt;
+    } else btn.removeAttribute("href");
+  }
+
+  // Con un link corto (wa.link) WhatsApp no deja escribir el mensaje: se copia para pegarlo en el chat.
+  $("#reservar").addEventListener("click", () => {
+    if (C.whatsapp) return;
+    const t = $("#reservar").dataset.txt; if (!t) return;
+    navigator.clipboard?.writeText(t).then(() => { $("#resumen").innerHTML = "<strong>✓ Turno copiado</strong>Pegalo en el chat de WhatsApp y envialo"; }, () => {});
+  });
+  renderHoras(); update();
+})();
+</script>
+</body>
+</html>
