@@ -13,79 +13,41 @@
   },
   "products": [
     {
-      "id": "nike-sb-dunk-low-grey",
-      "name": "Nike SB Dunk Low Grey",
-      "category": "Nike SB Dunk",
-      "price": 180000,
-      "desc": "Nike SB Dunk Low gris y blanco, con caja. Pedí tu talle por WhatsApp.",
+      "id": "adidas-adi2000-black-white",
+      "name": "Adidas Adi2000 Black & White",
+      "category": "Adidas 2000",
+      "price": 160000,
+      "desc": "Adidas Adi2000 negras con suela blanca y cordones dobles blanco y negro. Pedí tu talle por WhatsApp.",
       "optLabel": "Color",
       "options": [],
       "sizes": [
-        "38",
-        "39",
-        "40"
+        "39"
       ],
-      "note": "Nuevas · con caja",
+      "note": "Último talle",
       "status": "ok",
       "images": [
-        "img/2920ef06525afea34a1734bc088a76f2.jpg"
+        "img/f8f5b6bad6a581e881b20912e20c9774.jpg",
+        "img/7cc06feef8e0d1cfbd4bb129b09be2a1.jpg",
+        "img/fa8a0b5c6137eb1fb6fecb17f2239222.jpg"
       ]
     },
     {
-      "id": "nike-sb-dunk-panda",
-      "name": "Nike SB Dunk Panda",
-      "category": "Nike SB Dunk",
-      "price": 180000,
-      "desc": "Nike SB Dunk Low Panda, blanco y negro. Pedí tu talle por WhatsApp.",
+      "id": "adidas-adi2000-triple-black",
+      "name": "Adidas Adi2000 Triple Black",
+      "category": "Adidas 2000",
+      "price": 160000,
+      "desc": "Adidas Adi2000 negro total con cordones blancos. Pedí tu talle por WhatsApp.",
       "optLabel": "Color",
       "options": [],
       "sizes": [
-        "38",
-        "41",
-        "42"
-      ],
-      "note": "Nuevas",
-      "status": "ok",
-      "images": [
-        "img/1c236d9d023ac270bcebb11f65ef8573.jpg"
-      ]
-    },
-    {
-      "id": "nike-air-force-1-x-louis-vuitton",
-      "name": "Nike Air Force 1 x Louis Vuitton",
-      "category": "Nike Air Force",
-      "price": 190000,
-      "desc": "Nike Air Force 1 x Louis Vuitton, gris y verde. Pedí tu talle por WhatsApp.",
-      "optLabel": "Color",
-      "options": [],
-      "sizes": [
-        "38",
-        "39",
         "40"
       ],
-      "note": "Con caja",
+      "note": "Último talle",
       "status": "ok",
       "images": [
-        "img/1c88ca073359802983d752a22c4f4e87.jpg"
-      ]
-    },
-    {
-      "id": "nike-air-force-1-white",
-      "name": "Nike Air Force 1 White",
-      "category": "Nike Air Force",
-      "price": 150000,
-      "desc": "Nike Air Force 1 blanca total. Pedí tu talle por WhatsApp.",
-      "optLabel": "Color",
-      "options": [],
-      "sizes": [
-        "38",
-        "39",
-        "40"
-      ],
-      "note": "Clásica",
-      "status": "ok",
-      "images": [
-        "img/572859f8e244f12961830950f3b9a18d.jpg"
+        "img/6f7bdbce3542e7095af08021f492ebf1.jpg",
+        "img/a5f09ed158606b4ad1e143ba10e42c5a.jpg",
+        "img/b5011495b0efae388d08eaf6dd6fe910.jpg"
       ]
     },
     {
@@ -93,7 +55,7 @@
       "name": "Nike Air Force 1 Black",
       "category": "Nike Air Force",
       "price": 150000,
-      "desc": "Nike Air Force 1 negra. Pedí tu talle por WhatsApp.",
+      "desc": "Nike Air Force 1 negra, con cordones extra. Pedí tu talle por WhatsApp.",
       "optLabel": "Color",
       "options": [],
       "sizes": [
@@ -102,43 +64,31 @@
       "note": "Último talle",
       "status": "ok",
       "images": [
-        "img/7e5052b18a3d6d9d31ed1ea150da7525.jpg"
+        "img/d1271d69b4cdd5d5f87d5d841877234d.jpg",
+        "img/500e6b821835be4deec5e131140afef8.jpg"
       ]
     },
     {
-      "id": "adidas-adi2000-black",
-      "name": "Adidas Adi2000 Black",
-      "category": "Adidas 2000",
-      "price": 160000,
-      "desc": "Adidas Adi2000 negras con tres tiras blancas. Pedí tu talle por WhatsApp.",
+      "id": "nike-air-force-1-white",
+      "name": "Nike Air Force 1 White",
+      "category": "Nike Air Force",
+      "price": 150000,
+      "desc": "Nike blanca total con caja, dije dorado en los cordones. Pedí tu talle por WhatsApp.",
       "optLabel": "Color",
       "options": [],
       "sizes": [
+        "38",
         "39",
-        "40"
+        "40",
+        "41",
+        "42"
       ],
-      "note": "Últimos talles",
+      "note": "Con caja",
       "status": "ok",
       "images": [
-        "img/8b964a3f3968d02c2bdfbccc9e92e5f5.jpg",
-        "img/2d4453203de70ca806baa1f0fa627d38.jpg"
-      ]
-    },
-    {
-      "id": "new-balance-550",
-      "name": "New Balance 550",
-      "category": "New Balance",
-      "price": 170000,
-      "desc": "New Balance 550 blanca y negra, con caja. Pedí tu talle por WhatsApp.",
-      "optLabel": "Color",
-      "options": [],
-      "sizes": [
-        "38"
-      ],
-      "note": "Último talle",
-      "status": "ok",
-      "images": [
-        "img/14e37066184e77fbf0da200365693381.jpg"
+        "img/c48ad54a22678b65ba327a0c5cb64d09.jpg",
+        "img/7cbd5641e7c189c28fd7f805f8d3217f.jpg",
+        "img/38570c6e9e8801ae69d7eb8e29ef2b38.jpg"
       ]
     },
     {
@@ -146,48 +96,16 @@
       "name": "Adidas Adi2000 Cream",
       "category": "Adidas 2000",
       "price": 160000,
-      "desc": "Adidas Adi2000 crema.",
+      "desc": "Adidas Adi2000 crema y beige.",
       "optLabel": "Color",
       "options": [],
       "sizes": [],
       "note": "Sin stock",
       "status": "out",
       "images": [
-        "img/330411035b9c03184db039cc2578e534.jpg"
-      ]
-    },
-    {
-      "id": "adidas-x-bad-bunny",
-      "name": "Adidas x Bad Bunny",
-      "category": "Adidas",
-      "price": 220000,
-      "desc": "Adidas x Bad Bunny celeste, con caja.",
-      "optLabel": "Color",
-      "options": [],
-      "sizes": [],
-      "note": "Sin stock",
-      "status": "out",
-      "images": [
-        "img/9ee2c26c2d2538d2ab927dc81df3e32b.jpg"
-      ]
-    },
-    {
-      "id": "puma-180",
-      "name": "Puma 180",
-      "category": "Puma",
-      "price": 150000,
-      "desc": "Puma 180 en dos colorways: crema y blanco/negro.",
-      "optLabel": "Color",
-      "options": [
-        "Crema",
-        "Blanco y negro"
-      ],
-      "sizes": [],
-      "note": "Sin stock",
-      "status": "out",
-      "images": [
-        "img/49ff8edbaee4c68c87655b69621cc7d6.jpg",
-        "img/dceb5934dba13592e36a5b8e6fc91ab6.jpg"
+        "img/dc90b19e9bcb2ed0d2bdbab475a88507.jpg",
+        "img/527bbb2362ac5232f73d74241aab02f5.jpg",
+        "img/f2620babae082611f288d01483186cfd.jpg"
       ]
     }
   ]

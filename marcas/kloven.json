@@ -10,69 +10,35 @@
   "logo": "kl/logo.png",
   "productos": [
     {
-      "name": "Nike SB Dunk Low Grey",
-      "category": "Nike SB Dunk",
-      "price": 180000,
-      "desc": "Nike SB Dunk Low gris y blanco, con caja. Pedí tu talle por WhatsApp.",
+      "name": "Adidas Adi2000 Black & White",
+      "category": "Adidas 2000",
+      "price": 160000,
+      "desc": "Adidas Adi2000 negras con suela blanca y cordones dobles blanco y negro. Pedí tu talle por WhatsApp.",
       "sizes": [
-        "38",
-        "39",
-        "40"
+        "39"
       ],
-      "note": "Nuevas · con caja",
+      "note": "Último talle",
       "images": [
-        "kl/dunk.jpg"
+        "kl/n04.jpg",
+        "kl/n05.jpg",
+        "kl/n06.jpg"
       ],
       "optLabel": "Color",
       "options": []
     },
     {
-      "name": "Nike SB Dunk Panda",
-      "category": "Nike SB Dunk",
-      "price": 180000,
-      "desc": "Nike SB Dunk Low Panda, blanco y negro. Pedí tu talle por WhatsApp.",
+      "name": "Adidas Adi2000 Triple Black",
+      "category": "Adidas 2000",
+      "price": 160000,
+      "desc": "Adidas Adi2000 negro total con cordones blancos. Pedí tu talle por WhatsApp.",
       "sizes": [
-        "38",
-        "41",
-        "42"
-      ],
-      "note": "Nuevas",
-      "images": [
-        "kl/panda.jpg"
-      ],
-      "optLabel": "Color",
-      "options": []
-    },
-    {
-      "name": "Nike Air Force 1 x Louis Vuitton",
-      "category": "Nike Air Force",
-      "price": 190000,
-      "desc": "Nike Air Force 1 x Louis Vuitton, gris y verde. Pedí tu talle por WhatsApp.",
-      "sizes": [
-        "38",
-        "39",
         "40"
       ],
-      "note": "Con caja",
+      "note": "Último talle",
       "images": [
-        "kl/af_lv.jpg"
-      ],
-      "optLabel": "Color",
-      "options": []
-    },
-    {
-      "name": "Nike Air Force 1 White",
-      "category": "Nike Air Force",
-      "price": 150000,
-      "desc": "Nike Air Force 1 blanca total. Pedí tu talle por WhatsApp.",
-      "sizes": [
-        "38",
-        "39",
-        "40"
-      ],
-      "note": "Clásica",
-      "images": [
-        "kl/af_white.jpg"
+        "kl/n07.jpg",
+        "kl/n09.jpg",
+        "kl/n08.jpg"
       ],
       "optLabel": "Color",
       "options": []
@@ -81,45 +47,35 @@
       "name": "Nike Air Force 1 Black",
       "category": "Nike Air Force",
       "price": 150000,
-      "desc": "Nike Air Force 1 negra. Pedí tu talle por WhatsApp.",
+      "desc": "Nike Air Force 1 negra, con cordones extra. Pedí tu talle por WhatsApp.",
       "sizes": [
         "36"
       ],
       "note": "Último talle",
       "images": [
-        "kl/af_black.jpg"
+        "kl/n10.jpg",
+        "kl/n11.jpg"
       ],
       "optLabel": "Color",
       "options": []
     },
     {
-      "name": "Adidas Adi2000 Black",
-      "category": "Adidas 2000",
-      "price": 160000,
-      "desc": "Adidas Adi2000 negras con tres tiras blancas. Pedí tu talle por WhatsApp.",
+      "name": "Nike Air Force 1 White",
+      "category": "Nike Air Force",
+      "price": 150000,
+      "desc": "Nike blanca total con caja, dije dorado en los cordones. Pedí tu talle por WhatsApp.",
       "sizes": [
+        "38",
         "39",
-        "40"
+        "40",
+        "41",
+        "42"
       ],
-      "note": "Últimos talles",
+      "note": "Con caja",
       "images": [
-        "kl/ad2.jpg",
-        "kl/ad3.jpg"
-      ],
-      "optLabel": "Color",
-      "options": []
-    },
-    {
-      "name": "New Balance 550",
-      "category": "New Balance",
-      "price": 170000,
-      "desc": "New Balance 550 blanca y negra, con caja. Pedí tu talle por WhatsApp.",
-      "sizes": [
-        "38"
-      ],
-      "note": "Último talle",
-      "images": [
-        "kl/nb550.jpg"
+        "kl/n14.jpg",
+        "kl/n12.jpg",
+        "kl/n13.jpg"
       ],
       "optLabel": "Color",
       "options": []
@@ -128,47 +84,17 @@
       "name": "Adidas Adi2000 Cream",
       "category": "Adidas 2000",
       "price": 160000,
-      "desc": "Adidas Adi2000 crema.",
+      "desc": "Adidas Adi2000 crema y beige.",
       "sizes": [],
       "note": "Sin stock",
       "status": "out",
       "images": [
-        "kl/ad1.jpg"
+        "kl/n02.jpg",
+        "kl/n01.jpg",
+        "kl/n03.jpg"
       ],
       "optLabel": "Color",
       "options": []
-    },
-    {
-      "name": "Adidas x Bad Bunny",
-      "category": "Adidas",
-      "price": 220000,
-      "desc": "Adidas x Bad Bunny celeste, con caja.",
-      "sizes": [],
-      "note": "Sin stock",
-      "status": "out",
-      "images": [
-        "kl/bb.jpg"
-      ],
-      "optLabel": "Color",
-      "options": []
-    },
-    {
-      "name": "Puma 180",
-      "category": "Puma",
-      "price": 150000,
-      "desc": "Puma 180 en dos colorways: crema y blanco/negro.",
-      "optLabel": "Color",
-      "options": [
-        "Crema",
-        "Blanco y negro"
-      ],
-      "sizes": [],
-      "note": "Sin stock",
-      "status": "out",
-      "images": [
-        "kl/puma1.jpg",
-        "kl/puma2.jpg"
-      ]
     }
   ]
 }
