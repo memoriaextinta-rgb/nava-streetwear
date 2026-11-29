@@ -47,6 +47,25 @@
       "options": []
     },
     {
+      "name": "Nike Air Force 1 x Louis Vuitton",
+      "category": "Nike Air Force",
+      "price": 190000,
+      "desc": "Nike Air Force 1 x Louis Vuitton gris y verde, con monograma LV en el swoosh, bordado \"Louis Vuitton\" en el talón, dije dorado y cordones verdes. Con caja. Pedí tu talle por WhatsApp.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "38",
+        "39",
+        "40"
+      ],
+      "note": "Con caja",
+      "images": [
+        "kl/lv01.jpg",
+        "kl/lv02.jpg",
+        "kl/lv03.jpg"
+      ]
+    },
+    {
       "name": "Nike Air Force 1 White",
       "category": "Nike Air Force",
       "price": 150000,

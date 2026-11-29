@@ -13,7 +13,7 @@
   },
   "products": [
     {
-      "id": "adidas-adi2000-black-white",
+      "id": "adidas-adi2000-black",
       "name": "Adidas Adi2000 Black",
       "category": "Adidas 2000",
       "price": 160000,
@@ -51,6 +51,27 @@
       "images": [
         "img/d1271d69b4cdd5d5f87d5d841877234d.jpg",
         "img/500e6b821835be4deec5e131140afef8.jpg"
+      ]
+    },
+    {
+      "id": "nike-air-force-1-x-louis-vuitton",
+      "name": "Nike Air Force 1 x Louis Vuitton",
+      "category": "Nike Air Force",
+      "price": 190000,
+      "desc": "Nike Air Force 1 x Louis Vuitton gris y verde, con monograma LV en el swoosh, bordado \"Louis Vuitton\" en el talón, dije dorado y cordones verdes. Con caja. Pedí tu talle por WhatsApp.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "38",
+        "39",
+        "40"
+      ],
+      "note": "Con caja",
+      "status": "ok",
+      "images": [
+        "img/ef251c9f4254cda69425fc8f149a2983.jpg",
+        "img/a5631832635951e0a1dc67145312cf59.jpg",
+        "img/5f06ae80b2c239ccfff79cccc8f06382.jpg"
       ]
     },
     {
