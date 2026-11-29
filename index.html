@@ -321,7 +321,7 @@ input[type="color"] { width: 54px; height: 40px; padding: 2px; border: 1px solid
         <h3>${esc(p.name)}</h3><div class="price">${money(p.price)}</div><div class="meta">${esc(metaLine(p)) || "&nbsp;"}</div></a>`;
     }).join("");
     return `<main class="wrap">${ps.length ? `<div class="grid">${cards}</div>` : `<p class="empty">Todavía no hay prendas publicadas.</p>`}
-      <p class="foot mono">Los pedidos se envían por WhatsApp</p><a class="admin-link" href="#admin">Administrar tienda</a></main>`;
+      <p class="foot mono">Los pedidos se envían por ${orderChannel() === "ig" ? "Instagram" : "WhatsApp"}</p><a class="admin-link" href="#admin">Administrar tienda</a></main>`;
   }
 
   /* ---------- product ---------- */

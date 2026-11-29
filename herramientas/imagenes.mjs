@@ -50,7 +50,7 @@ export async function generarImagenes(root, { marca, tienda, estilos }) {
     .mono-big{position:absolute;left:640px;top:75px;width:480px;height:480px;display:grid;place-items:center;font-size:400px;line-height:1;color:${v["--accent"]};border:1px solid ${v["--line"]};background:${v["--surface"]}}`;
   const og = `<!doctype html><meta charset="utf-8"><style>${css}</style><div class="grid"></div>
     <div class="left"><div class="kick">Tienda online</div><h1 id="t">${esc(nombre)}</h1>
-    <div class="cats">${esc(cats.length ? cats.join(" · ") : marca.descripcion || "")}</div><div class="cta"><i></i>Pedí por WhatsApp</div></div>${derecha}`;
+    <div class="cats">${esc(cats.length ? cats.join(" · ") : marca.descripcion || "")}</div><div class="cta"><i></i>Pedí por ${!tienda.store?.whatsapp && tienda.store?.instagram ? "Instagram" : "WhatsApp"}</div></div>${derecha}`;
   const icono = `<!doctype html><meta charset="utf-8"><style>@font-face{font-family:D;src:url(${fd})}body{margin:0;width:180px;height:180px;background:${v["--bg"]};display:grid;place-items:center}
     b{font:normal 128px/1 D;color:${v["--accent"]};text-transform:uppercase}</style><b>${esc(nombre.trim().charAt(0))}</b>`;
 
