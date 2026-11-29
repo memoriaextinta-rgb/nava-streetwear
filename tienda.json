@@ -14,37 +14,22 @@
   "products": [
     {
       "id": "adidas-adi2000-black-white",
-      "name": "Adidas Adi2000 Black & White",
+      "name": "Adidas Adi2000 Black",
       "category": "Adidas 2000",
       "price": 160000,
-      "desc": "Adidas Adi2000 negras con suela blanca y cordones dobles blanco y negro. Pedí tu talle por WhatsApp.",
+      "desc": "Adidas Adi2000 negras con cordones blancos. Pedí tu talle por WhatsApp.",
       "optLabel": "Color",
       "options": [],
       "sizes": [
-        "39"
+        "39",
+        "40"
       ],
-      "note": "Último talle",
+      "note": "Últimos talles",
       "status": "ok",
       "images": [
         "img/f8f5b6bad6a581e881b20912e20c9774.jpg",
         "img/7cc06feef8e0d1cfbd4bb129b09be2a1.jpg",
-        "img/fa8a0b5c6137eb1fb6fecb17f2239222.jpg"
-      ]
-    },
-    {
-      "id": "adidas-adi2000-triple-black",
-      "name": "Adidas Adi2000 Triple Black",
-      "category": "Adidas 2000",
-      "price": 160000,
-      "desc": "Adidas Adi2000 negro total con cordones blancos. Pedí tu talle por WhatsApp.",
-      "optLabel": "Color",
-      "options": [],
-      "sizes": [
-        "40"
-      ],
-      "note": "Último talle",
-      "status": "ok",
-      "images": [
+        "img/fa8a0b5c6137eb1fb6fecb17f2239222.jpg",
         "img/6f7bdbce3542e7095af08021f492ebf1.jpg",
         "img/a5f09ed158606b4ad1e143ba10e42c5a.jpg",
         "img/b5011495b0efae388d08eaf6dd6fe910.jpg"
