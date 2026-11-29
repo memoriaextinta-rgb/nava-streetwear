@@ -1,178 +1,133 @@
 {
   "store": {
-    "name": "Nava streetwear",
-    "whatsapp": "5492215716576",
-    "waName": "Nava streetwear",
+    "name": "AG Street Wear",
+    "whatsapp": "",
+    "waName": "AG Street Wear",
     "theme": {
       "preset": "urbano",
-      "accent": "",
+      "accent": "#d64040",
       "logo": "",
-      "font": "clasica"
+      "font": "inter"
     }
   },
   "products": [
     {
-      "id": "remera-emotions",
-      "name": "Remera Emotions “never die”",
+      "id": "buzo-over-batik-street",
+      "name": "Buzo Over Batik Street",
+      "category": "Buzos",
+      "price": 26999,
+      "desc": "Buzo oversize con lavado batik y estampa «Neutral Vibes Streetwear» en la espalda.",
+      "optLabel": "Color",
+      "options": [
+        "Gris",
+        "Violeta"
+      ],
+      "sizes": [],
+      "note": "Oferta · antes $42.000",
+      "status": "ok",
+      "images": [
+        "img/bc22808a53db75d0b857f5a9c9994a89.jpg",
+        "img/b30bee04840a3762e81f71ac99807e95.jpg"
+      ]
+    },
+    {
+      "id": "buzo-over-batik-studio",
+      "name": "Buzo Over Batik Studio",
+      "category": "Buzos",
+      "price": 42000,
+      "desc": "Buzo oversize con lavado batik, estampa gótica en la espalda y logo Duet Studios al frente.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "M"
+      ],
+      "note": "Batik",
+      "status": "ok",
+      "images": [
+        "img/54c2f22a4f0f4ec203083e3687f1831f.jpg",
+        "img/490639c0cea9a95bcde2df29a62bde81.jpg"
+      ]
+    },
+    {
+      "id": "buzo-over-llest-97-batik",
+      "name": "Buzo Over Llest 97 Batik",
+      "category": "Buzos",
+      "price": 42000,
+      "desc": "Buzo oversize con lavado batik y estampa roja «llest97» en espalda y frente.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "L"
+      ],
+      "note": "Batik",
+      "status": "ok",
+      "images": [
+        "img/86c98694c7affadfd287bfd0bd6448dd.jpg",
+        "img/e49e7daf04c7b5a46515e45fe372d559.jpg"
+      ]
+    },
+    {
+      "id": "remera-oversize-vivo-boomy",
+      "name": "Remera Oversize Vivo Boomy",
       "category": "Remeras",
       "price": 25000,
-      "desc": "Corte boxy fit. Talles del M al XXL.",
+      "desc": "Remera oversize con vivos en contraste y logo Boomy SWT al frente.",
       "optLabel": "Color",
       "options": [
-        "Negra",
-        "Blanca"
-      ],
-      "sizes": [
-        "M",
-        "L",
-        "XL",
-        "XXL"
-      ],
-      "note": "Boxy fit",
-      "status": "ok",
-      "images": [
-        "img/e5bfac39e92e0c735a31f5ee10e547a1.jpg",
-        "img/8deb5ffdc61553d1b80cdb68c8b217af.jpg",
-        "img/8323acb3df9875ad4a76866f59dd8153.jpg",
-        "img/7dbcdf4f4a8ce7c1ac18e9851ad410f9.jpg"
-      ]
-    },
-    {
-      "id": "jean-flared",
-      "name": "Jean Flared",
-      "category": "Jeans",
-      "price": 38000,
-      "desc": "Jean de corte flared con ruedo desflecado. Talles del 38 al 46.",
-      "optLabel": "Color",
-      "options": [
-        "Celeste",
         "Negro",
-        "Gris"
-      ],
-      "sizes": [
-        "38",
-        "40",
-        "42",
-        "44",
-        "46"
-      ],
-      "note": "3 colores",
-      "status": "ok",
-      "images": [
-        "img/979d5918efc990a90fbb452767e3e39f.jpg",
-        "img/b3b761b6d5a13cc0ca654d201ba39dc7.jpg",
-        "img/7c8da474060411db6c678837d84005cf.jpg",
-        "img/5acddae44bdf61b21794b37963de95f7.jpg"
-      ]
-    },
-    {
-      "id": "neceser-chico",
-      "name": "Neceser chico",
-      "category": "Neceseres",
-      "price": 18000,
-      "desc": "Neceser de mano con correa lateral. Stock limitado.",
-      "optLabel": "Modelo",
-      "options": [],
-      "sizes": [],
-      "note": "Stock limitado",
-      "status": "ok",
-      "images": [
-        "img/629999ad4bded504e7f034b17a668825.jpg"
-      ]
-    },
-    {
-      "id": "neceser",
-      "name": "Neceser",
-      "category": "Neceseres",
-      "price": 24000,
-      "desc": "Neceser con correa de mano y bolsillo frontal con cierre.",
-      "optLabel": "Modelo",
-      "options": [
-        "Matelasé",
-        "Camuflado",
-        "Liso",
-        "Trenzado"
+        "Gris",
+        "Crudo"
       ],
       "sizes": [],
-      "note": "4 modelos",
+      "note": "Oversize",
       "status": "ok",
       "images": [
-        "img/b48bf0de8cc1f5286490ca93ddaf76c0.jpg",
-        "img/206b82c0b6285b9c3958b67eb9bbfe40.jpg",
-        "img/ea38463e5b9462cc72cc4257709194db.jpg",
-        "img/3b9c89e62c9ae9a8b39c961d38074963.jpg"
+        "img/c94eb07b07f16e1d54310c3d2f0b24a4.jpg",
+        "img/fb8e49671bbd47cab7566f3a6155a260.jpg",
+        "img/cca6208dc1cfe68346ae0235b7927374.jpg"
       ]
     },
     {
-      "id": "campera-puma",
-      "name": "Campera PUMA",
-      "category": "Camperas",
-      "price": 35000,
-      "desc": "Campera deportiva con cierre y vivos blancos. Talles del S al XXL.",
-      "optLabel": "Color",
-      "options": [
-        "Azul",
-        "Roja",
-        "Negra"
-      ],
-      "sizes": [
-        "S",
-        "M",
-        "L",
-        "XL",
-        "XXL"
-      ],
-      "note": "3 colores",
-      "status": "ok",
-      "images": [
-        "img/3747b6ac38b25d19ace40b7d8290c74b.jpg"
-      ]
-    },
-    {
-      "id": "remera-slim-fit",
-      "name": "Remera slim fit importadas",
+      "id": "remera-over-insstudios",
+      "name": "Remera Over Insstudios",
       "category": "Remeras",
-      "price": 22000,
-      "desc": "Remera de corte slim fit. Talles del S al XXL.",
-      "optLabel": "Modelo",
+      "price": 28000,
+      "desc": "Remera oversize estilo camiseta, número 33 y vivos en mangas y cuello.",
+      "optLabel": "Color",
       "options": [
-        "Blanca",
-        "Negra"
+        "Chocolate"
       ],
       "sizes": [
-        "S",
-        "M",
-        "L",
-        "XL",
-        "XXL"
+        "XL"
       ],
-      "note": "2 modelos",
+      "note": "Oversize",
       "status": "ok",
       "images": [
-        "img/e5d192d1307a6cc392d79dfa3cc2ce73.jpg"
+        "img/83eef9333f720fba9426b387f053112f.jpg",
+        "img/cbf86dc51f6c5d1992e0cfcf8743177d.jpg"
       ]
     },
     {
-      "id": "joggin-jdn",
-      "name": "Joggin JDN",
-      "category": "Joggins",
-      "price": 35000,
-      "desc": "Joggin recto con cordón en la cintura y en el ruedo. Sin friza.",
+      "id": "remeras-oversize-plk",
+      "name": "Remeras Oversize PLK",
+      "category": "Remeras",
+      "price": 28000,
+      "desc": "Remera oversize con paneles en contraste y logo PLK al frente.",
       "optLabel": "Color",
       "options": [
-        "Gris"
+        "Natural"
       ],
       "sizes": [
-        "S",
         "M",
         "L",
-        "XL",
-        "XXL"
+        "XL"
       ],
-      "note": "Sin friza",
+      "note": "Oversize",
       "status": "ok",
       "images": [
-        "img/71e9da8cdd3f7130ac4108283e2b20ba.jpg"
+        "img/41dba54c2813ae70a3066f1aa39f1216.jpg",
+        "img/ab9d45083e90e62bf68836fdbc11c786.jpg",
+        "img/87311e12469a7aa53f681cea7041762f.jpg"
       ]
     }
   ]

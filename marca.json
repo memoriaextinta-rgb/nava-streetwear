@@ -1,5 +1,6 @@
 {
-  "nombre": "Nava streetwear",
-  "descripcion": "Remeras, jeans, camperas, joggins y neceseres. Elegí color y talle y pedí directo por WhatsApp.",
-  "estilo": "urbano"
+  "nombre": "AG Street Wear",
+  "descripcion": "Buzos oversize batik y remeras oversize. Elegí color y talle y pedí directo por WhatsApp.",
+  "estilo": "urbano",
+  "prototipo": true
 }
