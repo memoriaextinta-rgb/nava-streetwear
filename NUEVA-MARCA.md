@@ -32,7 +32,7 @@ quita las fotos de otras marcas y diseña la vista previa y el ícono), lo prueb
 ### Modo prototipo
 
 Para presentarle la tienda a una marca antes de que la compre, la ficha lleva `"prototipo": true`. Así la tienda:
-muestra un cartel chico de «Demostración», Google no la indexa y, si todavía no tiene WhatsApp, el pedido abre
+muestra un cartel chico de «Demostración», Google no la indexa (con `"indexar": true` en `marca.json` sí la lee, por si Instagram no muestra la vista previa del link) y, si todavía no tiene WhatsApp, el pedido abre
 WhatsApp para elegir a quién mandarlo (sirve para mostrar cómo llega). **Cuando la compra:** en `marca.json`
 de su rama poné `"prototipo": false`, cargá su WhatsApp desde el panel y publicá de nuevo.
 
