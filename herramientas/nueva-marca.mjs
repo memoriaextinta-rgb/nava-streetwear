@@ -47,7 +47,7 @@ const productos = (ficha.productos || []).map((p) => {
 
 const marca = { nombre: ficha.nombre, descripcion: ficha.descripcion || "Elegí tus prendas y hacé tu pedido por WhatsApp.", estilo: ficha.estilo, prototipo: !!ficha.prototipo };
 const tienda = {
-  store: { name: ficha.nombre, whatsapp: wa, waName: ficha.saludo || ficha.nombre, theme: { preset: ficha.estilo, accent: ficha.color || "", logo: "", font: ficha.tipografia || "" } },
+  store: { name: ficha.nombre, whatsapp: wa, instagram: String(ficha.instagram || "").replace(/^@/, ""), waName: ficha.saludo || ficha.nombre, theme: { preset: ficha.estilo, accent: ficha.color || "", logo: "", font: ficha.tipografia || "" } },
   products: productos,
 };
 fs.writeFileSync(path.join(ROOT, "marca.json"), JSON.stringify(marca, null, 2) + "\n");

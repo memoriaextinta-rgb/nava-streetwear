@@ -21,6 +21,7 @@ Pasale estos datos. Solo el nombre, el estilo y el WhatsApp son obligatorios:
 | Color de la marca (opcional) | #7b4a2e |
 | Tipografía (opcional) | una de `herramientas/tipografias.json`, por ejemplo `montserrat` |
 | WhatsApp para pedidos | 5491112345678 (549 + área + número, sin 0 ni 15) |
+| Instagram para pedidos (opcional) | `tumarca.ropa`. Se usa solo si no hay WhatsApp: el pedido se copia y se abre el chat de Instagram. |
 | Prendas con fotos (opcional) | Si no las pasás, se cargan después desde el panel |
 
 Por ejemplo: *"Sumá una marca nueva: Luna Atelier, estilo boutique, WhatsApp 5491112345678."*

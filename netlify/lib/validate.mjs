@@ -15,7 +15,8 @@ export function cleanState(input) {
     logo: typeof t.logo === "string" && IMG.test(t.logo) ? t.logo : "",
     font: /^[a-z]{3,20}$/.test(t.font || "") ? t.font : "",
   };
-  const store = { name: str(s.name, 80), whatsapp: str(s.whatsapp, 20).replace(/[^\d]/g, ""), waName: str(s.waName, 80), theme };
+  const ig = str(s.instagram, 31).replace(/^@/, "");
+  const store = { name: str(s.name, 80), whatsapp: str(s.whatsapp, 20).replace(/[^\d]/g, ""), instagram: /^[A-Za-z0-9._]{1,30}$/.test(ig) ? ig : "", waName: str(s.waName, 80), theme };
   if (!store.name) return { error: "Falta el nombre de la tienda." };
   if (store.whatsapp && (store.whatsapp.length < 10 || store.whatsapp.length > 15)) return { error: "El WhatsApp debe tener entre 10 y 15 dígitos." };
   if (!Array.isArray(input.products) || input.products.length > 300) return { error: "Lista de prendas inválida." };
