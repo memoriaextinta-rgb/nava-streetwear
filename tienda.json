@@ -13,6 +13,31 @@
   },
   "products": [
     {
+      "id": "campera-boca-juniors-2024",
+      "name": "Campera Boca Juniors 2024",
+      "category": "Camperas",
+      "price": 150000,
+      "desc": "Campera adidas de Boca Juniors, temporada 2024, versión concentración/salida. Rompeviento con capucha guardada en el cuello, bolsillos con cierre y franjas doradas en las mangas.\nTalle L: 69 cm de axila a axila, 56 cm de cintura y 70 cm de largo.\nEstado: impecable, igual a nuevo.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "L"
+      ],
+      "note": "Original · impecable",
+      "status": "ok",
+      "images": [
+        "img/c8db130f55399c3b8d9412a5ffa90c67.jpg",
+        "img/2f5e440f5d400fba5072b8185e40138a.jpg",
+        "img/082a5c530ed4d4c9bcdbec83914b81d0.jpg",
+        "img/13715f320135122555eae8adbeae9f75.jpg",
+        "img/a9ed21a668d44db908f6dfda300da4a2.jpg",
+        "img/c2d74c6bbbb7c539170b6b91d5701415.jpg",
+        "img/f4c9c9ce39f8833094b479ee7452d34b.jpg",
+        "img/bd0f0a2435614bd35de223f2808eaadc.jpg",
+        "img/95b6244cb3db354756702639b74754e2.jpg"
+      ]
+    },
+    {
       "id": "camiseta-boca-juniors-1990-91",
       "name": "Camiseta Boca Juniors 1990/91",
       "category": "Camisetas retro",

@@ -1,6 +1,6 @@
 {
   "nombre": "Esto es Ropa",
-  "descripcion": "Camisetas de fútbol retro originales. Piezas únicas con temporada, talle y estado detallados. Pedí por WhatsApp.",
+  "descripcion": "Camisetas y camperas de fútbol originales. Piezas únicas con temporada, talle y estado detallados. Pedí por WhatsApp.",
   "estilo": "azuloro",
   "color": "",
   "tipografia": "",
@@ -8,6 +8,29 @@
   "whatsapp": "5491131939242",
   "saludo": "Esto es Ropa",
   "productos": [
+    {
+      "name": "Campera Boca Juniors 2024",
+      "category": "Camperas",
+      "price": 150000,
+      "desc": "Campera adidas de Boca Juniors, temporada 2024, versión concentración/salida. Rompeviento con capucha guardada en el cuello, bolsillos con cierre y franjas doradas en las mangas.\nTalle L: 69 cm de axila a axila, 56 cm de cintura y 70 cm de largo.\nEstado: impecable, igual a nuevo.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "L"
+      ],
+      "note": "Original · impecable",
+      "images": [
+        "eer/c06.jpg",
+        "eer/c07.jpg",
+        "eer/c01.jpg",
+        "eer/c03.jpg",
+        "eer/c04.jpg",
+        "eer/c08.jpg",
+        "eer/c09.jpg",
+        "eer/c02.jpg",
+        "eer/c05.jpg"
+      ]
+    },
     {
       "name": "Camiseta Boca Juniors 1990/91",
       "category": "Camisetas retro",
@@ -20,15 +43,15 @@
       ],
       "note": "Original · pieza única",
       "images": [
-        "eer/10.jpg",
-        "eer/08.jpg",
-        "eer/09.jpg",
-        "eer/07.jpg",
-        "eer/05.jpg",
-        "eer/06.jpg",
-        "eer/04.jpg",
-        "eer/02.jpg",
-        "eer/01.jpg"
+        "img/6356a1e7f205f8e9f7eaef5378a940e5.jpg",
+        "img/941e10872e441ecc0e6d65b4fc1eabe2.jpg",
+        "img/39ab0a1ad36d032e2e6db842f0653a1d.jpg",
+        "img/6505920742cf381fa058d7300cdf307b.jpg",
+        "img/d67040834aa639c019806f71fa9f4544.jpg",
+        "img/78f5542c83975665b3bd74e269f14b48.jpg",
+        "img/01f3ac7891c4b521b733ce46d51780b4.jpg",
+        "img/06ea2a96f4725a6d80569629594cd16b.jpg",
+        "img/0d074d966d1eecd8b49aba5cb4b7b22e.jpg"
       ]
     }
   ]
