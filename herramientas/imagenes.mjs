@@ -31,7 +31,10 @@ export async function generarImagenes(root, { marca, tienda, estilos }) {
   const fd = fuente(e.imagen.display), fm = fuente(e.imagen.mono);
   const nombre = marca.nombre || tienda.store?.name || "Tienda";
   const cats = [...new Set((tienda.products || []).map((p) => p.category).filter(Boolean))].slice(0, 5);
-  const fotos = (tienda.products || []).map((p) => p.images?.[0]).filter((u) => u && u.startsWith("img/")).slice(0, 5)
+  // Portadas de cada prenda primero; si hay menos de 5 prendas, se completa con sus otras fotos.
+  const prods = tienda.products || [];
+  const fotos = [...new Set([...prods.map((p) => p.images?.[0]), ...prods.flatMap((p) => (p.images || []).slice(1))])]
+    .filter((u) => u && u.startsWith("img/")).slice(0, 5)
     .map((u) => pathToFileURL(path.join(root, u)).href);
   const slots = [[592, 92, 218, 272], [826, 52, 218, 272], [826, 342, 218, 240], [592, 380, 218, 202], [1060, 52, 180, 272]];
   const derecha = fotos.length
