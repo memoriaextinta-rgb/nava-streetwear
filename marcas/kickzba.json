@@ -11,6 +11,30 @@
   "logo": "kz/logo.png",
   "productos": [
     {
+      "name": "Off-White Out Of Office White Green FW25",
+      "category": "Sneakers",
+      "price": 450000,
+      "desc": "Zapatillas Off-White Out Of Office, colorway White Green, temporada FW25. Cuero blanco con flechas verdes, cordones \"SHOELACES\" y anillo de goma. Nuevas, con caja y dust bag originales.\nTalle 42 (EU).",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "42"
+      ],
+      "note": "Nuevas · caja original",
+      "images": [
+        "kz/ow08.jpg",
+        "kz/ow01.jpg",
+        "kz/ow05.jpg",
+        "kz/ow09.jpg",
+        "kz/ow02.jpg",
+        "kz/ow03.jpg",
+        "kz/ow07.jpg",
+        "kz/ow04.jpg",
+        "kz/ow06.jpg",
+        "kz/ow10.jpg"
+      ]
+    },
+    {
       "name": "Valle Forever Zip Dark Mint",
       "category": "Buzos",
       "price": 180000,
