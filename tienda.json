@@ -1,178 +1,106 @@
 {
   "store": {
-    "name": "Nava streetwear",
-    "whatsapp": "5492215716576",
-    "waName": "Nava streetwear",
+    "name": "IGGE Streetwear",
+    "whatsapp": "",
+    "waName": "IGGE Streetwear",
     "theme": {
       "preset": "urbano",
-      "accent": "",
+      "accent": "#8a4fd8",
       "logo": "",
-      "font": "clasica"
+      "font": "montserrat"
     }
   },
   "products": [
     {
-      "id": "remera-emotions",
-      "name": "Remera Emotions “never die”",
-      "category": "Remeras",
+      "id": "campera-polo-rl",
+      "name": "Campera Polo RL",
+      "category": "Camperas",
       "price": 25000,
-      "desc": "Corte boxy fit. Talles del M al XXL.",
+      "desc": "Campera Polo Ralph Lauren con capucha y cierre, bolsillos canguro. Original.",
       "optLabel": "Color",
-      "options": [
-        "Negra",
-        "Blanca"
-      ],
+      "options": [],
       "sizes": [
-        "M",
-        "L",
-        "XL",
-        "XXL"
+        "XL"
       ],
-      "note": "Boxy fit",
+      "note": "Original · pieza única",
       "status": "ok",
       "images": [
-        "img/e5bfac39e92e0c735a31f5ee10e547a1.jpg",
-        "img/8deb5ffdc61553d1b80cdb68c8b217af.jpg",
-        "img/8323acb3df9875ad4a76866f59dd8153.jpg",
-        "img/7dbcdf4f4a8ce7c1ac18e9851ad410f9.jpg"
+        "img/ee9f41e5741bba7832651c9cd8dcd72e.jpg",
+        "img/41b95bbff2f2e838a97509596fffe193.jpg"
       ]
     },
     {
-      "id": "jean-flared",
-      "name": "Jean Flared",
-      "category": "Jeans",
-      "price": 38000,
-      "desc": "Jean de corte flared con ruedo desflecado. Talles del 38 al 46.",
+      "id": "short-nike-cargo",
+      "name": "Short Nike Cargo",
+      "category": "Shorts",
+      "price": 25000,
+      "desc": "Short Nike de nylon con bolsillos cargo, bolsillo trasero con cierre y cordón. Original.",
       "optLabel": "Color",
-      "options": [
-        "Celeste",
-        "Negro",
-        "Gris"
-      ],
+      "options": [],
       "sizes": [
-        "38",
-        "40",
-        "42",
-        "44",
-        "46"
+        "XL"
       ],
-      "note": "3 colores",
-      "status": "ok",
+      "note": "Vendido",
+      "status": "out",
       "images": [
-        "img/979d5918efc990a90fbb452767e3e39f.jpg",
-        "img/b3b761b6d5a13cc0ca654d201ba39dc7.jpg",
-        "img/7c8da474060411db6c678837d84005cf.jpg",
-        "img/5acddae44bdf61b21794b37963de95f7.jpg"
+        "img/0e4c3c88016756785ce105a86a34bf9e.jpg",
+        "img/ffe1aacb88a76910ddf71be382d90e0d.jpg",
+        "img/e99efd2fd595c3d8f15a436b1582a3bd.jpg",
+        "img/95304fb3269ac0820f82e979a6f8265d.jpg",
+        "img/f32e6f11a1f6e801838217f1cff7290d.jpg"
       ]
     },
     {
-      "id": "neceser-chico",
-      "name": "Neceser chico",
-      "category": "Neceseres",
+      "id": "short-nike-swoosh",
+      "name": "Short Nike Swoosh",
+      "category": "Shorts",
       "price": 18000,
-      "desc": "Neceser de mano con correa lateral. Stock limitado.",
-      "optLabel": "Modelo",
+      "desc": "Short Nike de frisa lila con swoosh grande. Original.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "S"
+      ],
+      "note": "Vendido",
+      "status": "out",
+      "images": [
+        "img/743607da8472df57a7cabc6aad0620b4.jpg",
+        "img/7863d32704209c3353bcde9c9bf772c9.jpg",
+        "img/29b637aae969d29bc1197ff1f8a3bbc2.jpg"
+      ]
+    },
+    {
+      "id": "buzo-polo-rl-medio-cierre",
+      "name": "Buzo Polo RL Medio Cierre",
+      "category": "Buzos",
+      "price": 25000,
+      "desc": "Buzo Polo Ralph Lauren con medio cierre y logo bordado. Original.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "L"
+      ],
+      "note": "Vendido",
+      "status": "out",
+      "images": [
+        "img/d4cffbcc71be6cebd71903f59c498451.jpg",
+        "img/8b25dff2ffdf5914a002ea0079cda8d7.jpg"
+      ]
+    },
+    {
+      "id": "remera-nike-tie-dye",
+      "name": "Remera Nike Tie Dye",
+      "category": "Remeras",
+      "price": 16000,
+      "desc": "Remera Nike con teñido tie dye y swoosh bordado. Original.",
+      "optLabel": "Color",
       "options": [],
       "sizes": [],
-      "note": "Stock limitado",
-      "status": "ok",
+      "note": "Vendido",
+      "status": "out",
       "images": [
-        "img/629999ad4bded504e7f034b17a668825.jpg"
-      ]
-    },
-    {
-      "id": "neceser",
-      "name": "Neceser",
-      "category": "Neceseres",
-      "price": 24000,
-      "desc": "Neceser con correa de mano y bolsillo frontal con cierre.",
-      "optLabel": "Modelo",
-      "options": [
-        "Matelasé",
-        "Camuflado",
-        "Liso",
-        "Trenzado"
-      ],
-      "sizes": [],
-      "note": "4 modelos",
-      "status": "ok",
-      "images": [
-        "img/b48bf0de8cc1f5286490ca93ddaf76c0.jpg",
-        "img/206b82c0b6285b9c3958b67eb9bbfe40.jpg",
-        "img/ea38463e5b9462cc72cc4257709194db.jpg",
-        "img/3b9c89e62c9ae9a8b39c961d38074963.jpg"
-      ]
-    },
-    {
-      "id": "campera-puma",
-      "name": "Campera PUMA",
-      "category": "Camperas",
-      "price": 35000,
-      "desc": "Campera deportiva con cierre y vivos blancos. Talles del S al XXL.",
-      "optLabel": "Color",
-      "options": [
-        "Azul",
-        "Roja",
-        "Negra"
-      ],
-      "sizes": [
-        "S",
-        "M",
-        "L",
-        "XL",
-        "XXL"
-      ],
-      "note": "3 colores",
-      "status": "ok",
-      "images": [
-        "img/3747b6ac38b25d19ace40b7d8290c74b.jpg"
-      ]
-    },
-    {
-      "id": "remera-slim-fit",
-      "name": "Remera slim fit importadas",
-      "category": "Remeras",
-      "price": 22000,
-      "desc": "Remera de corte slim fit. Talles del S al XXL.",
-      "optLabel": "Modelo",
-      "options": [
-        "Blanca",
-        "Negra"
-      ],
-      "sizes": [
-        "S",
-        "M",
-        "L",
-        "XL",
-        "XXL"
-      ],
-      "note": "2 modelos",
-      "status": "ok",
-      "images": [
-        "img/e5d192d1307a6cc392d79dfa3cc2ce73.jpg"
-      ]
-    },
-    {
-      "id": "joggin-jdn",
-      "name": "Joggin JDN",
-      "category": "Joggins",
-      "price": 35000,
-      "desc": "Joggin recto con cordón en la cintura y en el ruedo. Sin friza.",
-      "optLabel": "Color",
-      "options": [
-        "Gris"
-      ],
-      "sizes": [
-        "S",
-        "M",
-        "L",
-        "XL",
-        "XXL"
-      ],
-      "note": "Sin friza",
-      "status": "ok",
-      "images": [
-        "img/71e9da8cdd3f7130ac4108283e2b20ba.jpg"
+        "img/d8f9304534b8696f41ec02bef58ac590.jpg",
+        "img/882e07e2838a49b0b7c51da757a445b7.jpg"
       ]
     }
   ]

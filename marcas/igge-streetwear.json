@@ -1,0 +1,98 @@
+{
+  "nombre": "IGGE Streetwear",
+  "descripcion": "Ropa de marca original seleccionada: Nike, Polo Ralph Lauren y más. Piezas únicas, pedí por WhatsApp.",
+  "estilo": "urbano",
+  "color": "#8a4fd8",
+  "tipografia": "montserrat",
+  "prototipo": true,
+  "whatsapp": "",
+  "saludo": "",
+  "productos": [
+    {
+      "name": "Campera Polo RL",
+      "category": "Camperas",
+      "price": 25000,
+      "desc": "Campera Polo Ralph Lauren con capucha y cierre, bolsillos canguro. Original.",
+      "sizes": [
+        "XL"
+      ],
+      "note": "Original · pieza única",
+      "images": [
+        "igge/10.jpg",
+        "igge/11.jpg"
+      ],
+      "optLabel": "Color",
+      "options": []
+    },
+    {
+      "name": "Short Nike Cargo",
+      "category": "Shorts",
+      "price": 25000,
+      "desc": "Short Nike de nylon con bolsillos cargo, bolsillo trasero con cierre y cordón. Original.",
+      "sizes": [
+        "XL"
+      ],
+      "note": "Vendido",
+      "status": "out",
+      "images": [
+        "igge/04.jpg",
+        "igge/05.jpg",
+        "igge/07.jpg",
+        "igge/08.jpg",
+        "igge/09.jpg"
+      ],
+      "optLabel": "Color",
+      "options": []
+    },
+    {
+      "name": "Short Nike Swoosh",
+      "category": "Shorts",
+      "price": 18000,
+      "desc": "Short Nike de frisa lila con swoosh grande. Original.",
+      "sizes": [
+        "S"
+      ],
+      "note": "Vendido",
+      "status": "out",
+      "images": [
+        "igge/01.jpg",
+        "igge/02.jpg",
+        "igge/03.jpg"
+      ],
+      "optLabel": "Color",
+      "options": []
+    },
+    {
+      "name": "Buzo Polo RL Medio Cierre",
+      "category": "Buzos",
+      "price": 25000,
+      "desc": "Buzo Polo Ralph Lauren con medio cierre y logo bordado. Original.",
+      "sizes": [
+        "L"
+      ],
+      "note": "Vendido",
+      "status": "out",
+      "images": [
+        "igge/12.jpg",
+        "igge/13.jpg"
+      ],
+      "optLabel": "Color",
+      "options": []
+    },
+    {
+      "name": "Remera Nike Tie Dye",
+      "category": "Remeras",
+      "price": 16000,
+      "desc": "Remera Nike con teñido tie dye y swoosh bordado. Original.",
+      "sizes": [],
+      "note": "Vendido",
+      "status": "out",
+      "images": [
+        "igge/14.jpg",
+        "igge/15.jpg"
+      ],
+      "optLabel": "Color",
+      "options": []
+    }
+  ]
+}
