@@ -1,5 +1,6 @@
 {
-  "nombre": "Nava streetwear",
-  "descripcion": "Remeras, jeans, camperas, joggins y neceseres. Elegí color y talle y pedí directo por WhatsApp.",
-  "estilo": "urbano"
+  "nombre": "Oversize Design",
+  "descripcion": "Buzos y remeras oversize de frisa y rústico, desde La Plata. Elegí tu talle y pedí por WhatsApp.",
+  "estilo": "urbano",
+  "prototipo": true
 }
