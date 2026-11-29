@@ -53,6 +53,48 @@
         "img/8249b686693135187678366f6db8e6a0.jpg",
         "img/a4c24eb8338cd48ed43ae59fd3c60f2a.jpg"
       ]
+    },
+    {
+      "id": "new-balance-327-sea-salt-burgundy",
+      "name": "New Balance 327 Sea Salt Burgundy",
+      "category": "New Balance",
+      "price": 200000,
+      "desc": "New Balance 327 crema y gris con N bordó grande, gamuza y suela de goma color caramelo. Disponible ya.\nTalle 36.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "36"
+      ],
+      "note": "Available now",
+      "status": "ok",
+      "images": [
+        "img/b0bbdc6437a3b2c3865723f18de76be2.jpg",
+        "img/ed18e7f269580a8418777980b3528ff7.jpg",
+        "img/43fe50607e5cd217f788e070c9290c43.jpg",
+        "img/a09cfa4b9a4c43f51791c51f9d512354.jpg",
+        "img/caeb7d45b6952c38308902ffef0af0c1.jpg"
+      ]
+    },
+    {
+      "id": "nike-p-6000-metallic-silver",
+      "name": "Nike P-6000 Metallic Silver",
+      "category": "Nike",
+      "price": 210000,
+      "desc": "Nike P-6000 plateada y gris, con detalles metalizados, malla y toques menta. Disponible ya.\nTalle 41.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "41"
+      ],
+      "note": "Available now",
+      "status": "ok",
+      "images": [
+        "img/eae79b4fdce0e6d545f305ec4a2ca21f.jpg",
+        "img/6c44934e19c6d30eb07d6f5137de1cc9.jpg",
+        "img/ba6d9d17cf54b1e5f4caa32b24b5c191.jpg",
+        "img/b013a6aceb1d5e90cc0b9abe423977b3.jpg",
+        "img/5584ec47ce8d9a4a2efe9bbecd4f6d3b.jpg"
+      ]
     }
   ]
 }
