@@ -2,6 +2,5 @@
   "nombre": "Esto es Ropa",
   "descripcion": "Camisetas y camperas de fútbol originales. Piezas únicas con temporada, talle y estado detallados. Pedí por WhatsApp.",
   "estilo": "azuloro",
-  "prototipo": true,
-  "indexar": false
+  "prototipo": true
 }
