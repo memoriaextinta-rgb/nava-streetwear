@@ -61,6 +61,33 @@
         "img/06ea2a96f4725a6d80569629594cd16b.jpg",
         "img/0d074d966d1eecd8b49aba5cb4b7b22e.jpg"
       ]
+    },
+    {
+      "id": "camiseta-boca-juniors-suplente-quilmes",
+      "name": "Camiseta Boca Juniors Suplente Quilmes",
+      "category": "Camisetas retro",
+      "price": 200000,
+      "desc": "Camiseta Nike suplente de Boca Juniors, blanca con franja azul y oro, sponsor Quilmes adelante y atrás y XENEIZES en la espalda. Años 90.\nTalle M.\nPieza de colección.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "M"
+      ],
+      "note": "Vendida",
+      "status": "out",
+      "images": [
+        "img/4cc23e52e9c573b4a7a159e5239d4e3e.jpg",
+        "img/036a3d90bf530ad7329d493779415534.jpg",
+        "img/38085b135bb704330bbe6379e7ae1c9c.jpg",
+        "img/41ea0e718b16cb4a64deec9a3c6aeaaa.jpg",
+        "img/028c9a56dcb501c92978871bb1868c43.jpg",
+        "img/85b2e2a219c53245423b81650fca71cf.jpg",
+        "img/0d947032c4417c6d81a608d415d67943.jpg",
+        "img/00a57f75424d094de704f92a3eaa1c23.jpg",
+        "img/8ff5505fdc346ea4def7636cfc884648.jpg",
+        "img/1bb95196417f2f1a25d533047cc1a811.jpg",
+        "img/f804c5d568e86a448108a6ade78ff5d4.jpg"
+      ]
     }
   ]
 }
