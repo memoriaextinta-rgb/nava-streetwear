@@ -9,6 +9,30 @@
   "saludo": "Esto es Ropa",
   "productos": [
     {
+      "name": "Camiseta Boca Juniors Alternativa 2025/26",
+      "category": "Camisetas",
+      "price": 180000,
+      "desc": "Camiseta adidas alternativa de Boca Juniors, temporada 2025/2026. Versión jugador (Authentic), rayas finas blanco y azul, sponsors betsson, DIRECTV y Cetrogar. Nueva, con etiquetas.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "L"
+      ],
+      "note": "Nueva con etiqueta",
+      "images": [
+        "eer/a01.jpg",
+        "eer/a03.jpg",
+        "eer/a02.jpg",
+        "eer/a04.jpg",
+        "eer/a08.jpg",
+        "eer/a06.jpg",
+        "eer/a09.jpg",
+        "eer/a10.jpg",
+        "eer/a07.jpg",
+        "eer/a05.jpg"
+      ]
+    },
+    {
       "name": "Camiseta Boca Juniors Titular Quilmes",
       "category": "Camisetas retro",
       "price": 200000,

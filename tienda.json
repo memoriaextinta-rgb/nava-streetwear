@@ -13,6 +13,32 @@
   },
   "products": [
     {
+      "id": "camiseta-boca-juniors-alternativa-2025-2",
+      "name": "Camiseta Boca Juniors Alternativa 2025/26",
+      "category": "Camisetas",
+      "price": 180000,
+      "desc": "Camiseta adidas alternativa de Boca Juniors, temporada 2025/2026. Versión jugador (Authentic), rayas finas blanco y azul, sponsors betsson, DIRECTV y Cetrogar. Nueva, con etiquetas.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "L"
+      ],
+      "note": "Nueva con etiqueta",
+      "status": "ok",
+      "images": [
+        "img/f74265174a0f4d6004915b97d5d70aee.jpg",
+        "img/f6c1992dfd527c2cc72c54ab68d77503.jpg",
+        "img/f3dd1f04dc7a24b78e24ea44f72c6d9e.jpg",
+        "img/2604bcd58f7475a4f1506ba7e5f18bd1.jpg",
+        "img/f5758e551f8985f165c4175a2c57945b.jpg",
+        "img/35a37cd07d79ce8b1597e73bb38b217a.jpg",
+        "img/38da7086a29c34895a6b7867f368006f.jpg",
+        "img/759a4e904e917fc09c669e6ba1fa2f25.jpg",
+        "img/371105db8d7f0e07aed69c56a07e9717.jpg",
+        "img/66bfe5468e936e7ca259721d0b2b8455.jpg"
+      ]
+    },
+    {
       "id": "camiseta-boca-juniors-titular-quilmes",
       "name": "Camiseta Boca Juniors Titular Quilmes",
       "category": "Camisetas retro",
