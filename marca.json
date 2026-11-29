@@ -1,5 +1,7 @@
 {
-  "nombre": "Nava streetwear",
-  "descripcion": "Remeras, jeans, camperas, joggins y neceseres. Elegí color y talle y pedí directo por WhatsApp.",
-  "estilo": "urbano"
+  "nombre": "Kloven",
+  "descripcion": "Sneakers: Nike SB Dunk, Air Force 1, Adidas 2000, New Balance 550 y más. Elegí tu talle y pedí por WhatsApp.",
+  "estilo": "neon",
+  "prototipo": true,
+  "indexar": true
 }

@@ -1,178 +1,193 @@
 {
   "store": {
-    "name": "Nava streetwear",
-    "whatsapp": "5492215716576",
-    "waName": "Nava streetwear",
+    "name": "Kloven",
+    "whatsapp": "5493442319968",
+    "instagram": "",
+    "waName": "Kloven",
     "theme": {
-      "preset": "urbano",
-      "accent": "",
-      "logo": "",
-      "font": "clasica"
+      "preset": "neon",
+      "accent": "#ffffff",
+      "logo": "img/9596d05fa07a3eb17e7e9a6c8d9425fc.png",
+      "font": "barlow"
     }
   },
   "products": [
     {
-      "id": "remera-emotions",
-      "name": "Remera Emotions “never die”",
-      "category": "Remeras",
-      "price": 25000,
-      "desc": "Corte boxy fit. Talles del M al XXL.",
+      "id": "nike-sb-dunk-low-grey",
+      "name": "Nike SB Dunk Low Grey",
+      "category": "Nike SB Dunk",
+      "price": 180000,
+      "desc": "Nike SB Dunk Low gris y blanco, con caja. Pedí tu talle por WhatsApp.",
       "optLabel": "Color",
-      "options": [
-        "Negra",
-        "Blanca"
-      ],
-      "sizes": [
-        "M",
-        "L",
-        "XL",
-        "XXL"
-      ],
-      "note": "Boxy fit",
-      "status": "ok",
-      "images": [
-        "img/e5bfac39e92e0c735a31f5ee10e547a1.jpg",
-        "img/8deb5ffdc61553d1b80cdb68c8b217af.jpg",
-        "img/8323acb3df9875ad4a76866f59dd8153.jpg",
-        "img/7dbcdf4f4a8ce7c1ac18e9851ad410f9.jpg"
-      ]
-    },
-    {
-      "id": "jean-flared",
-      "name": "Jean Flared",
-      "category": "Jeans",
-      "price": 38000,
-      "desc": "Jean de corte flared con ruedo desflecado. Talles del 38 al 46.",
-      "optLabel": "Color",
-      "options": [
-        "Celeste",
-        "Negro",
-        "Gris"
-      ],
+      "options": [],
       "sizes": [
         "38",
-        "40",
-        "42",
-        "44",
-        "46"
+        "39",
+        "40"
       ],
-      "note": "3 colores",
+      "note": "Nuevas · con caja",
       "status": "ok",
       "images": [
-        "img/979d5918efc990a90fbb452767e3e39f.jpg",
-        "img/b3b761b6d5a13cc0ca654d201ba39dc7.jpg",
-        "img/7c8da474060411db6c678837d84005cf.jpg",
-        "img/5acddae44bdf61b21794b37963de95f7.jpg"
+        "img/2920ef06525afea34a1734bc088a76f2.jpg"
       ]
     },
     {
-      "id": "neceser-chico",
-      "name": "Neceser chico",
-      "category": "Neceseres",
-      "price": 18000,
-      "desc": "Neceser de mano con correa lateral. Stock limitado.",
-      "optLabel": "Modelo",
+      "id": "nike-sb-dunk-panda",
+      "name": "Nike SB Dunk Panda",
+      "category": "Nike SB Dunk",
+      "price": 180000,
+      "desc": "Nike SB Dunk Low Panda, blanco y negro. Pedí tu talle por WhatsApp.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "38",
+        "41",
+        "42"
+      ],
+      "note": "Nuevas",
+      "status": "ok",
+      "images": [
+        "img/1c236d9d023ac270bcebb11f65ef8573.jpg"
+      ]
+    },
+    {
+      "id": "nike-air-force-1-x-louis-vuitton",
+      "name": "Nike Air Force 1 x Louis Vuitton",
+      "category": "Nike Air Force",
+      "price": 190000,
+      "desc": "Nike Air Force 1 x Louis Vuitton, gris y verde. Pedí tu talle por WhatsApp.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "38",
+        "39",
+        "40"
+      ],
+      "note": "Con caja",
+      "status": "ok",
+      "images": [
+        "img/1c88ca073359802983d752a22c4f4e87.jpg"
+      ]
+    },
+    {
+      "id": "nike-air-force-1-white",
+      "name": "Nike Air Force 1 White",
+      "category": "Nike Air Force",
+      "price": 150000,
+      "desc": "Nike Air Force 1 blanca total. Pedí tu talle por WhatsApp.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "38",
+        "39",
+        "40"
+      ],
+      "note": "Clásica",
+      "status": "ok",
+      "images": [
+        "img/572859f8e244f12961830950f3b9a18d.jpg"
+      ]
+    },
+    {
+      "id": "nike-air-force-1-black",
+      "name": "Nike Air Force 1 Black",
+      "category": "Nike Air Force",
+      "price": 150000,
+      "desc": "Nike Air Force 1 negra. Pedí tu talle por WhatsApp.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "36"
+      ],
+      "note": "Último talle",
+      "status": "ok",
+      "images": [
+        "img/7e5052b18a3d6d9d31ed1ea150da7525.jpg"
+      ]
+    },
+    {
+      "id": "adidas-adi2000-black",
+      "name": "Adidas Adi2000 Black",
+      "category": "Adidas 2000",
+      "price": 160000,
+      "desc": "Adidas Adi2000 negras con tres tiras blancas. Pedí tu talle por WhatsApp.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "39",
+        "40"
+      ],
+      "note": "Últimos talles",
+      "status": "ok",
+      "images": [
+        "img/8b964a3f3968d02c2bdfbccc9e92e5f5.jpg",
+        "img/2d4453203de70ca806baa1f0fa627d38.jpg"
+      ]
+    },
+    {
+      "id": "new-balance-550",
+      "name": "New Balance 550",
+      "category": "New Balance",
+      "price": 170000,
+      "desc": "New Balance 550 blanca y negra, con caja. Pedí tu talle por WhatsApp.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "38"
+      ],
+      "note": "Último talle",
+      "status": "ok",
+      "images": [
+        "img/14e37066184e77fbf0da200365693381.jpg"
+      ]
+    },
+    {
+      "id": "adidas-adi2000-cream",
+      "name": "Adidas Adi2000 Cream",
+      "category": "Adidas 2000",
+      "price": 160000,
+      "desc": "Adidas Adi2000 crema.",
+      "optLabel": "Color",
       "options": [],
       "sizes": [],
-      "note": "Stock limitado",
-      "status": "ok",
+      "note": "Sin stock",
+      "status": "out",
       "images": [
-        "img/629999ad4bded504e7f034b17a668825.jpg"
+        "img/330411035b9c03184db039cc2578e534.jpg"
       ]
     },
     {
-      "id": "neceser",
-      "name": "Neceser",
-      "category": "Neceseres",
-      "price": 24000,
-      "desc": "Neceser con correa de mano y bolsillo frontal con cierre.",
-      "optLabel": "Modelo",
+      "id": "adidas-x-bad-bunny",
+      "name": "Adidas x Bad Bunny",
+      "category": "Adidas",
+      "price": 220000,
+      "desc": "Adidas x Bad Bunny celeste, con caja.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [],
+      "note": "Sin stock",
+      "status": "out",
+      "images": [
+        "img/9ee2c26c2d2538d2ab927dc81df3e32b.jpg"
+      ]
+    },
+    {
+      "id": "puma-180",
+      "name": "Puma 180",
+      "category": "Puma",
+      "price": 150000,
+      "desc": "Puma 180 en dos colorways: crema y blanco/negro.",
+      "optLabel": "Color",
       "options": [
-        "Matelasé",
-        "Camuflado",
-        "Liso",
-        "Trenzado"
+        "Crema",
+        "Blanco y negro"
       ],
       "sizes": [],
-      "note": "4 modelos",
-      "status": "ok",
+      "note": "Sin stock",
+      "status": "out",
       "images": [
-        "img/b48bf0de8cc1f5286490ca93ddaf76c0.jpg",
-        "img/206b82c0b6285b9c3958b67eb9bbfe40.jpg",
-        "img/ea38463e5b9462cc72cc4257709194db.jpg",
-        "img/3b9c89e62c9ae9a8b39c961d38074963.jpg"
-      ]
-    },
-    {
-      "id": "campera-puma",
-      "name": "Campera PUMA",
-      "category": "Camperas",
-      "price": 35000,
-      "desc": "Campera deportiva con cierre y vivos blancos. Talles del S al XXL.",
-      "optLabel": "Color",
-      "options": [
-        "Azul",
-        "Roja",
-        "Negra"
-      ],
-      "sizes": [
-        "S",
-        "M",
-        "L",
-        "XL",
-        "XXL"
-      ],
-      "note": "3 colores",
-      "status": "ok",
-      "images": [
-        "img/3747b6ac38b25d19ace40b7d8290c74b.jpg"
-      ]
-    },
-    {
-      "id": "remera-slim-fit",
-      "name": "Remera slim fit importadas",
-      "category": "Remeras",
-      "price": 22000,
-      "desc": "Remera de corte slim fit. Talles del S al XXL.",
-      "optLabel": "Modelo",
-      "options": [
-        "Blanca",
-        "Negra"
-      ],
-      "sizes": [
-        "S",
-        "M",
-        "L",
-        "XL",
-        "XXL"
-      ],
-      "note": "2 modelos",
-      "status": "ok",
-      "images": [
-        "img/e5d192d1307a6cc392d79dfa3cc2ce73.jpg"
-      ]
-    },
-    {
-      "id": "joggin-jdn",
-      "name": "Joggin JDN",
-      "category": "Joggins",
-      "price": 35000,
-      "desc": "Joggin recto con cordón en la cintura y en el ruedo. Sin friza.",
-      "optLabel": "Color",
-      "options": [
-        "Gris"
-      ],
-      "sizes": [
-        "S",
-        "M",
-        "L",
-        "XL",
-        "XXL"
-      ],
-      "note": "Sin friza",
-      "status": "ok",
-      "images": [
-        "img/71e9da8cdd3f7130ac4108283e2b20ba.jpg"
+        "img/49ff8edbaee4c68c87655b69621cc7d6.jpg",
+        "img/dceb5934dba13592e36a5b8e6fc91ab6.jpg"
       ]
     }
   ]

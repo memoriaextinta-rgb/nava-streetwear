@@ -1,0 +1,174 @@
+{
+  "nombre": "Kloven",
+  "descripcion": "Sneakers: Nike SB Dunk, Air Force 1, Adidas 2000, New Balance 550 y más. Elegí tu talle y pedí por WhatsApp.",
+  "estilo": "neon",
+  "color": "#ffffff",
+  "tipografia": "barlow",
+  "prototipo": true,
+  "whatsapp": "5493442319968",
+  "saludo": "Kloven",
+  "logo": "kl/logo.png",
+  "productos": [
+    {
+      "name": "Nike SB Dunk Low Grey",
+      "category": "Nike SB Dunk",
+      "price": 180000,
+      "desc": "Nike SB Dunk Low gris y blanco, con caja. Pedí tu talle por WhatsApp.",
+      "sizes": [
+        "38",
+        "39",
+        "40"
+      ],
+      "note": "Nuevas · con caja",
+      "images": [
+        "kl/dunk.jpg"
+      ],
+      "optLabel": "Color",
+      "options": []
+    },
+    {
+      "name": "Nike SB Dunk Panda",
+      "category": "Nike SB Dunk",
+      "price": 180000,
+      "desc": "Nike SB Dunk Low Panda, blanco y negro. Pedí tu talle por WhatsApp.",
+      "sizes": [
+        "38",
+        "41",
+        "42"
+      ],
+      "note": "Nuevas",
+      "images": [
+        "kl/panda.jpg"
+      ],
+      "optLabel": "Color",
+      "options": []
+    },
+    {
+      "name": "Nike Air Force 1 x Louis Vuitton",
+      "category": "Nike Air Force",
+      "price": 190000,
+      "desc": "Nike Air Force 1 x Louis Vuitton, gris y verde. Pedí tu talle por WhatsApp.",
+      "sizes": [
+        "38",
+        "39",
+        "40"
+      ],
+      "note": "Con caja",
+      "images": [
+        "kl/af_lv.jpg"
+      ],
+      "optLabel": "Color",
+      "options": []
+    },
+    {
+      "name": "Nike Air Force 1 White",
+      "category": "Nike Air Force",
+      "price": 150000,
+      "desc": "Nike Air Force 1 blanca total. Pedí tu talle por WhatsApp.",
+      "sizes": [
+        "38",
+        "39",
+        "40"
+      ],
+      "note": "Clásica",
+      "images": [
+        "kl/af_white.jpg"
+      ],
+      "optLabel": "Color",
+      "options": []
+    },
+    {
+      "name": "Nike Air Force 1 Black",
+      "category": "Nike Air Force",
+      "price": 150000,
+      "desc": "Nike Air Force 1 negra. Pedí tu talle por WhatsApp.",
+      "sizes": [
+        "36"
+      ],
+      "note": "Último talle",
+      "images": [
+        "kl/af_black.jpg"
+      ],
+      "optLabel": "Color",
+      "options": []
+    },
+    {
+      "name": "Adidas Adi2000 Black",
+      "category": "Adidas 2000",
+      "price": 160000,
+      "desc": "Adidas Adi2000 negras con tres tiras blancas. Pedí tu talle por WhatsApp.",
+      "sizes": [
+        "39",
+        "40"
+      ],
+      "note": "Últimos talles",
+      "images": [
+        "kl/ad2.jpg",
+        "kl/ad3.jpg"
+      ],
+      "optLabel": "Color",
+      "options": []
+    },
+    {
+      "name": "New Balance 550",
+      "category": "New Balance",
+      "price": 170000,
+      "desc": "New Balance 550 blanca y negra, con caja. Pedí tu talle por WhatsApp.",
+      "sizes": [
+        "38"
+      ],
+      "note": "Último talle",
+      "images": [
+        "kl/nb550.jpg"
+      ],
+      "optLabel": "Color",
+      "options": []
+    },
+    {
+      "name": "Adidas Adi2000 Cream",
+      "category": "Adidas 2000",
+      "price": 160000,
+      "desc": "Adidas Adi2000 crema.",
+      "sizes": [],
+      "note": "Sin stock",
+      "status": "out",
+      "images": [
+        "kl/ad1.jpg"
+      ],
+      "optLabel": "Color",
+      "options": []
+    },
+    {
+      "name": "Adidas x Bad Bunny",
+      "category": "Adidas",
+      "price": 220000,
+      "desc": "Adidas x Bad Bunny celeste, con caja.",
+      "sizes": [],
+      "note": "Sin stock",
+      "status": "out",
+      "images": [
+        "kl/bb.jpg"
+      ],
+      "optLabel": "Color",
+      "options": []
+    },
+    {
+      "name": "Puma 180",
+      "category": "Puma",
+      "price": 150000,
+      "desc": "Puma 180 en dos colorways: crema y blanco/negro.",
+      "optLabel": "Color",
+      "options": [
+        "Crema",
+        "Blanco y negro"
+      ],
+      "sizes": [],
+      "note": "Sin stock",
+      "status": "out",
+      "images": [
+        "kl/puma1.jpg",
+        "kl/puma2.jpg"
+      ]
+    }
+  ]
+}
