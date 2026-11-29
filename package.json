@@ -1,0 +1,9 @@
+{
+  "name": "menu-digital",
+  "private": true,
+  "type": "module",
+  "description": "Menú digital con pedidos por WhatsApp y panel de administración (Netlify Functions + Netlify Blobs)",
+  "dependencies": {
+    "@netlify/blobs": "11.1.5"
+  }
+}

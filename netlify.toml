@@ -1,2 +1,7 @@
+# Sitio estático + funciones del panel (/#admin). Requiere la variable ADMIN_PASSWORD (scope Functions).
 [build]
   publish = "."
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"

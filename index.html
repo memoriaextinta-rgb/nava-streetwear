@@ -74,6 +74,25 @@ h2 span{color:var(--red)}
 .item .ph img{width:100%;height:100%;object-fit:cover}
 .item .ph svg{width:44px;height:44px;opacity:.55}
 .item h3{margin:0;font-size:16px;font-weight:700}
+.item .ph{position:relative}
+.reftag{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.72);color:#ddd;font-size:9px;font-weight:600;letter-spacing:.04em;padding:2px 5px;border-radius:5px;text-transform:uppercase}
+.promo .reftag{left:10px;bottom:10px;font-size:10px}
+/* panel */
+.adm{padding-block:24px 40px}
+.adm h1{font:400 34px/1 var(--f-display);text-transform:uppercase;margin:0 0 6px}
+.adm .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.adm .grid2{display:grid;grid-template-columns:1fr 110px;gap:8px}
+.adm .prow{display:grid;grid-template-columns:76px 1fr;gap:12px;align-items:start}
+.adm .pimg{width:76px;height:76px;border-radius:12px;object-fit:cover;background:var(--raised)}
+.adm .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sm{font-size:13px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--raised)}
+.sm.red{border-color:#5a2420;color:#ff8f86}
+.file{position:relative;overflow:hidden}.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.adm .cat{font:400 24px/1 var(--f-display);text-transform:uppercase;margin:22px 0 10px;display:flex;align-items:center;gap:10px}
+.adm .cat input{font:inherit;text-transform:uppercase;background:none;border:0;border-bottom:1px dashed var(--line);color:var(--fg);min-width:0;flex:1}
+.savebar{position:sticky;bottom:0;background:rgba(12,11,11,.95);border-top:1px solid var(--line);padding-block:12px calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:center;z-index:6}
+.savebar .msg{flex:1;font-size:13px;color:var(--muted)}.msg.ok{color:#7fd39a}.msg.bad{color:#ff8f86}
+.admin-link{display:inline-block;margin-top:10px;color:var(--muted);font-size:12px;opacity:.7}
 .item p{margin:2px 0 8px;color:var(--muted);font-size:13px;line-height:1.35}
 .item .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .item .price{font-size:21px}
@@ -137,27 +156,27 @@ footer a{color:var(--fg)}
   ],
   "categorias": [
     { "id": "cheese", "nombre": "Cheese", "items": [
-      { "id": "c1", "nombre": "Cheese Simple", "detalle": "1 carne, 2 fetas de cheddar", "precio": 11500 },
+      { "id": "c1", "nombre": "Cheese Simple", "detalle": "1 carne, 2 fetas de cheddar", "precio": 11500 , "foto": "img/ref-simple.jpg", "ref": true },
       { "id": "c2", "nombre": "Cheese Doble", "detalle": "2 carnes, 3 fetas de cheddar", "precio": 13000, "foto": "img/doble.jpg" },
       { "id": "c3", "nombre": "Cheese Triple", "detalle": "3 carnes, 5 fetas de cheddar", "precio": 15000, "foto": "img/triple.jpg" },
-      { "id": "c4", "nombre": "Cheese Cuádruple", "detalle": "4 carnes, 6 fetas de cheddar", "precio": 16500 }
+      { "id": "c4", "nombre": "Cheese Cuádruple", "detalle": "4 carnes, 6 fetas de cheddar", "precio": 16500 , "foto": "img/ref-cuadruple.jpg", "ref": true }
     ]},
     { "id": "point", "nombre": "Point (con panceta)", "items": [
-      { "id": "o1", "nombre": "Point Simple", "detalle": "1 carne, 2 fetas de cheddar, panceta x2", "precio": 12000 },
-      { "id": "o2", "nombre": "Point Doble", "detalle": "2 carnes, 3 fetas de cheddar, panceta x2", "precio": 13500 },
+      { "id": "o1", "nombre": "Point Simple", "detalle": "1 carne, 2 fetas de cheddar, panceta x2", "precio": 12000 , "foto": "img/ref-cheese.jpg", "ref": true },
+      { "id": "o2", "nombre": "Point Doble", "detalle": "2 carnes, 3 fetas de cheddar, panceta x2", "precio": 13500 , "foto": "img/ref-point.jpg", "ref": true },
       { "id": "o3", "nombre": "Point Triple", "detalle": "3 carnes, 5 fetas de cheddar, panceta x2", "precio": 15500, "foto": "img/triple.jpg" },
-      { "id": "o4", "nombre": "Point Cuádruple", "detalle": "4 carnes, 6 fetas de cheddar, panceta x2", "precio": 17000 }
+      { "id": "o4", "nombre": "Point Cuádruple", "detalle": "4 carnes, 6 fetas de cheddar, panceta x2", "precio": 17000 , "foto": "img/ref-cuadruple.jpg", "ref": true }
     ]},
     { "id": "especiales", "nombre": "Especiales", "items": [
       { "id": "e1", "nombre": "Huevo y Panceta", "detalle": "2 carnes, 3 fetas de cheddar, huevo y panceta", "precio": 14500, "foto": "img/huevo.jpg" },
       { "id": "e2", "nombre": "Barba Burger", "detalle": "2 carnes, 3 fetas de cheddar, barbacoa, panceta x2 y cebolla", "precio": 14500, "foto": "img/barba.jpg" },
-      { "id": "e3", "nombre": "Tasty", "detalle": "2 carnes, 3 fetas de cheddar, tomate, lechuga y salsa tasty", "precio": 14500 },
-      { "id": "e4", "nombre": "Grand Tasty", "detalle": "3 carnes, 5 fetas de cheddar, lechuga, tomate y salsa tasty", "precio": 16000 },
-      { "id": "e5", "nombre": "Mexicana", "detalle": "2 carnes, 3 fetas de cheddar, guacamole y nachos", "precio": 15500 }
+      { "id": "e3", "nombre": "Tasty", "detalle": "2 carnes, 3 fetas de cheddar, tomate, lechuga y salsa tasty", "precio": 14500 , "foto": "img/ref-tasty.jpg", "ref": true },
+      { "id": "e4", "nombre": "Grand Tasty", "detalle": "3 carnes, 5 fetas de cheddar, lechuga, tomate y salsa tasty", "precio": 16000 , "foto": "img/ref-grand.jpg", "ref": true },
+      { "id": "e5", "nombre": "Mexicana", "detalle": "2 carnes, 3 fetas de cheddar, guacamole y nachos", "precio": 15500 , "foto": "img/ref-point.jpg", "ref": true }
     ]},
     { "id": "cajas", "nombre": "Cajas y papas", "items": [
       { "id": "k1", "nombre": "Caja de Papas", "detalle": "Papas con cheddar, verdeo y panceta. Para 2 personas", "precio": 8000, "foto": "img/papas.jpg" },
-      { "id": "k2", "nombre": "Caja Especial", "detalle": "4 mitades de hamburguesa simple con cheddar y papas con cheddar y bacon", "precio": 22500 }
+      { "id": "k2", "nombre": "Caja Especial", "detalle": "4 mitades de hamburguesa simple con cheddar y papas con cheddar y bacon", "precio": 22500 , "foto": "img/ref-caja.jpg", "ref": true }
     ]}
   ]
 }
@@ -180,10 +199,11 @@ footer a{color:var(--fg)}
 <nav class="tabs" aria-label="Secciones del menú"><div class="wrap tabs-in" id="tabs"></div></nav>
 
 <main class="wrap" id="menu"></main>
+<div class="wrap adm" id="admin" hidden></div>
 
 <footer class="wrap">
   Pedidos por WhatsApp <a id="waTxt" href="#">11 5369-9892</a> · <a id="igLink" href="#" target="_blank" rel="noopener">@smashpoint._</a><br>
-  Los precios pueden cambiar sin aviso. El pedido se confirma cuando te respondemos.
+  Los precios pueden cambiar sin aviso. El pedido se confirma cuando te respondemos.<br><a class="admin-link" href="#admin">Administrar menú</a>
 </footer>
 
 <div class="bar" id="bar">
@@ -224,17 +244,24 @@ footer a{color:var(--fg)}
 <script>
 (() => {
   const C = JSON.parse(document.getElementById("config").textContent);
+  const BASE = JSON.parse(JSON.stringify(C));
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const money = (n) => "$" + Number(n).toLocaleString("es-AR");
   const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
   const BURGER = `<svg viewBox="0 0 64 64" fill="none" stroke="#e3261d" stroke-width="3" stroke-linecap="round"><path d="M10 26c0-10 10-16 22-16s22 6 22 16z"/><path d="M8 34h48M10 42c4 3 8-3 12 0s8-3 12 0 8-3 12 0 8-3 10 0"/><path d="M10 48h44c0 4-4 6-8 6H18c-4 0-8-2-8-6z"/></svg>`;
 
-  const all = {};
-  C.promos.forEach((p) => (all[p.id] = p));
-  C.categorias.forEach((c) => c.items.forEach((i) => (all[i.id] = i)));
+  let all = {};
   let cart = store.get("sp-cart", {});
-  for (const id in cart) if (!all[id]) delete cart[id];
+  function index() {
+    all = {};
+    C.promos.forEach((p) => (all[p.id] = p));
+    C.categorias.forEach((c) => c.items.forEach((i) => (all[i.id] = i)));
+    for (const id in cart) if (!all[id] || all[id].oculto) delete cart[id];
+  }
+  index();
+  const vis = (arr) => arr.filter((x) => !x.oculto);
+  const tag = (x) => (x.ref ? `<span class="reftag">Ilustrativa</span>` : "");
   const st = { modo: "delivery", pago: "Efectivo" };
 
   // Menú
@@ -242,14 +269,15 @@ footer a{color:var(--fg)}
     ? `<div class="qty" data-id="${id}"><button type="button" data-d="-1" aria-label="Quitar uno">−</button><span>${cart[id]}</span><button type="button" data-d="1" aria-label="Sumar uno">+</button></div>`
     : `<button class="add" type="button" data-add="${id}">Agregar</button>`;
   function renderMenu() {
-    const promos = `<section id="promos"><h2>Promos <span>🔥</span></h2><p class="sub">Deslizá para ver todas</p><div class="promos">${C.promos.map((p) => `
-      <article class="promo"><div class="ph"><img src="${esc(p.foto)}" alt="${esc(p.nombre)}" loading="lazy"><span class="badge">${esc(p.badge || "Promo")}</span></div>
+    const promos = `<section id="promos"><h2>Promos <span>🔥</span></h2><p class="sub">Deslizá para ver todas</p><div class="promos">${vis(C.promos).map((p) => `
+      <article class="promo"><div class="ph">${p.foto ? `<img src="${esc(p.foto)}" alt="${esc(p.nombre)}" loading="lazy">` : ""}<span class="badge">${esc(p.badge || "Promo")}</span>${tag(p)}</div>
       <div class="bd"><h3>${esc(p.nombre)}</h3><p>${esc(p.detalle)}</p><div class="row"><span class="price">${money(p.precio)}</span><span data-slot="${p.id}">${qtyCtl(p.id)}</span></div></div></article>`).join("")}</div></section>`;
-    const cats = C.categorias.map((c) => `<section id="${c.id}"><h2>${esc(c.nombre)}</h2><div class="items">${c.items.map((i) => `
-      <article class="item"><div class="ph">${i.foto ? `<img src="${esc(i.foto)}" alt="${esc(i.nombre)}" loading="lazy">` : BURGER}</div>
+    const cats = C.categorias.filter((c) => vis(c.items).length).map((c) => `<section id="${c.id}"><h2>${esc(c.nombre)}</h2><div class="items">${vis(c.items).map((i) => `
+      <article class="item"><div class="ph">${i.foto ? `<img src="${esc(i.foto)}" alt="${esc(i.nombre)}" loading="lazy">${tag(i)}` : BURGER}</div>
       <div><h3>${esc(i.nombre)}</h3><p>${esc(i.detalle)}</p><div class="row"><span class="price">${money(i.precio)}</span><span data-slot="${i.id}">${qtyCtl(i.id)}</span></div></div></article>`).join("")}</div></section>`).join("");
-    $("#menu").innerHTML = promos + cats;
-    $("#tabs").innerHTML = [`<a class="tab on" href="#promos">Promos</a>`, ...C.categorias.map((c) => `<a class="tab" href="#${c.id}">${esc(c.nombre)}</a>`)].join("");
+    $("#menu").innerHTML = (vis(C.promos).length ? promos : "") + cats;
+    $("#tabs").innerHTML = [vis(C.promos).length ? `<a class="tab on" href="#promos">Promos</a>` : "", ...C.categorias.filter((c) => vis(c.items).length).map((c) => `<a class="tab" href="#${c.id}">${esc(c.nombre)}</a>`)].join("");
+    document.querySelectorAll("main section").forEach((s) => io.observe(s));
   }
   function refreshSlot(id) { document.querySelectorAll(`[data-slot="${id}"]`).forEach((s) => (s.innerHTML = qtyCtl(id))); }
   function setQty(id, n) { if (n <= 0) delete cart[id]; else cart[id] = Math.min(n, 30); store.set("sp-cart", cart); refreshSlot(id); updateBar(); if (!$("#sheet").hidden) renderCart(); }
@@ -259,7 +287,7 @@ footer a{color:var(--fg)}
   });
 
   // Pestaña activa según la sección visible
-  const io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("on", t.getAttribute("href") === "#" + en.target.id)); }), { rootMargin: "-40% 0px -55% 0px" });
+  var io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("on", t.getAttribute("href") === "#" + en.target.id)); }), { rootMargin: "-40% 0px -55% 0px" });
 
   // Barra y carrito
   const count = () => Object.values(cart).reduce((a, b) => a + b, 0);
@@ -284,7 +312,8 @@ footer a{color:var(--fg)}
   $("#scrim").addEventListener("click", close);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#sheet").hidden) close(); });
 
-  $("#zona").innerHTML = `<option value="">Elegí tu zona</option>` + C.zonas.map((z) => `<option>${esc(z)}</option>`).join("");
+  const zonas = () => ($("#zona").innerHTML = `<option value="">Elegí tu zona</option>` + C.zonas.map((z) => `<option>${esc(z)}</option>`).join(""));
+  zonas();
   const seg = (box, key, attr) => $(box).addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; st[key] = b.dataset[attr]; $(box).querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); $("#deliveryBox").hidden = st.modo !== "delivery"; validate(); });
   seg("#modo", "modo", "m"); seg("#pago", "pago", "p");
   const saved = store.get("sp-datos", {});
@@ -306,8 +335,106 @@ footer a{color:var(--fg)}
 
   $("#waTxt").href = `https://wa.me/${C.whatsapp}`;
   $("#igLink").href = "https://instagram.com/" + encodeURIComponent(C.instagram);
-  renderMenu(); updateBar();
-  document.querySelectorAll("main section").forEach((s) => io.observe(s));
+  function applyState(sv) {
+    if (!sv) return;
+    Object.assign(C, { whatsapp: sv.whatsapp || C.whatsapp, zonas: sv.zonas?.length ? sv.zonas : C.zonas, promos: sv.promos || C.promos, categorias: sv.categorias || C.categorias });
+    index(); zonas();
+  }
+  function renderAll() { $("#waTxt").href = `https://wa.me/${C.whatsapp}`; renderMenu(); updateBar(); }
+
+  /* ---------- panel de administración (/#admin) ---------- */
+  const SS = { get(k) { try { return sessionStorage.getItem(k) || ""; } catch { return ""; } }, set(k, v) { try { v ? sessionStorage.setItem(k, v) : sessionStorage.removeItem(k); } catch {} } };
+  let token = SS.get("sp-token"), draft = null;
+  const api = async (path, opts = {}) => {
+    const r = await fetch(path, { ...opts, headers: { ...(opts.headers || {}), ...(token ? { authorization: "Bearer " + token } : {}) } });
+    let d = {}; try { d = await r.json(); } catch {}
+    if (r.status === 401 && path !== "/api/login") { token = ""; SS.set("sp-token", ""); }
+    if (!r.ok) throw new Error(d.error || "No se pudo conectar. Probá de nuevo.");
+    return d;
+  };
+  const isAdmin = () => location.hash === "#admin";
+  function route() {
+    const adm = isAdmin();
+    $("#admin").hidden = !adm; $("#menu").hidden = adm; document.querySelector(".tabs").hidden = adm; document.querySelector(".hero").hidden = adm; document.querySelector("footer").hidden = adm;
+    $("#bar").style.display = adm ? "none" : "";
+    if (adm) renderAdmin(); else renderAll();
+  }
+  window.addEventListener("hashchange", route);
+
+  function renderAdmin(msg = "", kind = "") {
+    const box = $("#admin");
+    if (!token) {
+      box.innerHTML = `<h1>Administrar menú</h1><p class="sub">Entrá con la contraseña del panel.</p>
+        <form class="card" id="gate"><div class="field"><label for="pw">Contraseña</label><input class="in" id="pw" type="password" autocomplete="current-password"></div>
+        <p class="err" id="gateErr">${esc(msg)}</p><button class="go" type="submit">Entrar</button> <a class="admin-link" href="#">Volver al menú</a></form>`;
+      $("#gate").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try { const d = await api("/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: $("#pw").value }) }); token = d.token; SS.set("sp-token", token); draft = null; renderAdmin(); }
+        catch (err) { $("#gateErr").textContent = err.message; }
+      });
+      return;
+    }
+    if (!draft) draft = JSON.parse(JSON.stringify({ whatsapp: C.whatsapp, zonas: C.zonas, promos: C.promos, categorias: C.categorias }));
+    const row = (x, where) => `<div class="card"><div class="prow">
+        <div>${x.foto ? `<img class="pimg" src="${esc(x.foto)}" alt="">` : `<div class="pimg" style="display:grid;place-items:center">${BURGER}</div>`}</div>
+        <div><div class="grid2"><input class="in" data-k="nombre" data-w="${where}" data-id="${x.id}" value="${esc(x.nombre)}" placeholder="Nombre">
+        <input class="in" data-k="precio" data-w="${where}" data-id="${x.id}" inputmode="numeric" value="${esc(x.precio)}" placeholder="Precio"></div>
+        <input class="in" style="margin-top:8px" data-k="detalle" data-w="${where}" data-id="${x.id}" value="${esc(x.detalle)}" placeholder="Ingredientes / detalle">
+        <div class="acts"><label class="sm file">📷 ${x.foto ? (x.ref ? "Poner foto real" : "Cambiar foto") : "Subir foto"}<input type="file" accept="image/*" data-up="${x.id}" data-w="${where}"></label>
+        ${x.foto ? `<button class="sm" type="button" data-nofoto="${x.id}" data-w="${where}">Quitar foto</button>` : ""}
+        <button class="sm" type="button" data-hide="${x.id}" data-w="${where}">${x.oculto ? "👁 Mostrar" : "🙈 Ocultar"}</button>
+        <button class="sm red" type="button" data-del="${x.id}" data-w="${where}">Eliminar</button></div>
+        ${x.ref ? `<p class="sub" style="margin:6px 0 0">Foto ilustrativa: reemplazala por una foto real cuando puedas.</p>` : ""}${x.oculto ? `<p class="sub" style="margin:6px 0 0">Oculto: no se ve en el menú.</p>` : ""}</div></div></div>`;
+    box.innerHTML = `<h1>Administrar menú</h1><p class="sub">Cambiá precios, fotos y productos. Tocá «Guardar» para publicarlos.</p>
+      <div class="card"><div class="field"><label for="a-wa">WhatsApp para pedidos <span>*</span></label><input class="in" id="a-wa" inputmode="tel" value="${esc(draft.whatsapp)}"></div>
+      <div class="field" style="margin:0"><label for="a-zonas">Zonas de delivery (separadas por coma)</label><input class="in" id="a-zonas" value="${esc(draft.zonas.join(", "))}"></div></div>
+      <div class="cat">Promos</div>${draft.promos.map((p) => row(p, "promos")).join("")}<button class="sm" type="button" data-addp>+ Agregar promo</button>
+      ${draft.categorias.map((c, ci) => `<div class="cat"><input data-cat="${ci}" value="${esc(c.nombre)}" aria-label="Nombre de la categoría"></div>${c.items.map((i) => row(i, "c" + ci)).join("")}<button class="sm" type="button" data-addi="${ci}">+ Agregar producto</button>`).join("")}
+      <div class="acts" style="margin-top:18px"><button class="sm" type="button" data-addc>+ Agregar categoría</button><a class="sm" href="#">Ver menú</a><button class="sm" type="button" id="logout">Salir</button></div>
+      <div class="savebar"><span class="msg ${kind}" id="amsg">${esc(msg)}</span><button class="go" type="button" id="save">Guardar</button></div>`;
+  }
+  const listOf = (w) => (w === "promos" ? draft.promos : draft.categorias[+w.slice(1)].items);
+  const find = (w, id) => listOf(w).find((x) => x.id === id);
+  const newId = () => "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  $("#admin").addEventListener("input", (e) => {
+    const t = e.target;
+    if (t.dataset.k) { const x = find(t.dataset.w, t.dataset.id); x[t.dataset.k] = t.dataset.k === "precio" ? t.value.replace(/\D/g, "") : t.value; }
+    else if (t.dataset.cat) draft.categorias[+t.dataset.cat].nombre = t.value;
+    else if (t.id === "a-wa") draft.whatsapp = t.value;
+    else if (t.id === "a-zonas") draft.zonas = t.value.split(",").map((z) => z.trim()).filter(Boolean);
+  });
+  async function shrink(file) {
+    try { const bm = await createImageBitmap(file); const k = Math.min(1, 1200 / Math.max(bm.width, bm.height));
+      const c = document.createElement("canvas"); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k); c.getContext("2d").drawImage(bm, 0, 0, c.width, c.height);
+      return (await new Promise((r) => c.toBlob(r, "image/jpeg", 0.86))) || file; } catch { return file; }
+  }
+  $("#admin").addEventListener("change", async (e) => {
+    const t = e.target; if (!t.dataset.up || !t.files[0]) return;
+    $("#amsg").textContent = "Subiendo foto…"; $("#amsg").className = "msg";
+    try { const blob = await shrink(t.files[0]); const d = await api("/api/foto", { method: "POST", headers: { "content-type": blob.type || "image/jpeg" }, body: blob });
+      const x = find(t.dataset.w, t.dataset.up); x.foto = d.url; x.ref = false; renderAdmin("Foto subida. Tocá «Guardar» para publicarla.", "ok"); }
+    catch (err) { renderAdmin(err.message, "bad"); }
+  });
+  $("#admin").addEventListener("click", async (e) => {
+    const t = e.target.closest("button"); if (!t) return;
+    const d = t.dataset;
+    if (d.nofoto) { const x = find(d.w, d.nofoto); x.foto = ""; x.ref = false; renderAdmin(); }
+    else if (d.hide) { const x = find(d.w, d.hide); x.oculto = !x.oculto; renderAdmin(); }
+    else if (d.del) { if (t.dataset.sure) { const l = listOf(d.w); l.splice(l.findIndex((x) => x.id === d.del), 1); renderAdmin(); } else { t.dataset.sure = "1"; t.textContent = "Tocá de nuevo para eliminar"; } }
+    else if ("addp" in d) { draft.promos.push({ id: newId(), nombre: "Nueva promo", detalle: "", precio: 0, foto: "", badge: "Promo" }); renderAdmin(); }
+    else if (d.addi) { draft.categorias[+d.addi].items.push({ id: newId(), nombre: "Nuevo producto", detalle: "", precio: 0, foto: "" }); renderAdmin(); }
+    else if ("addc" in d) { draft.categorias.push({ id: "c" + Date.now().toString(36), nombre: "Nueva categoría", items: [] }); renderAdmin(); }
+    else if (t.id === "logout") { token = ""; SS.set("sp-token", ""); draft = null; renderAdmin(); }
+    else if (t.id === "save") {
+      t.disabled = true; $("#amsg").textContent = "Guardando…"; $("#amsg").className = "msg";
+      try { const r = await api("/api/store", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(draft) });
+        applyState(r.state); draft = null; renderAdmin("✓ Guardado. El menú ya está actualizado.", "ok"); }
+      catch (err) { t.disabled = false; $("#amsg").textContent = err.message; $("#amsg").className = "msg bad"; if (!token) renderAdmin(err.message); }
+    }
+  });
+
+  renderAll(); route();
+  fetch("/api/store").then((r) => (r.ok ? r.json() : null)).then((d) => { if (d?.state) { applyState(d.state); if (!isAdmin()) renderAll(); } }).catch(() => {});
 })();
 </script>
 </body>
