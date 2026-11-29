@@ -198,6 +198,8 @@ textarea.in { min-height: 78px; resize: vertical; }
 .brand img { height: clamp(26px, 6vw, 38px); width: auto; max-width: 60vw; object-fit: contain; display: block; }
 .design { padding: 16px; display: grid; gap: 20px; }
 [data-tipografia] :is(.mono, .cart-btn, .tag, .meta, .counter, .chip, .add, .wa, .pill) { letter-spacing: .04em; }
+.ig-text { width: 100%; resize: vertical; font-size: 13px; line-height: 1.4; margin-bottom: 10px; }
+.ig-open { display: grid; place-items: center; min-height: 50px; margin-top: 8px; border: 1px solid var(--line); font-family: var(--f-mono); letter-spacing: .14em; font-size: 13px; text-transform: uppercase; text-align: center; padding-inline: 12px; }
 .estilos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 .estilo { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; padding: 12px; background: var(--bg); border: 1px solid var(--line); min-width: 0; }
 .estilo:hover { border-color: var(--muted); }
@@ -428,8 +430,11 @@ input[type="color"] { width: 54px; height: 40px; padding: 2px; border: 1px solid
         <div class="field"><label for="buyerName">Tu nombre <span class="opt">(opcional)</span></label><input class="in" id="buyerName" autocomplete="name" value="${esc(SS.get("hs-name", ""))}"></div>
         ${ch === "wa" ? `<a class="wa" id="waBtn" href="${esc(link)}" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a>
         <p class="small">Se abre WhatsApp con el pedido escrito. Revisalo y tocá enviar.</p>`
-        : ch === "ig" ? `<a class="wa" id="igBtn" href="https://ig.me/m/${esc(encodeURIComponent(igUser()))}" target="_blank" rel="noopener">Enviar pedido por Instagram</a>
-        <p class="small" id="igHint">Copiamos tu pedido: en el chat de @${esc(igUser())}, mantené apretado, tocá «Pegar» y envialo.</p>`
+        : ch === "ig" ? `<p class="small">Instagram no deja escribir el mensaje por vos: copiá tu pedido y pegalo en el chat de @${esc(igUser())}.</p>
+        <textarea class="in ig-text" id="igText" rows="6" aria-label="Tu pedido">${esc(orderText())}</textarea>
+        <button class="wa" type="button" id="igCopy">1 · Copiar pedido</button>
+        <a class="ig-open" id="igBtn" href="https://ig.me/m/${esc(encodeURIComponent(igUser()))}" target="_blank" rel="noopener">2 · Abrir chat de Instagram</a>
+        <p class="small" id="igHint">En el chat, mantené apretado, tocá «Pegar» y envialo.</p>`
         : `<p class="small">La tienda todavía no cargó dónde recibir pedidos. Volvé a intentar más tarde.</p>`}</div>` : ""}
     </aside>`;
   }
@@ -444,9 +449,14 @@ input[type="color"] { width: 54px; height: 40px; padding: 2px; border: 1px solid
     root.querySelectorAll("[data-dec]").forEach((b) => b.addEventListener("click", () => { const l = cart[+b.dataset.dec]; l.qty--; if (l.qty < 1) cart.splice(+b.dataset.dec, 1); saveCart(); render(); }));
     root.querySelectorAll("[data-rm]").forEach((b) => b.addEventListener("click", () => { cart.splice(+b.dataset.rm, 1); saveCart(); render(); }));
     $("#buyerName")?.addEventListener("input", (e) => { SS.set("hs-name", e.target.value.trim()); const a = $("#waBtn"); if (a) a.href = waLink(); });
-    $("#igBtn")?.addEventListener("click", () => {
-      const txt = orderText(), hint = $("#igHint");
-      navigator.clipboard?.writeText(txt).catch(() => { if (hint) hint.textContent = "Escribile tu pedido en el chat: " + txt; });
+    const igText = $("#igText"), igCopy = $("#igCopy"), igHint = $("#igHint");
+    $("#buyerName")?.addEventListener("input", () => { if (igText) igText.value = orderText(); });
+    igCopy?.addEventListener("click", () => {
+      const done = () => { igCopy.textContent = "✓ Pedido copiado"; igHint.textContent = "Ahora tocá «Abrir chat de Instagram», mantené apretado en el chat, tocá «Pegar» y envialo."; };
+      const manual = () => { igText.focus(); igText.select(); igText.setSelectionRange(0, igText.value.length);
+        let ok = false; try { ok = document.execCommand("copy"); } catch {}
+        if (ok) done(); else igHint.textContent = "Tu navegador no dejó copiar: mantené apretado el texto de arriba, tocá «Seleccionar todo» y «Copiar»."; };
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(igText.value).then(done, manual); else manual();
     });
   }
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && drawerOpen) { drawerOpen = false; render(); } });
