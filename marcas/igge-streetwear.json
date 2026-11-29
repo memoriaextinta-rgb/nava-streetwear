@@ -22,7 +22,8 @@
         "igge/11.jpg"
       ],
       "optLabel": "Color",
-      "options": []
+      "options": [],
+      "status": "ok"
     },
     {
       "name": "Short Nike Cargo",
@@ -32,8 +33,8 @@
       "sizes": [
         "XL"
       ],
-      "note": "Vendido",
-      "status": "out",
+      "note": "Original",
+      "status": "ok",
       "images": [
         "igge/04.jpg",
         "igge/05.jpg",
@@ -52,8 +53,8 @@
       "sizes": [
         "S"
       ],
-      "note": "Vendido",
-      "status": "out",
+      "note": "Original",
+      "status": "ok",
       "images": [
         "igge/01.jpg",
         "igge/02.jpg",
@@ -70,8 +71,8 @@
       "sizes": [
         "L"
       ],
-      "note": "Vendido",
-      "status": "out",
+      "note": "Original",
+      "status": "ok",
       "images": [
         "igge/12.jpg",
         "igge/13.jpg"
@@ -85,8 +86,8 @@
       "price": 16000,
       "desc": "Remera Nike con teñido tie dye y swoosh bordado. Original.",
       "sizes": [],
-      "note": "Vendido",
-      "status": "out",
+      "note": "Original",
+      "status": "ok",
       "images": [
         "igge/14.jpg",
         "igge/15.jpg"

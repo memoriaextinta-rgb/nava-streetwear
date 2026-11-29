@@ -41,8 +41,8 @@
       "sizes": [
         "XL"
       ],
-      "note": "Vendido",
-      "status": "out",
+      "note": "Original",
+      "status": "ok",
       "images": [
         "img/0e4c3c88016756785ce105a86a34bf9e.jpg",
         "img/ffe1aacb88a76910ddf71be382d90e0d.jpg",
@@ -62,8 +62,8 @@
       "sizes": [
         "S"
       ],
-      "note": "Vendido",
-      "status": "out",
+      "note": "Original",
+      "status": "ok",
       "images": [
         "img/743607da8472df57a7cabc6aad0620b4.jpg",
         "img/7863d32704209c3353bcde9c9bf772c9.jpg",
@@ -81,8 +81,8 @@
       "sizes": [
         "L"
       ],
-      "note": "Vendido",
-      "status": "out",
+      "note": "Original",
+      "status": "ok",
       "images": [
         "img/d4cffbcc71be6cebd71903f59c498451.jpg",
         "img/8b25dff2ffdf5914a002ea0079cda8d7.jpg"
@@ -97,8 +97,8 @@
       "optLabel": "Color",
       "options": [],
       "sizes": [],
-      "note": "Vendido",
-      "status": "out",
+      "note": "Original",
+      "status": "ok",
       "images": [
         "img/d8f9304534b8696f41ec02bef58ac590.jpg",
         "img/882e07e2838a49b0b7c51da757a445b7.jpg"
