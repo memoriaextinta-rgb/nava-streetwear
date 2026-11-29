@@ -1,5 +1,6 @@
 {
-  "nombre": "Nava streetwear",
-  "descripcion": "Remeras, jeans, camperas, joggins y neceseres. Elegí color y talle y pedí directo por WhatsApp.",
-  "estilo": "urbano"
+  "nombre": "Discordia",
+  "descripcion": "Tu local de ropa urbana favorito en La Plata. Remeras, buzos, jeans y camperas. Pedí por WhatsApp.",
+  "estilo": "deportivo",
+  "prototipo": true
 }

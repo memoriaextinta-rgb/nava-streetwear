@@ -1,28 +1,29 @@
 {
   "store": {
-    "name": "Nava streetwear",
-    "whatsapp": "5492215716576",
-    "waName": "Nava streetwear",
+    "name": "Discordia",
+    "whatsapp": "",
+    "waName": "Discordia",
     "theme": {
-      "preset": "urbano",
-      "accent": "",
+      "preset": "deportivo",
+      "accent": "#7a3cff",
       "logo": "",
-      "font": "clasica"
+      "font": "oswald"
     }
   },
   "products": [
     {
-      "id": "remera-emotions",
-      "name": "Remera Emotions “never die”",
+      "id": "remera-boxy-discordia",
+      "name": "Remera Boxy Discordia",
       "category": "Remeras",
       "price": 25000,
-      "desc": "Corte boxy fit. Talles del M al XXL.",
+      "desc": "Corte boxy, algodón peinado 24/1. Estampa al frente.",
       "optLabel": "Color",
       "options": [
         "Negra",
         "Blanca"
       ],
       "sizes": [
+        "S",
         "M",
         "L",
         "XL",
@@ -31,23 +32,92 @@
       "note": "Boxy fit",
       "status": "ok",
       "images": [
-        "img/e5bfac39e92e0c735a31f5ee10e547a1.jpg",
-        "img/8deb5ffdc61553d1b80cdb68c8b217af.jpg",
-        "img/8323acb3df9875ad4a76866f59dd8153.jpg",
-        "img/7dbcdf4f4a8ce7c1ac18e9851ad410f9.jpg"
+        "img/6137d4524f033cd5ed6794c1ae8b0f28.jpg",
+        "img/41acb216e8ffdf15e1681585571a6b5a.jpg"
       ]
     },
     {
-      "id": "jean-flared",
-      "name": "Jean Flared",
-      "category": "Jeans",
-      "price": 38000,
-      "desc": "Jean de corte flared con ruedo desflecado. Talles del 38 al 46.",
+      "id": "remera-oversize-estampada",
+      "name": "Remera Oversize Estampada",
+      "category": "Remeras",
+      "price": 28000,
+      "desc": "Oversize de hombro caído con estampa en espalda.",
       "optLabel": "Color",
       "options": [
-        "Celeste",
+        "Gris",
+        "Negra"
+      ],
+      "sizes": [
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "note": "Oversize",
+      "status": "ok",
+      "images": [
+        "img/cd01cd82344c155bd003ee0405b5711e.jpg",
+        "img/cddc214076f1e192dfacfa12ce881e54.jpg"
+      ]
+    },
+    {
+      "id": "buzo-hoodie-discordia",
+      "name": "Buzo Hoodie Discordia",
+      "category": "Buzos",
+      "price": 48000,
+      "desc": "Frisa invisible con capucha y bolsillo canguro.",
+      "optLabel": "Color",
+      "options": [
         "Negro",
-        "Gris"
+        "Gris melange"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "note": "Frisa",
+      "status": "ok",
+      "images": [
+        "img/ed34154934bde7d1d6f1b7ffd18500a0.jpg",
+        "img/0229293886ed1cac2280c2717ca61645.jpg"
+      ]
+    },
+    {
+      "id": "buzo-crewneck",
+      "name": "Buzo Crewneck",
+      "category": "Buzos",
+      "price": 42000,
+      "desc": "Cuello redondo, frisa, puños y cintura con rib.",
+      "optLabel": "Color",
+      "options": [
+        "Verde militar",
+        "Crudo"
+      ],
+      "sizes": [
+        "M",
+        "L",
+        "XL"
+      ],
+      "note": "Unisex",
+      "status": "ok",
+      "images": [
+        "img/3c37497c8fba8a3080a330b3c59b2430.jpg",
+        "img/d17cbcac5056e1771f96057e138bc105.jpg"
+      ]
+    },
+    {
+      "id": "jogger-cargo",
+      "name": "Jogger Cargo",
+      "category": "Pantalones",
+      "price": 36000,
+      "desc": "Gabardina liviana con bolsillos laterales y puño elastizado.",
+      "optLabel": "Color",
+      "options": [
+        "Negro",
+        "Beige"
       ],
       "sizes": [
         "38",
@@ -56,123 +126,78 @@
         "44",
         "46"
       ],
-      "note": "3 colores",
+      "note": "Bolsillos cargo",
       "status": "ok",
       "images": [
-        "img/979d5918efc990a90fbb452767e3e39f.jpg",
-        "img/b3b761b6d5a13cc0ca654d201ba39dc7.jpg",
-        "img/7c8da474060411db6c678837d84005cf.jpg",
-        "img/5acddae44bdf61b21794b37963de95f7.jpg"
+        "img/c2a1f309a48ca4687fd5874873964a99.jpg",
+        "img/e6545d18a96c4a64eb08facf82c6115f.jpg"
       ]
     },
     {
-      "id": "neceser-chico",
-      "name": "Neceser chico",
-      "category": "Neceseres",
-      "price": 18000,
-      "desc": "Neceser de mano con correa lateral. Stock limitado.",
-      "optLabel": "Modelo",
-      "options": [],
-      "sizes": [],
-      "note": "Stock limitado",
-      "status": "ok",
-      "images": [
-        "img/629999ad4bded504e7f034b17a668825.jpg"
-      ]
-    },
-    {
-      "id": "neceser",
-      "name": "Neceser",
-      "category": "Neceseres",
-      "price": 24000,
-      "desc": "Neceser con correa de mano y bolsillo frontal con cierre.",
-      "optLabel": "Modelo",
+      "id": "jean-baggy",
+      "name": "Jean Baggy",
+      "category": "Pantalones",
+      "price": 40000,
+      "desc": "Denim rígido, tiro medio y pierna ancha.",
+      "optLabel": "Color",
       "options": [
-        "Matelasé",
-        "Camuflado",
-        "Liso",
-        "Trenzado"
+        "Azul clásico",
+        "Negro lavado"
       ],
-      "sizes": [],
-      "note": "4 modelos",
+      "sizes": [
+        "38",
+        "40",
+        "42",
+        "44",
+        "46"
+      ],
+      "note": "Pierna ancha",
       "status": "ok",
       "images": [
-        "img/b48bf0de8cc1f5286490ca93ddaf76c0.jpg",
-        "img/206b82c0b6285b9c3958b67eb9bbfe40.jpg",
-        "img/ea38463e5b9462cc72cc4257709194db.jpg",
-        "img/3b9c89e62c9ae9a8b39c961d38074963.jpg"
+        "img/57071da54e5ef9dcc5a8ef207ed213b5.jpg",
+        "img/bc85bc3f3f3152daa768e9f7a7e274cd.jpg"
       ]
     },
     {
-      "id": "campera-puma",
-      "name": "Campera PUMA",
+      "id": "campera-rompeviento",
+      "name": "Campera Rompeviento",
       "category": "Camperas",
-      "price": 35000,
-      "desc": "Campera deportiva con cierre y vivos blancos. Talles del S al XXL.",
+      "price": 58000,
+      "desc": "Rompeviento con forrería de red y capucha guardada.",
       "optLabel": "Color",
       "options": [
-        "Azul",
-        "Roja",
-        "Negra"
+        "Negra",
+        "Bordó"
       ],
       "sizes": [
-        "S",
         "M",
         "L",
-        "XL",
-        "XXL"
+        "XL"
       ],
-      "note": "3 colores",
+      "note": "Impermeable",
       "status": "ok",
       "images": [
-        "img/3747b6ac38b25d19ace40b7d8290c74b.jpg"
+        "img/3b986c4f33d47039c75872b2a40cf020.jpg",
+        "img/447b7186ce2a0f812676d3f3cbda6362.jpg"
       ]
     },
     {
-      "id": "remera-slim-fit",
-      "name": "Remera slim fit importadas",
-      "category": "Remeras",
-      "price": 22000,
-      "desc": "Remera de corte slim fit. Talles del S al XXL.",
-      "optLabel": "Modelo",
-      "options": [
-        "Blanca",
-        "Negra"
-      ],
-      "sizes": [
-        "S",
-        "M",
-        "L",
-        "XL",
-        "XXL"
-      ],
-      "note": "2 modelos",
-      "status": "ok",
-      "images": [
-        "img/e5d192d1307a6cc392d79dfa3cc2ce73.jpg"
-      ]
-    },
-    {
-      "id": "joggin-jdn",
-      "name": "Joggin JDN",
-      "category": "Joggins",
-      "price": 35000,
-      "desc": "Joggin recto con cordón en la cintura y en el ruedo. Sin friza.",
+      "id": "gorra-logo",
+      "name": "Gorra Logo",
+      "category": "Accesorios",
+      "price": 16000,
+      "desc": "Gorra de gabardina con logo bordado y regulador.",
       "optLabel": "Color",
       "options": [
-        "Gris"
+        "Negra",
+        "Beige"
       ],
-      "sizes": [
-        "S",
-        "M",
-        "L",
-        "XL",
-        "XXL"
-      ],
-      "note": "Sin friza",
+      "sizes": [],
+      "note": "Talle único",
       "status": "ok",
       "images": [
-        "img/71e9da8cdd3f7130ac4108283e2b20ba.jpg"
+        "img/0b731d60a806bbbba40fce73c307139a.jpg",
+        "img/0335b0f731c4ca11e053c96bad5a5cae.jpg"
       ]
     }
   ]
