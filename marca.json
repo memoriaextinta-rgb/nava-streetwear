@@ -2,5 +2,6 @@
   "nombre": "IGGE Streetwear",
   "descripcion": "Ropa de marca original seleccionada: Nike, Polo Ralph Lauren y más. Piezas únicas, pedí por Instagram.",
   "estilo": "urbano",
-  "prototipo": true
+  "prototipo": true,
+  "indexar": true
 }
