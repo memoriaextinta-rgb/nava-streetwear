@@ -26,11 +26,13 @@ if (ficha.color && !/^#[0-9a-f]{6}$/i.test(ficha.color)) errores.push("«color»
 if (errores.length) { console.error("Revisá la ficha:\n- " + errores.join("\n- ")); process.exit(1); }
 
 // Fotos: las rutas locales (jpg) se copian a img/ con un nombre único; las que ya están en img/ se dejan.
-const fotoLocal = (ruta) => {
-  if (/^img\/[0-9a-f]{32}\.jpg$/.test(ruta)) return ruta;
+const fotoLocal = (ruta, png = false) => {
+  if (/^img\/[0-9a-f]{32}\.(jpg|png)$/.test(ruta)) return ruta;
   const src = path.resolve(path.dirname(fichaPath), ruta);
-  if (!/\.jpe?g$/i.test(src) || !fs.existsSync(src)) throw new Error(`Foto no encontrada o no es JPG: ${ruta}`);
-  const buf = fs.readFileSync(src), nombre = crypto.createHash("md5").update(buf).digest("hex") + ".jpg";
+  const ok = png ? /\.(jpe?g|png)$/i : /\.jpe?g$/i;
+  if (!ok.test(src) || !fs.existsSync(src)) throw new Error(`Foto no encontrada o con formato no admitido: ${ruta}`);
+  const ext = /\.png$/i.test(src) ? ".png" : ".jpg";
+  const buf = fs.readFileSync(src), nombre = crypto.createHash("md5").update(buf).digest("hex") + ext;
   fs.writeFileSync(path.join(ROOT, "img", nombre), buf);
   return "img/" + nombre;
 };
@@ -41,20 +43,20 @@ const productos = (ficha.productos || []).map((p) => {
   return {
     id, name: p.name, category: p.category || "", price: Math.round(Number(p.price) || 0), desc: p.desc || "",
     optLabel: p.optLabel === "Modelo" ? "Modelo" : "Color", options: p.options || [], sizes: p.sizes || [],
-    note: p.note || "", status: p.status || "ok", images: (p.images || []).map(fotoLocal),
+    note: p.note || "", status: p.status || "ok", images: (p.images || []).map((r) => fotoLocal(r)),
   };
 });
 
 const marca = { nombre: ficha.nombre, descripcion: ficha.descripcion || "Elegí tus prendas y hacé tu pedido por WhatsApp.", estilo: ficha.estilo, prototipo: !!ficha.prototipo };
 const tienda = {
-  store: { name: ficha.nombre, whatsapp: wa, instagram: String(ficha.instagram || "").replace(/^@/, ""), waName: ficha.saludo || ficha.nombre, theme: { preset: ficha.estilo, accent: ficha.color || "", logo: "", font: ficha.tipografia || "" } },
+  store: { name: ficha.nombre, whatsapp: wa, instagram: String(ficha.instagram || "").replace(/^@/, ""), waName: ficha.saludo || ficha.nombre, theme: { preset: ficha.estilo, accent: ficha.color || "", logo: ficha.logo ? fotoLocal(ficha.logo, true) : "", font: ficha.tipografia || "" } },
   products: productos,
 };
 fs.writeFileSync(path.join(ROOT, "marca.json"), JSON.stringify(marca, null, 2) + "\n");
 fs.writeFileSync(path.join(ROOT, "tienda.json"), JSON.stringify(tienda, null, 2) + "\n");
 
 // Quita de img/ las fotos de otras marcas.
-const enUso = new Set(productos.flatMap((p) => p.images).map((u) => path.basename(u)));
+const enUso = new Set([...productos.flatMap((p) => p.images), tienda.store.theme.logo].filter(Boolean).map((u) => path.basename(u)));
 let borradas = 0;
 for (const f of fs.readdirSync(path.join(ROOT, "img"))) {
   if (f === "og.jpg" || f === "icono.png" || enUso.has(f)) continue;

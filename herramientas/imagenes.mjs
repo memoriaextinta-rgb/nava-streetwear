@@ -40,19 +40,22 @@ export async function generarImagenes(root, { marca, tienda, estilos }) {
   const derecha = fotos.length
     ? fotos.map((src, i) => { const [x, y, w, h] = slots[i]; return `<div class="ph" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><img src="${esc(src)}"></div>`; }).join("")
     : `<div class="mono-big">${esc(nombre.trim().charAt(0).toUpperCase())}</div>`;
+  const logo = tienda.store?.theme?.logo;
+  const logoUrl = /^img\/[0-9a-f]{32}\.(jpg|png)$/.test(logo || "") ? pathToFileURL(path.join(root, logo)).href : "";
   const css = `@font-face{font-family:D;src:url(${fd})}@font-face{font-family:M;src:url(${fm})}
     *{box-sizing:border-box;margin:0}body{width:1200px;height:630px;background:${v["--bg"]};color:${v["--fg"]};position:relative;overflow:hidden;font-family:D,sans-serif}
     .grid{position:absolute;inset:0;background-image:linear-gradient(${v["--line"]} 1px,transparent 1px),linear-gradient(90deg,${v["--line"]} 1px,transparent 1px);background-size:60px 60px;opacity:.35}
     .left{position:absolute;left:72px;top:0;bottom:0;width:480px;display:flex;flex-direction:column;justify-content:center;gap:26px}
     .kick,.cats,.cta{font-family:M;text-transform:uppercase}.kick{font-size:19px;letter-spacing:.26em;color:${v["--muted"]}}
     h1{font-weight:normal;line-height:.95;text-transform:uppercase;letter-spacing:.02em;font-size:120px;overflow-wrap:anywhere}
+    .lg{display:block;max-width:480px;max-height:190px;width:auto;height:auto;align-self:flex-start}
     .cats{font-size:20px;letter-spacing:.12em;color:${v["--soft"]};line-height:1.6}
     .cta{display:inline-flex;align-items:center;gap:14px;align-self:flex-start;background:${v["--accent"]};color:${inkFor(v["--accent"])};font-size:21px;letter-spacing:.14em;padding:16px 22px}
     .cta i{width:12px;height:12px;border-radius:50%;background:currentColor}
     .ph{position:absolute;border:1px solid ${v["--line"]};background:${v["--surface"]};padding:7px}.ph img{width:100%;height:100%;object-fit:cover;display:block}
     .mono-big{position:absolute;left:640px;top:75px;width:480px;height:480px;display:grid;place-items:center;font-size:400px;line-height:1;color:${v["--accent"]};border:1px solid ${v["--line"]};background:${v["--surface"]}}`;
   const og = `<!doctype html><meta charset="utf-8"><style>${css}</style><div class="grid"></div>
-    <div class="left"><div class="kick">Tienda online</div><h1 id="t">${esc(nombre)}</h1>
+    <div class="left"><div class="kick">Tienda online</div>${logoUrl ? `<img class="lg" src="${esc(logoUrl)}" alt="">` : `<h1 id="t">${esc(nombre)}</h1>`}
     <div class="cats">${esc(cats.length ? cats.join(" · ") : marca.descripcion || "")}</div><div class="cta"><i></i>Pedí por ${!tienda.store?.whatsapp && tienda.store?.instagram ? "Instagram" : "WhatsApp"}</div></div>${derecha}`;
   const icono = `<!doctype html><meta charset="utf-8"><style>@font-face{font-family:D;src:url(${fd})}body{margin:0;width:180px;height:180px;background:${v["--bg"]};display:grid;place-items:center}
     b{font:normal 128px/1 D;color:${v["--accent"]};text-transform:uppercase}</style><b>${esc(nombre.trim().charAt(0))}</b>`;
@@ -64,7 +67,7 @@ export async function generarImagenes(root, { marca, tienda, estilos }) {
     const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
     fs.writeFileSync(tmp, og); await page.goto(pathToFileURL(tmp).href); await page.evaluate(() => document.fonts.ready);
     // achica el nombre hasta que entre en dos líneas y en el ancho de la columna
-    await page.evaluate(() => { const t = document.getElementById("t"); let s = 120; while (s > 40 && (t.scrollWidth > 480 || t.getBoundingClientRect().height > s * 2.05)) { s -= 4; t.style.fontSize = s + "px"; } });
+    await page.evaluate(() => { const t = document.getElementById("t"); if (!t) return; let s = 120; while (s > 40 && (t.scrollWidth > 480 || t.getBoundingClientRect().height > s * 2.05)) { s -= 4; t.style.fontSize = s + "px"; } });
     await page.screenshot({ path: path.join(root, "img/og.jpg"), type: "jpeg", quality: 86 });
     const ip = await browser.newPage({ viewport: { width: 180, height: 180 } });
     fs.writeFileSync(tmp, icono); await ip.goto(pathToFileURL(tmp).href); await ip.evaluate(() => document.fonts.ready);

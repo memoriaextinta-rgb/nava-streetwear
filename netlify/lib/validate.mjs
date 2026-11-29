@@ -1,7 +1,7 @@
 // Validación y limpieza de los datos de la tienda antes de guardarlos.
 const str = (v, max) => String(v ?? "").trim().slice(0, max);
 const list = (v, maxItems, maxLen) => (Array.isArray(v) ? v : []).map((x) => str(x, maxLen)).filter(Boolean).slice(0, maxItems);
-const IMG = /^(img\/[0-9a-f]{32}\.jpg|\/api\/foto\/[0-9a-f]{32})$/;
+const IMG = /^(img\/[0-9a-f]{32}\.(?:jpg|png)|\/api\/foto\/[0-9a-f]{32})$/;
 const ID = /^[a-z0-9-]{1,60}$/;
 
 /** Devuelve { state } limpio o { error } con un mensaje para mostrar en el panel. */
