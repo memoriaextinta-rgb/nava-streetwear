@@ -55,6 +55,8 @@ button { cursor: pointer; }
 
 /* top bar */
 .top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); }
+[data-estilo="azuloro"] .top { border-bottom: 10px solid var(--accent); }
+[data-estilo="azuloro"] .foot { border-top: 10px solid var(--accent); padding-top: 18px; margin-top: 40px; }
 .top-in { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 14px; }
 .brand { font-family: var(--f-display); font-weight: 700; font-size: clamp(16px, 4.4vw, 22px); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; min-width: 0; }
 .cart-btn { display: inline-flex; align-items: center; gap: 14px; background: transparent; border: 1px solid var(--line); padding: 9px 12px 9px 18px; font-family: var(--f-mono); letter-spacing: .2em; font-size: 13px; }
@@ -88,7 +90,8 @@ button { cursor: pointer; }
 .pd-nav .pos { color: var(--muted); font-variant-numeric: tabular-nums; }
 .sq { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--line); background: transparent; font-size: 18px; }
 .sq:hover { border-color: var(--muted); }
-.pd-grid { display: grid; gap: 24px; }
+.pd-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+.pd-grid > * { min-width: 0; }
 @media (min-width: 860px) { .pd-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px; align-items: start; } .info { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 90px); } }
 .frame { position: relative; border: 1px solid var(--line); padding: 10px; background: var(--surface); }
 .frame::before, .frame::after { content: ""; position: absolute; width: 22px; height: 22px; border: 0 solid var(--accent); }
@@ -198,6 +201,42 @@ textarea.in { min-height: 78px; resize: vertical; }
 .brand img { height: clamp(26px, 6vw, 38px); width: auto; max-width: 60vw; object-fit: contain; display: block; }
 .design { padding: 16px; display: grid; gap: 20px; }
 [data-tipografia] :is(.mono, .cart-btn, .tag, .meta, .counter, .chip, .add, .wa, .pill) { letter-spacing: .04em; }
+.ig-text { width: 100%; resize: vertical; font-size: 13px; line-height: 1.4; margin-bottom: 10px; }
+.ig-open { display: grid; place-items: center; min-height: 50px; margin-top: 8px; border: 1px solid var(--line); font-family: var(--f-mono); letter-spacing: .14em; font-size: 13px; text-transform: uppercase; text-align: center; padding-inline: 12px; }
+/* ---------- estilo Neón: brillo y movimiento ---------- */
+[data-estilo="neon"] body { background: radial-gradient(120% 60% at 50% -10%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 60%), radial-gradient(80% 50% at 100% 100%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%), var(--bg); background-attachment: fixed; }
+[data-estilo="neon"] .top { background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+[data-estilo="neon"] .brand img { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 70%, transparent)); animation: neo-glow 3.2s ease-in-out infinite; }
+[data-estilo="neon"] .count-pill { box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 70%, transparent); }
+.cinta { overflow: hidden; border-bottom: 1px solid var(--line); background: var(--accent); color: var(--accent-ink); }
+.cinta-in { display: flex; width: max-content; gap: 18px; padding: 9px 0; animation: neo-cinta 28s linear infinite; font-family: var(--f-mono); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; white-space: nowrap; }
+.cinta-in i { font-style: normal; opacity: .7; }
+.neo-hero { padding-block: 34px 6px; display: flex; flex-direction: column; gap: 8px; }
+.neo-kick { margin: 0; font-family: var(--f-mono); font-size: 12px; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); }
+.neo-title { margin: 0; font-family: var(--f-display); font-weight: 700; font-size: clamp(46px, 13vw, 120px); line-height: .9; letter-spacing: -.02em; text-transform: uppercase; overflow-wrap: anywhere;
+  background: linear-gradient(100deg, var(--fg) 0%, var(--fg) 38%, var(--accent) 50%, var(--fg) 62%, var(--fg) 100%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 22px color-mix(in srgb, var(--accent) 45%, transparent)); animation: neo-shine 5s ease-in-out infinite; }
+[data-estilo="neon"] .card { animation: neo-up .6s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 90ms); }
+[data-estilo="neon"] .ph { border-radius: 14px; transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s, border-color .35s; }
+[data-estilo="neon"] .card:hover .ph { transform: translateY(-6px); border-color: var(--accent); box-shadow: 0 14px 40px -12px color-mix(in srgb, var(--accent) 75%, transparent), 0 0 0 1px var(--accent); }
+[data-estilo="neon"] .card:hover .ph img { transform: scale(1.06); }
+[data-estilo="neon"] .ph::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.16) 50%, transparent 65%); transform: translateX(-120%); transition: transform .8s; pointer-events: none; }
+[data-estilo="neon"] .card:hover .ph::after { transform: translateX(120%); }
+[data-estilo="neon"] .card .price { color: var(--accent); text-shadow: 0 0 14px color-mix(in srgb, var(--accent) 55%, transparent); }
+[data-estilo="neon"] .tag { border-radius: 999px; background: color-mix(in srgb, var(--accent) 88%, black); color: var(--accent-ink); }
+[data-estilo="neon"] .frame { border-radius: 16px; box-shadow: 0 0 50px -18px color-mix(in srgb, var(--accent) 80%, transparent); }
+[data-estilo="neon"] .stage { border-radius: 10px; }
+[data-estilo="neon"] .chip { border-radius: 999px; transition: border-color .2s, box-shadow .2s, transform .2s; }
+[data-estilo="neon"] .chip:hover { transform: translateY(-2px); border-color: var(--accent); }
+[data-estilo="neon"] .chip[aria-pressed="true"] { box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 60%, transparent); }
+[data-estilo="neon"] .add, [data-estilo="neon"] .wa { border-radius: 999px; background: var(--accent); color: var(--accent-ink); box-shadow: 0 0 26px -4px color-mix(in srgb, var(--accent) 80%, transparent); animation: neo-pulse 2.6s ease-in-out infinite; }
+[data-estilo="neon"] .cart-btn { border-radius: 999px; }
+@keyframes neo-cinta { to { transform: translateX(-50%); } }
+@keyframes neo-shine { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
+@keyframes neo-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes neo-glow { 0%, 100% { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 50%, transparent)); } 50% { filter: drop-shadow(0 0 12px var(--accent)); } }
+@keyframes neo-pulse { 0%, 100% { box-shadow: 0 0 18px -6px color-mix(in srgb, var(--accent) 70%, transparent); } 50% { box-shadow: 0 0 34px -2px var(--accent); } }
+@media (prefers-reduced-motion: reduce) { .cinta-in, .neo-title, [data-estilo="neon"] .card, [data-estilo="neon"] .brand img, [data-estilo="neon"] .add, [data-estilo="neon"] .wa { animation: none; } }
 .estilos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 .estilo { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; padding: 12px; background: var(--bg); border: 1px solid var(--line); min-width: 0; }
 .estilo:hover { border-color: var(--muted); }
@@ -261,6 +300,7 @@ input[type="color"] { width: 54px; height: 40px; padding: 2px; border: 1px solid
     document.documentElement.toggleAttribute("data-tipografia", !!tp);
     fontSheet("fontLink2", tp?.url || "");
     rs.colorScheme = e.esquema;
+    document.documentElement.dataset.estilo = t.preset;
     const fl = $("#fontsLink"); if (fl && fl.getAttribute("href") !== e.fuentes.url) fl.setAttribute("href", e.fuentes.url);
     const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute("content", e.vars["--bg"]);
   }
@@ -312,16 +352,23 @@ input[type="color"] { width: 54px; height: 40px; padding: 2px; border: 1px solid
   }
 
   /* ---------- catalog ---------- */
+  /** Estilos con «movimiento»: cinta animada y portada con brillo arriba del catálogo. */
+  const movimiento = () => !!ESTILOS[themeOf(state.store.theme).preset]?.movimiento;
+  function cinta(ps) {
+    const items = [...new Set(ps.map((p) => p.category).filter(Boolean))].concat(["Originales", "Envíos a todo el país", `Pedí por ${orderChannel() === "ig" ? "Instagram" : "WhatsApp"}`]);
+    const run = items.map((t) => `<span>${esc(t)}</span><i aria-hidden="true">✦</i>`).join("");
+    return `<div class="cinta" aria-label="${esc(items.join(" · "))}"><div class="cinta-in">${run}${run}${run}${run}</div></div>`;
+  }
   function listView() {
     const ps = visible();
     const cards = ps.map((p) => {
       const b = badge(p), out = p.status === "out";
-      return `<a class="card${out ? " is-out" : ""}" href="#p-${esc(p.id)}">
+      return `<a class="card${out ? " is-out" : ""}" href="#p-${esc(p.id)}" style="--i:${ps.indexOf(p)}">
         <div class="ph">${p.images[0] ? `<img src="${esc(imgSrc(p.images[0]))}" alt="${esc(p.name)}" loading="lazy">` : ""}${b ? `<span class="tag">${esc(b)}</span>` : ""}${out ? `<span class="tag out">Agotado</span>` : ""}</div>
         <h3>${esc(p.name)}</h3><div class="price">${money(p.price)}</div><div class="meta">${esc(metaLine(p)) || "&nbsp;"}</div></a>`;
     }).join("");
-    return `<main class="wrap">${ps.length ? `<div class="grid">${cards}</div>` : `<p class="empty">Todavía no hay prendas publicadas.</p>`}
-      <p class="foot mono">Los pedidos se envían por WhatsApp</p><a class="admin-link" href="#admin">Administrar tienda</a></main>`;
+    return `${movimiento() ? cinta(ps) : ""}<main class="wrap">${movimiento() ? `<section class="neo-hero"><p class="neo-kick">Tienda online · ${ps.length} ${ps.length === 1 ? "pieza" : "piezas"}</p><h1 class="neo-title" data-t="${esc(state.store.name)}">${esc(state.store.name)}</h1></section>` : ""}${ps.length ? `<div class="grid">${cards}</div>` : `<p class="empty">Todavía no hay prendas publicadas.</p>`}
+      <p class="foot mono">Los pedidos se envían por ${orderChannel() === "ig" ? "Instagram" : "WhatsApp"}</p><a class="admin-link" href="#admin">Administrar tienda</a></main>`;
   }
 
   /* ---------- product ---------- */
@@ -392,17 +439,27 @@ input[type="color"] { width: 54px; height: 40px; padding: 2px; border: 1px solid
   }
 
   /* ---------- order drawer ---------- */
-  function waLink() {
-    const num = (state.store.whatsapp || "").replace(/\D/g, "");
-    if ((!num && !PROTOTIPO) || !cart.length) return "";
+  /** Usuario de Instagram para pedidos (sin @), si la tienda no tiene WhatsApp cargado. */
+  const igUser = () => (state.store.instagram || "").replace(/^@/, "").trim();
+  /** Canal de pedidos: WhatsApp si hay número; si no, Instagram; en una tienda de muestra, WhatsApp sin número. */
+  function orderChannel() {
+    if ((state.store.whatsapp || "").replace(/\D/g, "")) return "wa";
+    if (igUser()) return "ig";
+    return PROTOTIPO ? "wa" : "";
+  }
+  function orderText() {
     const name = SS.get("hs-name", "");
     const lines = cart.map((l) => {
       const v = [l.opt, l.size ? "talle " + l.size : ""].filter(Boolean).join(", ");
       return `• ${l.qty} × ${l.name}${v ? " (" + v + ")" : ""} — ${money(l.price * l.qty)}`;
     });
     const total = cart.reduce((a, l) => a + l.price * l.qty, 0);
-    const txt = `Hola ${state.store.waName || state.store.name}! Quiero hacer este pedido:\n\n${lines.join("\n")}\n\nTotal: ${money(total)}${name ? "\nNombre: " + name : ""}`;
-    return `https://wa.me/${num}?text=${encodeURIComponent(txt)}`;
+    return `Hola ${state.store.waName || state.store.name}! Quiero hacer este pedido:\n\n${lines.join("\n")}\n\nTotal: ${money(total)}${name ? "\nNombre: " + name : ""}`;
+  }
+  function waLink() {
+    if (orderChannel() !== "wa" || !cart.length) return "";
+    const num = (state.store.whatsapp || "").replace(/\D/g, "");
+    return `https://wa.me/${num}?text=${encodeURIComponent(orderText())}`;
   }
   function drawer() {
     const total = cart.reduce((a, l) => a + l.price * l.qty, 0);
@@ -410,14 +467,20 @@ input[type="color"] { width: 54px; height: 40px; padding: 2px; border: 1px solid
       <div><div class="n">${esc(l.name)}</div><div class="v">${esc([l.opt, l.size ? "Talle " + l.size : ""].filter(Boolean).join(" · "))}</div>
       <div class="qty"><button type="button" data-dec="${k}" aria-label="Quitar uno">−</button><span>${l.qty}</span><button type="button" data-inc="${k}" aria-label="Sumar uno">+</button></div></div>
       <div class="r"><span>${money(l.price * l.qty)}</span><button class="linkbtn" type="button" data-rm="${k}">Quitar</button></div></div>`).join("");
-    const link = waLink(), hasNum = PROTOTIPO || !!(state.store.whatsapp || "").replace(/\D/g, "");
+    const ch = orderChannel(), link = waLink();
     return `<div class="scrim" id="scrim"></div><aside class="drawer" role="dialog" aria-label="Tu pedido">
       <div class="dr-h"><h2>Tu pedido</h2><button class="sq" id="drClose" type="button" aria-label="Cerrar">✕</button></div>
       <div class="dr-list">${cart.length ? items : `<p class="small" style="padding-top:20px">Todavía no agregaste prendas. Elegí una del catálogo, marcá color y talle, y tocá «Agregar al pedido».</p>`}</div>
       ${cart.length ? `<div class="dr-foot"><div class="total"><span class="mono">Total</span><span class="bp">${money(total)}</span></div>
         <div class="field"><label for="buyerName">Tu nombre <span class="opt">(opcional)</span></label><input class="in" id="buyerName" autocomplete="name" value="${esc(SS.get("hs-name", ""))}"></div>
-        ${hasNum ? `<a class="wa" id="waBtn" href="${esc(link)}" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a>
-        <p class="small">Se abre WhatsApp con el pedido escrito. Revisalo y tocá enviar.</p>` : `<p class="small">La tienda todavía no cargó su número de WhatsApp. Volvé a intentar más tarde.</p>`}</div>` : ""}
+        ${ch === "wa" ? `<a class="wa" id="waBtn" href="${esc(link)}" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a>
+        <p class="small">Se abre WhatsApp con el pedido escrito. Revisalo y tocá enviar.</p>`
+        : ch === "ig" ? `<p class="small">Instagram no deja escribir el mensaje por vos: copiá tu pedido y pegalo en el chat de @${esc(igUser())}.</p>
+        <textarea class="in ig-text" id="igText" rows="6" aria-label="Tu pedido">${esc(orderText())}</textarea>
+        <button class="wa" type="button" id="igCopy">1 · Copiar pedido</button>
+        <a class="ig-open" id="igBtn" href="https://ig.me/m/${esc(encodeURIComponent(igUser()))}" target="_blank" rel="noopener">2 · Abrir chat de Instagram</a>
+        <p class="small" id="igHint">En el chat, mantené apretado, tocá «Pegar» y envialo.</p>`
+        : `<p class="small">La tienda todavía no cargó dónde recibir pedidos. Volvé a intentar más tarde.</p>`}</div>` : ""}
     </aside>`;
   }
 
@@ -431,6 +494,15 @@ input[type="color"] { width: 54px; height: 40px; padding: 2px; border: 1px solid
     root.querySelectorAll("[data-dec]").forEach((b) => b.addEventListener("click", () => { const l = cart[+b.dataset.dec]; l.qty--; if (l.qty < 1) cart.splice(+b.dataset.dec, 1); saveCart(); render(); }));
     root.querySelectorAll("[data-rm]").forEach((b) => b.addEventListener("click", () => { cart.splice(+b.dataset.rm, 1); saveCart(); render(); }));
     $("#buyerName")?.addEventListener("input", (e) => { SS.set("hs-name", e.target.value.trim()); const a = $("#waBtn"); if (a) a.href = waLink(); });
+    const igText = $("#igText"), igCopy = $("#igCopy"), igHint = $("#igHint");
+    $("#buyerName")?.addEventListener("input", () => { if (igText) igText.value = orderText(); });
+    igCopy?.addEventListener("click", () => {
+      const done = () => { igCopy.textContent = "✓ Pedido copiado"; igHint.textContent = "Ahora tocá «Abrir chat de Instagram», mantené apretado en el chat, tocá «Pegar» y envialo."; };
+      const manual = () => { igText.focus(); igText.select(); igText.setSelectionRange(0, igText.value.length);
+        let ok = false; try { ok = document.execCommand("copy"); } catch {}
+        if (ok) done(); else igHint.textContent = "Tu navegador no dejó copiar: mantené apretado el texto de arriba, tocá «Seleccionar todo» y «Copiar»."; };
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(igText.value).then(done, manual); else manual();
+    });
   }
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && drawerOpen) { drawerOpen = false; render(); } });
 
@@ -510,6 +582,7 @@ input[type="color"] { width: 54px; height: 40px; padding: 2px; border: 1px solid
       <section class="sec"><div class="sec-h"><h2>Ajustes de la tienda</h2></div><div class="settings">
         <div class="field"><label for="s-name">Nombre de la tienda <span class="req">*</span></label><input class="in" id="s-name" data-s="name" value="${esc(d.store.name)}" required><p class="err">${esc(E["store.name"] || "")}</p></div>
         <div class="field"><label for="s-wa">WhatsApp para pedidos <span class="req">*</span></label><input class="in" id="s-wa" data-s="whatsapp" inputmode="tel" value="${esc(d.store.whatsapp)}" placeholder="Ej: 5491123456789"><p class="help">Con código de país y área, sin 0 ni 15. Argentina: 549 + área + número.</p><p class="err">${esc(E["store.whatsapp"] || "")}</p></div>
+        <div class="field"><label for="s-ig">Instagram para pedidos <span class="opt">(opcional)</span></label><input class="in" id="s-ig" data-s="instagram" value="${esc(d.store.instagram || "")}" placeholder="Ej: tumarca.ropa"><p class="help">Solo si no usás WhatsApp: el pedido se copia y se abre tu chat de Instagram. Si cargás WhatsApp, se usa WhatsApp.</p><p class="err">${esc(E["store.instagram"] || "")}</p></div>
         <div class="field"><label for="s-wan">Saludo del mensaje de WhatsApp <span class="opt">(opcional)</span></label><input class="in" id="s-wan" data-s="waName" value="${esc(d.store.waName || "")}" placeholder="Ej: el nombre de tu marca"><p class="help">El pedido empieza con «Hola» + este nombre. Vacío: usa el nombre de la tienda.</p></div>
         <div class="field"><label for="s-pw1">Nueva contraseña <span class="opt">(opcional)</span></label><input class="in" id="s-pw1" type="password" autocomplete="new-password" value="${esc(adm.pw1)}"><p class="help">Mínimo 6 caracteres. Dejalo vacío para no cambiarla.</p><p class="err">${esc(E["pw"] || "")}</p></div>
         <div class="field"><label for="s-pw2">Repetir nueva contraseña</label><input class="in" id="s-pw2" type="password" autocomplete="new-password" value="${esc(adm.pw2)}"></div>
@@ -649,6 +722,7 @@ input[type="color"] { width: 54px; height: 40px; padding: 2px; border: 1px solid
     if (!d.store.name.trim()) E["store.name"] = "Escribí el nombre de la tienda.";
     const wa = d.store.whatsapp.replace(/\D/g, "");
     if (d.store.whatsapp.trim() && (wa.length < 10 || wa.length > 15)) E["store.whatsapp"] = "El número debe tener entre 10 y 15 dígitos, con código de país.";
+    if ((d.store.instagram || "").trim() && !/^@?[A-Za-z0-9._]{1,30}$/.test(d.store.instagram.trim())) E["store.instagram"] = "Usuario de Instagram inválido: solo letras, números, punto y guion bajo.";
     if (adm.pw1 && adm.pw1.length < 6) E["pw"] = "La contraseña nueva necesita al menos 6 caracteres.";
     else if (adm.pw1 && adm.pw1 !== adm.pw2) E["pw"] = "Las dos contraseñas no coinciden.";
     return E;
