@@ -202,5 +202,40 @@
       "--danger": "#ff8f86",
       "--ok": "#8fe0b0"
     }
+  },
+  "neon": {
+    "nombre": "Neón",
+    "desc": "Oscuro con brillo y movimiento, para sneakers y hype",
+    "esquema": "dark",
+    "movimiento": true,
+    "fuentes": {
+      "url": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap",
+      "display": "\"Space Grotesk\", \"Inter\", system-ui, sans-serif",
+      "body": "\"Inter\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "mono": "\"JetBrains Mono\", ui-monospace, Menlo, monospace"
+    },
+    "imagen": {
+      "display": [
+        "@fontsource/space-grotesk@5",
+        "space-grotesk-latin-700-normal.woff2"
+      ],
+      "mono": [
+        "@fontsource/jetbrains-mono@5",
+        "jetbrains-mono-latin-500-normal.woff2"
+      ]
+    },
+    "vars": {
+      "--bg": "#07060b",
+      "--surface": "#100d18",
+      "--raised": "#181424",
+      "--line": "#2b2442",
+      "--fg": "#f4f0ff",
+      "--soft": "#d4cce8",
+      "--muted": "#9a92b3",
+      "--accent": "#b06cff",
+      "--accent-ink": "#07060b",
+      "--danger": "#ff8f86",
+      "--ok": "#8fe0b0"
+    }
   }
 }
