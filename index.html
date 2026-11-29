@@ -392,17 +392,27 @@ input[type="color"] { width: 54px; height: 40px; padding: 2px; border: 1px solid
   }
 
   /* ---------- order drawer ---------- */
-  function waLink() {
-    const num = (state.store.whatsapp || "").replace(/\D/g, "");
-    if ((!num && !PROTOTIPO) || !cart.length) return "";
+  /** Usuario de Instagram para pedidos (sin @), si la tienda no tiene WhatsApp cargado. */
+  const igUser = () => (state.store.instagram || "").replace(/^@/, "").trim();
+  /** Canal de pedidos: WhatsApp si hay número; si no, Instagram; en una tienda de muestra, WhatsApp sin número. */
+  function orderChannel() {
+    if ((state.store.whatsapp || "").replace(/\D/g, "")) return "wa";
+    if (igUser()) return "ig";
+    return PROTOTIPO ? "wa" : "";
+  }
+  function orderText() {
     const name = SS.get("hs-name", "");
     const lines = cart.map((l) => {
       const v = [l.opt, l.size ? "talle " + l.size : ""].filter(Boolean).join(", ");
       return `• ${l.qty} × ${l.name}${v ? " (" + v + ")" : ""} — ${money(l.price * l.qty)}`;
     });
     const total = cart.reduce((a, l) => a + l.price * l.qty, 0);
-    const txt = `Hola ${state.store.waName || state.store.name}! Quiero hacer este pedido:\n\n${lines.join("\n")}\n\nTotal: ${money(total)}${name ? "\nNombre: " + name : ""}`;
-    return `https://wa.me/${num}?text=${encodeURIComponent(txt)}`;
+    return `Hola ${state.store.waName || state.store.name}! Quiero hacer este pedido:\n\n${lines.join("\n")}\n\nTotal: ${money(total)}${name ? "\nNombre: " + name : ""}`;
+  }
+  function waLink() {
+    if (orderChannel() !== "wa" || !cart.length) return "";
+    const num = (state.store.whatsapp || "").replace(/\D/g, "");
+    return `https://wa.me/${num}?text=${encodeURIComponent(orderText())}`;
   }
   function drawer() {
     const total = cart.reduce((a, l) => a + l.price * l.qty, 0);
@@ -410,14 +420,17 @@ input[type="color"] { width: 54px; height: 40px; padding: 2px; border: 1px solid
       <div><div class="n">${esc(l.name)}</div><div class="v">${esc([l.opt, l.size ? "Talle " + l.size : ""].filter(Boolean).join(" · "))}</div>
       <div class="qty"><button type="button" data-dec="${k}" aria-label="Quitar uno">−</button><span>${l.qty}</span><button type="button" data-inc="${k}" aria-label="Sumar uno">+</button></div></div>
       <div class="r"><span>${money(l.price * l.qty)}</span><button class="linkbtn" type="button" data-rm="${k}">Quitar</button></div></div>`).join("");
-    const link = waLink(), hasNum = PROTOTIPO || !!(state.store.whatsapp || "").replace(/\D/g, "");
+    const ch = orderChannel(), link = waLink();
     return `<div class="scrim" id="scrim"></div><aside class="drawer" role="dialog" aria-label="Tu pedido">
       <div class="dr-h"><h2>Tu pedido</h2><button class="sq" id="drClose" type="button" aria-label="Cerrar">✕</button></div>
       <div class="dr-list">${cart.length ? items : `<p class="small" style="padding-top:20px">Todavía no agregaste prendas. Elegí una del catálogo, marcá color y talle, y tocá «Agregar al pedido».</p>`}</div>
       ${cart.length ? `<div class="dr-foot"><div class="total"><span class="mono">Total</span><span class="bp">${money(total)}</span></div>
         <div class="field"><label for="buyerName">Tu nombre <span class="opt">(opcional)</span></label><input class="in" id="buyerName" autocomplete="name" value="${esc(SS.get("hs-name", ""))}"></div>
-        ${hasNum ? `<a class="wa" id="waBtn" href="${esc(link)}" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a>
-        <p class="small">Se abre WhatsApp con el pedido escrito. Revisalo y tocá enviar.</p>` : `<p class="small">La tienda todavía no cargó su número de WhatsApp. Volvé a intentar más tarde.</p>`}</div>` : ""}
+        ${ch === "wa" ? `<a class="wa" id="waBtn" href="${esc(link)}" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a>
+        <p class="small">Se abre WhatsApp con el pedido escrito. Revisalo y tocá enviar.</p>`
+        : ch === "ig" ? `<a class="wa" id="igBtn" href="https://ig.me/m/${esc(encodeURIComponent(igUser()))}" target="_blank" rel="noopener">Enviar pedido por Instagram</a>
+        <p class="small" id="igHint">Copiamos tu pedido: en el chat de @${esc(igUser())}, mantené apretado, tocá «Pegar» y envialo.</p>`
+        : `<p class="small">La tienda todavía no cargó dónde recibir pedidos. Volvé a intentar más tarde.</p>`}</div>` : ""}
     </aside>`;
   }
 
@@ -431,6 +444,10 @@ input[type="color"] { width: 54px; height: 40px; padding: 2px; border: 1px solid
     root.querySelectorAll("[data-dec]").forEach((b) => b.addEventListener("click", () => { const l = cart[+b.dataset.dec]; l.qty--; if (l.qty < 1) cart.splice(+b.dataset.dec, 1); saveCart(); render(); }));
     root.querySelectorAll("[data-rm]").forEach((b) => b.addEventListener("click", () => { cart.splice(+b.dataset.rm, 1); saveCart(); render(); }));
     $("#buyerName")?.addEventListener("input", (e) => { SS.set("hs-name", e.target.value.trim()); const a = $("#waBtn"); if (a) a.href = waLink(); });
+    $("#igBtn")?.addEventListener("click", () => {
+      const txt = orderText(), hint = $("#igHint");
+      navigator.clipboard?.writeText(txt).catch(() => { if (hint) hint.textContent = "Escribile tu pedido en el chat: " + txt; });
+    });
   }
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && drawerOpen) { drawerOpen = false; render(); } });
 
@@ -510,6 +527,7 @@ input[type="color"] { width: 54px; height: 40px; padding: 2px; border: 1px solid
       <section class="sec"><div class="sec-h"><h2>Ajustes de la tienda</h2></div><div class="settings">
         <div class="field"><label for="s-name">Nombre de la tienda <span class="req">*</span></label><input class="in" id="s-name" data-s="name" value="${esc(d.store.name)}" required><p class="err">${esc(E["store.name"] || "")}</p></div>
         <div class="field"><label for="s-wa">WhatsApp para pedidos <span class="req">*</span></label><input class="in" id="s-wa" data-s="whatsapp" inputmode="tel" value="${esc(d.store.whatsapp)}" placeholder="Ej: 5491123456789"><p class="help">Con código de país y área, sin 0 ni 15. Argentina: 549 + área + número.</p><p class="err">${esc(E["store.whatsapp"] || "")}</p></div>
+        <div class="field"><label for="s-ig">Instagram para pedidos <span class="opt">(opcional)</span></label><input class="in" id="s-ig" data-s="instagram" value="${esc(d.store.instagram || "")}" placeholder="Ej: tumarca.ropa"><p class="help">Solo si no usás WhatsApp: el pedido se copia y se abre tu chat de Instagram. Si cargás WhatsApp, se usa WhatsApp.</p><p class="err">${esc(E["store.instagram"] || "")}</p></div>
         <div class="field"><label for="s-wan">Saludo del mensaje de WhatsApp <span class="opt">(opcional)</span></label><input class="in" id="s-wan" data-s="waName" value="${esc(d.store.waName || "")}" placeholder="Ej: el nombre de tu marca"><p class="help">El pedido empieza con «Hola» + este nombre. Vacío: usa el nombre de la tienda.</p></div>
         <div class="field"><label for="s-pw1">Nueva contraseña <span class="opt">(opcional)</span></label><input class="in" id="s-pw1" type="password" autocomplete="new-password" value="${esc(adm.pw1)}"><p class="help">Mínimo 6 caracteres. Dejalo vacío para no cambiarla.</p><p class="err">${esc(E["pw"] || "")}</p></div>
         <div class="field"><label for="s-pw2">Repetir nueva contraseña</label><input class="in" id="s-pw2" type="password" autocomplete="new-password" value="${esc(adm.pw2)}"></div>
@@ -649,6 +667,7 @@ input[type="color"] { width: 54px; height: 40px; padding: 2px; border: 1px solid
     if (!d.store.name.trim()) E["store.name"] = "Escribí el nombre de la tienda.";
     const wa = d.store.whatsapp.replace(/\D/g, "");
     if (d.store.whatsapp.trim() && (wa.length < 10 || wa.length > 15)) E["store.whatsapp"] = "El número debe tener entre 10 y 15 dígitos, con código de país.";
+    if ((d.store.instagram || "").trim() && !/^@?[A-Za-z0-9._]{1,30}$/.test(d.store.instagram.trim())) E["store.instagram"] = "Usuario de Instagram inválido: solo letras, números, punto y guion bajo.";
     if (adm.pw1 && adm.pw1.length < 6) E["pw"] = "La contraseña nueva necesita al menos 6 caracteres.";
     else if (adm.pw1 && adm.pw1 !== adm.pw2) E["pw"] = "Las dos contraseñas no coinciden.";
     return E;
