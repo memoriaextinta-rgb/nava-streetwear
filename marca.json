@@ -2,5 +2,6 @@
   "nombre": "AG Street Wear",
   "descripcion": "Buzos oversize batik y remeras oversize. Elegí color y talle y pedí directo por WhatsApp.",
   "estilo": "urbano",
-  "prototipo": true
+  "prototipo": true,
+  "indexar": true
 }
