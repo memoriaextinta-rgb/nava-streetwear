@@ -37,6 +37,11 @@ muestra un cartel chico de «Demostración», Google no la indexa (con `"indexar
 WhatsApp para elegir a quién mandarlo (sirve para mostrar cómo llega). **Cuando la compra:** en `marca.json`
 de su rama poné `"prototipo": false`, cargá su WhatsApp desde el panel y publicá de nuevo.
 
+### Portada del link a medida
+
+La vista previa del link (`img/og.jpg`) se genera sola con el logo y las fotos. Si una marca tiene una portada
+diseñada a mano, guardala como `img/portada.jpg` (1200 × 630) en su rama: se usa esa y no se pisa al sumar prendas.
+
 ## 2. Creá el proyecto en Netlify (5 minutos)
 
 1. **Add new project → Import an existing project → GitHub** y elegí el repositorio `nava-streetwear`.
