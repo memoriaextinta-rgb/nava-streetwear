@@ -5,10 +5,10 @@
     "instagram": "kickzba_",
     "waName": "KICKZBA",
     "theme": {
-      "preset": "urbano",
-      "accent": "#b06cff",
+      "preset": "neon",
+      "accent": "",
       "logo": "img/cff19d116de0d2a4a28acc6c0b473d28.png",
-      "font": "spacegrotesk"
+      "font": ""
     }
   },
   "products": [
