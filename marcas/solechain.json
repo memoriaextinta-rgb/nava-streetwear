@@ -1,0 +1,52 @@
+{
+  "nombre": "Solechain",
+  "descripcion": "Sneakers disponibles ya: New Balance 574 Legacy y más. Elegí tu talle y pedí por Instagram.",
+  "estilo": "neon",
+  "color": "#e24a33",
+  "tipografia": "oswald",
+  "prototipo": true,
+  "whatsapp": "",
+  "instagram": "solechain.id",
+  "saludo": "Solechain",
+  "logo": "sc/logo.png",
+  "productos": [
+    {
+      "name": "New Balance 574 Legacy Black Grey",
+      "category": "New Balance",
+      "price": 230000,
+      "desc": "New Balance 574 Legacy, gamuza y malla negra con N gris, logo NB dorado y suela ENCAP. Disponible ya.\nTalle 40.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "40"
+      ],
+      "note": "Available now",
+      "images": [
+        "sc/nb_bk1.jpg",
+        "sc/nb_bk2.jpg",
+        "sc/nb_bk3.jpg",
+        "sc/nb_bk4.jpg",
+        "sc/nb_bk5.jpg"
+      ]
+    },
+    {
+      "name": "New Balance 574 Legacy Grey Navy",
+      "category": "New Balance",
+      "price": 230000,
+      "desc": "New Balance 574 Legacy, gamuza y malla gris con N azul marino, logo NB dorado y suela ENCAP. Disponible ya.\nTalle 44.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "44"
+      ],
+      "note": "Available now",
+      "images": [
+        "sc/nb_gr1.jpg",
+        "sc/nb_gr2.jpg",
+        "sc/nb_gr3.jpg",
+        "sc/nb_gr4.jpg",
+        "sc/nb_gr5.jpg"
+      ]
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 {
-  "nombre": "Nava streetwear",
-  "descripcion": "Remeras, jeans, camperas, joggins y neceseres. Elegí color y talle y pedí directo por WhatsApp.",
-  "estilo": "urbano"
+  "nombre": "Solechain",
+  "descripcion": "Sneakers disponibles ya: New Balance 574 Legacy y más. Elegí tu talle y pedí por Instagram.",
+  "estilo": "neon",
+  "prototipo": true,
+  "indexar": true
 }

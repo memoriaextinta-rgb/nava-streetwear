@@ -1,178 +1,57 @@
 {
   "store": {
-    "name": "Nava streetwear",
-    "whatsapp": "5492215716576",
-    "waName": "Nava streetwear",
+    "name": "Solechain",
+    "whatsapp": "",
+    "instagram": "solechain.id",
+    "waName": "Solechain",
     "theme": {
-      "preset": "urbano",
-      "accent": "",
-      "logo": "",
-      "font": "clasica"
+      "preset": "neon",
+      "accent": "#e24a33",
+      "logo": "img/2b03d42b3ac48bcc0b5181fee0f59424.png",
+      "font": "oswald"
     }
   },
   "products": [
     {
-      "id": "remera-emotions",
-      "name": "Remera Emotions “never die”",
-      "category": "Remeras",
-      "price": 25000,
-      "desc": "Corte boxy fit. Talles del M al XXL.",
+      "id": "new-balance-574-legacy-black-grey",
+      "name": "New Balance 574 Legacy Black Grey",
+      "category": "New Balance",
+      "price": 230000,
+      "desc": "New Balance 574 Legacy, gamuza y malla negra con N gris, logo NB dorado y suela ENCAP. Disponible ya.\nTalle 40.",
       "optLabel": "Color",
-      "options": [
-        "Negra",
-        "Blanca"
-      ],
-      "sizes": [
-        "M",
-        "L",
-        "XL",
-        "XXL"
-      ],
-      "note": "Boxy fit",
-      "status": "ok",
-      "images": [
-        "img/e5bfac39e92e0c735a31f5ee10e547a1.jpg",
-        "img/8deb5ffdc61553d1b80cdb68c8b217af.jpg",
-        "img/8323acb3df9875ad4a76866f59dd8153.jpg",
-        "img/7dbcdf4f4a8ce7c1ac18e9851ad410f9.jpg"
-      ]
-    },
-    {
-      "id": "jean-flared",
-      "name": "Jean Flared",
-      "category": "Jeans",
-      "price": 38000,
-      "desc": "Jean de corte flared con ruedo desflecado. Talles del 38 al 46.",
-      "optLabel": "Color",
-      "options": [
-        "Celeste",
-        "Negro",
-        "Gris"
-      ],
-      "sizes": [
-        "38",
-        "40",
-        "42",
-        "44",
-        "46"
-      ],
-      "note": "3 colores",
-      "status": "ok",
-      "images": [
-        "img/979d5918efc990a90fbb452767e3e39f.jpg",
-        "img/b3b761b6d5a13cc0ca654d201ba39dc7.jpg",
-        "img/7c8da474060411db6c678837d84005cf.jpg",
-        "img/5acddae44bdf61b21794b37963de95f7.jpg"
-      ]
-    },
-    {
-      "id": "neceser-chico",
-      "name": "Neceser chico",
-      "category": "Neceseres",
-      "price": 18000,
-      "desc": "Neceser de mano con correa lateral. Stock limitado.",
-      "optLabel": "Modelo",
       "options": [],
-      "sizes": [],
-      "note": "Stock limitado",
-      "status": "ok",
-      "images": [
-        "img/629999ad4bded504e7f034b17a668825.jpg"
-      ]
-    },
-    {
-      "id": "neceser",
-      "name": "Neceser",
-      "category": "Neceseres",
-      "price": 24000,
-      "desc": "Neceser con correa de mano y bolsillo frontal con cierre.",
-      "optLabel": "Modelo",
-      "options": [
-        "Matelasé",
-        "Camuflado",
-        "Liso",
-        "Trenzado"
+      "sizes": [
+        "40"
       ],
-      "sizes": [],
-      "note": "4 modelos",
+      "note": "Available now",
       "status": "ok",
       "images": [
-        "img/b48bf0de8cc1f5286490ca93ddaf76c0.jpg",
-        "img/206b82c0b6285b9c3958b67eb9bbfe40.jpg",
-        "img/ea38463e5b9462cc72cc4257709194db.jpg",
-        "img/3b9c89e62c9ae9a8b39c961d38074963.jpg"
+        "img/f8efb402d5dd03dcab84c5d60294eb86.jpg",
+        "img/42e99a9d8e624409bf51329e7118b979.jpg",
+        "img/a02700397644a2dfdeb9e6d7056aa74b.jpg",
+        "img/abd4a92eecb14444c41d9010e2a0b708.jpg",
+        "img/f79d0e26826a40ad358c9e2af05010f5.jpg"
       ]
     },
     {
-      "id": "campera-puma",
-      "name": "Campera PUMA",
-      "category": "Camperas",
-      "price": 35000,
-      "desc": "Campera deportiva con cierre y vivos blancos. Talles del S al XXL.",
+      "id": "new-balance-574-legacy-grey-navy",
+      "name": "New Balance 574 Legacy Grey Navy",
+      "category": "New Balance",
+      "price": 230000,
+      "desc": "New Balance 574 Legacy, gamuza y malla gris con N azul marino, logo NB dorado y suela ENCAP. Disponible ya.\nTalle 44.",
       "optLabel": "Color",
-      "options": [
-        "Azul",
-        "Roja",
-        "Negra"
-      ],
+      "options": [],
       "sizes": [
-        "S",
-        "M",
-        "L",
-        "XL",
-        "XXL"
+        "44"
       ],
-      "note": "3 colores",
+      "note": "Available now",
       "status": "ok",
       "images": [
-        "img/3747b6ac38b25d19ace40b7d8290c74b.jpg"
-      ]
-    },
-    {
-      "id": "remera-slim-fit",
-      "name": "Remera slim fit importadas",
-      "category": "Remeras",
-      "price": 22000,
-      "desc": "Remera de corte slim fit. Talles del S al XXL.",
-      "optLabel": "Modelo",
-      "options": [
-        "Blanca",
-        "Negra"
-      ],
-      "sizes": [
-        "S",
-        "M",
-        "L",
-        "XL",
-        "XXL"
-      ],
-      "note": "2 modelos",
-      "status": "ok",
-      "images": [
-        "img/e5d192d1307a6cc392d79dfa3cc2ce73.jpg"
-      ]
-    },
-    {
-      "id": "joggin-jdn",
-      "name": "Joggin JDN",
-      "category": "Joggins",
-      "price": 35000,
-      "desc": "Joggin recto con cordón en la cintura y en el ruedo. Sin friza.",
-      "optLabel": "Color",
-      "options": [
-        "Gris"
-      ],
-      "sizes": [
-        "S",
-        "M",
-        "L",
-        "XL",
-        "XXL"
-      ],
-      "note": "Sin friza",
-      "status": "ok",
-      "images": [
-        "img/71e9da8cdd3f7130ac4108283e2b20ba.jpg"
+        "img/e5083949132402e531d99f01a3bad5ac.jpg",
+        "img/ba2c4f278212d1060f61888cbc4a7a33.jpg",
+        "img/10087bbb8d82b077f28642e6c2a1bb97.jpg",
+        "img/8249b686693135187678366f6db8e6a0.jpg",
+        "img/a4c24eb8338cd48ed43ae59fd3c60f2a.jpg"
       ]
     }
   ]
