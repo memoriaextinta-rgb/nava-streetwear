@@ -80,6 +80,9 @@ button { cursor: pointer; }
 .card.is-out .ph img { opacity: .45; }
 .foot { color: var(--muted); padding-block: 48px 8px; margin: 0; }
 [data-prototipo="si"] body::after { content: "Demostración · tienda de muestra"; position: fixed; z-index: 50; left: max(12px, env(safe-area-inset-left, 0px)); bottom: calc(104px + env(safe-area-inset-bottom, 0px)); padding: 4px 8px; background: var(--fg); color: var(--bg); font: 500 10px/1.2 var(--f-body); letter-spacing: .04em; opacity: .85; pointer-events: none; }
+.ig-link { display: flex; width: fit-content; align-items: center; gap: 8px; margin: 14px 0 6px; padding: 10px 14px; border: 1px solid var(--line); color: var(--fg); font-size: 14px; }
+.ig-link:hover { border-color: var(--accent); color: var(--accent); }
+[data-estilo="neon"] .ig-link { border-radius: 999px; }
 .admin-link { display: inline-block; color: var(--muted); font-size: 12px; padding-block: 4px 40px; text-decoration: underline; text-underline-offset: 3px; opacity: .7; }
 .empty { color: var(--muted); padding-block: 60px; text-align: center; }
 
@@ -368,7 +371,7 @@ input[type="color"] { width: 54px; height: 40px; padding: 2px; border: 1px solid
         <h3>${esc(p.name)}</h3><div class="price">${money(p.price)}</div><div class="meta">${esc(metaLine(p)) || "&nbsp;"}</div></a>`;
     }).join("");
     return `${movimiento() ? cinta(ps) : ""}<main class="wrap">${movimiento() ? `<section class="neo-hero"><p class="neo-kick">Tienda online · ${ps.length} ${ps.length === 1 ? "pieza" : "piezas"}</p><h1 class="neo-title" data-t="${esc(state.store.name)}">${esc(state.store.name)}</h1></section>` : ""}${ps.length ? `<div class="grid">${cards}</div>` : `<p class="empty">Todavía no hay prendas publicadas.</p>`}
-      <p class="foot mono">Los pedidos se envían por ${orderChannel() === "ig" ? "Instagram" : "WhatsApp"}</p><a class="admin-link" href="#admin">Administrar tienda</a></main>`;
+      <p class="foot mono">Los pedidos se envían por ${orderChannel() === "ig" ? "Instagram" : "WhatsApp"}</p>${igUser() ? `<a class="ig-link" href="https://instagram.com/${esc(encodeURIComponent(igUser()))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor"/></svg>Seguinos en Instagram @${esc(igUser())}</a>` : ""}<a class="admin-link" href="#admin">Administrar tienda</a></main>`;
   }
 
   /* ---------- product ---------- */
@@ -582,7 +585,7 @@ input[type="color"] { width: 54px; height: 40px; padding: 2px; border: 1px solid
       <section class="sec"><div class="sec-h"><h2>Ajustes de la tienda</h2></div><div class="settings">
         <div class="field"><label for="s-name">Nombre de la tienda <span class="req">*</span></label><input class="in" id="s-name" data-s="name" value="${esc(d.store.name)}" required><p class="err">${esc(E["store.name"] || "")}</p></div>
         <div class="field"><label for="s-wa">WhatsApp para pedidos <span class="req">*</span></label><input class="in" id="s-wa" data-s="whatsapp" inputmode="tel" value="${esc(d.store.whatsapp)}" placeholder="Ej: 5491123456789"><p class="help">Con código de país y área, sin 0 ni 15. Argentina: 549 + área + número.</p><p class="err">${esc(E["store.whatsapp"] || "")}</p></div>
-        <div class="field"><label for="s-ig">Instagram para pedidos <span class="opt">(opcional)</span></label><input class="in" id="s-ig" data-s="instagram" value="${esc(d.store.instagram || "")}" placeholder="Ej: tumarca.ropa"><p class="help">Solo si no usás WhatsApp: el pedido se copia y se abre tu chat de Instagram. Si cargás WhatsApp, se usa WhatsApp.</p><p class="err">${esc(E["store.instagram"] || "")}</p></div>
+        <div class="field"><label for="s-ig">Instagram para pedidos <span class="opt">(opcional)</span></label><input class="in" id="s-ig" data-s="instagram" value="${esc(d.store.instagram || "")}" placeholder="Ej: tumarca.ropa"><p class="help">Se muestra al pie de la tienda. Si no cargás WhatsApp, los pedidos llegan por Instagram.</p><p class="err">${esc(E["store.instagram"] || "")}</p></div>
         <div class="field"><label for="s-wan">Saludo del mensaje de WhatsApp <span class="opt">(opcional)</span></label><input class="in" id="s-wan" data-s="waName" value="${esc(d.store.waName || "")}" placeholder="Ej: el nombre de tu marca"><p class="help">El pedido empieza con «Hola» + este nombre. Vacío: usa el nombre de la tienda.</p></div>
         <div class="field"><label for="s-pw1">Nueva contraseña <span class="opt">(opcional)</span></label><input class="in" id="s-pw1" type="password" autocomplete="new-password" value="${esc(adm.pw1)}"><p class="help">Mínimo 6 caracteres. Dejalo vacío para no cambiarla.</p><p class="err">${esc(E["pw"] || "")}</p></div>
         <div class="field"><label for="s-pw2">Repetir nueva contraseña</label><input class="in" id="s-pw2" type="password" autocomplete="new-password" value="${esc(adm.pw2)}"></div>
