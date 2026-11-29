@@ -202,6 +202,40 @@ textarea.in { min-height: 78px; resize: vertical; }
 [data-tipografia] :is(.mono, .cart-btn, .tag, .meta, .counter, .chip, .add, .wa, .pill) { letter-spacing: .04em; }
 .ig-text { width: 100%; resize: vertical; font-size: 13px; line-height: 1.4; margin-bottom: 10px; }
 .ig-open { display: grid; place-items: center; min-height: 50px; margin-top: 8px; border: 1px solid var(--line); font-family: var(--f-mono); letter-spacing: .14em; font-size: 13px; text-transform: uppercase; text-align: center; padding-inline: 12px; }
+/* ---------- estilo Neón: brillo y movimiento ---------- */
+[data-estilo="neon"] body { background: radial-gradient(120% 60% at 50% -10%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 60%), radial-gradient(80% 50% at 100% 100%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%), var(--bg); background-attachment: fixed; }
+[data-estilo="neon"] .top { background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+[data-estilo="neon"] .brand img { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 70%, transparent)); animation: neo-glow 3.2s ease-in-out infinite; }
+[data-estilo="neon"] .count-pill { box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 70%, transparent); }
+.cinta { overflow: hidden; border-bottom: 1px solid var(--line); background: var(--accent); color: var(--accent-ink); }
+.cinta-in { display: flex; width: max-content; gap: 18px; padding: 9px 0; animation: neo-cinta 28s linear infinite; font-family: var(--f-mono); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; white-space: nowrap; }
+.cinta-in i { font-style: normal; opacity: .7; }
+.neo-hero { padding-block: 34px 6px; display: flex; flex-direction: column; gap: 8px; }
+.neo-kick { margin: 0; font-family: var(--f-mono); font-size: 12px; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); }
+.neo-title { margin: 0; font-family: var(--f-display); font-weight: 700; font-size: clamp(46px, 13vw, 120px); line-height: .9; letter-spacing: -.02em; text-transform: uppercase; overflow-wrap: anywhere;
+  background: linear-gradient(100deg, var(--fg) 0%, var(--fg) 38%, var(--accent) 50%, var(--fg) 62%, var(--fg) 100%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 22px color-mix(in srgb, var(--accent) 45%, transparent)); animation: neo-shine 5s ease-in-out infinite; }
+[data-estilo="neon"] .card { animation: neo-up .6s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 90ms); }
+[data-estilo="neon"] .ph { border-radius: 14px; transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s, border-color .35s; }
+[data-estilo="neon"] .card:hover .ph { transform: translateY(-6px); border-color: var(--accent); box-shadow: 0 14px 40px -12px color-mix(in srgb, var(--accent) 75%, transparent), 0 0 0 1px var(--accent); }
+[data-estilo="neon"] .card:hover .ph img { transform: scale(1.06); }
+[data-estilo="neon"] .ph::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.16) 50%, transparent 65%); transform: translateX(-120%); transition: transform .8s; pointer-events: none; }
+[data-estilo="neon"] .card:hover .ph::after { transform: translateX(120%); }
+[data-estilo="neon"] .card .price { color: var(--accent); text-shadow: 0 0 14px color-mix(in srgb, var(--accent) 55%, transparent); }
+[data-estilo="neon"] .tag { border-radius: 999px; background: color-mix(in srgb, var(--accent) 88%, black); color: var(--accent-ink); }
+[data-estilo="neon"] .frame { border-radius: 16px; box-shadow: 0 0 50px -18px color-mix(in srgb, var(--accent) 80%, transparent); }
+[data-estilo="neon"] .stage { border-radius: 10px; }
+[data-estilo="neon"] .chip { border-radius: 999px; transition: border-color .2s, box-shadow .2s, transform .2s; }
+[data-estilo="neon"] .chip:hover { transform: translateY(-2px); border-color: var(--accent); }
+[data-estilo="neon"] .chip[aria-pressed="true"] { box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 60%, transparent); }
+[data-estilo="neon"] .add, [data-estilo="neon"] .wa { border-radius: 999px; background: var(--accent); color: var(--accent-ink); box-shadow: 0 0 26px -4px color-mix(in srgb, var(--accent) 80%, transparent); animation: neo-pulse 2.6s ease-in-out infinite; }
+[data-estilo="neon"] .cart-btn { border-radius: 999px; }
+@keyframes neo-cinta { to { transform: translateX(-50%); } }
+@keyframes neo-shine { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
+@keyframes neo-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes neo-glow { 0%, 100% { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 50%, transparent)); } 50% { filter: drop-shadow(0 0 12px var(--accent)); } }
+@keyframes neo-pulse { 0%, 100% { box-shadow: 0 0 18px -6px color-mix(in srgb, var(--accent) 70%, transparent); } 50% { box-shadow: 0 0 34px -2px var(--accent); } }
+@media (prefers-reduced-motion: reduce) { .cinta-in, .neo-title, [data-estilo="neon"] .card, [data-estilo="neon"] .brand img, [data-estilo="neon"] .add, [data-estilo="neon"] .wa { animation: none; } }
 .estilos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 .estilo { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; padding: 12px; background: var(--bg); border: 1px solid var(--line); min-width: 0; }
 .estilo:hover { border-color: var(--muted); }
@@ -317,15 +351,22 @@ input[type="color"] { width: 54px; height: 40px; padding: 2px; border: 1px solid
   }
 
   /* ---------- catalog ---------- */
+  /** Estilos con «movimiento»: cinta animada y portada con brillo arriba del catálogo. */
+  const movimiento = () => !!ESTILOS[themeOf(state.store.theme).preset]?.movimiento;
+  function cinta(ps) {
+    const items = [...new Set(ps.map((p) => p.category).filter(Boolean))].concat(["Originales", "Envíos a todo el país", `Pedí por ${orderChannel() === "ig" ? "Instagram" : "WhatsApp"}`]);
+    const run = items.map((t) => `<span>${esc(t)}</span><i aria-hidden="true">✦</i>`).join("");
+    return `<div class="cinta" aria-label="${esc(items.join(" · "))}"><div class="cinta-in">${run}${run}${run}${run}</div></div>`;
+  }
   function listView() {
     const ps = visible();
     const cards = ps.map((p) => {
       const b = badge(p), out = p.status === "out";
-      return `<a class="card${out ? " is-out" : ""}" href="#p-${esc(p.id)}">
+      return `<a class="card${out ? " is-out" : ""}" href="#p-${esc(p.id)}" style="--i:${ps.indexOf(p)}">
         <div class="ph">${p.images[0] ? `<img src="${esc(imgSrc(p.images[0]))}" alt="${esc(p.name)}" loading="lazy">` : ""}${b ? `<span class="tag">${esc(b)}</span>` : ""}${out ? `<span class="tag out">Agotado</span>` : ""}</div>
         <h3>${esc(p.name)}</h3><div class="price">${money(p.price)}</div><div class="meta">${esc(metaLine(p)) || "&nbsp;"}</div></a>`;
     }).join("");
-    return `<main class="wrap">${ps.length ? `<div class="grid">${cards}</div>` : `<p class="empty">Todavía no hay prendas publicadas.</p>`}
+    return `${movimiento() ? cinta(ps) : ""}<main class="wrap">${movimiento() ? `<section class="neo-hero"><p class="neo-kick">Tienda online · ${ps.length} ${ps.length === 1 ? "pieza" : "piezas"}</p><h1 class="neo-title" data-t="${esc(state.store.name)}">${esc(state.store.name)}</h1></section>` : ""}${ps.length ? `<div class="grid">${cards}</div>` : `<p class="empty">Todavía no hay prendas publicadas.</p>`}
       <p class="foot mono">Los pedidos se envían por ${orderChannel() === "ig" ? "Instagram" : "WhatsApp"}</p><a class="admin-link" href="#admin">Administrar tienda</a></main>`;
   }
 
