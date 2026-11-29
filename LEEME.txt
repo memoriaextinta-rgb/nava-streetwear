@@ -1,3 +1,3 @@
-Web de reservas de turnos para barberías.
-Todo lo de la barbería (servicios, precios, horarios, WhatsApp, dirección) está en index.html,
-en el bloque <script id="config">. Las fotos van en img/ (og.jpg = vista previa del link).
+Menú digital con pedidos por WhatsApp para restaurantes.
+Todo lo del local (promos, categorías, productos, precios, fotos, WhatsApp y zonas de delivery)
+está en index.html, en el bloque <script id="config">. Las fotos van en img/ (og.jpg = vista previa del link).
