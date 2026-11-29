@@ -1,0 +1,59 @@
+{
+  "nombre": "KICKZBA",
+  "descripcion": "Sneaker shop en Buenos Aires: sneakers, remeras y buzos originales. Envíos a todo el país, pedí por Instagram.",
+  "estilo": "urbano",
+  "color": "#b06cff",
+  "tipografia": "spacegrotesk",
+  "prototipo": true,
+  "whatsapp": "",
+  "instagram": "kickzba_",
+  "saludo": "KICKZBA",
+  "logo": "kz/logo.png",
+  "productos": [
+    {
+      "name": "Valle Forever Zip Dark Mint",
+      "category": "Buzos",
+      "price": 180000,
+      "desc": "Campera con capucha y cierre Valle Forever, color dark mint, con parches VALLEY DREAMS deshilachados y apliques de strass.\nTalle XL.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "XL"
+      ],
+      "note": "Disponible · original",
+      "images": [
+        "kz/09.jpg",
+        "kz/10.jpg",
+        "kz/12.jpg",
+        "kz/11.jpg",
+        "kz/13.jpg",
+        "kz/14.jpg"
+      ]
+    },
+    {
+      "name": "Essentials Tee SS25",
+      "category": "Remeras",
+      "price": 70000,
+      "desc": "Remera Fear of God Essentials, temporada SS25. Logo ESSENTIALS FEAR OF GOD adelante y atrás. Nueva con etiqueta.",
+      "optLabel": "Color",
+      "options": [
+        "Jet Black",
+        "White"
+      ],
+      "sizes": [
+        "M"
+      ],
+      "note": "Nueva con etiqueta",
+      "images": [
+        "kz/01.jpg",
+        "kz/03.jpg",
+        "kz/06.jpg",
+        "kz/05.jpg",
+        "kz/07.jpg",
+        "kz/08.jpg",
+        "kz/04.jpg",
+        "kz/02.jpg"
+      ]
+    }
+  ]
+}

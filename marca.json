@@ -1,5 +1,7 @@
 {
-  "nombre": "Nava streetwear",
-  "descripcion": "Remeras, jeans, camperas, joggins y neceseres. Elegí color y talle y pedí directo por WhatsApp.",
-  "estilo": "urbano"
+  "nombre": "KICKZBA",
+  "descripcion": "Sneaker shop en Buenos Aires: sneakers, remeras y buzos originales. Envíos a todo el país, pedí por Instagram.",
+  "estilo": "urbano",
+  "prototipo": true,
+  "indexar": true
 }
