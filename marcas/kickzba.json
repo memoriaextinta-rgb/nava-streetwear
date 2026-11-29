@@ -35,6 +35,47 @@
       ]
     },
     {
+      "name": "Jordan 4 Black Cat",
+      "category": "Sneakers",
+      "price": 420000,
+      "desc": "Air Jordan 4 Retro Black Cat. Nobuck negro total con detalles en negro brillante y unidad Air visible. Con caja original.\nTalle 9.5–10 US.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "9.5 US",
+        "10 US"
+      ],
+      "note": "Con caja original",
+      "images": [
+        "kz/bc02.jpg",
+        "kz/bc01.jpg",
+        "kz/bc04.jpg",
+        "kz/bc03.jpg",
+        "kz/bc05.jpg"
+      ]
+    },
+    {
+      "name": "Jordan 1 Low Travis Scott Shy Pink",
+      "category": "Sneakers",
+      "price": 520000,
+      "desc": "Air Jordan 1 Low x Travis Scott Shy Pink. Cuero crema con swoosh invertido rosa, suela rosa, logos bordados en el talón y cordones extra. Nuevas con caja.\nTalle 9 US.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "9 US"
+      ],
+      "note": "Nuevas · caja original",
+      "images": [
+        "kz/tp01.jpg",
+        "kz/tp03.jpg",
+        "kz/tp06.jpg",
+        "kz/tp02.jpg",
+        "kz/tp04.jpg",
+        "kz/tp05.jpg",
+        "kz/tp07.jpg"
+      ]
+    },
+    {
       "name": "Mixed Emotion Tee Airborne",
       "category": "Remeras",
       "price": 95000,

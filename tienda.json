@@ -39,6 +39,51 @@
       ]
     },
     {
+      "id": "jordan-4-black-cat",
+      "name": "Jordan 4 Black Cat",
+      "category": "Sneakers",
+      "price": 420000,
+      "desc": "Air Jordan 4 Retro Black Cat. Nobuck negro total con detalles en negro brillante y unidad Air visible. Con caja original.\nTalle 9.5–10 US.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "9.5 US",
+        "10 US"
+      ],
+      "note": "Con caja original",
+      "status": "ok",
+      "images": [
+        "img/310394569c0d165f6dcd4aec79cd0a73.jpg",
+        "img/54a87ca920d3a7747b688b799d5b3f68.jpg",
+        "img/5dd7060cab894b139a773c4f94f43a3e.jpg",
+        "img/01cc4e26f7cbbe62694db87177f2e6a0.jpg",
+        "img/78078743f985a34d7d9ea2db85b72ee8.jpg"
+      ]
+    },
+    {
+      "id": "jordan-1-low-travis-scott-shy-pink",
+      "name": "Jordan 1 Low Travis Scott Shy Pink",
+      "category": "Sneakers",
+      "price": 520000,
+      "desc": "Air Jordan 1 Low x Travis Scott Shy Pink. Cuero crema con swoosh invertido rosa, suela rosa, logos bordados en el talón y cordones extra. Nuevas con caja.\nTalle 9 US.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "9 US"
+      ],
+      "note": "Nuevas · caja original",
+      "status": "ok",
+      "images": [
+        "img/754785c69249b87b6a940ddadc2bc69c.jpg",
+        "img/6cc84598d6a3471c2c9fa5b3e37f5e59.jpg",
+        "img/a5be327c3a53b4e1bbc40da81d07ddc5.jpg",
+        "img/05f008a5a180a4850ba8b6a9b9b42ea4.jpg",
+        "img/5b3627a6acc95ec845a755d2a323c3b8.jpg",
+        "img/716cdcef615601f01efe5e8250ae1325.jpg",
+        "img/a260268cbe39b09d4c90b44108864bcc.jpg"
+      ]
+    },
+    {
       "id": "mixed-emotion-tee-airborne",
       "name": "Mixed Emotion Tee Airborne",
       "category": "Remeras",
