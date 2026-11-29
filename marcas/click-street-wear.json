@@ -1,0 +1,185 @@
+{
+  "nombre": "Click Street Wear",
+  "descripcion": "Streetwear de La Plata: remeras boxy, hoodies, cargos y camperas. Elegí color y talle y pedí por WhatsApp.",
+  "estilo": "urbano",
+  "color": "#ff5a1f",
+  "tipografia": "barlow",
+  "prototipo": true,
+  "whatsapp": "",
+  "saludo": "",
+  "productos": [
+    {
+      "name": "Remera Boxy Click",
+      "category": "Remeras",
+      "price": 25000,
+      "desc": "Corte boxy, algodón peinado 24/1. Estampa al frente.",
+      "optLabel": "Color",
+      "options": [
+        "Negra",
+        "Blanca"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "note": "Boxy fit",
+      "images": [
+        "/tmp/claude-0/-home-user/f07e4fc3-334d-519f-bb76-57102ac1f458/scratchpad/muestras/click-street-wear/tee-boxy-0.jpg",
+        "/tmp/claude-0/-home-user/f07e4fc3-334d-519f-bb76-57102ac1f458/scratchpad/muestras/click-street-wear/tee-boxy-1.jpg"
+      ]
+    },
+    {
+      "name": "Remera Oversize Estampada",
+      "category": "Remeras",
+      "price": 28000,
+      "desc": "Oversize de hombro caído con estampa en espalda.",
+      "optLabel": "Color",
+      "options": [
+        "Gris",
+        "Negra"
+      ],
+      "sizes": [
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "note": "Oversize",
+      "images": [
+        "/tmp/claude-0/-home-user/f07e4fc3-334d-519f-bb76-57102ac1f458/scratchpad/muestras/click-street-wear/tee-over-0.jpg",
+        "/tmp/claude-0/-home-user/f07e4fc3-334d-519f-bb76-57102ac1f458/scratchpad/muestras/click-street-wear/tee-over-1.jpg"
+      ]
+    },
+    {
+      "name": "Buzo Hoodie Click",
+      "category": "Buzos",
+      "price": 48000,
+      "desc": "Frisa invisible con capucha y bolsillo canguro.",
+      "optLabel": "Color",
+      "options": [
+        "Negro",
+        "Gris melange"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "note": "Frisa",
+      "images": [
+        "/tmp/claude-0/-home-user/f07e4fc3-334d-519f-bb76-57102ac1f458/scratchpad/muestras/click-street-wear/hoodie-0.jpg",
+        "/tmp/claude-0/-home-user/f07e4fc3-334d-519f-bb76-57102ac1f458/scratchpad/muestras/click-street-wear/hoodie-1.jpg"
+      ]
+    },
+    {
+      "name": "Buzo Crewneck",
+      "category": "Buzos",
+      "price": 42000,
+      "desc": "Cuello redondo, frisa, puños y cintura con rib.",
+      "optLabel": "Color",
+      "options": [
+        "Verde militar",
+        "Crudo"
+      ],
+      "sizes": [
+        "M",
+        "L",
+        "XL"
+      ],
+      "note": "Unisex",
+      "images": [
+        "/tmp/claude-0/-home-user/f07e4fc3-334d-519f-bb76-57102ac1f458/scratchpad/muestras/click-street-wear/crew-0.jpg",
+        "/tmp/claude-0/-home-user/f07e4fc3-334d-519f-bb76-57102ac1f458/scratchpad/muestras/click-street-wear/crew-1.jpg"
+      ]
+    },
+    {
+      "name": "Jogger Cargo",
+      "category": "Pantalones",
+      "price": 36000,
+      "desc": "Gabardina liviana con bolsillos laterales y puño elastizado.",
+      "optLabel": "Color",
+      "options": [
+        "Negro",
+        "Beige"
+      ],
+      "sizes": [
+        "38",
+        "40",
+        "42",
+        "44",
+        "46"
+      ],
+      "note": "Bolsillos cargo",
+      "images": [
+        "/tmp/claude-0/-home-user/f07e4fc3-334d-519f-bb76-57102ac1f458/scratchpad/muestras/click-street-wear/cargo-0.jpg",
+        "/tmp/claude-0/-home-user/f07e4fc3-334d-519f-bb76-57102ac1f458/scratchpad/muestras/click-street-wear/cargo-1.jpg"
+      ]
+    },
+    {
+      "name": "Jean Baggy",
+      "category": "Pantalones",
+      "price": 40000,
+      "desc": "Denim rígido, tiro medio y pierna ancha.",
+      "optLabel": "Color",
+      "options": [
+        "Azul clásico",
+        "Negro lavado"
+      ],
+      "sizes": [
+        "38",
+        "40",
+        "42",
+        "44",
+        "46"
+      ],
+      "note": "Pierna ancha",
+      "images": [
+        "/tmp/claude-0/-home-user/f07e4fc3-334d-519f-bb76-57102ac1f458/scratchpad/muestras/click-street-wear/jean-0.jpg",
+        "/tmp/claude-0/-home-user/f07e4fc3-334d-519f-bb76-57102ac1f458/scratchpad/muestras/click-street-wear/jean-1.jpg"
+      ]
+    },
+    {
+      "name": "Campera Rompeviento",
+      "category": "Camperas",
+      "price": 58000,
+      "desc": "Rompeviento con forrería de red y capucha guardada.",
+      "optLabel": "Color",
+      "options": [
+        "Negra",
+        "Bordó"
+      ],
+      "sizes": [
+        "M",
+        "L",
+        "XL"
+      ],
+      "note": "Impermeable",
+      "images": [
+        "/tmp/claude-0/-home-user/f07e4fc3-334d-519f-bb76-57102ac1f458/scratchpad/muestras/click-street-wear/jacket-0.jpg",
+        "/tmp/claude-0/-home-user/f07e4fc3-334d-519f-bb76-57102ac1f458/scratchpad/muestras/click-street-wear/jacket-1.jpg"
+      ]
+    },
+    {
+      "name": "Gorra Logo",
+      "category": "Accesorios",
+      "price": 16000,
+      "desc": "Gorra de gabardina con logo bordado y regulador.",
+      "optLabel": "Color",
+      "options": [
+        "Negra",
+        "Beige"
+      ],
+      "sizes": [],
+      "note": "Talle único",
+      "images": [
+        "/tmp/claude-0/-home-user/f07e4fc3-334d-519f-bb76-57102ac1f458/scratchpad/muestras/click-street-wear/cap-0.jpg",
+        "/tmp/claude-0/-home-user/f07e4fc3-334d-519f-bb76-57102ac1f458/scratchpad/muestras/click-street-wear/cap-1.jpg"
+      ]
+    }
+  ]
+}

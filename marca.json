@@ -1,5 +1,6 @@
 {
-  "nombre": "Nava streetwear",
-  "descripcion": "Remeras, jeans, camperas, joggins y neceseres. Elegí color y talle y pedí directo por WhatsApp.",
-  "estilo": "urbano"
+  "nombre": "Click Street Wear",
+  "descripcion": "Streetwear de La Plata: remeras boxy, hoodies, cargos y camperas. Elegí color y talle y pedí por WhatsApp.",
+  "estilo": "urbano",
+  "prototipo": true
 }
