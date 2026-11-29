@@ -15,6 +15,7 @@ Nava streetwear). **Para sumar una marca, seguí [NUEVA-MARCA.md](NUEVA-MARCA.md
 | `tienda.json` | Datos iniciales: WhatsApp, estilo, color y prendas. El panel los reemplaza al guardar. |
 | `img/` | Fotos de la marca, `og.jpg` (vista previa del link) e `icono.png`. |
 | `herramientas/estilos.json` | Los estilos de diseño: urbano, minimal, boutique, deportivo y pastel. |
+| `herramientas/tipografias.json` | Las 10 tipografías que se pueden elegir en el panel (o «La del estilo»). |
 | `herramientas/build.mjs` | Paso de publicación: arma `index.html` con los datos de la marca. |
 | `herramientas/nueva-marca.mjs` | Prepara una rama para una marca nueva a partir de una ficha (`marcas/*.json`). |
 | `herramientas/imagenes.mjs` | Diseña la vista previa y el ícono de la marca (necesita Playwright). |

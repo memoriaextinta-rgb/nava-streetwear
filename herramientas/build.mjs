@@ -13,11 +13,12 @@ export function leerMarca(root = ROOT) {
   const marca = JSON.parse(fs.readFileSync(path.join(root, "marca.json"), "utf8"));
   const tienda = JSON.parse(fs.readFileSync(path.join(root, "tienda.json"), "utf8"));
   const estilos = JSON.parse(fs.readFileSync(path.join(root, "herramientas/estilos.json"), "utf8"));
-  return { marca, tienda, estilos };
+  const tipografias = JSON.parse(fs.readFileSync(path.join(root, "herramientas/tipografias.json"), "utf8"));
+  return { marca, tienda, estilos, tipografias };
 }
 
 /** Devuelve el HTML con los marcadores __X__ reemplazados. url = dirección pública del sitio (puede ir vacía). */
-export function armarPagina(html, { marca, tienda, estilos }, url = "") {
+export function armarPagina(html, { marca, tienda, estilos, tipografias = {} }, url = "") {
   const clave = estilos[marca.estilo] ? marca.estilo : "urbano";
   const e = estilos[clave];
   const tiendaJson = JSON.stringify(tienda).replace(/</g, "\\u003c");
@@ -30,6 +31,7 @@ export function armarPagina(html, { marca, tienda, estilos }, url = "") {
     __FUENTES__: escHtml(e.fuentes.url),
     __COLOR_FONDO__: e.vars["--bg"],
     __ESTILOS__: estilosJson,
+    __TIPOGRAFIAS__: JSON.stringify(tipografias).replace(/</g, "\\u003c"),
     __TIENDA__: tiendaJson,
   };
   let out = html;

@@ -195,7 +195,7 @@ textarea.in { min-height: 78px; resize: vertical; }
 /* logo y sección Diseño del panel */
 .brand img { height: clamp(26px, 6vw, 38px); width: auto; max-width: 60vw; object-fit: contain; display: block; }
 .design { padding: 16px; display: grid; gap: 20px; }
-[data-letra-clasica] :is(.mono, .cart-btn, .tag, .meta, .counter, .chip, .add, .wa, .pill) { letter-spacing: .04em; }
+[data-tipografia] :is(.mono, .cart-btn, .tag, .meta, .counter, .chip, .add, .wa, .pill) { letter-spacing: .04em; }
 .estilos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 .estilo { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; padding: 12px; background: var(--bg); border: 1px solid var(--line); min-width: 0; }
 .estilo:hover { border-color: var(--muted); }
@@ -203,6 +203,7 @@ textarea.in { min-height: 78px; resize: vertical; }
 .estilo .sw { display: flex; gap: 6px; padding: 8px; border: 1px solid; width: 100%; }
 .estilo .sw i { width: 18px; height: 18px; border-radius: 50%; display: block; }
 .estilo b { font-size: 14px; }
+.estilo .aa { font-size: 30px; line-height: 1; font-weight: 600; }
 .estilo small { color: var(--muted); font-size: 12px; line-height: 1.35; }
 .row2 { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 input[type="color"] { width: 54px; height: 40px; padding: 2px; border: 1px solid var(--line); background: var(--bg); cursor: pointer; }
@@ -213,6 +214,7 @@ input[type="color"] { width: 54px; height: 40px; padding: 2px; border: 1px solid
 </style>
 <div id="root"></div>
 <script type="application/json" id="estilos">__ESTILOS__</script>
+<script type="application/json" id="tipografias">__TIPOGRAFIAS__</script>
 <script type="application/json" id="state">__TIENDA__</script>
 <script id="app">
 (() => {
@@ -230,23 +232,30 @@ input[type="color"] { width: 54px; height: 40px; padding: 2px; border: 1px solid
 
   const readJson = (sel, fallback) => { try { return JSON.parse($(sel).textContent); } catch { return fallback; } };
   const ESTILOS = readJson("#estilos", {});
+  const TIPOS = readJson("#tipografias", {});
   let state = readJson("#state", { store: { name: "Tienda online", whatsapp: "", waName: "" }, products: [] });
 
   /* ---------- estilo visual (elegido en el panel, ver herramientas/estilos.json) ---------- */
   const defaultEstilo = () => { const k = document.documentElement.dataset.estilo; return ESTILOS[k] ? k : (ESTILOS.urbano ? "urbano" : Object.keys(ESTILOS)[0]); };
   const HEX = /^#[0-9a-f]{6}$/i;
-  /** Tipografía «Clásica»: la del sistema del celular o la compu (la misma que usa Instagram). */
-  const SYS_FONT = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Helvetica, Arial, sans-serif';
-  const themeOf = (t) => ({ preset: t && ESTILOS[t.preset] ? t.preset : defaultEstilo(), accent: t && HEX.test(t.accent || "") ? t.accent : "", logo: (t && imgSrc(t.logo)) || "", font: t && t.font === "clasica" ? "clasica" : "" });
+  /** Carga (o quita) la hoja de Google Fonts de una tipografía elegida en el panel. */
+  function fontSheet(id, url) {
+    let l = document.getElementById(id);
+    if (!url) { l?.remove(); return; }
+    if (!l) { l = document.createElement("link"); l.rel = "stylesheet"; l.id = id; document.head.appendChild(l); }
+    if (l.getAttribute("href") !== url) l.setAttribute("href", url);
+  }
+  const themeOf = (t) => ({ preset: t && ESTILOS[t.preset] ? t.preset : defaultEstilo(), accent: t && HEX.test(t.accent || "") ? t.accent : "", logo: (t && imgSrc(t.logo)) || "", font: t && TIPOS[t.font] ? t.font : "" });
   const inkFor = (hex) => { const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return (.2126 * c[0] + .7152 * c[1] + .0722 * c[2]) > .45 ? "#0a0b0e" : "#ffffff"; };
   function applyTheme(raw) {
     const t = themeOf(raw), e = ESTILOS[t.preset]; if (!e) return;
     const rs = document.documentElement.style;
     for (const [k, v] of Object.entries(e.vars)) rs.setProperty(k, v);
     if (t.accent) { rs.setProperty("--accent", t.accent); rs.setProperty("--accent-ink", inkFor(t.accent)); }
-    const f = t.font === "clasica" ? { display: SYS_FONT, body: SYS_FONT, mono: SYS_FONT } : e.fuentes;
+    const tp = TIPOS[t.font], f = tp ? { display: tp.display, body: tp.body, mono: tp.body } : e.fuentes;
     rs.setProperty("--f-display", f.display); rs.setProperty("--f-body", f.body); rs.setProperty("--f-mono", f.mono);
-    document.documentElement.toggleAttribute("data-letra-clasica", t.font === "clasica");
+    document.documentElement.toggleAttribute("data-tipografia", !!tp);
+    fontSheet("fontLink2", tp?.url || "");
     rs.colorScheme = e.esquema;
     const fl = $("#fontsLink"); if (fl && fl.getAttribute("href") !== e.fuentes.url) fl.setAttribute("href", e.fuentes.url);
     const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute("content", e.vars["--bg"]);
@@ -508,11 +517,15 @@ input[type="color"] { width: 54px; height: 40px; padding: 2px; border: 1px solid
     const cards = Object.entries(ESTILOS).map(([k, e]) => `<button type="button" class="estilo" role="radio" aria-checked="${k === th.preset}" data-estilo="${esc(k)}">
         <span class="sw" style="background:${esc(e.vars["--bg"])};border-color:${esc(e.vars["--line"])}"><i style="background:${esc(e.vars["--fg"])}"></i><i style="background:${esc(e.vars["--accent"])}"></i></span>
         <b style="font-family:${esc(e.fuentes.display)}">${esc(e.nombre)}</b><small>${esc(e.desc)}</small></button>`).join("");
+    const fontCard = (k, nombre, desc, fam) => `<button type="button" class="estilo" role="radio" aria-checked="${k === th.font}" data-font="${esc(k)}">
+        <span class="aa" style="font-family:${esc(fam)}">Aa</span><b style="font-family:${esc(fam)}">${esc(nombre)}</b><small>${esc(desc)}</small></button>`;
+    const fontCards = fontCard("", "La del estilo", base ? base.nombre : "", base ? base.fuentes.display : "inherit")
+      + Object.entries(TIPOS).map(([k, tp]) => fontCard(k, tp.nombre, tp.desc, tp.display)).join("");
+    fontSheet("fontsAll", Object.values(TIPOS).map((tp) => tp.url).filter(Boolean).reduce((all, u) => all + "&" + u.split("?")[1].replace("&display=swap", ""), "https://fonts.googleapis.com/css2?display=swap"));
     return `<section class="sec"><div class="sec-h"><h2>Diseño</h2><span class="help">Los cambios se ven al instante en esta página</span></div><div class="design">
       <div class="field"><label>Estilo</label><div class="estilos" role="radiogroup" aria-label="Estilo de la tienda">${cards}</div></div>
-      <div class="field"><label for="s-font">Tipografía</label>
-        <select class="in" id="s-font"><option value="" ${th.font ? "" : "selected"}>La del estilo</option><option value="clasica" ${th.font === "clasica" ? "selected" : ""}>Clásica (como Instagram)</option></select>
-        <p class="help">«Clásica» usa la letra del celular o la compu: simple y fácil de leer.</p></div>
+      <div class="field"><label>Tipografía</label><div class="estilos" role="radiogroup" aria-label="Tipografía de la tienda">${fontCards}</div>
+        <p class="help">«La del estilo» usa la letra que trae el estilo elegido arriba.</p></div>
       <div class="field"><label for="s-accent">Color principal <span class="opt">(opcional)</span></label>
         <div class="row2"><input type="color" id="s-accent" value="${esc(th.accent || (base ? base.vars["--accent"] : "#000000"))}"><button class="btn sm" type="button" id="accentReset" ${th.accent ? "" : "disabled"}>Usar el del estilo</button></div>
         <p class="help">Se usa en botones, etiquetas y detalles. Ideal: el color de la marca.</p></div>
@@ -558,7 +571,7 @@ input[type="color"] { width: 54px; height: 40px; padding: 2px; border: 1px solid
     const theme = () => (adm.draft.store.theme = { ...themeOf(adm.draft.store.theme) });
     root.querySelectorAll("[data-estilo]").forEach((b) => b.addEventListener("click", () => { const t = theme(); t.preset = b.dataset.estilo; adm.draft.store.theme = t; render(); }));
     $("#s-accent").addEventListener("input", (e) => { const t = theme(); t.accent = e.target.value; adm.draft.store.theme = t; applyTheme(t); $("#accentReset").disabled = false; refreshSave(); });
-    $("#s-font").addEventListener("change", (e) => { const t = theme(); t.font = e.target.value; adm.draft.store.theme = t; applyTheme(t); refreshSave(); });
+    root.querySelectorAll("[data-font]").forEach((b) => b.addEventListener("click", () => { const t = theme(); t.font = b.dataset.font; adm.draft.store.theme = t; render(); }));
     $("#accentReset").addEventListener("click", () => { const t = theme(); t.accent = ""; adm.draft.store.theme = t; render(); });
     $("#logoDel")?.addEventListener("click", () => { const t = theme(); t.logo = ""; adm.draft.store.theme = t; render(); });
     $("#s-logo").addEventListener("change", async (e) => {

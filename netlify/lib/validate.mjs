@@ -13,7 +13,7 @@ export function cleanState(input) {
     preset: /^[a-z]{3,20}$/.test(t.preset || "") ? t.preset : "",
     accent: /^#[0-9a-f]{6}$/i.test(t.accent || "") ? t.accent : "",
     logo: typeof t.logo === "string" && IMG.test(t.logo) ? t.logo : "",
-    font: t.font === "clasica" ? "clasica" : "",
+    font: /^[a-z]{3,20}$/.test(t.font || "") ? t.font : "",
   };
   const store = { name: str(s.name, 80), whatsapp: str(s.whatsapp, 20).replace(/[^\d]/g, ""), waName: str(s.waName, 80), theme };
   if (!store.name) return { error: "Falta el nombre de la tienda." };
