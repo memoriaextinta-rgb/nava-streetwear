@@ -68,7 +68,10 @@ export async function generarImagenes(root, { marca, tienda, estilos }) {
     fs.writeFileSync(tmp, og); await page.goto(pathToFileURL(tmp).href); await page.evaluate(() => document.fonts.ready);
     // achica el nombre hasta que entre en dos líneas y en el ancho de la columna
     await page.evaluate(() => { const t = document.getElementById("t"); if (!t) return; let s = 120; while (s > 40 && (t.scrollWidth > 480 || t.getBoundingClientRect().height > s * 2.05)) { s -= 4; t.style.fontSize = s + "px"; } });
-    await page.screenshot({ path: path.join(root, "img/og.jpg"), type: "jpeg", quality: 86 });
+    // Si la marca tiene una portada diseñada a mano (img/portada.jpg, 1200x630), se usa esa.
+    const portada = path.join(root, "img/portada.jpg");
+    if (fs.existsSync(portada)) fs.copyFileSync(portada, path.join(root, "img/og.jpg"));
+    else await page.screenshot({ path: path.join(root, "img/og.jpg"), type: "jpeg", quality: 86 });
     const ip = await browser.newPage({ viewport: { width: 180, height: 180 } });
     fs.writeFileSync(tmp, icono); await ip.goto(pathToFileURL(tmp).href); await ip.evaluate(() => document.fonts.ready);
     await ip.screenshot({ path: path.join(root, "img/icono.png") });
