@@ -355,6 +355,7 @@ footer a{color:var(--fg)}
   const isAdmin = () => location.hash === "#admin";
   function route() {
     const adm = isAdmin();
+    if (adm) close();
     $("#admin").hidden = !adm; $("#menu").hidden = adm; document.querySelector(".tabs").hidden = adm; document.querySelector(".hero").hidden = adm; document.querySelector("footer").hidden = adm;
     $("#bar").style.display = adm ? "none" : "";
     if (adm) renderAdmin(); else renderAll();
