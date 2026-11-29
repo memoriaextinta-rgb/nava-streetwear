@@ -35,6 +35,58 @@
       ]
     },
     {
+      "name": "Mixed Emotion Tee Airborne",
+      "category": "Remeras",
+      "price": 95000,
+      "desc": "Remera Mixed Emotion, colección Tees. Estampa full print (ángeles y avión) con EMOTION en strass adelante y atrás con apliques de strass. Nueva con etiqueta.\nTalle XL.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "XL"
+      ],
+      "note": "Colección Mixed Emotion",
+      "images": [
+        "kz/me01.jpg",
+        "kz/me07.jpg",
+        "kz/me03.jpg",
+        "kz/me02.jpg"
+      ]
+    },
+    {
+      "name": "Mixed Emotion Tee Angel Whispers",
+      "category": "Remeras",
+      "price": 95000,
+      "desc": "Remera Mixed Emotion, colección Tees. Estampa negra, full print de querubines con apliques de strass. Nueva con etiqueta.\nTalle L.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "L"
+      ],
+      "note": "Colección Mixed Emotion",
+      "images": [
+        "kz/me05.jpg",
+        "kz/me02.jpg",
+        "kz/me04.jpg"
+      ]
+    },
+    {
+      "name": "Mixed Emotion Tee Lottery",
+      "category": "Remeras",
+      "price": 95000,
+      "desc": "Remera Mixed Emotion, colección Tees. Estampa blanca, estampa casino (ruleta, cartas y fichas) con apliques de strass. Nueva con etiqueta.\nTalle M.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "M"
+      ],
+      "note": "Colección Mixed Emotion",
+      "images": [
+        "kz/me06.jpg",
+        "kz/me04.jpg",
+        "kz/me02.jpg"
+      ]
+    },
+    {
       "name": "Valle Forever Zip Dark Mint",
       "category": "Buzos",
       "price": 180000,

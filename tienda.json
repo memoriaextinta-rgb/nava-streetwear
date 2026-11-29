@@ -39,6 +39,64 @@
       ]
     },
     {
+      "id": "mixed-emotion-tee-airborne",
+      "name": "Mixed Emotion Tee Airborne",
+      "category": "Remeras",
+      "price": 95000,
+      "desc": "Remera Mixed Emotion, colección Tees. Estampa full print (ángeles y avión) con EMOTION en strass adelante y atrás con apliques de strass. Nueva con etiqueta.\nTalle XL.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "XL"
+      ],
+      "note": "Colección Mixed Emotion",
+      "status": "ok",
+      "images": [
+        "img/a5773f938b69c2d3ce02b742f03f54d4.jpg",
+        "img/564cf8a8700fe166c54fcb5965ee47aa.jpg",
+        "img/8b14689d370b007107fcc20f16e9771e.jpg",
+        "img/8500d538036365760f67757ef0d5294c.jpg"
+      ]
+    },
+    {
+      "id": "mixed-emotion-tee-angel-whispers",
+      "name": "Mixed Emotion Tee Angel Whispers",
+      "category": "Remeras",
+      "price": 95000,
+      "desc": "Remera Mixed Emotion, colección Tees. Estampa negra, full print de querubines con apliques de strass. Nueva con etiqueta.\nTalle L.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "L"
+      ],
+      "note": "Colección Mixed Emotion",
+      "status": "ok",
+      "images": [
+        "img/cd352602cf74ea3ce5321b0f4dceea4d.jpg",
+        "img/8500d538036365760f67757ef0d5294c.jpg",
+        "img/4e0c5b5395cd963b4640cabdc38a562f.jpg"
+      ]
+    },
+    {
+      "id": "mixed-emotion-tee-lottery",
+      "name": "Mixed Emotion Tee Lottery",
+      "category": "Remeras",
+      "price": 95000,
+      "desc": "Remera Mixed Emotion, colección Tees. Estampa blanca, estampa casino (ruleta, cartas y fichas) con apliques de strass. Nueva con etiqueta.\nTalle M.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "M"
+      ],
+      "note": "Colección Mixed Emotion",
+      "status": "ok",
+      "images": [
+        "img/fb7edf8c8d5e48afcdb168c1b3be0304.jpg",
+        "img/4e0c5b5395cd963b4640cabdc38a562f.jpg",
+        "img/8500d538036365760f67757ef0d5294c.jpg"
+      ]
+    },
+    {
       "id": "valle-forever-zip-dark-mint",
       "name": "Valle Forever Zip Dark Mint",
       "category": "Buzos",
