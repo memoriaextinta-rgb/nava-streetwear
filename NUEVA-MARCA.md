@@ -19,8 +19,10 @@ Pasale estos datos. Solo el nombre, el estilo y el WhatsApp son obligatorios:
 | Descripción corta (para Google y la vista previa) | Vestidos, blusas y básicos de autor. Elegí tu talle y pedí por WhatsApp. |
 | Estilo | `urbano`, `minimal`, `boutique`, `deportivo` o `pastel` |
 | Color de la marca (opcional) | #7b4a2e |
+| Logo (opcional) | PNG con fondo transparente (`"logo": "ruta/logo.png"`). Se ve arriba en la tienda y en la vista previa del link. |
 | Tipografía (opcional) | una de `herramientas/tipografias.json`, por ejemplo `montserrat` |
 | WhatsApp para pedidos | 5491112345678 (549 + área + número, sin 0 ni 15) |
+| Instagram para pedidos (opcional) | `tumarca.ropa`. Se usa solo si no hay WhatsApp: el pedido se copia y se abre el chat de Instagram. |
 | Prendas con fotos (opcional) | Si no las pasás, se cargan después desde el panel |
 
 Por ejemplo: *"Sumá una marca nueva: Luna Atelier, estilo boutique, WhatsApp 5491112345678."*
@@ -31,7 +33,7 @@ quita las fotos de otras marcas y diseña la vista previa y el ícono), lo prueb
 ### Modo prototipo
 
 Para presentarle la tienda a una marca antes de que la compre, la ficha lleva `"prototipo": true`. Así la tienda:
-muestra un cartel chico de «Demostración», Google no la indexa y, si todavía no tiene WhatsApp, el pedido abre
+muestra un cartel chico de «Demostración», Google no la indexa (con `"indexar": true` en `marca.json` sí la lee, por si Instagram no muestra la vista previa del link) y, si todavía no tiene WhatsApp, el pedido abre
 WhatsApp para elegir a quién mandarlo (sirve para mostrar cómo llega). **Cuando la compra:** en `marca.json`
 de su rama poné `"prototipo": false`, cargá su WhatsApp desde el panel y publicá de nuevo.
 
