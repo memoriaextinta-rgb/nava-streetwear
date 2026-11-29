@@ -5,10 +5,10 @@
     "instagram": "",
     "waName": "Esto es Ropa",
     "theme": {
-      "preset": "minimal",
-      "accent": "#1f4e8c",
+      "preset": "azuloro",
+      "accent": "",
       "logo": "",
-      "font": "oswald"
+      "font": ""
     }
   },
   "products": [
