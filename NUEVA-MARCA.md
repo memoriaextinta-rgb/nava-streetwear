@@ -19,6 +19,7 @@ Pasale estos datos. Solo el nombre, el estilo y el WhatsApp son obligatorios:
 | Descripción corta (para Google y la vista previa) | Vestidos, blusas y básicos de autor. Elegí tu talle y pedí por WhatsApp. |
 | Estilo | `urbano`, `minimal`, `boutique`, `deportivo` o `pastel` |
 | Color de la marca (opcional) | #7b4a2e |
+| Logo (opcional) | PNG con fondo transparente (`"logo": "ruta/logo.png"`). Se ve arriba en la tienda y en la vista previa del link. |
 | Tipografía (opcional) | una de `herramientas/tipografias.json`, por ejemplo `montserrat` |
 | WhatsApp para pedidos | 5491112345678 (549 + área + número, sin 0 ni 15) |
 | Instagram para pedidos (opcional) | `tumarca.ropa`. Se usa solo si no hay WhatsApp: el pedido se copia y se abre el chat de Instagram. |
