@@ -19,6 +19,7 @@ Pasale estos datos. Solo el nombre, el estilo y el WhatsApp son obligatorios:
 | Descripción corta (para Google y la vista previa) | Vestidos, blusas y básicos de autor. Elegí tu talle y pedí por WhatsApp. |
 | Estilo | `urbano`, `minimal`, `boutique`, `deportivo` o `pastel` |
 | Color de la marca (opcional) | #7b4a2e |
+| Tipografía (opcional) | una de `herramientas/tipografias.json`, por ejemplo `montserrat` |
 | WhatsApp para pedidos | 5491112345678 (549 + área + número, sin 0 ni 15) |
 | Prendas con fotos (opcional) | Si no las pasás, se cargan después desde el panel |
 
@@ -26,6 +27,13 @@ Por ejemplo: *"Sumá una marca nueva: Luna Atelier, estilo boutique, WhatsApp 54
 
 Claude crea la rama, corre `node herramientas/nueva-marca.mjs marcas/<nombre>.json` (que arma los datos,
 quita las fotos de otras marcas y diseña la vista previa y el ícono), lo prueba y lo sube.
+
+### Modo prototipo
+
+Para presentarle la tienda a una marca antes de que la compre, la ficha lleva `"prototipo": true`. Así la tienda:
+muestra un cartel chico de «Demostración», Google no la indexa y, si todavía no tiene WhatsApp, el pedido abre
+WhatsApp para elegir a quién mandarlo (sirve para mostrar cómo llega). **Cuando la compra:** en `marca.json`
+de su rama poné `"prototipo": false`, cargá su WhatsApp desde el panel y publicá de nuevo.
 
 ## 2. Creá el proyecto en Netlify (5 minutos)
 

@@ -20,6 +20,8 @@ if (!ficha.nombre) errores.push("Falta «nombre».");
 if (!estilos[ficha.estilo]) errores.push(`«estilo» tiene que ser uno de: ${Object.keys(estilos).join(", ")}.`);
 const wa = String(ficha.whatsapp || "").replace(/\D/g, "");
 if (wa && (wa.length < 10 || wa.length > 15)) errores.push("«whatsapp» debe tener entre 10 y 15 dígitos, con código de país (Argentina: 549 + área + número).");
+const tipos = JSON.parse(fs.readFileSync(path.join(ROOT, "herramientas/tipografias.json"), "utf8"));
+if (ficha.tipografia && !tipos[ficha.tipografia]) errores.push(`«tipografia» tiene que ser una de: ${Object.keys(tipos).join(", ")}.`);
 if (ficha.color && !/^#[0-9a-f]{6}$/i.test(ficha.color)) errores.push("«color» tiene que ser un color tipo #1f6f5c.");
 if (errores.length) { console.error("Revisá la ficha:\n- " + errores.join("\n- ")); process.exit(1); }
 
@@ -43,9 +45,9 @@ const productos = (ficha.productos || []).map((p) => {
   };
 });
 
-const marca = { nombre: ficha.nombre, descripcion: ficha.descripcion || "Elegí tus prendas y hacé tu pedido por WhatsApp.", estilo: ficha.estilo };
+const marca = { nombre: ficha.nombre, descripcion: ficha.descripcion || "Elegí tus prendas y hacé tu pedido por WhatsApp.", estilo: ficha.estilo, prototipo: !!ficha.prototipo };
 const tienda = {
-  store: { name: ficha.nombre, whatsapp: wa, waName: ficha.saludo || ficha.nombre, theme: { preset: ficha.estilo, accent: ficha.color || "", logo: "" } },
+  store: { name: ficha.nombre, whatsapp: wa, waName: ficha.saludo || ficha.nombre, theme: { preset: ficha.estilo, accent: ficha.color || "", logo: "", font: ficha.tipografia || "" } },
   products: productos,
 };
 fs.writeFileSync(path.join(ROOT, "marca.json"), JSON.stringify(marca, null, 2) + "\n");

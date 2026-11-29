@@ -1,5 +1,6 @@
-<!doctype html><html lang="es" data-estilo="__ESTILO__"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>__NOMBRE__ · Tienda online</title>
+<!doctype html><html lang="es" data-estilo="__ESTILO__" data-prototipo="__PROTOTIPO__"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>__NOMBRE__ · Tienda online</title>
 <meta name="description" content="__DESCRIPCION__">
+<meta name="robots" content="__ROBOTS__">
 <!-- Vista previa al compartir el link (WhatsApp, Instagram, Facebook, X). Los textos y la dirección del sitio los completa herramientas/build.mjs al publicar. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="__NOMBRE__">
@@ -76,6 +77,7 @@ button { cursor: pointer; }
 .meta { color: var(--muted); font-family: var(--f-mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; }
 .card.is-out .ph img { opacity: .45; }
 .foot { color: var(--muted); padding-block: 48px 8px; margin: 0; }
+[data-prototipo="si"] body::after { content: "Demostración · tienda de muestra"; position: fixed; z-index: 50; left: max(12px, env(safe-area-inset-left, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); padding: 6px 10px; background: var(--fg); color: var(--bg); font: 500 11px/1.2 var(--f-body); letter-spacing: .04em; opacity: .85; pointer-events: none; }
 .admin-link { display: inline-block; color: var(--muted); font-size: 12px; padding-block: 4px 40px; text-decoration: underline; text-underline-offset: 3px; opacity: .7; }
 .empty { color: var(--muted); padding-block: 60px; text-align: center; }
 
@@ -228,6 +230,8 @@ input[type="color"] { width: 54px; height: 40px; padding: 2px; border: 1px solid
     del(k) { try { window[kind].removeItem(k); } catch {} },
   });
   const LS = store("localStorage"), SS = store("sessionStorage");
+  /** Tienda de muestra para presentar a una marca: sin número propio, el pedido abre WhatsApp para elegir el chat. */
+  const PROTOTIPO = document.documentElement.dataset.prototipo === "si";
   const imgSrc = (u) => (typeof u === "string" && (u.startsWith("https://") || u.startsWith("/") || u.startsWith("img/")) ? u : "");
 
   const readJson = (sel, fallback) => { try { return JSON.parse($(sel).textContent); } catch { return fallback; } };
@@ -390,7 +394,7 @@ input[type="color"] { width: 54px; height: 40px; padding: 2px; border: 1px solid
   /* ---------- order drawer ---------- */
   function waLink() {
     const num = (state.store.whatsapp || "").replace(/\D/g, "");
-    if (!num || !cart.length) return "";
+    if ((!num && !PROTOTIPO) || !cart.length) return "";
     const name = SS.get("hs-name", "");
     const lines = cart.map((l) => {
       const v = [l.opt, l.size ? "talle " + l.size : ""].filter(Boolean).join(", ");
@@ -406,7 +410,7 @@ input[type="color"] { width: 54px; height: 40px; padding: 2px; border: 1px solid
       <div><div class="n">${esc(l.name)}</div><div class="v">${esc([l.opt, l.size ? "Talle " + l.size : ""].filter(Boolean).join(" · "))}</div>
       <div class="qty"><button type="button" data-dec="${k}" aria-label="Quitar uno">−</button><span>${l.qty}</span><button type="button" data-inc="${k}" aria-label="Sumar uno">+</button></div></div>
       <div class="r"><span>${money(l.price * l.qty)}</span><button class="linkbtn" type="button" data-rm="${k}">Quitar</button></div></div>`).join("");
-    const link = waLink(), hasNum = !!(state.store.whatsapp || "").replace(/\D/g, "");
+    const link = waLink(), hasNum = PROTOTIPO || !!(state.store.whatsapp || "").replace(/\D/g, "");
     return `<div class="scrim" id="scrim"></div><aside class="drawer" role="dialog" aria-label="Tu pedido">
       <div class="dr-h"><h2>Tu pedido</h2><button class="sq" id="drClose" type="button" aria-label="Cerrar">✕</button></div>
       <div class="dr-list">${cart.length ? items : `<p class="small" style="padding-top:20px">Todavía no agregaste prendas. Elegí una del catálogo, marcá color y talle, y tocá «Agregar al pedido».</p>`}</div>
