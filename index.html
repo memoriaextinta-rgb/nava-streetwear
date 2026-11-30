@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Young Kings · Reservá tu turno</title>
-<meta name="description" content="Barbería en Córdoba. Elegí servicio, día y horario, y reservá tu turno por WhatsApp.">
+<title>Sebastián Córdoba Barbería · Reservá tu turno</title>
+<meta name="description" content="Barbería en Batán. Elegí servicio, día y horario, y reservá tu turno por WhatsApp.">
 <meta name="robots" content="index, follow">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Young Kings Barbería · Reservá tu turno">
-<meta property="og:description" content="Elegí servicio, día y horario, y reservá tu turno por WhatsApp. Huarte 2505, Córdoba.">
-<meta property="og:image" content="https://youngkings-barberia.netlify.app/img/og.jpg">
+<meta property="og:title" content="Sebastián Córdoba Barbería · Reservá tu turno">
+<meta property="og:description" content="Elegí servicio, día y horario, y reservá tu turno por WhatsApp. Batán, Mar del Plata.">
+<meta property="og:image" content="https://barberiasebastian-turnos.netlify.app/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -20,8 +20,8 @@
 <style>
 /* Una sola columna, pensada para el celular: portada, servicios, día, horario, datos y botón de WhatsApp fijo abajo. */
 :root{
-  --bg:#0a0a0b; --surface:#141416; --raised:#1c1c1f; --line:#2e2a3a; --fg:#f4f4f2; --muted:#9d9da5;
-  --gold:#c13cff; --gold-2:#e9b8ff; --ink:#0b0a08; --ok:#7fd39a;
+  --bg:#0a0a0b; --surface:#141416; --raised:#1c1c1f; --line:#332c1f; --fg:#f4f4f2; --muted:#9d9da5;
+  --gold:#d4a237; --gold-2:#f3d98b; --ink:#0b0a08; --ok:#7fd39a;
   --f-display:"Oswald","Arial Narrow",system-ui,sans-serif; --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
   color-scheme:dark;
 }
@@ -34,9 +34,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .wrap{max-width:720px;margin:0 auto;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
 
 .hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);
-  background:radial-gradient(80% 70% at 50% 0%,rgba(193,60,255,.25),transparent 70%),var(--bg)}
+  background:radial-gradient(80% 70% at 50% 0%,rgba(212,162,55,.22),transparent 70%),var(--bg)}
 .hero-in{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding-block:calc(28px + env(safe-area-inset-top,0px)) 26px}
-.logo{width:132px;height:132px;border-radius:50%;box-shadow:0 0 0 2px var(--gold),0 0 40px -6px rgba(193,60,255,.8)}
+.logo{width:132px;height:132px;border-radius:50%;box-shadow:0 0 0 2px var(--gold),0 0 40px -6px rgba(212,162,55,.7)}
 .kick{font:600 12px/1 var(--f-body);letter-spacing:.28em;text-transform:uppercase;color:var(--gold)}
 h1{margin:0;font:700 clamp(38px,11vw,64px)/.95 var(--f-display);letter-spacing:.02em;text-transform:uppercase;
   background:linear-gradient(180deg,var(--gold-2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -45,9 +45,6 @@ h1{margin:0;font:700 clamp(38px,11vw,64px)/.95 var(--f-display);letter-spacing:.
 .pole{display:inline-block;width:10px;height:22px;border-radius:5px;vertical-align:-5px;margin-right:4px;
   background:repeating-linear-gradient(135deg,#c8102e 0 5px,#fff 5px 10px,#1d4fd8 10px 15px,#fff 15px 20px);background-size:28px 28px;animation:pole 1.2s linear infinite}
 @keyframes pole{to{background-position:0 28px}}
-.fotos{display:flex;gap:8px;margin-top:6px;width:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:2px}
-.fotos::-webkit-scrollbar{display:none}
-.fotos img{flex:0 0 42%;min-width:0;scroll-snap-align:start;aspect-ratio:3/4;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
 
 section{padding-block:26px 4px}
 .step{display:flex;align-items:baseline;gap:10px;margin:0 0 14px}
@@ -59,7 +56,7 @@ section{padding-block:26px 4px}
 .serv{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px;width:100%;text-align:left;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:14px;transition:border-color .2s,background .2s,transform .15s}
 .serv:hover{border-color:#5b4a85}
 .serv:active{transform:scale(.99)}
-.serv[aria-pressed="true"]{border-color:var(--gold);background:linear-gradient(180deg,rgba(193,60,255,.16),rgba(193,60,255,.04));box-shadow:0 0 0 1px var(--gold) inset}
+.serv[aria-pressed="true"]{border-color:var(--gold);background:linear-gradient(180deg,rgba(212,162,55,.16),rgba(212,162,55,.04));box-shadow:0 0 0 1px var(--gold) inset}
 .serv .n{font-weight:600;font-size:16px}
 .serv .d{grid-column:1;color:var(--muted);font-size:13px}
 .serv .p{grid-row:1/3;grid-column:2;font:600 20px/1 var(--f-display);color:var(--gold-2);font-variant-numeric:tabular-nums}
@@ -94,11 +91,6 @@ section{padding-block:26px 4px}
 footer{color:var(--muted);font-size:13px;text-align:center;padding-block:34px 10px}
 footer a{color:var(--fg)}
 @media (prefers-reduced-motion:reduce){.pole{animation:none}html{scroll-behavior:auto}}
-.prod{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface);cursor:pointer;margin-top:4px}
-.prod input{width:20px;height:20px;accent-color:var(--gold)}
-.prod img{width:56px;height:56px;border-radius:10px;object-fit:cover}
-.prod span{display:flex;flex-direction:column;font-size:14px}.prod small{color:var(--muted)}
-.hero{background:linear-gradient(rgba(10,10,11,.78),rgba(10,10,11,.92)),url(img/banner.jpg) center/cover!important}
 </style>
 </head>
 <body>
@@ -106,46 +98,32 @@ footer a{color:var(--fg)}
 <!-- Datos de la barbería: editá acá servicios, precios, horarios y WhatsApp. -->
 <script type="application/json" id="config">
 {
-  "nombre": "Young Kings",
-  "whatsapp": "5493513764784",
+  "nombre": "Sebastián",
+  "whatsapp": "5492236084864",
   "waLink": "",
-  "direccion": "Huarte 2505, Córdoba",
-  "mapa": "https://maps.google.com/?q=Huarte+2505,+C%C3%B3rdoba,+Argentina",
-  "instagram": "youngkingsbarberia",
-  "horario": { "dias": [1,2,3,4,5,6], "desde": "09:00", "hasta": "18:00", "cadaMinutos": 30 },
+  "direccion": "Batán, Mar del Plata",
+  "mapa": "https://maps.google.com/?q=Bat%C3%A1n,+Buenos+Aires,+Argentina",
+  "instagram": "barberiasebastian",
+  "horario": { "dias": [1,2,3,4,5,6], "desde": "09:00", "hasta": "21:00", "hastaPorDia": { "6": "17:00" }, "cadaMinutos": 30 },
   "diasAdelante": 14,
   "servicios": [
-    { "nombre": "Corte de cabello", "detalle": "Corte de pelo a elección", "precio": 9000, "minutos": 30 },
-    { "nombre": "Corte y barba", "detalle": "Corte de pelo, corte y perfilado de barba", "precio": 11000, "minutos": 45 },
-    { "nombre": "King's ⭐", "detalle": "Corte a elección, asesoría según tu rostro, lavado con shampoo premium, cejas y styling con loción", "precio": 14000, "minutos": 60 },
-    { "nombre": "King's VIP ⭐", "detalle": "Todo lo del King's + masaje capilar, afeitado o barba, limpieza facial y consumición a elección", "precio": 20000, "minutos": 75 },
-    { "nombre": "Color / platinado", "detalle": "Mechas, platinado o color. Consultá tu estilo", "precio": 25000, "minutos": 90 }
-  ],
-  "producto": { "nombre": "Polvo Texturizador YK", "precio": 8000 }
+    { "nombre": "Corte", "detalle": "Corte clásico o el estilo que quieras", "precio": 8000, "minutos": 30 },
+    { "nombre": "Corte fade", "detalle": "Low, mid o high fade, taper o burst", "precio": 9000, "minutos": 40 },
+    { "nombre": "Corte + barba", "detalle": "Corte completo, perfilado y arreglo de barba", "precio": 11000, "minutos": 50 },
+    { "nombre": "Barba", "detalle": "Perfilado y arreglo de barba", "precio": 5000, "minutos": 20 },
+    { "nombre": "Corte + diseño", "detalle": "Corte con líneas o diseño a navaja", "precio": 10000, "minutos": 50 }
+  ]
 }
 </script>
 
 <header class="hero">
   <div class="wrap hero-in">
-    <img class="logo" src="img/logo.png" alt="Young Kings Barbería" width="132" height="132">
-    <div class="kick"><span class="pole" aria-hidden="true"></span> Barbería · Córdoba</div>
-    <h1>Young Kings</h1><div class="kick" style="letter-spacing:.3em">Estar en tu prime</div>
+    <img class="logo" src="img/logo.png" alt="Sebastián Córdoba Barbería" width="132" height="132">
+    <div class="kick"><span class="pole" aria-hidden="true"></span> Barbería · Batán</div>
+    <h1>Sebastián Córdoba</h1><div class="kick" style="letter-spacing:.3em">Cortes · Fade · Barba</div>
     <div class="info">
       <a id="mapLink" href="#" target="_blank" rel="noopener">📍 <span id="dir"></span></a>
-      <span>⏰ Lunes a sábado · 9 a 18 hs</span>
-    </div>
-    <div class="fotos">
-      <img src="img/f1.jpg" alt="Corte en Young Kings" loading="lazy">
-      <img src="img/f2.jpg" alt="Corte en Young Kings" loading="lazy">
-      <img src="img/f3.jpg" alt="Corte en Young Kings" loading="lazy">
-      <img src="img/f4.jpg" alt="Corte en Young Kings" loading="lazy">
-      <img src="img/f5.jpg" alt="Corte en Young Kings" loading="lazy">
-      <img src="img/f6.jpg" alt="Corte en Young Kings" loading="lazy">
-      <img src="img/f7.jpg" alt="Corte en Young Kings" loading="lazy">
-      <img src="img/f8.jpg" alt="Corte en Young Kings" loading="lazy">
-      <img src="img/f9.jpg" alt="Corte en Young Kings" loading="lazy">
-      <img src="img/f10.jpg" alt="Corte en Young Kings" loading="lazy">
-      <img src="img/f11.jpg" alt="Corte en Young Kings" loading="lazy">
+      <span>⏰ Lun a vie 9 a 21 hs · Sáb 9 a 17 hs</span>
     </div>
   </div>
 </header>
@@ -171,7 +149,6 @@ footer a{color:var(--fg)}
     <div class="step"><b>4</b><h2 id="s4">Tus datos</h2></div>
     <div class="field"><label for="nombre">Nombre <span>*</span></label><input class="in" id="nombre" autocomplete="name" placeholder="Ej: Juan Pérez"></div>
     <div class="field"><label for="nota">Comentario <small>(opcional)</small></label><input class="in" id="nota" placeholder="Ej: low fade, traigo foto"></div>
-    <label class="prod"><input type="checkbox" id="prod"><img src="img/polvo.jpg" alt=""><span><b>Sumá un Polvo Texturizador YK ⚡</b><small>$8.000 · te lo llevás en el turno</small></span></label>
   </section>
 
   <footer>
@@ -235,7 +212,7 @@ footer a{color:var(--fg)}
   function renderHoras() {
     const box = $("#horas");
     if (!st.dia) { box.innerHTML = `<div class="empty" style="grid-column:1/-1">Primero elegí un día.</div>`; return; }
-    const dur = st.serv ? st.serv.minutos : 30, ini = toMin(C.horario.desde), fin = toMin(C.horario.hasta);
+    const dur = st.serv ? st.serv.minutos : 30, ini = toMin(C.horario.desde), fin = toMin((C.horario.hastaPorDia || {})[st.dia.getDay()] || C.horario.hasta);
     const ahora = new Date(), esHoy = st.dia.getTime() === hoy.getTime();
     const minAhora = ahora.getHours() * 60 + ahora.getMinutes() + 30;
     const slots = [];
@@ -253,7 +230,6 @@ footer a{color:var(--fg)}
   });
 
   ["#nombre", "#nota"].forEach((s) => $(s).addEventListener("input", update));
-  $("#prod").addEventListener("change", update);
 
   function update() {
     const nombre = $("#nombre").value.trim(), nota = $("#nota").value.trim();
@@ -266,7 +242,7 @@ footer a{color:var(--fg)}
     const btn = $("#reservar");
     btn.setAttribute("aria-disabled", String(!listo));
     if (listo) {
-      const txt = `Hola ${C.nombre}! Quiero reservar un turno:\n\n✂️ ${st.serv.nombre} (${money(st.serv.precio)})\n📅 ${fecha[0].toUpperCase() + fecha.slice(1)}\n🕐 ${st.hora} hs\n👤 ${nombre}${nota ? "\n📝 " + nota : ""}${$("#prod").checked ? `\n➕ ${C.producto.nombre} (${money(C.producto.precio)})` : ""}\n\n¿Me lo confirmás?`;
+      const txt = `Hola ${C.nombre}! Quiero reservar un turno:\n\n✂️ ${st.serv.nombre} (${money(st.serv.precio)})\n📅 ${fecha[0].toUpperCase() + fecha.slice(1)}\n🕐 ${st.hora} hs\n👤 ${nombre}${nota ? "\n📝 " + nota : ""}\n\n¿Me lo confirmás?`;
       btn.href = C.whatsapp ? `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(txt)}` : C.waLink;
       btn.dataset.txt = txt;
     } else btn.removeAttribute("href");
