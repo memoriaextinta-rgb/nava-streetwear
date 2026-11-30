@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>The Burger Coco · Menú y pedidos</title>
-<meta name="description" content="Hamburguesería en Villa Ballester y Munro. Mirá el menú, armá tu pedido y mandalo por WhatsApp.">
+<title>Kaos Pizza · Menú y pedidos</title>
+<meta name="description" content="New York style pizza en San Miguel. Mirá el menú y pedí por WhatsApp.">
 <meta name="robots" content="index, follow">
 <meta property="og:type" content="website">
-<meta property="og:title" content="The Burger Coco · Pedí online">
+<meta property="og:title" content="Kaos Pizza · Pedí online">
 <meta property="og:description" content="Mirá el menú, armá tu pedido y mandalo por WhatsApp. Delivery o retiro en el local.">
-<meta property="og:image" content="https://theburgercoco-menu.netlify.app/img/og.jpg">
+<meta property="og:image" content="https://kaospizza-menu.netlify.app/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -21,7 +21,7 @@
 /* Menú digital de una columna: portada, promos, carta por categorías y carrito que se abre desde abajo. */
 :root{
   --bg:#0c0b0b; --surface:#161414; --raised:#1f1c1b; --line:#2f2a29; --fg:#f7f2ee; --muted:#a9a09b;
-  --red:#6f7f3a; --red-2:#a9b86a; --amber:#efe6cf; --ink:#0c0b0b; --wa:#25d366;
+  --red:#c8202b; --red-2:#e8434c; --amber:#f2b33d; --ink:#0c0b0b; --wa:#25d366;
   --f-display:"Anton","Impact","Arial Narrow",sans-serif; --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
   color-scheme:dark;
 }
@@ -34,12 +34,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 
 .hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);
-  background:radial-gradient(70% 80% at 85% 20%,rgba(111,127,58,.45),transparent 65%),radial-gradient(60% 60% at 0% 100%,rgba(243,231,207,.08),transparent 70%),var(--bg)}
+  background:radial-gradient(70% 80% at 85% 20%,rgba(200,32,43,.45),transparent 65%),radial-gradient(60% 60% at 0% 100%,rgba(243,231,207,.08),transparent 70%),var(--bg)}
 .hero-in{display:grid;grid-template-columns:1fr auto;align-items:center;gap:14px;padding-block:calc(22px + env(safe-area-inset-top,0px)) 22px}
 .hero h1{margin:0;font:400 clamp(40px,12vw,72px)/.9 var(--f-display);text-transform:uppercase;letter-spacing:.01em}
 .hero h1 em{font-style:normal;color:var(--red)}
 .hero p{margin:10px 0 0;color:var(--muted);font-size:14px;max-width:34ch}
-.logo{width:clamp(96px,26vw,140px);height:auto;aspect-ratio:1;object-fit:cover;border-radius:50%;box-shadow:0 0 0 2px var(--red),0 0 40px -6px rgba(111,127,58,.9)}
+.logo{width:clamp(96px,26vw,140px);height:auto;aspect-ratio:1;object-fit:cover;border-radius:50%;box-shadow:0 0 0 2px var(--red),0 0 40px -6px rgba(200,32,43,.9)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;grid-column:1/-1}
 .chip{font-size:12px;font-weight:600;padding:6px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
 .chip b{color:var(--amber)}
@@ -117,7 +117,7 @@ footer a{color:var(--fg)}
 .bar-in .t{flex:1;min-width:0}
 .bar-in .t small{display:block;color:var(--muted);font-size:12px}
 .bar-in .t strong{font:400 22px/1 var(--f-display);letter-spacing:.02em}
-.go{border:0;border-radius:999px;background:var(--red);color:#fff;font-weight:700;padding:14px 20px;font-size:15px;box-shadow:0 8px 24px -8px rgba(111,127,58,.8)}
+.go{border:0;border-radius:999px;background:var(--red);color:#fff;font-weight:700;padding:14px 20px;font-size:15px;box-shadow:0 8px 24px -8px rgba(200,32,43,.8)}
 
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-height:92%;overflow:auto;background:var(--bg);border-top-left-radius:22px;border-top-right-radius:22px;border-top:1px solid var(--line);padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
@@ -129,7 +129,7 @@ footer a{color:var(--fg)}
 .line .s{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 .seg button{padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-weight:600}
-.seg button[aria-pressed="true"]{border-color:var(--red);background:rgba(111,127,58,.15);box-shadow:inset 0 0 0 1px var(--red)}
+.seg button[aria-pressed="true"]{border-color:var(--red);background:rgba(200,32,43,.15);box-shadow:inset 0 0 0 1px var(--red)}
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
 .field label{font-size:13px;color:var(--muted)}
 .field label span{color:var(--red-2)}
@@ -143,6 +143,7 @@ footer a{color:var(--fg)}
 .note{color:var(--muted);font-size:12px;text-align:center;margin:10px 0 0}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bar{transition:none}}
+.hero{border-bottom:6px solid transparent!important;border-image:repeating-linear-gradient(90deg,#c8202b 0 12px,#111 12px 24px) 1!important}
 </style>
 </head>
 <body>
@@ -150,153 +151,112 @@ footer a{color:var(--fg)}
 <!-- Datos del local: editá acá el menú, precios, WhatsApp y zonas de delivery. -->
 <script type="application/json" id="config">
 {
-  "nombre": "The Burger Coco",
-  "whatsapp": "5491150090298",
-  "instagram": "theburgercoco",
+  "nombre": "Kaos Pizza",
+  "whatsapp": "5491176438858",
+  "instagram": "kaospizzas",
   "zonas": [
-    "Villa Ballester",
-    "Munro",
+    "San Miguel",
     "Otra zona (consultar envío)"
   ],
   "promos": [
     {
-      "id": "p-mediodia",
-      "nombre": "Mediodía: hamburguesa + papas",
-      "detalle": "Los mediodías tienen sabor. Cheese, Cuarto o Classic doble con papas fritas",
-      "precio": 11000,
-      "foto": "img/mediodia.jpg",
-      "badge": "Mediodía"
+      "id": "pr1",
+      "nombre": "Promo para cortar semana",
+      "detalle": "1 pizza mitad muzza y mitad pepperoni + 1 Coca de 1,25 L",
+      "precio": 19900,
+      "foto": "img/p1.jpg",
+      "badge": "Promo"
     },
     {
-      "id": "p-domingo",
-      "nombre": "Domingo: 3 Cheese Doble + papas",
-      "detalle": "Tres cheese doble con papas. Disponible en ambas sucursales",
+      "id": "pr2",
+      "nombre": "Promo fin de Kaos",
+      "detalle": "1 Pepperoni + 1 Margarita + 1 Coca de 1,25 L",
       "precio": 40000,
-      "foto": "img/domingo.jpg",
-      "badge": "Domingo"
+      "foto": "img/p2.jpg",
+      "badge": "Promo"
+    },
+    {
+      "id": "pr3",
+      "nombre": "Almuerzo: 2 porciones muzza/marga + lata",
+      "detalle": "Promo almuerzo",
+      "precio": 9900,
+      "foto": "img/p3.jpg",
+      "badge": "Almuerzo"
+    },
+    {
+      "id": "pr4",
+      "nombre": "Almuerzo: 2 porciones pepe/kaos + lata",
+      "detalle": "Promo almuerzo",
+      "precio": 11900,
+      "foto": "img/p3.jpg",
+      "badge": "Almuerzo"
     }
   ],
   "categorias": [
     {
-      "id": "burgers",
-      "nombre": "Hamburguesas",
+      "id": "grandes",
+      "nombre": "Pizzas grandes",
       "items": [
         {
-          "id": "h1",
-          "nombre": "Cheeseburger",
-          "detalle": "Blend de carne, pan de papa y cheddar",
-          "precio": 13000,
-          "tamanos": [
-            16000,
-            19000
-          ],
-          "foto": "img/cheese-doble.jpg"
+          "id": "g1",
+          "nombre": "Muzza",
+          "detalle": "Nuestra muzzarella con salsa de tomate San Marzano",
+          "precio": 22800,
+          "foto": "img/muzza.jpg"
         },
         {
-          "id": "h2",
-          "nombre": "Classic Power",
-          "detalle": "Blend de carne, pan de papa, salsa Big, lechuga, tomate, cebolla, panceta y cheddar",
-          "precio": 15000,
-          "tamanos": [
-            18500,
-            21500
-          ],
-          "foto": "img/classic-doble.jpg"
+          "id": "g2",
+          "nombre": "Pepperoni",
+          "detalle": "Nuestra clásica pizza de pepperoni, con salsa de tomate San Marzano y muzza",
+          "precio": 24800,
+          "foto": "img/pepperoni.jpg"
         },
         {
-          "id": "h3",
-          "nombre": "Cuarto de Libra",
-          "detalle": "Blend de carne, pan de papa con sésamo, ketchup, mostaza, cebolla brunoise y cheddar",
-          "precio": 15000,
-          "tamanos": [
-            18500,
-            21500
-          ],
-          "foto": "img/cuarto-doble.jpg"
+          "id": "g3",
+          "nombre": "Kaos",
+          "detalle": "La especial de la casa: pollo, barbacoa y cebolla morada. Una bomba",
+          "precio": 26800,
+          "foto": "img/kaos.jpg"
+        }
+      ]
+    },
+    {
+      "id": "indi",
+      "nombre": "Individuales",
+      "items": [
+        {
+          "id": "i1",
+          "nombre": "Indi Muzzarella",
+          "detalle": "Versión individual de la clásica muzzarella con salsa de tomate San Marzano",
+          "precio": 14680,
+          "foto": "img/indimuzza.jpg"
         },
         {
-          "id": "h4",
-          "nombre": "Big Coco",
-          "detalle": "Blend de carne, pan de papa con sésamo, lechuga, salsa Big, pepinillos y cheddar",
-          "precio": 15000,
-          "tamanos": [
-            18500,
-            21500
-          ],
-          "foto": "img/classic-doble.jpg",
-          "ref": true
+          "id": "i2",
+          "nombre": "Indi Margherita",
+          "detalle": "Versión individual de margarita, con albahaca, parmesano y aceite de oliva",
+          "precio": 14680,
+          "foto": "img/indimarga.jpg"
         },
         {
-          "id": "h5",
-          "nombre": "D-Burger",
-          "detalle": "Pollo crispy, pan de papa, lechuga, alioli y cheddar",
-          "precio": 14000,
-          "tamanos": [
-            17000,
-            20000
-          ],
-          "foto": "img/cheese-doble.jpg",
-          "ref": true
-        },
+          "id": "i3",
+          "nombre": "Indi Kaos",
+          "detalle": "Versión individual de la especial de la casa: pollo, barbacoa y cebolla morada",
+          "precio": 16800,
+          "foto": "img/indikaos.jpg"
+        }
+      ]
+    },
+    {
+      "id": "bebidas",
+      "nombre": "Bebidas",
+      "items": [
         {
-          "id": "h6",
-          "nombre": "Stacker Coco",
-          "detalle": "Blend de carne, pan de papa, salsa stacker, panceta y cheddar",
-          "precio": 15500,
-          "tamanos": [
-            19000,
-            22000
-          ],
-          "foto": "img/cuarto-doble.jpg",
-          "ref": true
-        },
-        {
-          "id": "h7",
-          "nombre": "The Mom Power",
-          "detalle": "Blend de carne, pan de papa, salsa alioli, aros de cebolla y cheddar",
-          "precio": 15500,
-          "tamanos": [
-            19000,
-            22000
-          ],
-          "foto": "img/classic-doble.jpg",
-          "ref": true
-        },
-        {
-          "id": "h8",
-          "nombre": "Sweet Onion",
-          "detalle": "Blend de carne, pan de papa, ketchup, cebolla caramelizada, panceta y cheddar",
-          "precio": 15500,
-          "tamanos": [
-            19000,
-            22000
-          ],
-          "foto": "img/cuarto-doble.jpg",
-          "ref": true
-        },
-        {
-          "id": "h9",
-          "nombre": "Crispy Bacon",
-          "detalle": "Blend de carne, pan de papa, cebolla crispy, barbacoa, panceta y cheddar",
-          "precio": 15500,
-          "tamanos": [
-            19000,
-            22000
-          ],
-          "foto": "img/classic-doble.jpg",
-          "ref": true
-        },
-        {
-          "id": "h10",
-          "nombre": "Provolone",
-          "detalle": "Blend de carne, pan de papa con sésamo, salsa diyonesa con chimi y queso provolone",
-          "precio": 15500,
-          "tamanos": [
-            19000,
-            22000
-          ],
-          "foto": "img/cheese-doble.jpg",
-          "ref": true
+          "id": "b1",
+          "nombre": "Gaseosa 600 ml línea Coca",
+          "detalle": "Sprite, Coca o Coca Zero. Aclaralo en el comentario",
+          "precio": 3800,
+          "foto": "img/coca.jpg"
         }
       ]
     }
@@ -307,13 +267,13 @@ footer a{color:var(--fg)}
 <header class="hero">
   <div class="wrap hero-in">
     <div>
-      <h1>The Burger<br><em>Coco.</em></h1>
-      <p>Delivery y take away. Elegí simple, doble o triple, armá tu pedido y te llega directo a nuestro WhatsApp.</p>
+      <h1>Kaos<br><em>Pizza</em></h1>
+      <p>New York Style. No es cualquier pizza... Armá tu pedido y te llega directo a nuestro WhatsApp.</p>
     </div>
-    <img class="logo" src="img/logo.png" alt="The Burger Coco" width="140" height="140">
+    <img class="logo" src="img/logo.png" alt="Kaos Pizza" width="140" height="140">
     <div class="chips">
-      <span class="chip">📍 <b>Corrientes 4402 · Villa Ballester</b></span><span class="chip">📍 <b>Rubén Darío 4660 · Munro</b></span>
-      <span class="chip">🕢 Martes a domingo · 19:30 a 23:00</span>
+      <span class="chip">📍 <b>D. F. Sarmiento 1412 · San Miguel</b></span><span class="chip">🛵 Delivery · Take away</span>
+      <span class="chip">🕖 Todos los días · 19 a 23:30 hs</span>
     </div>
   </div>
 </header>
@@ -324,7 +284,7 @@ footer a{color:var(--fg)}
 <div class="wrap adm" id="admin" hidden></div>
 
 <footer class="wrap">
-  Pedidos por WhatsApp <a id="waTxt" href="#">11 5009-0298</a> · <a id="igLink" href="#" target="_blank" rel="noopener">@theburgercoco</a><br>
+  Pedidos por WhatsApp <a id="waTxt" href="#">11 7643-8858</a> · <a id="igLink" href="#" target="_blank" rel="noopener">@kaospizzas</a><br>
   Los precios pueden cambiar sin aviso. El pedido se confirma cuando te respondemos.<br><a class="admin-link" href="#admin">Administrar menú</a>
 </footer>
 
@@ -377,7 +337,7 @@ footer a{color:var(--fg)}
   const sel = {};
   const keyOf = (id) => (sel[id] ? `${id}~${sel[id]}` : id);
   let all = {};
-  let cart = store.get("coco-cart", {});
+  let cart = store.get("kaos-cart", {});
   function index() {
     all = {};
     C.promos.forEach((p) => (all[p.id] = p));
@@ -418,7 +378,7 @@ footer a{color:var(--fg)}
     document.querySelectorAll(`[data-price="${base}"]`).forEach((s) => (s.textContent = money(all[keyOf(base)].precio)));
     if (key !== base) document.querySelectorAll(`[data-slot="${key}"]`).forEach((s) => (s.innerHTML = qtyCtl(key)));
   }
-  function setQty(id, n) { if (n <= 0) delete cart[id]; else cart[id] = Math.min(n, 30); store.set("coco-cart", cart); refreshSlot(id); updateBar(); if (!$("#sheet").hidden) renderCart(); }
+  function setQty(id, n) { if (n <= 0) delete cart[id]; else cart[id] = Math.min(n, 30); store.set("kaos-cart", cart); refreshSlot(id); updateBar(); if (!$("#sheet").hidden) renderCart(); }
   document.addEventListener("click", (e) => {
     const z = e.target.closest("[data-sz]");
     if (z) { const id = z.dataset.sz; sel[id] = +z.dataset.k; z.parentElement.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === z))); refreshSlot(id); return; }
@@ -456,8 +416,8 @@ footer a{color:var(--fg)}
   zonas();
   const seg = (box, key, attr) => $(box).addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; st[key] = b.dataset[attr]; $(box).querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); $("#deliveryBox").hidden = st.modo !== "delivery"; validate(); });
   seg("#modo", "modo", "m"); seg("#pago", "pago", "p");
-  const saved = store.get("coco-datos", {});
-  ["nombre", "dir", "zona", "nota"].forEach((k) => { if (saved[k]) $("#" + k).value = saved[k]; $("#" + k).addEventListener("input", () => { saved[k] = $("#" + k).value; store.set("coco-datos", saved); validate(); }); $("#" + k).addEventListener("change", validate); });
+  const saved = store.get("kaos-datos", {});
+  ["nombre", "dir", "zona", "nota"].forEach((k) => { if (saved[k]) $("#" + k).value = saved[k]; $("#" + k).addEventListener("input", () => { saved[k] = $("#" + k).value; store.set("kaos-datos", saved); validate(); }); $("#" + k).addEventListener("change", validate); });
 
   function validate() {
     const nombre = $("#nombre").value.trim(), dir = $("#dir").value.trim(), zona = $("#zona").value, nota = $("#nota").value.trim();
@@ -484,11 +444,11 @@ footer a{color:var(--fg)}
 
   /* ---------- panel de administración (/#admin) ---------- */
   const SS = { get(k) { try { return sessionStorage.getItem(k) || ""; } catch { return ""; } }, set(k, v) { try { v ? sessionStorage.setItem(k, v) : sessionStorage.removeItem(k); } catch {} } };
-  let token = SS.get("coco-token"), draft = null;
+  let token = SS.get("kaos-token"), draft = null;
   const api = async (path, opts = {}) => {
     const r = await fetch(path, { ...opts, headers: { ...(opts.headers || {}), ...(token ? { authorization: "Bearer " + token } : {}) } });
     let d = {}; try { d = await r.json(); } catch {}
-    if (r.status === 401 && path !== "/api/login") { token = ""; SS.set("coco-token", ""); }
+    if (r.status === 401 && path !== "/api/login") { token = ""; SS.set("kaos-token", ""); }
     if (!r.ok) throw new Error(d.error || "No se pudo conectar. Probá de nuevo.");
     return d;
   };
@@ -510,7 +470,7 @@ footer a{color:var(--fg)}
         <p class="err" id="gateErr">${esc(msg)}</p><button class="go" type="submit">Entrar</button> <a class="admin-link" href="#">Volver al menú</a></form>`;
       $("#gate").addEventListener("submit", async (e) => {
         e.preventDefault();
-        try { const d = await api("/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: $("#pw").value }) }); token = d.token; SS.set("coco-token", token); draft = null; renderAdmin(); }
+        try { const d = await api("/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: $("#pw").value }) }); token = d.token; SS.set("kaos-token", token); draft = null; renderAdmin(); }
         catch (err) { $("#gateErr").textContent = err.message; }
       });
       return;
@@ -567,7 +527,7 @@ footer a{color:var(--fg)}
     else if ("addp" in d) { draft.promos.push({ id: newId(), nombre: "Nueva promo", detalle: "", precio: 0, foto: "", badge: "Promo" }); renderAdmin(); }
     else if (d.addi) { draft.categorias[+d.addi].items.push({ id: newId(), nombre: "Nuevo producto", detalle: "", precio: 0, foto: "" }); renderAdmin(); }
     else if ("addc" in d) { draft.categorias.push({ id: "c" + Date.now().toString(36), nombre: "Nueva categoría", items: [] }); renderAdmin(); }
-    else if (t.id === "logout") { token = ""; SS.set("coco-token", ""); draft = null; renderAdmin(); }
+    else if (t.id === "logout") { token = ""; SS.set("kaos-token", ""); draft = null; renderAdmin(); }
     else if (t.id === "save") {
       t.disabled = true; $("#amsg").textContent = "Guardando…"; $("#amsg").className = "msg";
       try { const r = await api("/api/store", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(draft) });
