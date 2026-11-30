@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>TecnoShop · iPhone sellados y usados</title>
+<title>Tecnoset iPhone · Precios y pedidos</title>
 <meta name="description" content="iPhone, AirPods, cargadores y fundas en Resistencia, Chaco. Elegí y pedí por WhatsApp.">
 <meta name="robots" content="index, follow">
 <meta property="og:type" content="website">
-<meta property="og:title" content="TecnoShop · Celulares y accesorios">
+<meta property="og:title" content="Tecnoset iPhone · Celulares y accesorios">
 <meta property="og:description" content="Mirá el menú, armá tu pedido y mandalo por WhatsApp. Delivery o retiro en el local.">
-<meta property="og:image" content="https://tecnoshopsm.netlify.app/img/og.jpg">
+<meta property="og:image" content="https://tecnoset-iphone.netlify.app/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -151,6 +151,15 @@ footer a{color:var(--fg)}
 .sz{flex-wrap:wrap;border-radius:16px!important}
 .emo{font:400 22px/1 var(--f-display)!important;color:#9a9aa2;letter-spacing:.02em;text-align:center}
 @media (prefers-reduced-motion:reduce){.item,.promo,.logo{animation:none}}
+.mark{width:clamp(96px,26vw,132px);aspect-ratio:1;border-radius:50%;background:#000;display:grid;place-content:center;text-align:center;box-shadow:0 0 0 1px #3a3a3e,0 0 50px -10px rgba(255,255,255,.35);animation:float 5s ease-in-out infinite}
+.mark b{font:400 clamp(40px,11vw,56px)/.9 var(--f-display);letter-spacing:-.04em}.mark span{font-size:9px;font-weight:600;color:#cfcfd4;margin-top:6px}
+.finder{position:relative;padding-top:14px}.finder .in{padding-left:40px;border-radius:999px;background:var(--surface)}
+.finder:before{content:"⌕";position:absolute;left:32px;top:24px;font-size:20px;color:#9a9aa2}
+#qn{display:block;font-size:12px;color:var(--muted);margin:6px 4px 0;min-height:1em}
+.item{transition:transform .2s,border-color .2s}.item:hover{transform:translateY(-2px);border-color:#4a4a50}
+.price{transition:transform .25s}.price.pop{animation:pop .35s}@keyframes pop{40%{transform:scale(1.12)}}
+.emo{font-size:20px!important;line-height:1.05!important;padding:4px}
+.noq{display:none!important}
 </style>
 </head>
 <body>
@@ -158,172 +167,557 @@ footer a{color:var(--fg)}
 <!-- Datos del local: editá acá el menú, precios, WhatsApp y zonas de delivery. -->
 <script type="application/json" id="config">
 {
-  "nombre": "TecnoShop",
-  "whatsapp": "5491136952552",
-  "instagram": "tecnoshopsm",
+  "nombre": "Tecnoset",
+  "whatsapp": "5491168684598",
+  "instagram": "tecnosetiphone",
   "zonas": [
-    "San Martín",
-    "Villa Ballester",
-    "San Andrés",
-    "Villa Maipú",
-    "Resto de Zona Norte",
-    "Envío a otra provincia"
+    "CABA",
+    "Zona Norte",
+    "Zona Sur",
+    "Zona Oeste",
+    "Otra provincia (consultar envío)"
   ],
-  "promos": [
-    {
-      "id": "pr1",
-      "nombre": "Plan canje",
-      "detalle": "Tomamos tu iPhone usado como parte de pago. Contanos modelo y estado en el comentario",
-      "precio": 0,
-      "foto": "img/canje.jpg",
-      "badge": "Canje"
-    },
-    {
-      "id": "pr2",
-      "nombre": "iPhones usados premium",
-      "detalle": "Equipos seleccionados, revisados y con garantía. Te pasamos stock y precio",
-      "precio": 0,
-      "foto": "img/usado.jpg",
-      "badge": "Usados"
-    }
-  ],
+  "promos": [],
   "categorias": [
     {
-      "id": "sellados",
-      "nombre": "iPhone sellados",
+      "id": "i17",
+      "nombre": "iPhone 17",
       "items": [
         {
-          "id": "i18p",
-          "nombre": "iPhone 18 Pro",
-          "detalle": "Glacier · Black · Silver · Burgundy",
-          "precio": 1330,
+          "id": "p1",
+          "nombre": "iPhone 17 Pro Max",
+          "detalle": "Seminuevo · garantía · cajita y USB de regalo",
+          "precio": 1230,
+          "emoji": "17 Pro Max",
           "tamanos": [
-            1510,
-            1540,
-            2000
-          ],
-          "opciones": [
-            "256GB",
-            "512GB Glacier",
-            "512GB",
-            "1TB"
-          ],
-          "foto": "img/sellados.jpg"
-        },
-        {
-          "id": "i18pm",
-          "nombre": "iPhone 18 Pro Max",
-          "detalle": "Black · Glacier · Silver · Burgundy",
-          "precio": 1425,
-          "tamanos": [
-            1440,
-            1660,
-            1670
-          ],
-          "opciones": [
-            "256GB",
-            "256GB Burgundy",
-            "512GB",
-            "512GB Burgundy"
-          ],
-          "foto": "img/sellados.jpg"
-        },
-        {
-          "id": "iduo",
-          "nombre": "iPhone Duo",
-          "detalle": "Night Sky · Star White",
-          "precio": 2430,
-          "tamanos": [
-            2650
+            1300
           ],
           "opciones": [
             "256GB",
             "512GB"
-          ],
-          "emoji": "Duo"
+          ]
         },
         {
-          "id": "i17pm",
-          "nombre": "iPhone 17 Pro Max 256GB",
-          "detalle": "Blue · Orange",
-          "precio": 1280,
-          "foto": "img/naranja.jpg"
-        },
-        {
-          "id": "i17p",
+          "id": "p2",
           "nombre": "iPhone 17 Pro 256GB",
-          "detalle": "Silver",
-          "precio": 1295,
+          "detalle": "Seminuevo · garantía · cajita y USB de regalo · 🔥 Promo",
+          "precio": 1050,
           "emoji": "17 Pro"
         },
         {
-          "id": "i17",
+          "id": "p3",
+          "nombre": "iPhone 17 Air 512GB",
+          "detalle": "Seminuevo · garantía · cajita y USB de regalo · 🔥 Promo",
+          "precio": 900,
+          "emoji": "17 Air"
+        },
+        {
+          "id": "p4",
           "nombre": "iPhone 17 256GB",
-          "detalle": "Black · Blue · Lavender · Sage · White. Por mayor: x5 u$940 / x10 u$930",
-          "precio": 950,
+          "detalle": "Seminuevo · garantía · cajita y USB de regalo",
+          "precio": 900,
           "emoji": "17"
         },
         {
-          "id": "i17e",
+          "id": "p5",
           "nombre": "iPhone 17E 256GB",
-          "detalle": "Pink",
-          "precio": 795,
+          "detalle": "Seminuevo · garantía · cajita y USB de regalo · 🔥 Promo",
+          "precio": 699,
           "emoji": "17E"
+        }
+      ]
+    },
+    {
+      "id": "i16",
+      "nombre": "iPhone 16",
+      "items": [
+        {
+          "id": "p6",
+          "nombre": "iPhone 16 Pro Max",
+          "detalle": "Seminuevo · garantía · cajita y USB de regalo. 1TB en promo outlet",
+          "precio": 900,
+          "emoji": "16 Pro Max",
+          "tamanos": [
+            900
+          ],
+          "opciones": [
+            "256GB",
+            "1TB Outlet"
+          ]
         },
         {
-          "id": "i16",
-          "nombre": "iPhone 16 128GB",
-          "detalle": "Black · White · Pink · Teal · Ultramarine. Por mayor: x5 u$775 / x10 u$760",
-          "precio": 785,
-          "emoji": "16"
+          "id": "p7",
+          "nombre": "iPhone 16 Pro",
+          "detalle": "Seminuevo · garantía · cajita y USB de regalo",
+          "precio": 750,
+          "emoji": "16 Pro",
+          "tamanos": [
+            820
+          ],
+          "opciones": [
+            "128GB",
+            "256GB"
+          ]
         },
         {
-          "id": "i15",
+          "id": "p8",
+          "nombre": "iPhone 16 Plus 128GB",
+          "detalle": "Seminuevo · garantía · cajita y USB de regalo",
+          "precio": 730,
+          "emoji": "16 Plus"
+        },
+        {
+          "id": "p9",
+          "nombre": "iPhone 16",
+          "detalle": "Seminuevo · garantía · cajita y USB de regalo · 🔥 Promo",
+          "precio": 650,
+          "emoji": "16",
+          "tamanos": [
+            700
+          ],
+          "opciones": [
+            "128GB",
+            "512GB"
+          ]
+        },
+        {
+          "id": "p10",
+          "nombre": "iPhone 16E 128GB",
+          "detalle": "Nuevo · garantía · cajita y USB de regalo",
+          "precio": 500,
+          "emoji": "16E"
+        }
+      ]
+    },
+    {
+      "id": "i15",
+      "nombre": "iPhone 15",
+      "items": [
+        {
+          "id": "p11",
+          "nombre": "iPhone 15 Pro Max",
+          "detalle": "Seminuevo · garantía · cajita y USB de regalo. 1TB también en promo outlet",
+          "precio": 680,
+          "emoji": "15 Pro Max",
+          "tamanos": [
+            720,
+            780
+          ],
+          "opciones": [
+            "256GB",
+            "1TB Outlet",
+            "1TB"
+          ]
+        },
+        {
+          "id": "p12",
+          "nombre": "iPhone 15 Pro",
+          "detalle": "Seminuevo · garantía · cajita y USB de regalo",
+          "precio": 620,
+          "emoji": "15 Pro",
+          "tamanos": [
+            660
+          ],
+          "opciones": [
+            "128GB",
+            "256GB"
+          ]
+        },
+        {
+          "id": "p13",
+          "nombre": "iPhone 15 Plus 128GB",
+          "detalle": "Seminuevo · garantía · cajita y USB de regalo",
+          "precio": 520,
+          "emoji": "15 Plus"
+        },
+        {
+          "id": "p14",
           "nombre": "iPhone 15 128GB",
-          "detalle": "Black · Blue",
-          "precio": 690,
+          "detalle": "Seminuevo · garantía · cajita y USB de regalo",
+          "precio": 490,
           "emoji": "15"
         }
       ]
     },
     {
-      "id": "mas",
-      "nombre": "Más productos",
+      "id": "i14",
+      "nombre": "iPhone 14",
       "items": [
         {
-          "id": "m1",
-          "nombre": "iPad Pro 11\" M5",
-          "detalle": "Tablet de Apple",
-          "precio": 0,
-          "foto": "img/ipad.jpg"
+          "id": "p15",
+          "nombre": "iPhone 14 Pro Max",
+          "detalle": "Seminuevo · garantía · cajita y USB de regalo · 🔥 Promo",
+          "precio": 530,
+          "emoji": "14 Pro Max",
+          "tamanos": [
+            620
+          ],
+          "opciones": [
+            "128GB",
+            "256GB"
+          ]
         },
         {
-          "id": "m2",
-          "nombre": "Xiaomi Poco F8 Ultra",
-          "detalle": "Consultá colores y memoria",
-          "precio": 0,
-          "foto": "img/poco.jpg"
+          "id": "p16",
+          "nombre": "iPhone 14 Pro",
+          "detalle": "Seminuevo · garantía · cajita y USB de regalo",
+          "precio": 500,
+          "emoji": "14 Pro",
+          "tamanos": [
+            530
+          ],
+          "opciones": [
+            "128GB",
+            "256GB"
+          ]
         },
         {
-          "id": "m3",
-          "nombre": "AirTag",
-          "detalle": "Rastreador de Apple",
-          "precio": 0,
-          "emoji": "AirTag"
+          "id": "p17",
+          "nombre": "iPhone 14 128GB",
+          "detalle": "Seminuevo · garantía · cajita y USB de regalo",
+          "precio": 350,
+          "emoji": "14"
+        }
+      ]
+    },
+    {
+      "id": "i13",
+      "nombre": "iPhone 13",
+      "items": [
+        {
+          "id": "p18",
+          "nombre": "iPhone 13 Pro Max",
+          "detalle": "Seminuevo · garantía · cajita y USB de regalo",
+          "precio": 500,
+          "emoji": "13 Pro Max",
+          "tamanos": [
+            550
+          ],
+          "opciones": [
+            "128GB",
+            "256GB"
+          ]
         },
         {
-          "id": "m4",
-          "nombre": "Fragancias Victoria's Secret",
-          "detalle": "Body splash y cremas. Aclará cuál en el comentario",
-          "precio": 0,
-          "foto": "img/fragancias.jpg"
+          "id": "p19",
+          "nombre": "iPhone 13 Pro",
+          "detalle": "Seminuevo · garantía · cajita y USB de regalo",
+          "precio": 420,
+          "emoji": "13 Pro",
+          "tamanos": [
+            490
+          ],
+          "opciones": [
+            "128GB",
+            "256GB"
+          ]
         },
         {
-          "id": "m5",
-          "nombre": "Perfumes árabes",
-          "detalle": "Aclará cuál en el comentario",
+          "id": "p20",
+          "nombre": "iPhone 13 128GB",
+          "detalle": "Seminuevo · garantía · cajita y USB de regalo · 🔥 Promo",
+          "precio": 310,
+          "emoji": "13"
+        },
+        {
+          "id": "p21",
+          "nombre": "iPhone 13 mini 128GB",
+          "detalle": "Seminuevo · garantía · cajita y USB de regalo · 🔥 Promo",
+          "precio": 290,
+          "emoji": "13 mini"
+        }
+      ]
+    },
+    {
+      "id": "i12",
+      "nombre": "iPhone 12 y anteriores",
+      "items": [
+        {
+          "id": "p22",
+          "nombre": "iPhone 12 Pro Max",
+          "detalle": "Seminuevo · garantía · cajita y USB de regalo",
+          "precio": 420,
+          "emoji": "12 Pro Max",
+          "tamanos": [
+            440
+          ],
+          "opciones": [
+            "128GB",
+            "256GB"
+          ]
+        },
+        {
+          "id": "p23",
+          "nombre": "iPhone 12 Pro 128GB",
+          "detalle": "Seminuevo · garantía · cajita y USB de regalo",
+          "precio": 300,
+          "emoji": "12 Pro"
+        },
+        {
+          "id": "p24",
+          "nombre": "iPhone 12 mini 64GB",
+          "detalle": "Seminuevo · garantía · cajita y USB de regalo",
+          "precio": 240,
+          "emoji": "12 mini"
+        },
+        {
+          "id": "p25",
+          "nombre": "iPhone 11 128GB",
+          "detalle": "Seminuevo · garantía · cajita y USB de regalo",
+          "precio": 220,
+          "emoji": "11"
+        },
+        {
+          "id": "p26",
+          "nombre": "iPhone XR 64GB",
+          "detalle": "Seminuevo · garantía · cajita y USB de regalo",
+          "precio": 180,
+          "emoji": "XR"
+        }
+      ]
+    },
+    {
+      "id": "mac",
+      "nombre": "MacBook",
+      "items": [
+        {
+          "id": "p27",
+          "nombre": "MacBook Neo 13\"",
+          "detalle": "Nueva en caja sellada · garantía oficial Apple 12 meses",
+          "precio": 945,
+          "emoji": "Neo 13\"",
+          "tamanos": [
+            1055
+          ],
+          "opciones": [
+            "8/256",
+            "8/512"
+          ]
+        },
+        {
+          "id": "p28",
+          "nombre": "MacBook Air 13\" M5",
+          "detalle": "Caja sellada · garantía oficial 12 meses · 🔥 16/512",
+          "precio": 1460,
+          "emoji": "Air 13\"",
+          "tamanos": [
+            1750,
+            2100
+          ],
+          "opciones": [
+            "16/512",
+            "16/1TB",
+            "24/1TB"
+          ]
+        },
+        {
+          "id": "p29",
+          "nombre": "MacBook Air 15\" M5",
+          "detalle": "Caja sellada · garantía oficial 12 meses",
+          "precio": 1700,
+          "emoji": "Air 15\"",
+          "tamanos": [
+            2040,
+            2400
+          ],
+          "opciones": [
+            "16/512",
+            "16/1TB",
+            "24/1TB"
+          ]
+        },
+        {
+          "id": "p30",
+          "nombre": "MacBook Pro 14\" M5",
+          "detalle": "Caja sellada · garantía oficial 12 meses · 🔥 16/1TB",
+          "precio": 2170,
+          "emoji": "Pro 14\"",
+          "tamanos": [
+            2490,
+            2870
+          ],
+          "opciones": [
+            "16/1TB",
+            "24/1TB",
+            "32/1TB"
+          ]
+        },
+        {
+          "id": "p31",
+          "nombre": "MacBook Pro 14\" M5 Pro",
+          "detalle": "Caja sellada · garantía oficial 12 meses",
+          "precio": 2750,
+          "emoji": "Pro 14\"",
+          "tamanos": [
+            3150,
+            3570
+          ],
+          "opciones": [
+            "24/1TB",
+            "24/2TB",
+            "48/1TB"
+          ]
+        },
+        {
+          "id": "p32",
+          "nombre": "MacBook Pro 14\" M5 Max",
+          "detalle": "Caja sellada · garantía oficial 12 meses",
+          "precio": 4350,
+          "emoji": "Pro 14\"",
+          "tamanos": [
+            5350
+          ],
+          "opciones": [
+            "36/2TB",
+            "48/2TB"
+          ]
+        },
+        {
+          "id": "p33",
+          "nombre": "MacBook Pro 16\" M5 Pro",
+          "detalle": "Caja sellada · garantía oficial 12 meses",
+          "precio": 3120,
+          "emoji": "Pro 16\"",
+          "tamanos": [
+            3900
+          ],
+          "opciones": [
+            "24/1TB",
+            "48/1TB"
+          ]
+        },
+        {
+          "id": "p34",
+          "nombre": "MacBook Pro 16\" M5 Max",
+          "detalle": "Caja sellada · garantía oficial 12 meses",
+          "precio": 4450,
+          "emoji": "Pro 16\"",
+          "tamanos": [
+            5090,
+            6110
+          ],
+          "opciones": [
+            "36/2TB",
+            "48/2TB",
+            "64/2TB"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "acc",
+      "nombre": "Accesorios",
+      "items": [
+        {
+          "id": "p35",
+          "nombre": "Funda",
+          "detalle": "Aclará tu modelo de iPhone en el comentario",
+          "precio": 15000,
+          "emoji": "Funda",
+          "tamanos": [
+            20000,
+            25000,
+            30000,
+            30000
+          ],
+          "opciones": [
+            "Silicon",
+            "MagSafe",
+            "Antigolpe",
+            "MagSafe reforzada",
+            "Tornasolada"
+          ],
+          "moneda": "ARS"
+        },
+        {
+          "id": "p36",
+          "nombre": "Adaptador de carga",
+          "detalle": "Original",
+          "precio": 70000,
+          "emoji": "Carga",
+          "tamanos": [
+            80000
+          ],
+          "opciones": [
+            "20 W",
+            "40 W"
+          ],
+          "moneda": "ARS"
+        },
+        {
+          "id": "p37",
+          "nombre": "Battery pack",
+          "detalle": "",
+          "precio": 60000,
+          "emoji": "Battery",
+          "moneda": "ARS"
+        },
+        {
+          "id": "p38",
+          "nombre": "AirPods Pro 2da y 3ra gen.",
+          "detalle": "",
+          "precio": 60000,
+          "emoji": "AirPods",
+          "moneda": "ARS"
+        },
+        {
+          "id": "p39",
+          "nombre": "EarPods",
+          "detalle": "Lightning o tipo C",
+          "precio": 50000,
+          "emoji": "EarPods",
+          "moneda": "ARS"
+        },
+        {
+          "id": "p40",
+          "nombre": "AirPods Max",
+          "detalle": "",
+          "precio": 85000,
+          "emoji": "Max",
+          "moneda": "ARS"
+        },
+        {
+          "id": "p41",
+          "nombre": "Cable Lightning / tipo C",
+          "detalle": "",
+          "precio": 15000,
+          "emoji": "Cable",
+          "moneda": "ARS"
+        },
+        {
+          "id": "p42",
+          "nombre": "Vidrio templado",
+          "detalle": "Aclará tu modelo en el comentario",
+          "precio": 15000,
+          "emoji": "Vidrio",
+          "tamanos": [
+            18000
+          ],
+          "opciones": [
+            "9D",
+            "Antiespía"
+          ],
+          "moneda": "ARS"
+        }
+      ]
+    },
+    {
+      "id": "serv",
+      "nombre": "Servicio técnico y canje",
+      "items": [
+        {
+          "id": "p43",
+          "nombre": "Plan canje",
+          "detalle": "Traé tu iPhone usado y pagá menos. Contanos modelo, memoria y batería en el comentario",
           "precio": 0,
-          "emoji": "Árabes"
+          "emoji": "Canje"
+        },
+        {
+          "id": "p44",
+          "nombre": "Servicio técnico iPhone",
+          "detalle": "Pantalla, batería, cámara y más. Contanos qué le pasa en el comentario",
+          "precio": 0,
+          "emoji": "Service"
         }
       ]
     }
@@ -334,16 +728,17 @@ footer a{color:var(--fg)}
 <header class="hero">
   <div class="wrap hero-in">
     <div>
-      <h1>Tecno<br><em>Shop</em></h1>
-      <p>iPhone sellados con 1 año de garantía oficial de Apple. Elegí tu equipo y te respondemos por WhatsApp.</p>
+      <h1>Tecnoset<br><em>iPhone</em></h1>
+      <p>iPhone seminuevos con garantía, MacBook selladas y accesorios. Elegí modelo y memoria, y te respondemos por WhatsApp.</p>
     </div>
-    <img class="logo" src="img/logo.png" alt="TecnoShop" width="140" height="140">
+    <div class="mark" aria-label="Tecnoset Madero"><b>ꓕT</b><span>Tecnoset Madero</span></div>
     <div class="chips">
-      <span class="chip">📍 <b>San Martín centro · Zona Norte</b></span><span class="chip">🕐 13 a 19 hs</span>
-      <span class="chip">⚡ Entrega inmediata</span><span class="chip">📦 Envíos a todo el país</span><span class="chip">🔁 Tomamos tu usado</span><span class="chip">💳 Todos los medios de pago</span>
+      <span class="chip">📍 <b>Puerto Madero</b></span><span class="chip">🕐 Atención 24 hs por WhatsApp</span>
+      <span class="chip">✅ Garantía en todos los equipos</span><span class="chip">🔁 Plan canje</span><span class="chip">🛠️ Servicio técnico</span>
     </div>
   </div>
 </header>
+<div class="wrap finder"><input class="in" id="q" type="search" inputmode="search" autocomplete="off" placeholder="Buscá tu modelo… ej: 15 Pro Max, Air 13, funda" aria-label="Buscar producto"><span id="qn"></span></div>
 
 <nav class="tabs" aria-label="Secciones del menú"><div class="wrap tabs-in" id="tabs"></div></nav>
 
@@ -351,7 +746,7 @@ footer a{color:var(--fg)}
 <div class="wrap adm" id="admin" hidden></div>
 
 <footer class="wrap">
-  Pedidos por WhatsApp <a id="waTxt" href="#">11 3695-2552</a> · <a id="igLink" href="#" target="_blank" rel="noopener">@tecnoshopsm</a><br>
+  Pedidos por WhatsApp <a id="waTxt" href="#">11 6868-4598</a> · <a id="igLink" href="#" target="_blank" rel="noopener">@tecnosetiphone</a><br>
   Los precios pueden cambiar sin aviso. El pedido se confirma cuando te respondemos.<br><a class="admin-link" href="#admin">Administrar tienda</a>
 </footer>
 
@@ -396,7 +791,10 @@ footer a{color:var(--fg)}
   const BASE = JSON.parse(JSON.stringify(C));
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const money = (n) => (Number(n) > 0 ? "u$" + Number(n).toLocaleString("es-AR") : "A consultar");
+  const money = (n, cur) => (Number(n) > 0 ? (cur === "ARS" ? "$" : "u$") + Number(n).toLocaleString("es-AR") : "A consultar");
+  const pm = (x, q = 1) => money(x.precio * q, x.moneda);
+  const totStr = () => { let u = 0, a = 0; Object.entries(cart).forEach(([id, q]) => { const x = all[id]; if (x.moneda === "ARS") a += x.precio * q; else u += x.precio * q; });
+    const p = []; if (u) p.push("u$" + u.toLocaleString("es-AR")); if (a) p.push("$" + a.toLocaleString("es-AR")); return p.join(" + ") || "u$0"; };
   const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
   const BURGER = `<svg viewBox="0 0 64 64" fill="none" stroke="#a77bff" stroke-width="3" stroke-linecap="round"><path d="M10 26c0-10 10-16 22-16s22 6 22 16z"/><path d="M8 34h48M10 42c4 3 8-3 12 0s8-3 12 0 8-3 12 0 8-3 10 0"/><path d="M10 48h44c0 4-4 6-8 6H18c-4 0-8-2-8-6z"/></svg>`;
 
@@ -404,7 +802,7 @@ footer a{color:var(--fg)}
   const sel = {};
   const keyOf = (id) => (sel[id] ? `${id}~${sel[id]}` : id);
   let all = {};
-  let cart = store.get("ts-cart", {});
+  let cart = store.get("tset-cart", {});
   function index() {
     all = {};
     C.promos.forEach((p) => (all[p.id] = p));
@@ -427,10 +825,10 @@ footer a{color:var(--fg)}
   function renderMenu() {
     const promos = `<section id="promos"><h2>Promos <span>🔥</span></h2><p class="sub">Deslizá para ver todas</p><div class="promos">${vis(C.promos).map((p) => `
       <article class="promo"><div class="ph">${p.foto ? `<img src="${esc(p.foto)}" alt="${esc(p.nombre)}" loading="lazy">` : ""}<span class="badge">${esc(p.badge || "Promo")}</span>${tag(p)}</div>
-      <div class="bd"><h3>${esc(p.nombre)}</h3><p>${esc(p.detalle)}</p><div class="row"><span class="price">${money(p.precio)}</span><span data-slot="${p.id}">${qtyCtl(p.id)}</span></div></div></article>`).join("")}</div></section>`;
+      <div class="bd"><h3>${esc(p.nombre)}</h3><p>${esc(p.detalle)}</p><div class="row"><span class="price">${pm(p)}</span><span data-slot="${p.id}">${qtyCtl(p.id)}</span></div></div></article>`).join("")}</div></section>`;
     const cats = C.categorias.filter((c) => vis(c.items).length).map((c) => `<section id="${c.id}"><h2>${esc(c.nombre)}</h2><div class="items">${vis(c.items).map((i) => `
       <article class="item"><div class="ph">${i.foto ? `<img src="${esc(i.foto)}" alt="${esc(i.nombre)}" loading="lazy">${tag(i)}` : i.emoji ? `<span class="emo">${esc(i.emoji)}</span>` : BURGER}</div>
-      <div><h3>${esc(i.nombre)}</h3><p>${esc(i.detalle)}</p>${sizeCtl(i)}<div class="row"><span class="price" data-price="${i.id}">${money(all[keyOf(i.id)].precio)}</span><span data-slot="${i.id}">${qtyCtl(keyOf(i.id))}</span></div></div></article>`).join("")}</div></section>`).join("");
+      <div><h3>${esc(i.nombre)}</h3><p>${esc(i.detalle)}</p>${sizeCtl(i)}<div class="row"><span class="price" data-price="${i.id}">${pm(all[keyOf(i.id)])}</span><span data-slot="${i.id}">${qtyCtl(keyOf(i.id))}</span></div></div></article>`).join("")}</div></section>`).join("");
     $("#menu").innerHTML = (vis(C.promos).length ? promos : "") + cats;
     $("#tabs").innerHTML = [vis(C.promos).length ? `<a class="tab on" href="#promos">Promos</a>` : "", ...C.categorias.filter((c) => vis(c.items).length).map((c) => `<a class="tab" href="#${c.id}">${esc(c.nombre)}</a>`)].join("");
     document.querySelectorAll("main section").forEach((s) => io.observe(s));
@@ -442,10 +840,10 @@ footer a{color:var(--fg)}
   function refreshSlot(key) {
     const base = key.split("~")[0];
     document.querySelectorAll(`[data-slot="${base}"]`).forEach((s) => (s.innerHTML = qtyCtl(keyOf(base))));
-    document.querySelectorAll(`[data-price="${base}"]`).forEach((s) => (s.textContent = money(all[keyOf(base)].precio)));
+    document.querySelectorAll(`[data-price="${base}"]`).forEach((s) => (s.textContent = pm(all[keyOf(base)])));
     if (key !== base) document.querySelectorAll(`[data-slot="${key}"]`).forEach((s) => (s.innerHTML = qtyCtl(key)));
   }
-  function setQty(id, n) { if (n <= 0) delete cart[id]; else cart[id] = Math.min(n, 30); store.set("ts-cart", cart); refreshSlot(id); updateBar(); if (!$("#sheet").hidden) renderCart(); }
+  function setQty(id, n) { if (n <= 0) delete cart[id]; else cart[id] = Math.min(n, 30); store.set("tset-cart", cart); refreshSlot(id); updateBar(); if (!$("#sheet").hidden) renderCart(); }
   document.addEventListener("click", (e) => {
     const z = e.target.closest("[data-sz]");
     if (z) { const id = z.dataset.sz; sel[id] = +z.dataset.k; z.parentElement.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === z))); refreshSlot(id); return; }
@@ -463,13 +861,13 @@ footer a{color:var(--fg)}
     const n = count();
     $("#bar").classList.toggle("show", n > 0);
     $("#barCount").textContent = n + (n === 1 ? " producto" : " productos");
-    $("#barTotal").textContent = "u$" + total().toLocaleString("es-AR");
+    $("#barTotal").textContent = totStr();
   }
   function renderCart() {
     const ids = Object.keys(cart);
-    $("#lines").innerHTML = ids.length ? ids.map((id) => `<div class="line"><div><div class="n">${esc(all[id].nombre)}</div><div class="s">${money(all[id].precio)} c/u · ${money(all[id].precio * cart[id])}</div></div><span data-slot="${id}">${qtyCtl(id)}</span></div>`).join("")
+    $("#lines").innerHTML = ids.length ? ids.map((id) => `<div class="line"><div><div class="n">${esc(all[id].nombre)}</div><div class="s">${pm(all[id])} c/u · ${pm(all[id], cart[id])}</div></div><span data-slot="${id}">${qtyCtl(id)}</span></div>`).join("")
       : `<p class="sub" style="padding:14px 0">Tu pedido está vacío. Agregá algo del menú.</p>`;
-    $("#total").textContent = "u$" + total().toLocaleString("es-AR");
+    $("#total").textContent = totStr();
     validate();
   }
   const open = () => { renderCart(); $("#scrim").hidden = false; $("#sheet").hidden = false; document.body.style.overflow = "hidden"; $("#closeCart").focus(); };
@@ -483,8 +881,8 @@ footer a{color:var(--fg)}
   zonas();
   const seg = (box, key, attr) => $(box).addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; st[key] = b.dataset[attr]; $(box).querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); $("#deliveryBox").hidden = st.modo !== "delivery"; validate(); });
   seg("#modo", "modo", "m"); seg("#pago", "pago", "p");
-  const saved = store.get("ts-datos", {});
-  ["nombre", "dir", "zona", "nota"].forEach((k) => { if (saved[k]) $("#" + k).value = saved[k]; $("#" + k).addEventListener("input", () => { saved[k] = $("#" + k).value; store.set("ts-datos", saved); validate(); }); $("#" + k).addEventListener("change", validate); });
+  const saved = store.get("tset-datos", {});
+  ["nombre", "dir", "zona", "nota"].forEach((k) => { if (saved[k]) $("#" + k).value = saved[k]; $("#" + k).addEventListener("input", () => { saved[k] = $("#" + k).value; store.set("tset-datos", saved); validate(); }); $("#" + k).addEventListener("change", validate); });
 
   function validate() {
     const nombre = $("#nombre").value.trim(), dir = $("#dir").value.trim(), zona = $("#zona").value, nota = $("#nota").value.trim();
@@ -493,9 +891,9 @@ footer a{color:var(--fg)}
     const btn = $("#send");
     btn.style.opacity = falta ? ".45" : "1";
     if (falta) { btn.removeAttribute("href"); return; }
-    const lines = Object.entries(cart).map(([id, q]) => `• ${q} × ${all[id].nombre} — ${money(all[id].precio * q)}`);
-    const entrega = st.modo === "delivery" ? `📦 Envío a: ${dir} (${zona})` : "🏠 Retiro en San Martín centro";
-    const txt = `Hola ${C.nombre}! Quiero hacer este pedido:\n\n${lines.join("\n")}\n\nTotal: ${money(total())}${Object.keys(cart).some((id) => !(all[id].precio > 0)) ? " + lo que es a consultar" : ""}\n${entrega}\n💳 Pago: ${st.pago}\n👤 Nombre: ${nombre}${nota ? "\n📝 " + nota : ""}`;
+    const lines = Object.entries(cart).map(([id, q]) => `• ${q} × ${all[id].nombre} — ${pm(all[id], q)}`);
+    const entrega = st.modo === "delivery" ? `📦 Envío a: ${dir} (${zona})` : "🏠 Retiro en Puerto Madero";
+    const txt = `Hola ${C.nombre}! Quiero hacer este pedido:\n\n${lines.join("\n")}\n\nTotal: ${totStr()}${Object.keys(cart).some((id) => !(all[id].precio > 0)) ? " + lo que es a consultar" : ""}\n${entrega}\n💳 Pago: ${st.pago}\n👤 Nombre: ${nombre}${nota ? "\n📝 " + nota : ""}`;
     btn.href = `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(txt)}`;
   }
   $("#send").addEventListener("click", (e) => { if (!$("#send").getAttribute("href")) { e.preventDefault(); validate(); } });
@@ -511,11 +909,11 @@ footer a{color:var(--fg)}
 
   /* ---------- panel de administración (/#admin) ---------- */
   const SS = { get(k) { try { return sessionStorage.getItem(k) || ""; } catch { return ""; } }, set(k, v) { try { v ? sessionStorage.setItem(k, v) : sessionStorage.removeItem(k); } catch {} } };
-  let token = SS.get("ts-token"), draft = null;
+  let token = SS.get("tset-token"), draft = null;
   const api = async (path, opts = {}) => {
     const r = await fetch(path, { ...opts, headers: { ...(opts.headers || {}), ...(token ? { authorization: "Bearer " + token } : {}) } });
     let d = {}; try { d = await r.json(); } catch {}
-    if (r.status === 401 && path !== "/api/login") { token = ""; SS.set("ts-token", ""); }
+    if (r.status === 401 && path !== "/api/login") { token = ""; SS.set("tset-token", ""); }
     if (!r.ok) throw new Error(d.error || "No se pudo conectar. Probá de nuevo.");
     return d;
   };
@@ -537,7 +935,7 @@ footer a{color:var(--fg)}
         <p class="err" id="gateErr">${esc(msg)}</p><button class="go" type="submit">Entrar</button> <a class="admin-link" href="#">Volver al menú</a></form>`;
       $("#gate").addEventListener("submit", async (e) => {
         e.preventDefault();
-        try { const d = await api("/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: $("#pw").value }) }); token = d.token; SS.set("ts-token", token); draft = null; renderAdmin(); }
+        try { const d = await api("/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: $("#pw").value }) }); token = d.token; SS.set("tset-token", token); draft = null; renderAdmin(); }
         catch (err) { $("#gateErr").textContent = err.message; }
       });
       return;
@@ -594,7 +992,7 @@ footer a{color:var(--fg)}
     else if ("addp" in d) { draft.promos.push({ id: newId(), nombre: "Nueva promo", detalle: "", precio: 0, foto: "", badge: "Promo" }); renderAdmin(); }
     else if (d.addi) { draft.categorias[+d.addi].items.push({ id: newId(), nombre: "Nuevo producto", detalle: "", precio: 0, foto: "" }); renderAdmin(); }
     else if ("addc" in d) { draft.categorias.push({ id: "c" + Date.now().toString(36), nombre: "Nueva categoría", items: [] }); renderAdmin(); }
-    else if (t.id === "logout") { token = ""; SS.set("ts-token", ""); draft = null; renderAdmin(); }
+    else if (t.id === "logout") { token = ""; SS.set("tset-token", ""); draft = null; renderAdmin(); }
     else if (t.id === "save") {
       t.disabled = true; $("#amsg").textContent = "Guardando…"; $("#amsg").className = "msg";
       try { const r = await api("/api/store", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(draft) });
@@ -605,6 +1003,30 @@ footer a{color:var(--fg)}
 
   renderAll(); route();
   fetch("/api/store").then((r) => (r.ok ? r.json() : null)).then((d) => { if (d?.state) { applyState(d.state); if (!isAdmin()) renderAll(); } }).catch(() => {});
+})();
+</script>
+<script>
+(() => {
+  const q = document.getElementById("q"), qn = document.getElementById("qn");
+  const norm = (t) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/["”]/g, "");
+  const run = () => {
+    const words = norm(q.value).split(/\s+/).filter(Boolean); let n = 0;
+    document.querySelectorAll("#menu section").forEach((sec) => {
+      let vis = 0;
+      sec.querySelectorAll(".item,.promo").forEach((el) => {
+        const ok = words.every((w) => norm(el.textContent).includes(w));
+        el.classList.toggle("noq", !ok); if (ok) vis++;
+      });
+      sec.classList.toggle("noq", !vis); n += vis;
+    });
+    qn.textContent = words.length ? (n ? n + (n === 1 ? " resultado" : " resultados") : "No encontramos ese modelo. Consultanos por WhatsApp.") : "";
+  };
+  q.addEventListener("input", run);
+  new MutationObserver(() => q.value && run()).observe(document.getElementById("menu"), { childList: true });
+  document.getElementById("menu").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-sz]"); if (!b) return;
+    setTimeout(() => document.querySelectorAll(`[data-price="${b.dataset.sz}"]`).forEach((p) => { p.classList.remove("pop"); void p.offsetWidth; p.classList.add("pop"); }), 0);
+  });
 })();
 </script>
 </body>
