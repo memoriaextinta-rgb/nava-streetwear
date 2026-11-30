@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Rey Burger · Menú y pedidos</title>
-<meta name="description" content="Come como rey, pero sin corona. Hamburguesas en Merlo. Mirá el menú y pedí por WhatsApp.">
+<title>Santa Burger · Menú y pedidos</title>
+<meta name="description" content="#ComeSinCulpa. Hamburguesas en Río Cuarto. Mirá el menú y pedí por WhatsApp.">
 <meta name="robots" content="index, follow">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Rey Burger · Pedí online">
+<meta property="og:title" content="Santa Burger · Pedí online">
 <meta property="og:description" content="Mirá el menú, armá tu pedido y mandalo por WhatsApp. Delivery o retiro en el local.">
-<meta property="og:image" content="https://reyburger-menu.netlify.app/img/og.jpg">
+<meta property="og:image" content="https://santaburger-menu.netlify.app/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -21,7 +21,7 @@
 /* Menú digital de una columna: portada, promos, carta por categorías y carrito que se abre desde abajo. */
 :root{
   --bg:#0c0b0b; --surface:#161414; --raised:#1f1c1b; --line:#2f2a29; --fg:#f7f2ee; --muted:#a9a09b;
-  --red:#f2b705; --red-2:#ffd54a; --amber:#ffd54a; --ink:#0c0b0b; --wa:#25d366;
+  --red:#f5c518; --red-2:#ffd54a; --amber:#f5c518; --ink:#0c0b0b; --wa:#25d366;
   --f-display:"Anton","Impact","Arial Narrow",sans-serif; --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
   color-scheme:dark;
 }
@@ -150,238 +150,284 @@ footer a{color:var(--fg)}
 <!-- Datos del local: editá acá el menú, precios, WhatsApp y zonas de delivery. -->
 <script type="application/json" id="config">
 {
-  "nombre": "Rey Burger",
-  "whatsapp": "5491128319937",
-  "instagram": "rey.burgerok",
+  "nombre": "Santa Burger",
+  "whatsapp": "5493585133038",
+  "instagram": "santaburger.oficial",
   "zonas": [
-    "Merlo",
-    "Matera",
+    "Río Cuarto",
     "Otra zona (consultar envío)"
   ],
   "promos": [],
   "categorias": [
     {
       "id": "burgers",
-      "nombre": "Hamburguesas",
+      "nombre": "Burgers",
       "items": [
         {
-          "id": "a",
-          "nombre": "King Classic",
-          "detalle": "Medallón de carne, lechuga, tomate, cheddar y huevo",
-          "precio": 9000,
+          "id": "b1",
+          "nombre": "San Cheese",
+          "detalle": "Cheddar y aderezo santa burger. Sale con papas",
+          "precio": 13000,
           "tamanos": [
-            11000,
-            12000
+            15000,
+            18000
           ],
-          "foto": "img/classic.jpg"
+          "foto": "img/burger.jpg",
+          "ref": true
         },
         {
-          "id": "b",
-          "nombre": "Cheese Burger",
-          "detalle": "Medallón de carne y extra cheddar",
-          "precio": 9000,
+          "id": "b2",
+          "nombre": "San Bacon",
+          "detalle": "Cheddar, bacon y aderezo santa burger. Sale con papas",
+          "precio": 13000,
           "tamanos": [
-            11000,
-            12000
-          ],
-          "foto": "img/cheese.jpg"
+            15000,
+            18000
+          ]
         },
         {
-          "id": "c",
-          "nombre": "Barbacoa Deluxe",
-          "detalle": "Medallón de carne, barbacoa, cheddar y cebolla crispy",
-          "precio": 9000,
+          "id": "b3",
+          "nombre": "Blue Cheese",
+          "detalle": "Pategrás, queso azul, cebolla de verdeo y aderezo santa burger. Sale con papas",
+          "precio": 13000,
           "tamanos": [
-            11000,
-            12000
-          ],
-          "foto": "img/barbacoa.jpg"
+            15000,
+            18000
+          ]
         },
         {
-          "id": "d",
-          "nombre": "Bacon King",
-          "detalle": "Medallón de carne, bacon y cheddar",
-          "precio": 9500,
+          "id": "b4",
+          "nombre": "Clásica",
+          "detalle": "Pategrás, tomate, lechuga y aderezo santa burger. Sale con papas",
+          "precio": 13000,
           "tamanos": [
-            11500,
-            12500
-          ],
-          "foto": "img/bacon.jpg"
+            15000,
+            18000
+          ]
         },
         {
-          "id": "e",
-          "nombre": "The Queen Onion",
-          "detalle": "Medallón de carne, cheddar, cebolla, aros de cebolla y barbacoa",
-          "precio": 9500,
+          "id": "b5",
+          "nombre": "Sagrada",
+          "detalle": "Cheddar, tomate, lechuga y aderezo santa burger. Sale con papas",
+          "precio": 13000,
           "tamanos": [
-            11500,
-            12500
-          ],
-          "foto": "img/queen.jpg"
+            15000,
+            18000
+          ]
         },
         {
-          "id": "f",
-          "nombre": "Mega American",
-          "detalle": "Medallón de carne, cheddar, panceta, huevo y barbacoa",
-          "precio": 9500,
+          "id": "b6",
+          "nombre": "Crunch Burger",
+          "detalle": "Cheddar, cebolla crispy (cebolla frita) y aderezo santa burger. Sale con papas",
+          "precio": 13000,
           "tamanos": [
-            11500,
-            12500
-          ],
-          "foto": "img/mega.jpg"
+            15000,
+            18000
+          ]
         },
         {
-          "id": "h",
-          "nombre": "Spicy King",
-          "detalle": "Medallón de carne, cebolla crispy y cheddar picante",
-          "precio": 9000,
+          "id": "b7",
+          "nombre": "Bacon Sweet",
+          "detalle": "Cheddar, mermelada de bacon en reducción de whisky, pepinillos y aderezo santa burger. Sale con papas",
+          "precio": 13000,
           "tamanos": [
-            11000,
-            12000
-          ],
-          "foto": "img/spicy.jpg"
+            15000,
+            18000
+          ]
         },
         {
-          "id": "i",
-          "nombre": "King Chicken",
-          "detalle": "Medallón de pollo, lechuga, tomate y cheddar",
-          "precio": 9000,
+          "id": "b8",
+          "nombre": "Santa Kid",
+          "detalle": "Pan, medallón de carne y aderezo santa burger. Sale con papas",
+          "precio": 13000,
           "tamanos": [
-            11000,
-            12000
-          ],
-          "foto": "img/chicken.jpg"
+            15000,
+            18000
+          ]
         },
         {
-          "id": "j",
-          "nombre": "Ti-provo King",
-          "detalle": "Medallón de carne, provoleta, cebolla caramelizada y barbacoa",
-          "precio": 9500,
+          "id": "b9",
+          "nombre": "Vegetariana",
+          "detalle": "Medallón veggie, pategrás, cebolla salteada, tomate y alioli. Sale con papas",
+          "precio": 13000,
           "tamanos": [
-            11500,
-            12500
-          ],
-          "foto": "img/tiprovo.jpg"
-        },
-        {
-          "id": "k",
-          "nombre": "Ke-moza King",
-          "detalle": "Medallón de carne, cheddar, bacon y bastones de muzzarella",
-          "precio": 9500,
-          "tamanos": [
-            11500,
-            12500
-          ],
-          "foto": "img/kemoza.jpg"
-        },
-        {
-          "id": "l",
-          "nombre": "Boom Cheddar",
-          "detalle": "Medallón de carne y dos fetas de cheddar bañado en salsa cheddar",
-          "precio": 9500,
-          "tamanos": [
-            12000,
-            13000
-          ],
-          "foto": "img/boom.jpg"
-        },
-        {
-          "id": "m",
-          "nombre": "King Bacon Crunch",
-          "detalle": "Medallón de carne, cheddar, bacon, aros de cebolla y barbacoa",
-          "precio": 9500,
-          "tamanos": [
-            12000,
-            13000
-          ],
-          "foto": "img/crunch.jpg"
-        },
-        {
-          "id": "q",
-          "nombre": "Burger Pizza",
-          "detalle": "Medallón de carne, cheddar, tuco Rey, muzzarella y orégano",
-          "precio": 9500,
-          "tamanos": [
-            11500,
-            12500
-          ],
-          "foto": "img/pizza.jpg"
-        },
-        {
-          "id": "o",
-          "nombre": "La Argenta",
-          "detalle": "Medallón de carne, huevo, papas fritas y cheddar",
-          "precio": 9000,
-          "tamanos": [
-            11000,
-            12000
-          ],
-          "foto": "img/argenta.jpg"
-        },
-        {
-          "id": "p",
-          "nombre": "King Takis",
-          "detalle": "Medallón de carne, cheddar, picante, bacon y Takis Fuego",
-          "precio": 9500,
-          "tamanos": [
-            12000,
-            13000
-          ],
-          "foto": "img/takis.jpg"
+            15000,
+            18000
+          ]
         }
       ]
     },
     {
-      "id": "xxxxl",
-      "nombre": "Las XXXXL 👑",
+      "id": "premium",
+      "nombre": "Premium",
       "items": [
         {
-          "id": "g",
-          "nombre": "Bacon King XXXXL",
-          "detalle": "4 medallones de carne, panceta y cheddar",
+          "id": "p1",
+          "nombre": "Santa Burger",
+          "detalle": "Doble cheddar, extra bacon, cebolla salteada y aderezo santa burger. Sale con papas",
           "precio": 15000,
-          "foto": "img/xxxxl.jpg"
+          "tamanos": [
+            18000,
+            20000
+          ],
+          "foto": "img/burger.jpg",
+          "ref": true
         },
         {
-          "id": "n",
-          "nombre": "Bacon Boom XXXXL",
-          "detalle": "6 medallones de carne, panceta y cheddar. 6 patys de puro amor y sabor",
-          "precio": 18000,
-          "foto": "img/boomxl.jpg"
+          "id": "p2",
+          "nombre": "Top",
+          "detalle": "Doble cheddar, extra bacon, cebolla salteada, pepinillos, huevo y aderezo santa burger. Sale con papas",
+          "precio": 15000,
+          "tamanos": [
+            18000,
+            20000
+          ]
+        },
+        {
+          "id": "p3",
+          "nombre": "La Fugazzetta",
+          "detalle": "Mozzarella, cebolla salteada con orégano y aderezo de olivas. Sale con papas",
+          "precio": 15000,
+          "tamanos": [
+            18000,
+            20000
+          ]
+        },
+        {
+          "id": "p4",
+          "nombre": "Mix Fungi",
+          "detalle": "Pategrás, mix de hongos portobelos, de pino y champiñones salteados con cebolla y ajo, sal de hongos y trufas y aderezo alioli. Sale con papas",
+          "precio": 15000,
+          "tamanos": [
+            18000,
+            20000
+          ]
+        },
+        {
+          "id": "p5",
+          "nombre": "Big Santa",
+          "detalle": "Pategrás, lechuga, tomate, jamón cocido, huevo y aderezo santa burger. Sale con papas",
+          "precio": 15000,
+          "tamanos": [
+            18000,
+            20000
+          ]
+        },
+        {
+          "id": "p6",
+          "nombre": "San BBQ",
+          "detalle": "Pategrás, pimientos y cebolla ahumadas salteadas y aderezo BBQ. Sale con papas",
+          "precio": 15000,
+          "tamanos": [
+            18000,
+            20000
+          ]
+        },
+        {
+          "id": "p7",
+          "nombre": "Morada Burger",
+          "detalle": "Cheddar, cebolla morada crocante, ketchup, alioli y tomates cherrys. Sale con papas",
+          "precio": 15000,
+          "tamanos": [
+            18000,
+            20000
+          ]
         }
       ]
     },
     {
-      "id": "acomp",
-      "nombre": "Para acompañar",
+      "id": "sandwichs",
+      "nombre": "Sandwichs",
       "items": [
         {
           "id": "s1",
-          "nombre": "Porción de papas",
-          "detalle": "Papas fritas con cheddar y bacon",
-          "precio": 7000,
-          "foto": "img/papas.jpg"
+          "nombre": "Santo Lomo",
+          "detalle": "Lomo de roast beef, lechuga, tomate, queso pategrás, jamón cocido, huevo y aderezo santa burger",
+          "precio": 17000,
+          "emoji": "🥪"
         },
         {
           "id": "s2",
-          "nombre": "Salchipapa",
-          "detalle": "Papas fritas con salchichas",
-          "precio": 7000,
-          "foto": "img/salchipapa.jpg"
+          "nombre": "Lomo Dallas",
+          "detalle": "Lomo de roast beef, cheddar, bacon, cebollas salteadas y aderezo santa burger",
+          "precio": 17000,
+          "emoji": "🥪"
         },
         {
           "id": "s3",
-          "nombre": "Nuggets x6",
-          "detalle": "6 unidades",
-          "precio": 6000,
-          "foto": "img/nuggets.jpg"
+          "nombre": "Lomo BBQ",
+          "detalle": "Lomo de roast beef, pimientos y cebollas ahumadas y salteadas, queso pategrás y aderezo BBQ",
+          "precio": 17000,
+          "emoji": "🥪"
         },
         {
           "id": "s4",
-          "nombre": "Nuggets x10",
-          "detalle": "Porción de 10 unidades",
-          "precio": 8000,
-          "foto": "img/nuggets.jpg"
+          "nombre": "Lomo Simple",
+          "detalle": "Lomo de roast beef, lechuga, tomate y aderezo santa burger",
+          "precio": 15000,
+          "emoji": "🥪"
+        },
+        {
+          "id": "s5",
+          "nombre": "Santa Mila",
+          "detalle": "Mila de pollo, lechuga, tomate, queso pategrás, jamón cocido, huevo y aderezo santa burger",
+          "precio": 18000,
+          "emoji": "🍗"
+        },
+        {
+          "id": "s6",
+          "nombre": "Mila Simple",
+          "detalle": "Mila de pollo, lechuga, tomate y aderezo santa burger",
+          "precio": 16500,
+          "emoji": "🍗"
+        },
+        {
+          "id": "s7",
+          "nombre": "Lomo Blue",
+          "detalle": "Lomo de roast beef, pategrás, queso azul, verdeo y aderezo santa burger",
+          "precio": 17000,
+          "emoji": "🥪"
+        }
+      ]
+    },
+    {
+      "id": "snacks",
+      "nombre": "Snacks",
+      "items": [
+        {
+          "id": "n1",
+          "nombre": "Porción de papas",
+          "detalle": "",
+          "precio": 12000,
+          "emoji": "🍟"
+        },
+        {
+          "id": "n2",
+          "nombre": "Papas con cheddar",
+          "detalle": "",
+          "precio": 13500,
+          "emoji": "🍟"
+        },
+        {
+          "id": "n3",
+          "nombre": "Papas con cheddar, bacon y verdeo",
+          "detalle": "",
+          "precio": 15000,
+          "emoji": "🥓"
+        },
+        {
+          "id": "n4",
+          "nombre": "Papas Blue",
+          "detalle": "Queso azul y verdeo",
+          "precio": 15000,
+          "emoji": "🧀"
+        },
+        {
+          "id": "n5",
+          "nombre": "Extra cheddar en papas",
+          "detalle": "",
+          "precio": 5000,
+          "emoji": "🧀"
         }
       ]
     }
@@ -392,13 +438,13 @@ footer a{color:var(--fg)}
 <header class="hero">
   <div class="wrap hero-in">
     <div>
-      <h1>Rey<br><em>Burger</em></h1>
-      <p>Come como rey, pero sin corona 👑 Elegí simple, doble o triple y pedí directo por WhatsApp.</p>
+      <h1>Santa<br><em>Burger</em></h1>
+      <p>#ComeSinCulpa 🍔 Todas las burgers salen con papas. Elegí XL, 2XL o 3XL y pedí directo por WhatsApp.</p>
     </div>
-    <img class="logo" src="img/logo.png" alt="Rey Burger" width="140" height="140">
+    <img class="logo" src="img/logo.png" alt="Santa Burger" width="140" height="140">
     <div class="chips">
-      <span class="chip">📍 <b>Aristóbulo del Valle 5463 · Merlo</b></span><span class="chip">🛵 Delivery</span>
-      <span class="chip">🕗 Todos los días · 20:00 a 00:30</span>
+      <span class="chip">📍 <b>9 de Julio 1144 · Río Cuarto</b></span><span class="chip">🥤 Consultá stock de bebidas</span>
+      <span class="chip">🕗 Todos los días · desde las 20:00</span>
     </div>
   </div>
 </header>
@@ -409,7 +455,7 @@ footer a{color:var(--fg)}
 <div class="wrap adm" id="admin" hidden></div>
 
 <footer class="wrap">
-  Pedidos por WhatsApp <a id="waTxt" href="#">11 2831-9937</a> · <a id="igLink" href="#" target="_blank" rel="noopener">@rey.burgerok</a><br>
+  Pedidos por WhatsApp <a id="waTxt" href="#">358 513-3038</a> · <a id="igLink" href="#" target="_blank" rel="noopener">@santaburger.oficial</a><br>
   Los precios pueden cambiar sin aviso. El pedido se confirma cuando te respondemos.<br><a class="admin-link" href="#admin">Administrar menú</a>
 </footer>
 
@@ -456,13 +502,13 @@ footer a{color:var(--fg)}
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const money = (n) => "$" + Number(n).toLocaleString("es-AR");
   const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
-  const BURGER = `<svg viewBox="0 0 64 64" fill="none" stroke="#e3261d" stroke-width="3" stroke-linecap="round"><path d="M10 26c0-10 10-16 22-16s22 6 22 16z"/><path d="M8 34h48M10 42c4 3 8-3 12 0s8-3 12 0 8-3 12 0 8-3 10 0"/><path d="M10 48h44c0 4-4 6-8 6H18c-4 0-8-2-8-6z"/></svg>`;
+  const BURGER = `<svg viewBox="0 0 64 64" fill="none" stroke="#f5c518" stroke-width="3" stroke-linecap="round"><path d="M10 26c0-10 10-16 22-16s22 6 22 16z"/><path d="M8 34h48M10 42c4 3 8-3 12 0s8-3 12 0 8-3 12 0 8-3 10 0"/><path d="M10 48h44c0 4-4 6-8 6H18c-4 0-8-2-8-6z"/></svg>`;
 
-  const SIZES = ["Simple", "Doble", "Triple"];
+  const SIZES = ["XL", "2XL", "3XL"];
   const sel = {};
   const keyOf = (id) => (sel[id] ? `${id}~${sel[id]}` : id);
   let all = {};
-  let cart = store.get("rey-cart", {});
+  let cart = store.get("santa-cart", {});
   function index() {
     all = {};
     C.promos.forEach((p) => (all[p.id] = p));
@@ -503,7 +549,7 @@ footer a{color:var(--fg)}
     document.querySelectorAll(`[data-price="${base}"]`).forEach((s) => (s.textContent = money(all[keyOf(base)].precio)));
     if (key !== base) document.querySelectorAll(`[data-slot="${key}"]`).forEach((s) => (s.innerHTML = qtyCtl(key)));
   }
-  function setQty(id, n) { if (n <= 0) delete cart[id]; else cart[id] = Math.min(n, 30); store.set("rey-cart", cart); refreshSlot(id); updateBar(); if (!$("#sheet").hidden) renderCart(); }
+  function setQty(id, n) { if (n <= 0) delete cart[id]; else cart[id] = Math.min(n, 30); store.set("santa-cart", cart); refreshSlot(id); updateBar(); if (!$("#sheet").hidden) renderCart(); }
   document.addEventListener("click", (e) => {
     const z = e.target.closest("[data-sz]");
     if (z) { const id = z.dataset.sz; sel[id] = +z.dataset.k; z.parentElement.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === z))); refreshSlot(id); return; }
@@ -541,8 +587,8 @@ footer a{color:var(--fg)}
   zonas();
   const seg = (box, key, attr) => $(box).addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; st[key] = b.dataset[attr]; $(box).querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); $("#deliveryBox").hidden = st.modo !== "delivery"; validate(); });
   seg("#modo", "modo", "m"); seg("#pago", "pago", "p");
-  const saved = store.get("rey-datos", {});
-  ["nombre", "dir", "zona", "nota"].forEach((k) => { if (saved[k]) $("#" + k).value = saved[k]; $("#" + k).addEventListener("input", () => { saved[k] = $("#" + k).value; store.set("rey-datos", saved); validate(); }); $("#" + k).addEventListener("change", validate); });
+  const saved = store.get("santa-datos", {});
+  ["nombre", "dir", "zona", "nota"].forEach((k) => { if (saved[k]) $("#" + k).value = saved[k]; $("#" + k).addEventListener("input", () => { saved[k] = $("#" + k).value; store.set("santa-datos", saved); validate(); }); $("#" + k).addEventListener("change", validate); });
 
   function validate() {
     const nombre = $("#nombre").value.trim(), dir = $("#dir").value.trim(), zona = $("#zona").value, nota = $("#nota").value.trim();
@@ -569,11 +615,11 @@ footer a{color:var(--fg)}
 
   /* ---------- panel de administración (/#admin) ---------- */
   const SS = { get(k) { try { return sessionStorage.getItem(k) || ""; } catch { return ""; } }, set(k, v) { try { v ? sessionStorage.setItem(k, v) : sessionStorage.removeItem(k); } catch {} } };
-  let token = SS.get("rey-token"), draft = null;
+  let token = SS.get("santa-token"), draft = null;
   const api = async (path, opts = {}) => {
     const r = await fetch(path, { ...opts, headers: { ...(opts.headers || {}), ...(token ? { authorization: "Bearer " + token } : {}) } });
     let d = {}; try { d = await r.json(); } catch {}
-    if (r.status === 401 && path !== "/api/login") { token = ""; SS.set("rey-token", ""); }
+    if (r.status === 401 && path !== "/api/login") { token = ""; SS.set("santa-token", ""); }
     if (!r.ok) throw new Error(d.error || "No se pudo conectar. Probá de nuevo.");
     return d;
   };
@@ -595,7 +641,7 @@ footer a{color:var(--fg)}
         <p class="err" id="gateErr">${esc(msg)}</p><button class="go" type="submit">Entrar</button> <a class="admin-link" href="#">Volver al menú</a></form>`;
       $("#gate").addEventListener("submit", async (e) => {
         e.preventDefault();
-        try { const d = await api("/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: $("#pw").value }) }); token = d.token; SS.set("rey-token", token); draft = null; renderAdmin(); }
+        try { const d = await api("/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: $("#pw").value }) }); token = d.token; SS.set("santa-token", token); draft = null; renderAdmin(); }
         catch (err) { $("#gateErr").textContent = err.message; }
       });
       return;
@@ -605,7 +651,7 @@ footer a{color:var(--fg)}
         <div>${x.foto ? `<img class="pimg" src="${esc(x.foto)}" alt="">` : `<div class="pimg" style="display:grid;place-items:center">${x.emoji ? `<span class="emo">${esc(x.emoji)}</span>` : BURGER}</div>`}</div>
         <div><div class="grid2"><input class="in" data-k="nombre" data-w="${where}" data-id="${x.id}" value="${esc(x.nombre)}" placeholder="Nombre">
         <input class="in" data-k="precio" data-w="${where}" data-id="${x.id}" inputmode="numeric" value="${esc(x.precio)}" placeholder="Precio"></div>
-        ${x.tamanos ? `<div class="grid2" style="grid-template-columns:1fr 1fr;margin-top:8px"><input class="in" data-k="t1" data-w="${where}" data-id="${x.id}" inputmode="numeric" value="${esc(x.tamanos[0] || "")}" placeholder="Precio doble" aria-label="Precio doble"><input class="in" data-k="t2" data-w="${where}" data-id="${x.id}" inputmode="numeric" value="${esc(x.tamanos[1] || "")}" placeholder="Precio triple" aria-label="Precio triple"></div>` : ""}
+        ${x.tamanos ? `<div class="grid2" style="grid-template-columns:1fr 1fr;margin-top:8px"><input class="in" data-k="t1" data-w="${where}" data-id="${x.id}" inputmode="numeric" value="${esc(x.tamanos[0] || "")}" placeholder="Precio 2XL" aria-label="Precio 2XL"><input class="in" data-k="t2" data-w="${where}" data-id="${x.id}" inputmode="numeric" value="${esc(x.tamanos[1] || "")}" placeholder="Precio 3XL" aria-label="Precio 3XL"></div>` : ""}
         <input class="in" style="margin-top:8px" data-k="detalle" data-w="${where}" data-id="${x.id}" value="${esc(x.detalle)}" placeholder="Ingredientes / detalle">
         <div class="acts"><label class="sm file">📷 ${x.foto ? (x.ref ? "Poner foto real" : "Cambiar foto") : "Subir foto"}<input type="file" accept="image/*" data-up="${x.id}" data-w="${where}"></label>
         ${x.foto ? `<button class="sm" type="button" data-nofoto="${x.id}" data-w="${where}">Quitar foto</button>` : ""}
@@ -652,7 +698,7 @@ footer a{color:var(--fg)}
     else if ("addp" in d) { draft.promos.push({ id: newId(), nombre: "Nueva promo", detalle: "", precio: 0, foto: "", badge: "Promo" }); renderAdmin(); }
     else if (d.addi) { draft.categorias[+d.addi].items.push({ id: newId(), nombre: "Nuevo producto", detalle: "", precio: 0, foto: "" }); renderAdmin(); }
     else if ("addc" in d) { draft.categorias.push({ id: "c" + Date.now().toString(36), nombre: "Nueva categoría", items: [] }); renderAdmin(); }
-    else if (t.id === "logout") { token = ""; SS.set("rey-token", ""); draft = null; renderAdmin(); }
+    else if (t.id === "logout") { token = ""; SS.set("santa-token", ""); draft = null; renderAdmin(); }
     else if (t.id === "save") {
       t.disabled = true; $("#amsg").textContent = "Guardando…"; $("#amsg").className = "msg";
       try { const r = await api("/api/store", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(draft) });
