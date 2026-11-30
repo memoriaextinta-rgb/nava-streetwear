@@ -357,7 +357,7 @@ input[type="color"] { width: 54px; height: 40px; padding: 2px; border: 1px solid
   /** Estilos con «movimiento»: cinta animada y portada con brillo arriba del catálogo. */
   const movimiento = () => !!ESTILOS[themeOf(state.store.theme).preset]?.movimiento;
   function cinta(ps) {
-    const items = [...new Set(ps.map((p) => p.category).filter(Boolean))].concat(["Originales", "Envíos a todo el país", `Pedí por ${orderChannel() === "ig" ? "Instagram" : "WhatsApp"}`]);
+    const items = [...new Set(ps.map((p) => p.category).filter(Boolean))].concat(["Modelos exclusivos", "Envíos a todo el país", `Pedí por ${orderChannel() === "ig" ? "Instagram" : "WhatsApp"}`]);
     const run = items.map((t) => `<span>${esc(t)}</span><i aria-hidden="true">✦</i>`).join("");
     return `<div class="cinta" aria-label="${esc(items.join(" · "))}"><div class="cinta-in">${run}${run}${run}${run}</div></div>`;
   }

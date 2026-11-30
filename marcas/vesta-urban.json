@@ -1,0 +1,190 @@
+{
+  "nombre": "VESTA URBAN",
+  "descripcion": "Zapatillas urbanas, modelos únicos y exclusivos. Pico Truncado, Santa Cruz. Envíos a todo el país, pedí por WhatsApp.",
+  "estilo": "neon",
+  "color": "#e6e6e6",
+  "tipografia": "",
+  "prototipo": true,
+  "whatsapp": "5492974283525",
+  "instagram": "vestaurbann",
+  "saludo": "Vesta Urban",
+  "logo": "/tmp/claude-0/-home-user/f07e4fc3-334d-519f-bb76-57102ac1f458/scratchpad/vesta/logo.png",
+  "productos": [
+    {
+      "name": "Nike SB Dunk Luxo Celeste",
+      "category": "Zapatillas",
+      "price": 76500,
+      "desc": "Calidad LUXO, la más alta de BR: suela de goma, logos bordados, caja y papel seda.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "34-35",
+        "36-37",
+        "37-38",
+        "39-40"
+      ],
+      "note": "Calidad LUXO",
+      "images": [
+        "/tmp/claude-0/-home-user/f07e4fc3-334d-519f-bb76-57102ac1f458/scratchpad/vesta/celeste1.jpg",
+        "/tmp/claude-0/-home-user/f07e4fc3-334d-519f-bb76-57102ac1f458/scratchpad/vesta/celeste2.jpg"
+      ]
+    },
+    {
+      "name": "Puma Suede XL Negra Luxo",
+      "category": "Zapatillas",
+      "price": 75800,
+      "desc": "Premium importada, bolsa antipolvo, doble cordón y su respectiva caja.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [],
+      "note": "Calidad LUXO",
+      "images": [
+        "/tmp/claude-0/-home-user/f07e4fc3-334d-519f-bb76-57102ac1f458/scratchpad/vesta/suede.jpg"
+      ]
+    },
+    {
+      "name": "Vans Hylane Marrón",
+      "category": "Zapatillas",
+      "price": 75600,
+      "desc": "Calidad LUXO, la más alta de BR: suela de goma, logos bordados, caja y papel seda.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "34-35",
+        "35-36",
+        "38-39"
+      ],
+      "note": "Calidad LUXO",
+      "images": [
+        "/tmp/claude-0/-home-user/f07e4fc3-334d-519f-bb76-57102ac1f458/scratchpad/vesta/vans.jpg"
+      ]
+    },
+    {
+      "name": "Nike SB Panda",
+      "category": "Zapatillas",
+      "price": 71000,
+      "desc": "Premium importada, suela de goma, 1 juego de cordones extra, caja y papel seda.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [],
+      "note": "Premium importada",
+      "images": [
+        "/tmp/claude-0/-home-user/f07e4fc3-334d-519f-bb76-57102ac1f458/scratchpad/vesta/panda.jpg"
+      ]
+    },
+    {
+      "name": "Nike SB Dunk Sombra",
+      "category": "Zapatillas",
+      "price": 70600,
+      "desc": "Calidad LUXO, la más alta de BR: suela de goma, logos bordados, caja y papel seda.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [],
+      "note": "Calidad LUXO",
+      "images": [
+        "/tmp/claude-0/-home-user/f07e4fc3-334d-519f-bb76-57102ac1f458/scratchpad/vesta/sombra.jpg"
+      ]
+    },
+    {
+      "name": "Nike Dunk Full Black",
+      "category": "Zapatillas",
+      "price": 70600,
+      "desc": "Calidad LUXO, la más alta de BR: suela de goma, logos bordados, caja y papel seda.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "38-39",
+        "39-40",
+        "40-41"
+      ],
+      "note": "Calidad LUXO",
+      "images": [
+        "/tmp/claude-0/-home-user/f07e4fc3-334d-519f-bb76-57102ac1f458/scratchpad/vesta/black.jpg"
+      ]
+    },
+    {
+      "name": "Nike SB Pajarito",
+      "category": "Zapatillas",
+      "price": 70000,
+      "desc": "Premium importada, suela de goma, 1 juego de cordones extra, caja y papel seda.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "38-39",
+        "39-40"
+      ],
+      "note": "Premium importada",
+      "images": [
+        "/tmp/claude-0/-home-user/f07e4fc3-334d-519f-bb76-57102ac1f458/scratchpad/vesta/pajarito.jpg"
+      ]
+    },
+    {
+      "name": "Nike deportiva",
+      "category": "Zapatillas",
+      "price": 69000,
+      "desc": "Premium importada, suela de goma, logos bordados, caja y papel seda.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "34-35",
+        "35-36"
+      ],
+      "note": "Premium importada",
+      "images": [
+        "/tmp/claude-0/-home-user/f07e4fc3-334d-519f-bb76-57102ac1f458/scratchpad/vesta/deportiva.jpg"
+      ]
+    },
+    {
+      "name": "Nike SB Dunk Pink",
+      "category": "Zapatillas",
+      "price": 56600,
+      "desc": "Premium importada, suela de goma, 1 juego de cordones extra, caja y papel seda.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "34-35",
+        "36-37",
+        "37-38",
+        "38-39"
+      ],
+      "note": "Premium importada",
+      "images": [
+        "/tmp/claude-0/-home-user/f07e4fc3-334d-519f-bb76-57102ac1f458/scratchpad/vesta/pink.jpg"
+      ]
+    },
+    {
+      "name": "Jordan Low 1",
+      "category": "Zapatillas",
+      "price": 54000,
+      "desc": "Calidad premium importada, papel seda, caja y 1 juego de cordones extra.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "38-39",
+        "40-41"
+      ],
+      "note": "Premium importada",
+      "images": [
+        "/tmp/claude-0/-home-user/f07e4fc3-334d-519f-bb76-57102ac1f458/scratchpad/vesta/jordan.jpg"
+      ]
+    },
+    {
+      "name": "Puma x Off White",
+      "category": "Zapatillas",
+      "price": 53600,
+      "desc": "Premium importada, suela de goma, 1 juego de cordones extra, caja y papel seda.",
+      "optLabel": "Color",
+      "options": [],
+      "sizes": [
+        "39-40",
+        "40-41",
+        "42-43",
+        "43-44"
+      ],
+      "note": "Premium importada",
+      "images": [
+        "/tmp/claude-0/-home-user/f07e4fc3-334d-519f-bb76-57102ac1f458/scratchpad/vesta/pumaow.jpg"
+      ]
+    }
+  ]
+}
