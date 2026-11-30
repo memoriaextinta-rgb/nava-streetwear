@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>TecnoShop · iPhone sellados y usados</title>
-<meta name="description" content="iPhone, AirPods, cargadores y fundas en Resistencia, Chaco. Elegí y pedí por WhatsApp.">
+<title>Gamer Plus · Juegos PS4 y PS5</title>
+<meta name="description" content="Juegos digitales y PS Plus para PS4 y PS5. Elegí y pedí por WhatsApp.">
 <meta name="robots" content="index, follow">
 <meta property="og:type" content="website">
-<meta property="og:title" content="TecnoShop · Celulares y accesorios">
-<meta property="og:description" content="Mirá el menú, armá tu pedido y mandalo por WhatsApp. Delivery o retiro en el local.">
-<meta property="og:image" content="https://tecnoshopsm.netlify.app/img/og.jpg">
+<meta property="og:title" content="Gamer Plus · Juegos PS4 y PS5">
+<meta property="og:description" content="Juegos digitales y membresías PS Plus para PS4 y PS5. Pedí por WhatsApp.">
+<meta property="og:image" content="https://gamerplus-juegos.netlify.app/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -21,7 +21,7 @@
 /* Menú digital de una columna: portada, promos, carta por categorías y carrito que se abre desde abajo. */
 :root{
   --bg:#09090a; --surface:#131315; --raised:#1c1c1f; --line:#2a2a2e; --fg:#f7f2ee; --muted:#a9a09b;
-  --red:#f4f4f4; --red-2:#ffffff; --amber:#ffffff; --ink:#0c0b0b; --wa:#25d366;
+  --red:#e6f21d; --red-2:#f4ff6a; --amber:#e6f21d; --ink:#0c0b0b; --wa:#25d366;
   --f-display:"Anton","Impact","Arial Narrow",sans-serif; --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
   color-scheme:dark;
 }
@@ -34,12 +34,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 
 .hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);
-  background:radial-gradient(70% 80% at 85% 20%,rgba(255,255,255,.14),transparent 65%),radial-gradient(60% 60% at 0% 100%,rgba(243,231,207,.08),transparent 70%),var(--bg)}
+  background:radial-gradient(70% 80% at 85% 20%,rgba(230,242,29,.22),transparent 65%),radial-gradient(60% 60% at 0% 100%,rgba(243,231,207,.08),transparent 70%),var(--bg)}
 .hero-in{display:grid;grid-template-columns:1fr auto;align-items:center;gap:14px;padding-block:calc(22px + env(safe-area-inset-top,0px)) 22px}
 .hero h1{margin:0;font:400 clamp(40px,12vw,72px)/.9 var(--f-display);text-transform:uppercase;letter-spacing:.01em}
 .hero h1 em{font-style:normal;color:var(--red)}
 .hero p{margin:10px 0 0;color:var(--muted);font-size:14px;max-width:34ch}
-.logo{width:clamp(96px,26vw,140px);height:auto;aspect-ratio:1;object-fit:cover;border-radius:50%;box-shadow:0 0 0 2px var(--red),0 0 40px -6px rgba(255,255,255,.9)}
+.logo{width:clamp(96px,26vw,140px);height:auto;aspect-ratio:1;object-fit:cover;border-radius:50%;box-shadow:0 0 0 2px var(--red),0 0 40px -6px rgba(230,242,29,.9)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;grid-column:1/-1}
 .chip{font-size:12px;font-weight:600;padding:6px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
 .chip b{color:var(--amber)}
@@ -117,7 +117,7 @@ footer a{color:var(--fg)}
 .bar-in .t{flex:1;min-width:0}
 .bar-in .t small{display:block;color:var(--muted);font-size:12px}
 .bar-in .t strong{font:400 22px/1 var(--f-display);letter-spacing:.02em}
-.go{border:0;border-radius:999px;background:var(--red);color:#fff;font-weight:700;padding:14px 20px;font-size:15px;box-shadow:0 8px 24px -8px rgba(255,255,255,.8)}
+.go{border:0;border-radius:999px;background:var(--red);color:#fff;font-weight:700;padding:14px 20px;font-size:15px;box-shadow:0 8px 24px -8px rgba(230,242,29,.8)}
 
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-height:92%;overflow:auto;background:var(--bg);border-top-left-radius:22px;border-top-right-radius:22px;border-top:1px solid var(--line);padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
@@ -129,7 +129,7 @@ footer a{color:var(--fg)}
 .line .s{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 .seg button{padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-weight:600}
-.seg button[aria-pressed="true"]{border-color:var(--red);background:rgba(255,255,255,.15);box-shadow:inset 0 0 0 1px var(--red)}
+.seg button[aria-pressed="true"]{border-color:var(--red);background:rgba(230,242,29,.15);box-shadow:inset 0 0 0 1px var(--red)}
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
 .field label{font-size:13px;color:var(--muted)}
 .field label span{color:var(--red-2)}
@@ -151,6 +151,14 @@ footer a{color:var(--fg)}
 .sz{flex-wrap:wrap;border-radius:16px!important}
 .emo{font:400 22px/1 var(--f-display)!important;color:#9a9aa2;letter-spacing:.02em;text-align:center}
 @media (prefers-reduced-motion:reduce){.item,.promo,.logo{animation:none}}
+.finder{position:relative;padding-top:14px}.finder .in{padding-left:40px;border-radius:999px;background:var(--surface)}
+.finder:before{content:"⌕";position:absolute;left:32px;top:24px;font-size:20px;color:#9a9aa2}
+#qn{display:block;font-size:12px;color:var(--muted);margin:6px 4px 0;min-height:1em}.noq{display:none!important}
+.item{transition:transform .2s,border-color .2s}.item:hover{transform:translateY(-2px);border-color:#4a4a50}
+.ph img{transition:transform .5s}.item:hover .ph img{transform:scale(1.07)}
+.hero h1{background:linear-gradient(100deg,#fff 30%,#e6f21d 50%,#fff 70%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+.hero h1 em{color:inherit}@keyframes shine{to{background-position:-220% 0}}
+@media (prefers-reduced-motion:reduce){.hero h1{animation:none}}
 </style>
 </head>
 <body>
@@ -158,172 +166,169 @@ footer a{color:var(--fg)}
 <!-- Datos del local: editá acá el menú, precios, WhatsApp y zonas de delivery. -->
 <script type="application/json" id="config">
 {
-  "nombre": "TecnoShop",
-  "whatsapp": "5491136952552",
-  "instagram": "tecnoshopsm",
+  "nombre": "Gamer Plus",
+  "whatsapp": "5491132586750",
+  "instagram": "gamerplusok",
   "zonas": [
-    "San Martín",
-    "Villa Ballester",
-    "San Andrés",
-    "Villa Maipú",
-    "Resto de Zona Norte",
-    "Envío a otra provincia"
+    "Entrega digital (por WhatsApp)"
   ],
   "promos": [
     {
       "id": "pr1",
-      "nombre": "Plan canje",
-      "detalle": "Tomamos tu iPhone usado como parte de pago. Contanos modelo y estado en el comentario",
+      "nombre": "GTA VI · Reservá el tuyo",
+      "detalle": "Grand Theft Auto VI para PS5. Reservalo ahora y asegurá tu copia",
       "precio": 0,
-      "foto": "img/canje.jpg",
-      "badge": "Canje"
+      "foto": "img/gta6.jpg",
+      "badge": "Reserva"
     },
     {
       "id": "pr2",
-      "nombre": "iPhones usados premium",
-      "detalle": "Equipos seleccionados, revisados y con garantía. Te pasamos stock y precio",
+      "nombre": "EA Sports FC 27 · Reserva",
+      "detalle": "Para PS4 y PS5. Reservá y jugalo desde el primer día",
       "precio": 0,
-      "foto": "img/usado.jpg",
-      "badge": "Usados"
+      "foto": "img/fc27.jpg",
+      "badge": "Reserva"
     }
   ],
   "categorias": [
     {
-      "id": "sellados",
-      "nombre": "iPhone sellados",
+      "id": "plus",
+      "nombre": "PlayStation Plus",
       "items": [
         {
-          "id": "i18p",
-          "nombre": "iPhone 18 Pro",
-          "detalle": "Glacier · Black · Silver · Burgundy",
-          "precio": 1330,
+          "id": "plus5",
+          "nombre": "PS Plus Essential PS5",
+          "detalle": "Exclusivo para PlayStation 5. Elegí la duración",
+          "precio": 9000,
           "tamanos": [
-            1510,
-            1540,
-            2000
+            17000,
+            35000
           ],
           "opciones": [
-            "256GB",
-            "512GB Glacier",
-            "512GB",
-            "1TB"
+            "1 mes",
+            "3 meses",
+            "12 meses"
           ],
-          "foto": "img/sellados.jpg"
+          "foto": "img/plus5.jpg"
         },
         {
-          "id": "i18pm",
-          "nombre": "iPhone 18 Pro Max",
-          "detalle": "Black · Glacier · Silver · Burgundy",
-          "precio": 1425,
+          "id": "plus4",
+          "nombre": "PS Plus Essential PS4",
+          "detalle": "Exclusivo para PlayStation 4. Elegí la duración",
+          "precio": 7000,
           "tamanos": [
-            1440,
-            1660,
-            1670
+            14000,
+            24000
           ],
           "opciones": [
-            "256GB",
-            "256GB Burgundy",
-            "512GB",
-            "512GB Burgundy"
+            "1 mes",
+            "3 meses",
+            "12 meses"
           ],
-          "foto": "img/sellados.jpg"
-        },
-        {
-          "id": "iduo",
-          "nombre": "iPhone Duo",
-          "detalle": "Night Sky · Star White",
-          "precio": 2430,
-          "tamanos": [
-            2650
-          ],
-          "opciones": [
-            "256GB",
-            "512GB"
-          ],
-          "emoji": "Duo"
-        },
-        {
-          "id": "i17pm",
-          "nombre": "iPhone 17 Pro Max 256GB",
-          "detalle": "Blue · Orange",
-          "precio": 1280,
-          "foto": "img/naranja.jpg"
-        },
-        {
-          "id": "i17p",
-          "nombre": "iPhone 17 Pro 256GB",
-          "detalle": "Silver",
-          "precio": 1295,
-          "emoji": "17 Pro"
-        },
-        {
-          "id": "i17",
-          "nombre": "iPhone 17 256GB",
-          "detalle": "Black · Blue · Lavender · Sage · White. Por mayor: x5 u$940 / x10 u$930",
-          "precio": 950,
-          "emoji": "17"
-        },
-        {
-          "id": "i17e",
-          "nombre": "iPhone 17E 256GB",
-          "detalle": "Pink",
-          "precio": 795,
-          "emoji": "17E"
-        },
-        {
-          "id": "i16",
-          "nombre": "iPhone 16 128GB",
-          "detalle": "Black · White · Pink · Teal · Ultramarine. Por mayor: x5 u$775 / x10 u$760",
-          "precio": 785,
-          "emoji": "16"
-        },
-        {
-          "id": "i15",
-          "nombre": "iPhone 15 128GB",
-          "detalle": "Black · Blue",
-          "precio": 690,
-          "emoji": "15"
+          "foto": "img/plus4.jpg"
         }
       ]
     },
     {
-      "id": "mas",
-      "nombre": "Más productos",
+      "id": "nuevos",
+      "nombre": "Lanzamientos",
       "items": [
         {
-          "id": "m1",
-          "nombre": "iPad Pro 11\" M5",
-          "detalle": "Tablet de Apple",
+          "id": "mw4",
+          "nombre": "Call of Duty: Modern Warfare 4",
+          "detalle": "Juego digital · entrega por WhatsApp",
           "precio": 0,
-          "foto": "img/ipad.jpg"
+          "foto": "img/mw4.jpg"
         },
         {
-          "id": "m2",
-          "nombre": "Xiaomi Poco F8 Ultra",
-          "detalle": "Consultá colores y memoria",
+          "id": "bo7",
+          "nombre": "Call of Duty: Black Ops 7",
+          "detalle": "Juego digital · entrega por WhatsApp · paquete multigeneración",
           "precio": 0,
-          "foto": "img/poco.jpg"
+          "tamanos": [
+            0
+          ],
+          "opciones": [
+            "PS5",
+            "PS4"
+          ],
+          "foto": "img/bo7.jpg"
         },
         {
-          "id": "m3",
-          "nombre": "AirTag",
-          "detalle": "Rastreador de Apple",
+          "id": "bf6",
+          "nombre": "Battlefield 6",
+          "detalle": "Juego digital · entrega por WhatsApp",
           "precio": 0,
-          "emoji": "AirTag"
+          "foto": "img/bf6.jpg"
         },
         {
-          "id": "m4",
-          "nombre": "Fragancias Victoria's Secret",
-          "detalle": "Body splash y cremas. Aclará cuál en el comentario",
+          "id": "re9",
+          "nombre": "Resident Evil Requiem",
+          "detalle": "Juego digital · entrega por WhatsApp",
           "precio": 0,
-          "foto": "img/fragancias.jpg"
+          "foto": "img/re9.jpg"
         },
         {
-          "id": "m5",
-          "nombre": "Perfumes árabes",
-          "detalle": "Aclará cuál en el comentario",
+          "id": "wolverine",
+          "nombre": "Marvel's Wolverine",
+          "detalle": "Juego digital · entrega por WhatsApp",
           "precio": 0,
-          "emoji": "Árabes"
+          "foto": "img/wolverine.jpg"
+        }
+      ]
+    },
+    {
+      "id": "deportes",
+      "nombre": "Deportes",
+      "items": [
+        {
+          "id": "fc27",
+          "nombre": "EA Sports FC 27",
+          "detalle": "Juego digital · entrega por WhatsApp",
+          "precio": 0,
+          "tamanos": [
+            0
+          ],
+          "opciones": [
+            "PS5",
+            "PS4"
+          ],
+          "foto": "img/fc27.jpg"
+        },
+        {
+          "id": "fc26",
+          "nombre": "EA Sports FC 26",
+          "detalle": "Juego digital · entrega por WhatsApp",
+          "precio": 0,
+          "tamanos": [
+            0
+          ],
+          "opciones": [
+            "PS5",
+            "PS4"
+          ],
+          "foto": "img/fc26.jpg"
+        },
+        {
+          "id": "2k27",
+          "nombre": "NBA 2K27",
+          "detalle": "Juego digital · entrega por WhatsApp",
+          "precio": 0,
+          "foto": "img/2k27.jpg"
+        },
+        {
+          "id": "ufc6",
+          "nombre": "EA Sports UFC 6 Ultimate Edition",
+          "detalle": "Juego digital · entrega por WhatsApp",
+          "precio": 0,
+          "foto": "img/ufc6.jpg"
+        },
+        {
+          "id": "wwe26",
+          "nombre": "WWE 2K26",
+          "detalle": "Juego digital · entrega por WhatsApp",
+          "precio": 0,
+          "foto": "img/wwe26.jpg"
         }
       ]
     }
@@ -334,16 +339,18 @@ footer a{color:var(--fg)}
 <header class="hero">
   <div class="wrap hero-in">
     <div>
-      <h1>Tecno<br><em>Shop</em></h1>
-      <p>iPhone sellados con 1 año de garantía oficial de Apple. Elegí tu equipo y te respondemos por WhatsApp.</p>
+      <h1>Gamer<br><em>Plus</em></h1>
+      <p>Juegos y membresías para PS4 y PS5. Elegí tu juego y te lo enviamos por WhatsApp.</p>
     </div>
-    <img class="logo" src="img/logo.png" alt="TecnoShop" width="140" height="140">
+    <img class="logo" src="img/logo.png" alt="Gamer Plus" width="140" height="140">
     <div class="chips">
-      <span class="chip">📍 <b>San Martín centro · Zona Norte</b></span><span class="chip">🕐 13 a 19 hs</span>
-      <span class="chip">⚡ Entrega inmediata</span><span class="chip">📦 Envíos a todo el país</span><span class="chip">🔁 Tomamos tu usado</span><span class="chip">💳 Todos los medios de pago</span>
+      <span class="chip">🎮 <b>PS4 · PS5</b></span><span class="chip">🕑 Lun a sáb · 14 a 21 hs</span>
+      <span class="chip">🌎 Envíos a todo el mundo</span><span class="chip">💬 Atención por WhatsApp</span>
     </div>
   </div>
 </header>
+<div class="wrap finder"><input class="in" id="q" type="search" inputmode="search" autocomplete="off" placeholder="Buscá tu juego… ej: FC, Call of Duty, PS Plus" aria-label="Buscar"><span id="qn"></span></div>
+
 
 <nav class="tabs" aria-label="Secciones del menú"><div class="wrap tabs-in" id="tabs"></div></nav>
 
@@ -351,7 +358,7 @@ footer a{color:var(--fg)}
 <div class="wrap adm" id="admin" hidden></div>
 
 <footer class="wrap">
-  Pedidos por WhatsApp <a id="waTxt" href="#">11 3695-2552</a> · <a id="igLink" href="#" target="_blank" rel="noopener">@tecnoshopsm</a><br>
+  Pedidos por WhatsApp <a id="waTxt" href="#">11 3258-6750</a> · <a id="igLink" href="#" target="_blank" rel="noopener">@gamerplusok</a><br>
   Los precios pueden cambiar sin aviso. El pedido se confirma cuando te respondemos.<br><a class="admin-link" href="#admin">Administrar tienda</a>
 </footer>
 
@@ -370,9 +377,9 @@ footer a{color:var(--fg)}
     <div class="tot"><span>Total</span><strong id="total">$0</strong></div>
 
     <div class="field"><label>¿Cómo lo querés?</label>
-      <div class="seg" id="modo"><button type="button" data-m="delivery" aria-pressed="true">📦 Envío</button><button type="button" data-m="retiro" aria-pressed="false">🏠 Retiro</button></div>
+      <div class="seg" id="modo" style="grid-template-columns:1fr"><button type="button" data-m="retiro" aria-pressed="true">🎮 Entrega digital por WhatsApp</button></div>
     </div>
-    <div id="deliveryBox">
+    <div id="deliveryBox" hidden>
       <div class="field"><label for="zona">Zona <span>*</span></label><select class="in" id="zona"></select></div>
       <div class="field"><label for="dir">Dirección <span>*</span></label><input class="in" id="dir" autocomplete="street-address" placeholder="Calle, número, entre calles"></div>
     </div>
@@ -380,7 +387,7 @@ footer a{color:var(--fg)}
     <div class="field"><label>Pago</label>
       <div class="seg" id="pago"><button type="button" data-p="Efectivo" aria-pressed="true">💵 Efectivo</button><button type="button" data-p="Transferencia" aria-pressed="false">📲 Transferencia</button></div>
     </div>
-    <div class="field"><label for="nota">Aclaraciones <small>(opcional)</small></label><input class="in" id="nota" placeholder="Ej: una sin cebolla, tocar timbre 2B"></div>
+    <div class="field"><label for="nota">Aclaraciones <small>(opcional)</small></label><input class="in" id="nota" placeholder="Ej: mail de mi cuenta PSN, primaria o secundaria"></div>
     <p class="err" id="err"></p>
     <a class="wa" id="send" href="#" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.2.1.7-.2 1.4z"/></svg>
@@ -396,7 +403,7 @@ footer a{color:var(--fg)}
   const BASE = JSON.parse(JSON.stringify(C));
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const money = (n) => (Number(n) > 0 ? "u$" + Number(n).toLocaleString("es-AR") : "A consultar");
+  const money = (n) => (Number(n) > 0 ? "$" + Number(n).toLocaleString("es-AR") : "A consultar");
   const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
   const BURGER = `<svg viewBox="0 0 64 64" fill="none" stroke="#a77bff" stroke-width="3" stroke-linecap="round"><path d="M10 26c0-10 10-16 22-16s22 6 22 16z"/><path d="M8 34h48M10 42c4 3 8-3 12 0s8-3 12 0 8-3 12 0 8-3 10 0"/><path d="M10 48h44c0 4-4 6-8 6H18c-4 0-8-2-8-6z"/></svg>`;
 
@@ -404,40 +411,40 @@ footer a{color:var(--fg)}
   const sel = {};
   const keyOf = (id) => (sel[id] ? `${id}~${sel[id]}` : id);
   let all = {};
-  let cart = store.get("ts-cart", {});
+  let cart = store.get("gp-cart", {});
   function index() {
     all = {};
     C.promos.forEach((p) => (all[p.id] = p));
     C.categorias.forEach((c) => c.items.forEach((i) => {
-      all[i.id] = i;
+      all[i.id] = i.opciones ? { ...i, nombre: i.nombre + " " + i.opciones[0] } : i;
       // Tamaños: el producto base es la simple; doble y triple son variantes con su propio precio.
-      (i.tamanos || []).forEach((pr, k) => { if (pr > 0) all[`${i.id}~${k + 1}`] = { ...i, nombre: `${i.nombre} ${(i.opciones || SIZES)[k + 1]}`, precio: pr }; });
+      (i.tamanos || []).forEach((pr, k) => { all[`${i.id}~${k + 1}`] = { ...i, nombre: `${i.nombre} ${(i.opciones || SIZES)[k + 1]}`, precio: pr }; });
     }));
     for (const id in cart) if (!all[id] || all[id].oculto) delete cart[id];
   }
   index();
   const vis = (arr) => arr.filter((x) => !x.oculto);
   const tag = (x) => (x.ref ? `<span class="reftag">Ilustrativa</span>` : "");
-  const st = { modo: "delivery", pago: "Efectivo" };
+  const st = { modo: "retiro", pago: "Efectivo" };
 
   // Menú
   const qtyCtl = (id) => cart[id]
     ? `<div class="qty" data-id="${id}"><button type="button" data-d="-1" aria-label="Quitar uno">−</button><span>${cart[id]}</span><button type="button" data-d="1" aria-label="Sumar uno">+</button></div>`
     : `<button class="add" type="button" data-add="${id}">Agregar</button>`;
   function renderMenu() {
-    const promos = `<section id="promos"><h2>Promos <span>🔥</span></h2><p class="sub">Deslizá para ver todas</p><div class="promos">${vis(C.promos).map((p) => `
+    const promos = `<section id="promos"><h2>Destacados <span>✦</span></h2><p class="sub">Deslizá para ver todas</p><div class="promos">${vis(C.promos).map((p) => `
       <article class="promo"><div class="ph">${p.foto ? `<img src="${esc(p.foto)}" alt="${esc(p.nombre)}" loading="lazy">` : ""}<span class="badge">${esc(p.badge || "Promo")}</span>${tag(p)}</div>
       <div class="bd"><h3>${esc(p.nombre)}</h3><p>${esc(p.detalle)}</p><div class="row"><span class="price">${money(p.precio)}</span><span data-slot="${p.id}">${qtyCtl(p.id)}</span></div></div></article>`).join("")}</div></section>`;
     const cats = C.categorias.filter((c) => vis(c.items).length).map((c) => `<section id="${c.id}"><h2>${esc(c.nombre)}</h2><div class="items">${vis(c.items).map((i) => `
       <article class="item"><div class="ph">${i.foto ? `<img src="${esc(i.foto)}" alt="${esc(i.nombre)}" loading="lazy">${tag(i)}` : i.emoji ? `<span class="emo">${esc(i.emoji)}</span>` : BURGER}</div>
       <div><h3>${esc(i.nombre)}</h3><p>${esc(i.detalle)}</p>${sizeCtl(i)}<div class="row"><span class="price" data-price="${i.id}">${money(all[keyOf(i.id)].precio)}</span><span data-slot="${i.id}">${qtyCtl(keyOf(i.id))}</span></div></div></article>`).join("")}</div></section>`).join("");
     $("#menu").innerHTML = (vis(C.promos).length ? promos : "") + cats;
-    $("#tabs").innerHTML = [vis(C.promos).length ? `<a class="tab on" href="#promos">Promos</a>` : "", ...C.categorias.filter((c) => vis(c.items).length).map((c) => `<a class="tab" href="#${c.id}">${esc(c.nombre)}</a>`)].join("");
+    $("#tabs").innerHTML = [vis(C.promos).length ? `<a class="tab on" href="#promos">Destacados</a>` : "", ...C.categorias.filter((c) => vis(c.items).length).map((c) => `<a class="tab" href="#${c.id}">${esc(c.nombre)}</a>`)].join("");
     document.querySelectorAll("main section").forEach((s) => io.observe(s));
   }
   function sizeCtl(i) {
-    const opts = [i.precio, ...(i.tamanos || [])].map((pr, k) => (k === 0 || pr > 0) ? `<button type="button" data-sz="${i.id}" data-k="${k}" aria-pressed="${(sel[i.id] || 0) === k}">${(i.opciones || SIZES)[k]}</button>` : "").join("");
-    return (i.tamanos || []).some((x) => x > 0) ? `<div class="sz" role="group" aria-label="Tamaño">${opts}</div>` : "";
+    const opts = [i.precio, ...(i.tamanos || [])].map((pr, k) => true ? `<button type="button" data-sz="${i.id}" data-k="${k}" aria-pressed="${(sel[i.id] || 0) === k}">${(i.opciones || SIZES)[k]}</button>` : "").join("");
+    return (i.tamanos || []).length ? `<div class="sz" role="group" aria-label="Opción">${opts}</div>` : "";
   }
   function refreshSlot(key) {
     const base = key.split("~")[0];
@@ -445,7 +452,7 @@ footer a{color:var(--fg)}
     document.querySelectorAll(`[data-price="${base}"]`).forEach((s) => (s.textContent = money(all[keyOf(base)].precio)));
     if (key !== base) document.querySelectorAll(`[data-slot="${key}"]`).forEach((s) => (s.innerHTML = qtyCtl(key)));
   }
-  function setQty(id, n) { if (n <= 0) delete cart[id]; else cart[id] = Math.min(n, 30); store.set("ts-cart", cart); refreshSlot(id); updateBar(); if (!$("#sheet").hidden) renderCart(); }
+  function setQty(id, n) { if (n <= 0) delete cart[id]; else cart[id] = Math.min(n, 30); store.set("gp-cart", cart); refreshSlot(id); updateBar(); if (!$("#sheet").hidden) renderCart(); }
   document.addEventListener("click", (e) => {
     const z = e.target.closest("[data-sz]");
     if (z) { const id = z.dataset.sz; sel[id] = +z.dataset.k; z.parentElement.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === z))); refreshSlot(id); return; }
@@ -463,13 +470,13 @@ footer a{color:var(--fg)}
     const n = count();
     $("#bar").classList.toggle("show", n > 0);
     $("#barCount").textContent = n + (n === 1 ? " producto" : " productos");
-    $("#barTotal").textContent = "u$" + total().toLocaleString("es-AR");
+    $("#barTotal").textContent = total() ? "$" + total().toLocaleString("es-AR") : (count() ? "A consultar" : "$0");
   }
   function renderCart() {
     const ids = Object.keys(cart);
     $("#lines").innerHTML = ids.length ? ids.map((id) => `<div class="line"><div><div class="n">${esc(all[id].nombre)}</div><div class="s">${money(all[id].precio)} c/u · ${money(all[id].precio * cart[id])}</div></div><span data-slot="${id}">${qtyCtl(id)}</span></div>`).join("")
       : `<p class="sub" style="padding:14px 0">Tu pedido está vacío. Agregá algo del menú.</p>`;
-    $("#total").textContent = "u$" + total().toLocaleString("es-AR");
+    $("#total").textContent = total() ? "$" + total().toLocaleString("es-AR") : "A consultar";
     validate();
   }
   const open = () => { renderCart(); $("#scrim").hidden = false; $("#sheet").hidden = false; document.body.style.overflow = "hidden"; $("#closeCart").focus(); };
@@ -483,8 +490,8 @@ footer a{color:var(--fg)}
   zonas();
   const seg = (box, key, attr) => $(box).addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; st[key] = b.dataset[attr]; $(box).querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); $("#deliveryBox").hidden = st.modo !== "delivery"; validate(); });
   seg("#modo", "modo", "m"); seg("#pago", "pago", "p");
-  const saved = store.get("ts-datos", {});
-  ["nombre", "dir", "zona", "nota"].forEach((k) => { if (saved[k]) $("#" + k).value = saved[k]; $("#" + k).addEventListener("input", () => { saved[k] = $("#" + k).value; store.set("ts-datos", saved); validate(); }); $("#" + k).addEventListener("change", validate); });
+  const saved = store.get("gp-datos", {});
+  ["nombre", "dir", "zona", "nota"].forEach((k) => { if (saved[k]) $("#" + k).value = saved[k]; $("#" + k).addEventListener("input", () => { saved[k] = $("#" + k).value; store.set("gp-datos", saved); validate(); }); $("#" + k).addEventListener("change", validate); });
 
   function validate() {
     const nombre = $("#nombre").value.trim(), dir = $("#dir").value.trim(), zona = $("#zona").value, nota = $("#nota").value.trim();
@@ -494,8 +501,8 @@ footer a{color:var(--fg)}
     btn.style.opacity = falta ? ".45" : "1";
     if (falta) { btn.removeAttribute("href"); return; }
     const lines = Object.entries(cart).map(([id, q]) => `• ${q} × ${all[id].nombre} — ${money(all[id].precio * q)}`);
-    const entrega = st.modo === "delivery" ? `📦 Envío a: ${dir} (${zona})` : "🏠 Retiro en San Martín centro";
-    const txt = `Hola ${C.nombre}! Quiero hacer este pedido:\n\n${lines.join("\n")}\n\nTotal: ${money(total())}${Object.keys(cart).some((id) => !(all[id].precio > 0)) ? " + lo que es a consultar" : ""}\n${entrega}\n💳 Pago: ${st.pago}\n👤 Nombre: ${nombre}${nota ? "\n📝 " + nota : ""}`;
+    const entrega = st.modo === "delivery" ? `📦 Envío a: ${dir} (${zona})` : "🎮 Entrega digital por WhatsApp";
+    const txt = `Hola ${C.nombre}! Quiero hacer este pedido:\n\n${lines.join("\n")}\n\nTotal: ${total() ? money(total()) + (Object.keys(cart).some((id) => !(all[id].precio > 0)) ? " + lo que es a consultar" : "") : "a consultar"}\n${entrega}\n💳 Pago: ${st.pago}\n👤 Nombre: ${nombre}${nota ? "\n📝 " + nota : ""}`;
     btn.href = `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(txt)}`;
   }
   $("#send").addEventListener("click", (e) => { if (!$("#send").getAttribute("href")) { e.preventDefault(); validate(); } });
@@ -511,11 +518,11 @@ footer a{color:var(--fg)}
 
   /* ---------- panel de administración (/#admin) ---------- */
   const SS = { get(k) { try { return sessionStorage.getItem(k) || ""; } catch { return ""; } }, set(k, v) { try { v ? sessionStorage.setItem(k, v) : sessionStorage.removeItem(k); } catch {} } };
-  let token = SS.get("ts-token"), draft = null;
+  let token = SS.get("gp-token"), draft = null;
   const api = async (path, opts = {}) => {
     const r = await fetch(path, { ...opts, headers: { ...(opts.headers || {}), ...(token ? { authorization: "Bearer " + token } : {}) } });
     let d = {}; try { d = await r.json(); } catch {}
-    if (r.status === 401 && path !== "/api/login") { token = ""; SS.set("ts-token", ""); }
+    if (r.status === 401 && path !== "/api/login") { token = ""; SS.set("gp-token", ""); }
     if (!r.ok) throw new Error(d.error || "No se pudo conectar. Probá de nuevo.");
     return d;
   };
@@ -537,7 +544,7 @@ footer a{color:var(--fg)}
         <p class="err" id="gateErr">${esc(msg)}</p><button class="go" type="submit">Entrar</button> <a class="admin-link" href="#">Volver al menú</a></form>`;
       $("#gate").addEventListener("submit", async (e) => {
         e.preventDefault();
-        try { const d = await api("/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: $("#pw").value }) }); token = d.token; SS.set("ts-token", token); draft = null; renderAdmin(); }
+        try { const d = await api("/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: $("#pw").value }) }); token = d.token; SS.set("gp-token", token); draft = null; renderAdmin(); }
         catch (err) { $("#gateErr").textContent = err.message; }
       });
       return;
@@ -594,7 +601,7 @@ footer a{color:var(--fg)}
     else if ("addp" in d) { draft.promos.push({ id: newId(), nombre: "Nueva promo", detalle: "", precio: 0, foto: "", badge: "Promo" }); renderAdmin(); }
     else if (d.addi) { draft.categorias[+d.addi].items.push({ id: newId(), nombre: "Nuevo producto", detalle: "", precio: 0, foto: "" }); renderAdmin(); }
     else if ("addc" in d) { draft.categorias.push({ id: "c" + Date.now().toString(36), nombre: "Nueva categoría", items: [] }); renderAdmin(); }
-    else if (t.id === "logout") { token = ""; SS.set("ts-token", ""); draft = null; renderAdmin(); }
+    else if (t.id === "logout") { token = ""; SS.set("gp-token", ""); draft = null; renderAdmin(); }
     else if (t.id === "save") {
       t.disabled = true; $("#amsg").textContent = "Guardando…"; $("#amsg").className = "msg";
       try { const r = await api("/api/store", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(draft) });
@@ -605,6 +612,19 @@ footer a{color:var(--fg)}
 
   renderAll(); route();
   fetch("/api/store").then((r) => (r.ok ? r.json() : null)).then((d) => { if (d?.state) { applyState(d.state); if (!isAdmin()) renderAll(); } }).catch(() => {});
+})();
+</script>
+<script>
+(() => {
+  const q = document.getElementById("q"), qn = document.getElementById("qn");
+  const norm = (t) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const run = () => { const w = norm(q.value).split(/\s+/).filter(Boolean); let n = 0;
+    document.querySelectorAll("#menu section").forEach((sec) => { let v = 0;
+      sec.querySelectorAll(".item,.promo").forEach((el) => { const ok = w.every((x) => norm(el.textContent).includes(x)); el.classList.toggle("noq", !ok); if (ok) v++; });
+      sec.classList.toggle("noq", !v); n += v; });
+    qn.textContent = w.length ? (n ? n + (n === 1 ? " resultado" : " resultados") : "No lo encontramos. Pedilo por WhatsApp, lo conseguimos.") : ""; };
+  q.addEventListener("input", run);
+  new MutationObserver(() => q.value && run()).observe(document.getElementById("menu"), { childList: true });
 })();
 </script>
 </body>
