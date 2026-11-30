@@ -160,6 +160,8 @@ footer a{color:var(--fg)}
 .price{transition:transform .25s}.price.pop{animation:pop .35s}@keyframes pop{40%{transform:scale(1.12)}}
 .emo{font-size:20px!important;line-height:1.05!important;padding:4px}
 .noq{display:none!important}
+#pago{grid-template-columns:1fr 1fr}#pago small{color:var(--muted);font-weight:500}
+.paynote{font-size:12px;color:var(--muted);margin:-4px 2px 12px;min-height:1em}
 </style>
 </head>
 <body>
@@ -180,17 +182,17 @@ footer a{color:var(--fg)}
   "promos": [],
   "categorias": [
     {
-      "id": "i17",
-      "nombre": "iPhone 17",
+      "id": "nuevos",
+      "nombre": "iPhone nuevos sellados",
       "items": [
         {
           "id": "p1",
-          "nombre": "iPhone 17 Pro Max",
-          "detalle": "Seminuevo · garantía · cajita y USB de regalo",
-          "precio": 1230,
-          "emoji": "17 Pro Max",
+          "nombre": "iPhone Duo",
+          "detalle": "Nuevo sellado · garantía 1 año · entrega inmediata · Star White · Night Sky · eSIM",
+          "precio": 2600,
+          "emoji": "Duo",
           "tamanos": [
-            1300
+            2800
           ],
           "opciones": [
             "256GB",
@@ -199,56 +201,143 @@ footer a{color:var(--fg)}
         },
         {
           "id": "p2",
-          "nombre": "iPhone 17 Pro 256GB",
-          "detalle": "Seminuevo · garantía · cajita y USB de regalo · 🔥 Promo",
+          "nombre": "iPhone 18 Pro Max",
+          "detalle": "Nuevo sellado · garantía 1 año · entrega inmediata · Silver · Glacier · Burgundy · Black",
+          "precio": 1500,
+          "emoji": "18 Pro Max",
+          "tamanos": [
+            1780
+          ],
+          "opciones": [
+            "256GB",
+            "512GB"
+          ]
+        },
+        {
+          "id": "p3",
+          "nombre": "iPhone 18 Pro",
+          "detalle": "Nuevo sellado · garantía 1 año · entrega inmediata · elegí memoria y color",
+          "precio": 1380,
+          "emoji": "18 Pro",
+          "tamanos": [
+            1390,
+            1600
+          ],
+          "opciones": [
+            "256 Glacier/Black",
+            "256 Silver/Burgundy",
+            "512GB"
+          ]
+        },
+        {
+          "id": "p4",
+          "nombre": "iPhone 17 Pro Max",
+          "detalle": "Nuevo sellado · garantía 1 año · entrega inmediata · Silver/Blue 256GB a consultar",
+          "precio": 1340,
+          "emoji": "17 Pro Max",
+          "tamanos": [
+            1580
+          ],
+          "opciones": [
+            "256 Orange",
+            "512GB"
+          ]
+        },
+        {
+          "id": "p5",
+          "nombre": "iPhone 17 Pro",
+          "detalle": "Nuevo sellado · garantía 1 año · entrega inmediata · 256GB y 512GB",
+          "precio": 0,
+          "emoji": "17 Pro"
+        },
+        {
+          "id": "p6",
+          "nombre": "iPhone 17 256GB",
+          "detalle": "Nuevo sellado · garantía 1 año · entrega inmediata",
+          "precio": 1025,
+          "emoji": "17"
+        },
+        {
+          "id": "p7",
+          "nombre": "iPhone 17E 256GB",
+          "detalle": "Nuevo sellado · garantía 1 año · entrega inmediata",
+          "precio": 835,
+          "emoji": "17E"
+        },
+        {
+          "id": "p8",
+          "nombre": "iPhone 16 128GB",
+          "detalle": "Nuevo sellado · garantía 1 año · entrega inmediata",
+          "precio": 870,
+          "emoji": "16"
+        },
+        {
+          "id": "p9",
+          "nombre": "iPhone 15 128GB",
+          "detalle": "Nuevo sellado · garantía 1 año · entrega inmediata",
+          "precio": 785,
+          "emoji": "15"
+        }
+      ]
+    },
+    {
+      "id": "i17",
+      "nombre": "Seminuevos · iPhone 17",
+      "items": [
+        {
+          "id": "p10",
+          "nombre": "iPhone 17 Pro Max seminuevo",
+          "detalle": "Seminuevo · garantía · cajita, bolsa y cable de regalo · 512GB en promo",
+          "precio": 1230,
+          "emoji": "17 Pro Max",
+          "tamanos": [
+            1350
+          ],
+          "opciones": [
+            "256GB",
+            "512GB"
+          ]
+        },
+        {
+          "id": "p11",
+          "nombre": "iPhone 17 Pro 256GB seminuevo",
+          "detalle": "Seminuevo · garantía · cajita, bolsa y cable de regalo · 🔥 Promo",
           "precio": 1050,
           "emoji": "17 Pro"
         },
         {
-          "id": "p3",
-          "nombre": "iPhone 17 Air 512GB",
-          "detalle": "Seminuevo · garantía · cajita y USB de regalo · 🔥 Promo",
-          "precio": 900,
-          "emoji": "17 Air"
-        },
-        {
-          "id": "p4",
-          "nombre": "iPhone 17 256GB",
-          "detalle": "Seminuevo · garantía · cajita y USB de regalo",
+          "id": "p12",
+          "nombre": "iPhone 17 256GB seminuevo",
+          "detalle": "Seminuevo · garantía · cajita, bolsa y cable de regalo",
           "precio": 900,
           "emoji": "17"
-        },
-        {
-          "id": "p5",
-          "nombre": "iPhone 17E 256GB",
-          "detalle": "Seminuevo · garantía · cajita y USB de regalo · 🔥 Promo",
-          "precio": 699,
-          "emoji": "17E"
         }
       ]
     },
     {
       "id": "i16",
-      "nombre": "iPhone 16",
+      "nombre": "Seminuevos · iPhone 16",
       "items": [
         {
-          "id": "p6",
-          "nombre": "iPhone 16 Pro Max",
-          "detalle": "Seminuevo · garantía · cajita y USB de regalo. 1TB en promo outlet",
-          "precio": 900,
+          "id": "p13",
+          "nombre": "iPhone 16 Pro Max seminuevo",
+          "detalle": "Seminuevo · garantía · cajita, bolsa y cable de regalo · 256GB promo exclusiva",
+          "precio": 880,
           "emoji": "16 Pro Max",
           "tamanos": [
-            900
+            920,
+            920
           ],
           "opciones": [
             "256GB",
-            "1TB Outlet"
+            "512GB",
+            "1TB"
           ]
         },
         {
-          "id": "p7",
-          "nombre": "iPhone 16 Pro",
-          "detalle": "Seminuevo · garantía · cajita y USB de regalo",
+          "id": "p14",
+          "nombre": "iPhone 16 Pro seminuevo",
+          "detalle": "Seminuevo · garantía · cajita, bolsa y cable de regalo",
           "precio": 750,
           "emoji": "16 Pro",
           "tamanos": [
@@ -260,30 +349,32 @@ footer a{color:var(--fg)}
           ]
         },
         {
-          "id": "p8",
-          "nombre": "iPhone 16 Plus 128GB",
-          "detalle": "Seminuevo · garantía · cajita y USB de regalo",
+          "id": "p15",
+          "nombre": "iPhone 16 Plus 128GB seminuevo",
+          "detalle": "Seminuevo · garantía · cajita, bolsa y cable de regalo",
           "precio": 730,
           "emoji": "16 Plus"
         },
         {
-          "id": "p9",
-          "nombre": "iPhone 16",
-          "detalle": "Seminuevo · garantía · cajita y USB de regalo · 🔥 Promo",
+          "id": "p16",
+          "nombre": "iPhone 16 seminuevo",
+          "detalle": "Seminuevo · garantía · cajita, bolsa y cable de regalo · 🔥 Promo",
           "precio": 650,
           "emoji": "16",
           "tamanos": [
-            700
+            700,
+            750
           ],
           "opciones": [
-            "128GB",
+            "128 · 86%",
+            "128 · 100%",
             "512GB"
           ]
         },
         {
-          "id": "p10",
+          "id": "p17",
           "nombre": "iPhone 16E 128GB",
-          "detalle": "Nuevo · garantía · cajita y USB de regalo",
+          "detalle": "Seminuevo · garantía · cajita, bolsa y cable de regalo · 🔥 Promo",
           "precio": 500,
           "emoji": "16E"
         }
@@ -291,12 +382,12 @@ footer a{color:var(--fg)}
     },
     {
       "id": "i15",
-      "nombre": "iPhone 15",
+      "nombre": "Seminuevos · iPhone 15",
       "items": [
         {
-          "id": "p11",
-          "nombre": "iPhone 15 Pro Max",
-          "detalle": "Seminuevo · garantía · cajita y USB de regalo. 1TB también en promo outlet",
+          "id": "p18",
+          "nombre": "iPhone 15 Pro Max seminuevo",
+          "detalle": "Seminuevo · garantía · cajita, bolsa y cable de regalo · 1TB outlet o promo",
           "precio": 680,
           "emoji": "15 Pro Max",
           "tamanos": [
@@ -310,13 +401,13 @@ footer a{color:var(--fg)}
           ]
         },
         {
-          "id": "p12",
-          "nombre": "iPhone 15 Pro",
-          "detalle": "Seminuevo · garantía · cajita y USB de regalo",
-          "precio": 620,
+          "id": "p19",
+          "nombre": "iPhone 15 Pro seminuevo",
+          "detalle": "Seminuevo · garantía · cajita, bolsa y cable de regalo · 🔥 Promo",
+          "precio": 580,
           "emoji": "15 Pro",
           "tamanos": [
-            660
+            600
           ],
           "opciones": [
             "128GB",
@@ -324,29 +415,29 @@ footer a{color:var(--fg)}
           ]
         },
         {
-          "id": "p13",
-          "nombre": "iPhone 15 Plus 128GB",
-          "detalle": "Seminuevo · garantía · cajita y USB de regalo",
+          "id": "p20",
+          "nombre": "iPhone 15 Plus 128GB seminuevo",
+          "detalle": "Seminuevo · garantía · cajita, bolsa y cable de regalo · 🔥 Promo",
           "precio": 520,
           "emoji": "15 Plus"
         },
         {
-          "id": "p14",
-          "nombre": "iPhone 15 128GB",
-          "detalle": "Seminuevo · garantía · cajita y USB de regalo",
-          "precio": 490,
+          "id": "p21",
+          "nombre": "iPhone 15 256GB seminuevo",
+          "detalle": "Seminuevo · garantía · cajita, bolsa y cable de regalo",
+          "precio": 500,
           "emoji": "15"
         }
       ]
     },
     {
       "id": "i14",
-      "nombre": "iPhone 14",
+      "nombre": "Seminuevos · iPhone 14",
       "items": [
         {
-          "id": "p15",
-          "nombre": "iPhone 14 Pro Max",
-          "detalle": "Seminuevo · garantía · cajita y USB de regalo · 🔥 Promo",
+          "id": "p22",
+          "nombre": "iPhone 14 Pro Max seminuevo",
+          "detalle": "Seminuevo · garantía · cajita, bolsa y cable de regalo · 128GB en promo",
           "precio": 530,
           "emoji": "14 Pro Max",
           "tamanos": [
@@ -358,9 +449,9 @@ footer a{color:var(--fg)}
           ]
         },
         {
-          "id": "p16",
-          "nombre": "iPhone 14 Pro",
-          "detalle": "Seminuevo · garantía · cajita y USB de regalo",
+          "id": "p23",
+          "nombre": "iPhone 14 Pro seminuevo",
+          "detalle": "Seminuevo · garantía · cajita, bolsa y cable de regalo · 256GB en promo",
           "precio": 500,
           "emoji": "14 Pro",
           "tamanos": [
@@ -372,9 +463,9 @@ footer a{color:var(--fg)}
           ]
         },
         {
-          "id": "p17",
-          "nombre": "iPhone 14 128GB",
-          "detalle": "Seminuevo · garantía · cajita y USB de regalo",
+          "id": "p24",
+          "nombre": "iPhone 14 128GB seminuevo",
+          "detalle": "Seminuevo · garantía · cajita, bolsa y cable de regalo",
           "precio": 350,
           "emoji": "14"
         }
@@ -382,12 +473,12 @@ footer a{color:var(--fg)}
     },
     {
       "id": "i13",
-      "nombre": "iPhone 13",
+      "nombre": "Seminuevos · iPhone 13",
       "items": [
         {
-          "id": "p18",
-          "nombre": "iPhone 13 Pro Max",
-          "detalle": "Seminuevo · garantía · cajita y USB de regalo",
+          "id": "p25",
+          "nombre": "iPhone 13 Pro Max seminuevo",
+          "detalle": "Seminuevo · garantía · cajita, bolsa y cable de regalo",
           "precio": 500,
           "emoji": "13 Pro Max",
           "tamanos": [
@@ -399,9 +490,9 @@ footer a{color:var(--fg)}
           ]
         },
         {
-          "id": "p19",
-          "nombre": "iPhone 13 Pro",
-          "detalle": "Seminuevo · garantía · cajita y USB de regalo",
+          "id": "p26",
+          "nombre": "iPhone 13 Pro seminuevo",
+          "detalle": "Seminuevo · garantía · cajita, bolsa y cable de regalo",
           "precio": 420,
           "emoji": "13 Pro",
           "tamanos": [
@@ -413,16 +504,16 @@ footer a{color:var(--fg)}
           ]
         },
         {
-          "id": "p20",
-          "nombre": "iPhone 13 128GB",
-          "detalle": "Seminuevo · garantía · cajita y USB de regalo · 🔥 Promo",
+          "id": "p27",
+          "nombre": "iPhone 13 128GB seminuevo",
+          "detalle": "Seminuevo · garantía · cajita, bolsa y cable de regalo · 🔥 Promo",
           "precio": 310,
           "emoji": "13"
         },
         {
-          "id": "p21",
-          "nombre": "iPhone 13 mini 128GB",
-          "detalle": "Seminuevo · garantía · cajita y USB de regalo · 🔥 Promo",
+          "id": "p28",
+          "nombre": "iPhone 13 mini 128GB seminuevo",
+          "detalle": "Seminuevo · garantía · cajita, bolsa y cable de regalo · batería 100% · 🔥 Promo",
           "precio": 290,
           "emoji": "13 mini"
         }
@@ -430,12 +521,12 @@ footer a{color:var(--fg)}
     },
     {
       "id": "i12",
-      "nombre": "iPhone 12 y anteriores",
+      "nombre": "Seminuevos · 12 y anteriores",
       "items": [
         {
-          "id": "p22",
-          "nombre": "iPhone 12 Pro Max",
-          "detalle": "Seminuevo · garantía · cajita y USB de regalo",
+          "id": "p29",
+          "nombre": "iPhone 12 Pro Max seminuevo",
+          "detalle": "Seminuevo · garantía · cajita, bolsa y cable de regalo",
           "precio": 420,
           "emoji": "12 Pro Max",
           "tamanos": [
@@ -447,30 +538,30 @@ footer a{color:var(--fg)}
           ]
         },
         {
-          "id": "p23",
-          "nombre": "iPhone 12 Pro 128GB",
-          "detalle": "Seminuevo · garantía · cajita y USB de regalo",
+          "id": "p30",
+          "nombre": "iPhone 12 Pro 128GB seminuevo",
+          "detalle": "Seminuevo · garantía · cajita, bolsa y cable de regalo",
           "precio": 300,
           "emoji": "12 Pro"
         },
         {
-          "id": "p24",
-          "nombre": "iPhone 12 mini 64GB",
-          "detalle": "Seminuevo · garantía · cajita y USB de regalo",
+          "id": "p31",
+          "nombre": "iPhone 12 mini 64GB seminuevo",
+          "detalle": "Seminuevo · garantía · cajita, bolsa y cable de regalo",
           "precio": 240,
           "emoji": "12 mini"
         },
         {
-          "id": "p25",
-          "nombre": "iPhone 11 128GB",
-          "detalle": "Seminuevo · garantía · cajita y USB de regalo",
+          "id": "p32",
+          "nombre": "iPhone 11 128GB seminuevo",
+          "detalle": "Seminuevo · garantía · cajita, bolsa y cable de regalo",
           "precio": 220,
           "emoji": "11"
         },
         {
-          "id": "p26",
-          "nombre": "iPhone XR 64GB",
-          "detalle": "Seminuevo · garantía · cajita y USB de regalo",
+          "id": "p33",
+          "nombre": "iPhone XR 64GB seminuevo",
+          "detalle": "Seminuevo · garantía · cajita, bolsa y cable de regalo",
           "precio": 180,
           "emoji": "XR"
         }
@@ -481,7 +572,7 @@ footer a{color:var(--fg)}
       "nombre": "MacBook",
       "items": [
         {
-          "id": "p27",
+          "id": "p34",
           "nombre": "MacBook Neo 13\"",
           "detalle": "Nueva en caja sellada · garantía oficial Apple 12 meses",
           "precio": 945,
@@ -495,7 +586,7 @@ footer a{color:var(--fg)}
           ]
         },
         {
-          "id": "p28",
+          "id": "p35",
           "nombre": "MacBook Air 13\" M5",
           "detalle": "Caja sellada · garantía oficial 12 meses · 🔥 16/512",
           "precio": 1460,
@@ -511,7 +602,7 @@ footer a{color:var(--fg)}
           ]
         },
         {
-          "id": "p29",
+          "id": "p36",
           "nombre": "MacBook Air 15\" M5",
           "detalle": "Caja sellada · garantía oficial 12 meses",
           "precio": 1700,
@@ -527,7 +618,7 @@ footer a{color:var(--fg)}
           ]
         },
         {
-          "id": "p30",
+          "id": "p37",
           "nombre": "MacBook Pro 14\" M5",
           "detalle": "Caja sellada · garantía oficial 12 meses · 🔥 16/1TB",
           "precio": 2170,
@@ -543,7 +634,7 @@ footer a{color:var(--fg)}
           ]
         },
         {
-          "id": "p31",
+          "id": "p38",
           "nombre": "MacBook Pro 14\" M5 Pro",
           "detalle": "Caja sellada · garantía oficial 12 meses",
           "precio": 2750,
@@ -559,7 +650,7 @@ footer a{color:var(--fg)}
           ]
         },
         {
-          "id": "p32",
+          "id": "p39",
           "nombre": "MacBook Pro 14\" M5 Max",
           "detalle": "Caja sellada · garantía oficial 12 meses",
           "precio": 4350,
@@ -573,7 +664,7 @@ footer a{color:var(--fg)}
           ]
         },
         {
-          "id": "p33",
+          "id": "p40",
           "nombre": "MacBook Pro 16\" M5 Pro",
           "detalle": "Caja sellada · garantía oficial 12 meses",
           "precio": 3120,
@@ -587,7 +678,7 @@ footer a{color:var(--fg)}
           ]
         },
         {
-          "id": "p34",
+          "id": "p41",
           "nombre": "MacBook Pro 16\" M5 Max",
           "detalle": "Caja sellada · garantía oficial 12 meses",
           "precio": 4450,
@@ -609,7 +700,7 @@ footer a{color:var(--fg)}
       "nombre": "Accesorios",
       "items": [
         {
-          "id": "p35",
+          "id": "p42",
           "nombre": "Funda",
           "detalle": "Aclará tu modelo de iPhone en el comentario",
           "precio": 15000,
@@ -630,7 +721,7 @@ footer a{color:var(--fg)}
           "moneda": "ARS"
         },
         {
-          "id": "p36",
+          "id": "p43",
           "nombre": "Adaptador de carga",
           "detalle": "Original",
           "precio": 70000,
@@ -645,7 +736,7 @@ footer a{color:var(--fg)}
           "moneda": "ARS"
         },
         {
-          "id": "p37",
+          "id": "p44",
           "nombre": "Battery pack",
           "detalle": "",
           "precio": 60000,
@@ -653,7 +744,7 @@ footer a{color:var(--fg)}
           "moneda": "ARS"
         },
         {
-          "id": "p38",
+          "id": "p45",
           "nombre": "AirPods Pro 2da y 3ra gen.",
           "detalle": "",
           "precio": 60000,
@@ -661,7 +752,7 @@ footer a{color:var(--fg)}
           "moneda": "ARS"
         },
         {
-          "id": "p39",
+          "id": "p46",
           "nombre": "EarPods",
           "detalle": "Lightning o tipo C",
           "precio": 50000,
@@ -669,7 +760,7 @@ footer a{color:var(--fg)}
           "moneda": "ARS"
         },
         {
-          "id": "p40",
+          "id": "p47",
           "nombre": "AirPods Max",
           "detalle": "",
           "precio": 85000,
@@ -677,7 +768,7 @@ footer a{color:var(--fg)}
           "moneda": "ARS"
         },
         {
-          "id": "p41",
+          "id": "p48",
           "nombre": "Cable Lightning / tipo C",
           "detalle": "",
           "precio": 15000,
@@ -685,7 +776,7 @@ footer a{color:var(--fg)}
           "moneda": "ARS"
         },
         {
-          "id": "p42",
+          "id": "p49",
           "nombre": "Vidrio templado",
           "detalle": "Aclará tu modelo en el comentario",
           "precio": 15000,
@@ -706,14 +797,14 @@ footer a{color:var(--fg)}
       "nombre": "Servicio técnico y canje",
       "items": [
         {
-          "id": "p43",
+          "id": "p50",
           "nombre": "Plan canje",
           "detalle": "Traé tu iPhone usado y pagá menos. Contanos modelo, memoria y batería en el comentario",
           "precio": 0,
           "emoji": "Canje"
         },
         {
-          "id": "p44",
+          "id": "p51",
           "nombre": "Servicio técnico iPhone",
           "detalle": "Pantalla, batería, cámara y más. Contanos qué le pasa en el comentario",
           "precio": 0,
@@ -729,12 +820,12 @@ footer a{color:var(--fg)}
   <div class="wrap hero-in">
     <div>
       <h1>Tecnoset<br><em>iPhone</em></h1>
-      <p>iPhone seminuevos con garantía, MacBook selladas y accesorios. Elegí modelo y memoria, y te respondemos por WhatsApp.</p>
+      <p>iPhone nuevos sellados y seminuevos con garantía, MacBook y accesorios. Elegí modelo y memoria, y te respondemos por WhatsApp.</p>
     </div>
     <div class="mark" aria-label="Tecnoset Madero"><b>ꓕT</b><span>Tecnoset Madero</span></div>
     <div class="chips">
       <span class="chip">📍 <b>Puerto Madero</b></span><span class="chip">🕐 Atención 24 hs por WhatsApp</span>
-      <span class="chip">✅ Garantía en todos los equipos</span><span class="chip">🔁 Plan canje</span><span class="chip">🛠️ Servicio técnico</span>
+      <span class="chip">✅ Garantía en todos los equipos</span><span class="chip">🔁 Plan canje</span><span class="chip">🛠️ Servicio técnico</span><span class="chip">💵 USD · Pesos · USD-T · Tarjeta</span>
     </div>
   </div>
 </header>
@@ -773,9 +864,9 @@ footer a{color:var(--fg)}
     </div>
     <div class="field"><label for="nombre">Nombre <span>*</span></label><input class="in" id="nombre" autocomplete="name" placeholder="Ej: Juan"></div>
     <div class="field"><label>Pago</label>
-      <div class="seg" id="pago"><button type="button" data-p="Efectivo" aria-pressed="true">💵 Efectivo</button><button type="button" data-p="Transferencia" aria-pressed="false">📲 Transferencia</button></div>
+      <div class="seg" id="pago"><button type="button" data-p="USD efectivo" aria-pressed="true">💵 USD efectivo</button><button type="button" data-p="Pesos efectivo" aria-pressed="false">🇦🇷 Pesos</button><button type="button" data-p="USD-T" aria-pressed="false">🪙 USD-T</button><button type="button" data-p="Transferencia USD" aria-pressed="false">🏦 Transf. USD <small>+5%</small></button><button type="button" data-p="Mercado Pago" aria-pressed="false">📲 Mercado Pago <small>+10%</small></button><button type="button" data-p="Tarjeta" aria-pressed="false">💳 Tarjeta <small>+10%</small></button></div><p class="paynote" id="payNote"></p>
     </div>
-    <div class="field"><label for="nota">Aclaraciones <small>(opcional)</small></label><input class="in" id="nota" placeholder="Ej: una sin cebolla, tocar timbre 2B"></div>
+    <div class="field"><label for="nota">Aclaraciones <small>(opcional)</small></label><input class="in" id="nota" placeholder="Ej: color preferido, o modelo y batería de tu usado para canje"></div>
     <p class="err" id="err"></p>
     <a class="wa" id="send" href="#" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.2.1.7-.2 1.4z"/></svg>
@@ -794,7 +885,10 @@ footer a{color:var(--fg)}
   const money = (n, cur) => (Number(n) > 0 ? (cur === "ARS" ? "$" : "u$") + Number(n).toLocaleString("es-AR") : "A consultar");
   const pm = (x, q = 1) => money(x.precio * q, x.moneda);
   const totStr = () => { let u = 0, a = 0; Object.entries(cart).forEach(([id, q]) => { const x = all[id]; if (x.moneda === "ARS") a += x.precio * q; else u += x.precio * q; });
-    const p = []; if (u) p.push("u$" + u.toLocaleString("es-AR")); if (a) p.push("$" + a.toLocaleString("es-AR")); return p.join(" + ") || "u$0"; };
+    const p = []; if (u) p.push("u$" + u.toLocaleString("es-AR")); if (a) p.push("$" + a.toLocaleString("es-AR")); const r = { "Transferencia USD": 5, "Mercado Pago": 10, "Tarjeta": 10 }[st.pago] || 0;
+    if (r && (u || a)) { const q = []; if (u) q.push("u$" + Math.round(u * (1 + r / 100)).toLocaleString("es-AR")); if (a) q.push("$" + Math.round(a * (1 + r / 100)).toLocaleString("es-AR")); return q.join(" + ") + ` (incluye +${r}%)`; }
+    return p.join(" + ") || "u$0"; };
+  const NOTES = { "USD efectivo": "Billetes de 100 cara grande, en buen estado. Precio congelado en USD.", "Pesos efectivo": "Pesos según cotización del momento en casas de cambio.", "USD-T": "Sin recargo.", "Transferencia USD": "Recargo del 5% ya sumado al total.", "Mercado Pago": "Recargo del 10% ya sumado al total.", "Tarjeta": "+10% al precio de lista. Cuotas según tu tarjeta (asociada a Mercado Pago)." };
   const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
   const BURGER = `<svg viewBox="0 0 64 64" fill="none" stroke="#a77bff" stroke-width="3" stroke-linecap="round"><path d="M10 26c0-10 10-16 22-16s22 6 22 16z"/><path d="M8 34h48M10 42c4 3 8-3 12 0s8-3 12 0 8-3 12 0 8-3 10 0"/><path d="M10 48h44c0 4-4 6-8 6H18c-4 0-8-2-8-6z"/></svg>`;
 
@@ -816,7 +910,7 @@ footer a{color:var(--fg)}
   index();
   const vis = (arr) => arr.filter((x) => !x.oculto);
   const tag = (x) => (x.ref ? `<span class="reftag">Ilustrativa</span>` : "");
-  const st = { modo: "delivery", pago: "Efectivo" };
+  const st = { modo: "delivery", pago: "USD efectivo" };
 
   // Menú
   const qtyCtl = (id) => cart[id]
@@ -867,7 +961,7 @@ footer a{color:var(--fg)}
     const ids = Object.keys(cart);
     $("#lines").innerHTML = ids.length ? ids.map((id) => `<div class="line"><div><div class="n">${esc(all[id].nombre)}</div><div class="s">${pm(all[id])} c/u · ${pm(all[id], cart[id])}</div></div><span data-slot="${id}">${qtyCtl(id)}</span></div>`).join("")
       : `<p class="sub" style="padding:14px 0">Tu pedido está vacío. Agregá algo del menú.</p>`;
-    $("#total").textContent = totStr();
+    $("#total").textContent = totStr(); const pn = document.getElementById("payNote"); if (pn) pn.textContent = NOTES[st.pago] + " Métodos combinables.";
     validate();
   }
   const open = () => { renderCart(); $("#scrim").hidden = false; $("#sheet").hidden = false; document.body.style.overflow = "hidden"; $("#closeCart").focus(); };
@@ -879,7 +973,7 @@ footer a{color:var(--fg)}
 
   const zonas = () => ($("#zona").innerHTML = `<option value="">Elegí tu zona</option>` + C.zonas.map((z) => `<option>${esc(z)}</option>`).join(""));
   zonas();
-  const seg = (box, key, attr) => $(box).addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; st[key] = b.dataset[attr]; $(box).querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); $("#deliveryBox").hidden = st.modo !== "delivery"; validate(); });
+  const seg = (box, key, attr) => $(box).addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; st[key] = b.dataset[attr]; $(box).querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); $("#deliveryBox").hidden = st.modo !== "delivery"; validate(); renderCart(); });
   seg("#modo", "modo", "m"); seg("#pago", "pago", "p");
   const saved = store.get("tset-datos", {});
   ["nombre", "dir", "zona", "nota"].forEach((k) => { if (saved[k]) $("#" + k).value = saved[k]; $("#" + k).addEventListener("input", () => { saved[k] = $("#" + k).value; store.set("tset-datos", saved); validate(); }); $("#" + k).addEventListener("change", validate); });
