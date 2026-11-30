@@ -106,6 +106,7 @@ h2 span{color:var(--red)}
 
 footer{color:var(--muted);font-size:13px;text-align:center;padding-block:34px 10px}
 footer a{color:var(--fg)}
+.credits{display:block;margin-top:14px;font-size:10px;line-height:1.5;opacity:.6}
 
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(12,11,11,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);transform:translateY(110%);transition:transform .25s}
 .bar.show{transform:none}
@@ -277,14 +278,16 @@ footer a{color:var(--fg)}
           "nombre": "Nuggets x6",
           "detalle": "Salsita a elección",
           "precio": 8500,
-          "emoji": "🍗"
+          "foto": "img/nuggets.jpg",
+          "ref": true
         },
         {
           "id": "s3",
           "nombre": "Bastones de muzzarella x6",
           "detalle": "Salsita a elección",
           "precio": 9500,
-          "emoji": "🧀"
+          "foto": "img/muzza.jpg",
+          "ref": true
         }
       ]
     },
@@ -297,14 +300,16 @@ footer a{color:var(--fg)}
           "nombre": "Carne smash extra",
           "detalle": "Incluye el cheddar",
           "precio": 4000,
-          "emoji": "🥩"
+          "foto": "img/carne.jpg",
+          "ref": true
         },
         {
           "id": "x2",
           "nombre": "Bacon extra",
           "detalle": "",
           "precio": 2500,
-          "emoji": "🥓"
+          "foto": "img/bacon.jpg",
+          "ref": true
         },
         {
           "id": "x3",
@@ -318,7 +323,8 @@ footer a{color:var(--fg)}
           "nombre": "Cheddar extra",
           "detalle": "",
           "precio": 2500,
-          "emoji": "🧀"
+          "foto": "img/cheddar.jpg",
+          "ref": true
         }
       ]
     },
@@ -331,28 +337,32 @@ footer a{color:var(--fg)}
           "nombre": "Coca Cola",
           "detalle": "",
           "precio": 2500,
-          "emoji": "🥤"
+          "foto": "img/coca.jpg",
+          "ref": true
         },
         {
           "id": "b2",
           "nombre": "Sprite",
           "detalle": "",
           "precio": 2500,
-          "emoji": "🥤"
+          "foto": "img/sprite.jpg",
+          "ref": true
         },
         {
           "id": "b3",
           "nombre": "Pepsi",
           "detalle": "",
           "precio": 2500,
-          "emoji": "🥤"
+          "foto": "img/pepsi.jpg",
+          "ref": true
         },
         {
           "id": "b4",
           "nombre": "Agua",
           "detalle": "",
           "precio": 2000,
-          "emoji": "💧"
+          "foto": "img/agua.jpg",
+          "ref": true
         }
       ]
     },
@@ -365,7 +375,8 @@ footer a{color:var(--fg)}
           "nombre": "Franui",
           "detalle": "Frambuesas bañadas en chocolate",
           "precio": 9000,
-          "emoji": "🍓"
+          "foto": "img/franui.jpg",
+          "ref": true
         }
       ]
     }
@@ -394,7 +405,9 @@ footer a{color:var(--fg)}
 
 <footer class="wrap">
   Pedidos por WhatsApp <a id="waTxt" href="#">11 2628-2097</a> · <a id="igLink" href="#" target="_blank" rel="noopener">@burguerhouse_ar</a><br>
-  Los precios pueden cambiar sin aviso. El pedido se confirma cuando te respondemos.<br><a class="admin-link" href="#admin">Administrar menú</a>
+  Los precios pueden cambiar sin aviso. El pedido se confirma cuando te respondemos.<br><small class="credits">Fotos ilustrativas de bebidas y acompañamientos: Wikimedia Commons —
+  Sprite: PapiPijuan (CC BY-SA 4.0) · Carne: JIP (CC BY-SA 4.0) · Bacon: Didriks (CC BY 2.0) · Cheddar: iamadonut (CC BY 2.0) ·
+  Frambuesa: Tracy Hunter (CC BY 2.0) · Coca-Cola: Ralf Roletschek (dominio público) · Pepsi, agua, nuggets y bastones: CC0.</small><br><a class="admin-link" href="#admin">Administrar menú</a>
 </footer>
 
 <div class="bar" id="bar">
