@@ -11,7 +11,7 @@ function cleanItem(i, ids) {
   if (!nombre) return { error: "Hay un producto sin nombre." };
   if (!Number.isFinite(precio) || precio < 0 || precio > 10000000) return { error: `Revisá el precio de «${nombre}».` };
   const foto = IMG.test(i?.foto || "") ? i.foto : "";
-  return { item: { id, nombre, detalle: str(i?.detalle, 240), precio, foto, ref: !!(foto && i?.ref), oculto: !!i?.oculto, badge: str(i?.badge, 20), emoji: str(i?.emoji, 4) } };
+  return { item: { id, nombre, detalle: str(i?.detalle, 240), precio, foto, ref: !!(foto && i?.ref), oculto: !!i?.oculto, badge: str(i?.badge, 20), emoji: str(i?.emoji, 4), ...(Array.isArray(i?.tamanos) ? { tamanos: i.tamanos.slice(0, 2).map((x) => Math.max(0, Math.min(10000000, Math.round(Number(x) || 0)))) } : {}) } };
 }
 
 /** Devuelve { state } limpio o { error } con un mensaje para mostrar en el panel. */
