@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Muz Burger · Menú y pedidos</title>
+<title>BKR Burgers · Menú y pedidos</title>
 <meta name="description" content="Exquisitas hamburguesas en Bahía Blanca e Ing. White. Mirá el menú y pedí por WhatsApp.">
 <meta name="robots" content="index, follow">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Muz Burger · Pedí online">
+<meta property="og:title" content="BKR Burgers · Pedí online">
 <meta property="og:description" content="Mirá el menú, armá tu pedido y mandalo por WhatsApp. Delivery o retiro en el local.">
-<meta property="og:image" content="https://muzburger-menu.netlify.app/img/og.jpg">
+<meta property="og:image" content="https://bkrburgers-menu.netlify.app/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -21,7 +21,7 @@
 /* Menú digital de una columna: portada, promos, carta por categorías y carrito que se abre desde abajo. */
 :root{
   --bg:#0c0b0b; --surface:#161414; --raised:#1f1c1b; --line:#2f2a29; --fg:#f7f2ee; --muted:#a9a09b;
-  --red:#f2f2f2; --red-2:#ffffff; --amber:#ffffff; --ink:#0c0b0b; --wa:#25d366;
+  --red:#f6eedb; --red-2:#fffaf0; --amber:#f6eedb; --ink:#0c0b0b; --wa:#25d366;
   --f-display:"Anton","Impact","Arial Narrow",sans-serif; --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
   color-scheme:dark;
 }
@@ -34,12 +34,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 
 .hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);
-  background:radial-gradient(70% 80% at 85% 20%,rgba(255,255,255,.45),transparent 65%),radial-gradient(60% 60% at 0% 100%,rgba(243,231,207,.08),transparent 70%),var(--bg)}
+  background:radial-gradient(70% 80% at 85% 20%,rgba(246,238,219,.22),transparent 65%),radial-gradient(60% 60% at 0% 100%,rgba(243,231,207,.08),transparent 70%),var(--bg)}
 .hero-in{display:grid;grid-template-columns:1fr auto;align-items:center;gap:14px;padding-block:calc(22px + env(safe-area-inset-top,0px)) 22px}
 .hero h1{margin:0;font:400 clamp(40px,12vw,72px)/.9 var(--f-display);text-transform:uppercase;letter-spacing:.01em}
 .hero h1 em{font-style:normal;color:var(--red)}
 .hero p{margin:10px 0 0;color:var(--muted);font-size:14px;max-width:34ch}
-.logo{width:clamp(96px,26vw,140px);height:auto;aspect-ratio:1;object-fit:cover;border-radius:50%;box-shadow:0 0 0 2px var(--red),0 0 40px -6px rgba(255,255,255,.9)}
+.logo{width:clamp(96px,26vw,140px);height:auto;aspect-ratio:1;object-fit:cover;border-radius:50%;box-shadow:0 0 0 2px var(--red),0 0 40px -6px rgba(246,238,219,.5)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;grid-column:1/-1}
 .chip{font-size:12px;font-weight:600;padding:6px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
 .chip b{color:var(--amber)}
@@ -144,6 +144,9 @@ footer a{color:var(--fg)}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bar{transition:none}}
 .hero{background:repeating-conic-gradient(#141414 0 25%,#0c0c0c 0 50%) 0 0/40px 40px!important}
+.add,.go,.tab.on,.sz button[aria-pressed="true"]{color:#111!important}
+.hero{background-image:linear-gradient(45deg,rgba(246,238,219,.05) 25%,transparent 25%,transparent 75%,rgba(246,238,219,.05) 75%),linear-gradient(45deg,rgba(246,238,219,.05) 25%,transparent 25%,transparent 75%,rgba(246,238,219,.05) 75%)!important;background-size:24px 24px!important;background-position:0 0,12px 12px!important}
+.logo{background:#f6eedb}
 </style>
 </head>
 <body>
@@ -151,160 +154,122 @@ footer a{color:var(--fg)}
 <!-- Datos del local: editá acá el menú, precios, WhatsApp y zonas de delivery. -->
 <script type="application/json" id="config">
 {
-  "nombre": "Muz Burger",
-  "whatsapp": "5492915668124",
-  "instagram": "muz.burger",
+  "nombre": "BKR Burgers",
+  "whatsapp": "5492323539053",
+  "instagram": "boker_burger",
   "zonas": [
-    "Bahía Blanca",
-    "Ingeniero White",
-    "Otra zona (consultar envío)"
+    "Centro",
+    "Otro barrio (te pasamos el costo de envío)"
   ],
-  "promos": [
-    {
-      "id": "pr1",
-      "nombre": "2 Dobles Muz",
-      "detalle": "Dos Muz Burger doble",
-      "precio": 24700,
-      "foto": "img/p-muz.jpg",
-      "badge": "Promo"
-    },
-    {
-      "id": "pr2",
-      "nombre": "2 Dobles Cuarto",
-      "detalle": "Dos Cuarto Muz doble",
-      "precio": 24700,
-      "foto": "img/p-cuarto.jpg",
-      "badge": "Promo"
-    },
-    {
-      "id": "pr3",
-      "nombre": "2 Dobles Fried",
-      "detalle": "Dos Fried Muz doble",
-      "precio": 23700,
-      "foto": "img/p-fried.jpg",
-      "badge": "Promo"
-    },
-    {
-      "id": "pr4",
-      "nombre": "2 Dobles Cheese",
-      "detalle": "Dos Cheese Burger doble",
-      "precio": 23100,
-      "foto": "img/p-cheese.jpg",
-      "badge": "Promo"
-    },
-    {
-      "id": "pr5",
-      "nombre": "Promo Finger Muz",
-      "detalle": "Nuggets y papas fritas con dos salsas",
-      "precio": 13600,
-      "foto": "img/p-finger.jpg",
-      "badge": "Promo"
-    }
-  ],
+  "promos": [],
   "categorias": [
     {
-      "id": "burgers",
-      "nombre": "Burgers",
+      "id": "signature",
+      "nombre": "Signature burgers",
       "items": [
         {
-          "id": "b1",
-          "nombre": "Cheese Burger",
-          "detalle": "Mayo muz, carne y cheddar",
-          "precio": 9500,
+          "id": "s1",
+          "nombre": "American",
+          "detalle": "Carne de 100 g y cheddar · 🌱 También veggie",
+          "precio": 7000,
           "tamanos": [
-            12500,
-            15200
+            9000
           ],
-          "foto": "img/cheese.jpg"
+          "emoji": "🍔"
         },
         {
-          "id": "b2",
-          "nombre": "Fried Muz",
-          "detalle": "Mayo muz, cebolla smasheada, carne y cheddar",
-          "precio": 9800,
+          "id": "s2",
+          "nombre": "Big B",
+          "detalle": "Carne de 100 g, cheddar, lechuga, pepino agridulce y salsa K · 🌱 También veggie",
+          "precio": 8000,
           "tamanos": [
-            12800,
-            0
+            10000
           ],
-          "foto": "img/fried.jpg"
+          "foto": "img/bigb.jpg"
         },
         {
-          "id": "b3",
-          "nombre": "Cuarto Muz",
-          "detalle": "Salsa cuarto, cebolla, carne, cheddar y bacon",
-          "precio": 10500,
+          "id": "s3",
+          "nombre": "The Bossy",
+          "detalle": "Carne de 100 g, cheddar, bacon y huevo",
+          "precio": 8000,
           "tamanos": [
-            13500,
-            16200
+            10000
           ],
-          "foto": "img/cuarto.jpg"
+          "foto": "img/bossy.jpg"
+        }
+      ]
+    },
+    {
+      "id": "special",
+      "nombre": "Special burgers · dobles",
+      "items": [
+        {
+          "id": "p1",
+          "nombre": "BKR Special",
+          "detalle": "Carne de 100 g, cheddar, lechuga, tomate, cebolla morada asada y salsa de la casa · 🌱 También veggie",
+          "precio": 10000,
+          "foto": "img/special.jpg"
         },
         {
-          "id": "b4",
-          "nombre": "Muz Burger",
-          "detalle": "Salsa muz, pepinillo, carne, cheddar y bacon",
-          "precio": 10500,
-          "tamanos": [
-            13500,
-            16200
-          ],
-          "foto": "img/muz.jpg"
+          "id": "p2",
+          "nombre": "Sweet Green",
+          "detalle": "Carne de 100 g, cheddar, cebolla caramelizada, bacon y colchón de rúcula",
+          "precio": 10000,
+          "foto": "img/sweet.jpg"
         },
         {
-          "id": "b5",
-          "nombre": "Crispy Muz",
-          "detalle": "Salsa crispy, lechuga, carne, cheddar, bacon y cebolla crispy",
-          "precio": 10700,
-          "tamanos": [
-            13700,
-            16500
-          ],
-          "foto": "img/crispy.jpg"
-        },
-        {
-          "id": "b6",
-          "nombre": "Whoppa Muz",
-          "detalle": "Mayo muz, carne, cheddar, bacon, ketchup, pepinos, cebolla, tomate y lechuga",
-          "precio": 11200,
-          "tamanos": [
-            14000,
-            16700
-          ],
-          "foto": "img/whoppa.jpg"
+          "id": "p3",
+          "nombre": "Texas BKR",
+          "detalle": "Carne de 100 g, cheddar, cebolla crispy, barbacoa y bacon",
+          "precio": 10000,
+          "foto": "img/texas.jpg"
         }
       ]
     },
     {
       "id": "extras",
-      "nombre": "Para acompañar",
+      "nombre": "Extras",
       "items": [
         {
-          "id": "a1",
-          "nombre": "Papas fritas",
-          "detalle": "",
+          "id": "e1",
+          "nombre": "BKR Bites",
+          "detalle": "Rolls de cheddar, bacon y cebolla caramelizada, rebozados en panko",
           "precio": 5000,
-          "foto": "img/papas.jpg"
+          "foto": "img/bites.jpg"
         },
         {
-          "id": "a2",
-          "nombre": "Nuggets",
+          "id": "e2",
+          "nombre": "Papas",
           "detalle": "",
-          "precio": 8400,
-          "foto": "img/nuggets.jpg"
+          "precio": 3500,
+          "emoji": "🍟"
+        }
+      ]
+    },
+    {
+      "id": "bebidas",
+      "nombre": "Bebidas",
+      "items": [
+        {
+          "id": "b1",
+          "nombre": "Coca-Cola",
+          "detalle": "",
+          "precio": 2500,
+          "emoji": "🥤"
         },
         {
-          "id": "a3",
-          "nombre": "Bebida chica",
-          "detalle": "Aclará cuál en el comentario",
-          "precio": 3000,
-          "foto": "img/bebidas.jpg"
+          "id": "b2",
+          "nombre": "Coca-Cola Zero",
+          "detalle": "",
+          "precio": 2500,
+          "emoji": "🥤"
         },
         {
-          "id": "a4",
-          "nombre": "Bebida grande",
-          "detalle": "Aclará cuál en el comentario",
-          "precio": 4000,
-          "foto": "img/bebidas.jpg"
+          "id": "b3",
+          "nombre": "Sprite",
+          "detalle": "",
+          "precio": 2500,
+          "emoji": "🥤"
         }
       ]
     }
@@ -315,13 +280,13 @@ footer a{color:var(--fg)}
 <header class="hero">
   <div class="wrap hero-in">
     <div>
-      <h1>Muz<br><em>Burger</em></h1>
-      <p>Exquisitas hamburguesas. Elegí simple, doble o triple y pedí directo por WhatsApp.</p>
+      <h1>BKR<br><em>Burgers</em></h1>
+      <p>Esto es BKR. Elegí simple o doble, armá tu pedido y mandalo directo por WhatsApp.</p>
     </div>
-    <img class="logo" src="img/logo.png" alt="Muz Burger" width="140" height="140">
+    <img class="logo" src="img/logo.png" alt="BKR Burgers" width="140" height="140">
     <div class="chips">
-      <span class="chip">📍 <b>Misiones 439 · Bahía Blanca</b></span><span class="chip">🛵 Bahía Blanca e Ing. White</span>
-      <span class="chip">🕗 Miércoles a domingo · 20 a 23 hs</span>
+      <span class="chip">🛵 <b>Delivery y take away</b></span><span class="chip">🕗 Lunes a lunes · 20:30 a 00 hs</span>
+      <span class="chip">🌱 Veggie club: cambiá el medallón por soja, lenteja o arvejas</span>
     </div>
   </div>
 </header>
@@ -332,7 +297,7 @@ footer a{color:var(--fg)}
 <div class="wrap adm" id="admin" hidden></div>
 
 <footer class="wrap">
-  Pedidos por WhatsApp <a id="waTxt" href="#">291 566-8124</a> · <a id="igLink" href="#" target="_blank" rel="noopener">@muz.burger</a><br>
+  Pedidos por WhatsApp <a id="waTxt" href="#">2323 53-9053</a> · <a id="igLink" href="#" target="_blank" rel="noopener">@boker_burger</a><br>
   Los precios pueden cambiar sin aviso. El pedido se confirma cuando te respondemos.<br><a class="admin-link" href="#admin">Administrar menú</a>
 </footer>
 
@@ -361,7 +326,7 @@ footer a{color:var(--fg)}
     <div class="field"><label>Pago</label>
       <div class="seg" id="pago"><button type="button" data-p="Efectivo" aria-pressed="true">💵 Efectivo</button><button type="button" data-p="Transferencia" aria-pressed="false">📲 Transferencia</button></div>
     </div>
-    <div class="field"><label for="nota">Aclaraciones <small>(opcional)</small></label><input class="in" id="nota" placeholder="Ej: una sin cebolla, tocar timbre 2B"></div>
+    <div class="field"><label for="nota">Aclaraciones <small>(opcional)</small></label><input class="in" id="nota" placeholder="Ej: la Big B en versión veggie (lenteja), timbre 2B"></div>
     <p class="err" id="err"></p>
     <a class="wa" id="send" href="#" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.2.1.7-.2 1.4z"/></svg>
@@ -385,7 +350,7 @@ footer a{color:var(--fg)}
   const sel = {};
   const keyOf = (id) => (sel[id] ? `${id}~${sel[id]}` : id);
   let all = {};
-  let cart = store.get("muz-cart", {});
+  let cart = store.get("bkr-cart", {});
   function index() {
     all = {};
     C.promos.forEach((p) => (all[p.id] = p));
@@ -426,7 +391,7 @@ footer a{color:var(--fg)}
     document.querySelectorAll(`[data-price="${base}"]`).forEach((s) => (s.textContent = money(all[keyOf(base)].precio)));
     if (key !== base) document.querySelectorAll(`[data-slot="${key}"]`).forEach((s) => (s.innerHTML = qtyCtl(key)));
   }
-  function setQty(id, n) { if (n <= 0) delete cart[id]; else cart[id] = Math.min(n, 30); store.set("muz-cart", cart); refreshSlot(id); updateBar(); if (!$("#sheet").hidden) renderCart(); }
+  function setQty(id, n) { if (n <= 0) delete cart[id]; else cart[id] = Math.min(n, 30); store.set("bkr-cart", cart); refreshSlot(id); updateBar(); if (!$("#sheet").hidden) renderCart(); }
   document.addEventListener("click", (e) => {
     const z = e.target.closest("[data-sz]");
     if (z) { const id = z.dataset.sz; sel[id] = +z.dataset.k; z.parentElement.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === z))); refreshSlot(id); return; }
@@ -464,8 +429,8 @@ footer a{color:var(--fg)}
   zonas();
   const seg = (box, key, attr) => $(box).addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; st[key] = b.dataset[attr]; $(box).querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); $("#deliveryBox").hidden = st.modo !== "delivery"; validate(); });
   seg("#modo", "modo", "m"); seg("#pago", "pago", "p");
-  const saved = store.get("muz-datos", {});
-  ["nombre", "dir", "zona", "nota"].forEach((k) => { if (saved[k]) $("#" + k).value = saved[k]; $("#" + k).addEventListener("input", () => { saved[k] = $("#" + k).value; store.set("muz-datos", saved); validate(); }); $("#" + k).addEventListener("change", validate); });
+  const saved = store.get("bkr-datos", {});
+  ["nombre", "dir", "zona", "nota"].forEach((k) => { if (saved[k]) $("#" + k).value = saved[k]; $("#" + k).addEventListener("input", () => { saved[k] = $("#" + k).value; store.set("bkr-datos", saved); validate(); }); $("#" + k).addEventListener("change", validate); });
 
   function validate() {
     const nombre = $("#nombre").value.trim(), dir = $("#dir").value.trim(), zona = $("#zona").value, nota = $("#nota").value.trim();
@@ -492,11 +457,11 @@ footer a{color:var(--fg)}
 
   /* ---------- panel de administración (/#admin) ---------- */
   const SS = { get(k) { try { return sessionStorage.getItem(k) || ""; } catch { return ""; } }, set(k, v) { try { v ? sessionStorage.setItem(k, v) : sessionStorage.removeItem(k); } catch {} } };
-  let token = SS.get("muz-token"), draft = null;
+  let token = SS.get("bkr-token"), draft = null;
   const api = async (path, opts = {}) => {
     const r = await fetch(path, { ...opts, headers: { ...(opts.headers || {}), ...(token ? { authorization: "Bearer " + token } : {}) } });
     let d = {}; try { d = await r.json(); } catch {}
-    if (r.status === 401 && path !== "/api/login") { token = ""; SS.set("muz-token", ""); }
+    if (r.status === 401 && path !== "/api/login") { token = ""; SS.set("bkr-token", ""); }
     if (!r.ok) throw new Error(d.error || "No se pudo conectar. Probá de nuevo.");
     return d;
   };
@@ -518,7 +483,7 @@ footer a{color:var(--fg)}
         <p class="err" id="gateErr">${esc(msg)}</p><button class="go" type="submit">Entrar</button> <a class="admin-link" href="#">Volver al menú</a></form>`;
       $("#gate").addEventListener("submit", async (e) => {
         e.preventDefault();
-        try { const d = await api("/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: $("#pw").value }) }); token = d.token; SS.set("muz-token", token); draft = null; renderAdmin(); }
+        try { const d = await api("/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: $("#pw").value }) }); token = d.token; SS.set("bkr-token", token); draft = null; renderAdmin(); }
         catch (err) { $("#gateErr").textContent = err.message; }
       });
       return;
@@ -575,7 +540,7 @@ footer a{color:var(--fg)}
     else if ("addp" in d) { draft.promos.push({ id: newId(), nombre: "Nueva promo", detalle: "", precio: 0, foto: "", badge: "Promo" }); renderAdmin(); }
     else if (d.addi) { draft.categorias[+d.addi].items.push({ id: newId(), nombre: "Nuevo producto", detalle: "", precio: 0, foto: "" }); renderAdmin(); }
     else if ("addc" in d) { draft.categorias.push({ id: "c" + Date.now().toString(36), nombre: "Nueva categoría", items: [] }); renderAdmin(); }
-    else if (t.id === "logout") { token = ""; SS.set("muz-token", ""); draft = null; renderAdmin(); }
+    else if (t.id === "logout") { token = ""; SS.set("bkr-token", ""); draft = null; renderAdmin(); }
     else if (t.id === "save") {
       t.disabled = true; $("#amsg").textContent = "Guardando…"; $("#amsg").className = "msg";
       try { const r = await api("/api/store", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(draft) });
