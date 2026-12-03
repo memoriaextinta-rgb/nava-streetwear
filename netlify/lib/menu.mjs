@@ -25,6 +25,13 @@ function cleanTema(t) {
   return c;
 }
 
+function cleanPagos(p) {
+  if (!p || typeof p !== "object") return null;
+  const cbu = str(p.cbu, 30).replace(/\D/g, "");
+  const cot = Math.round(Number(p.cotizacion) || 0);
+  return { alias: str(p.alias, 40), cbu: cbu.length === 22 ? cbu : "", titular: str(p.titular, 60), mp: !!p.mp, moneda: p.moneda === "ARS" ? "ARS" : "USD", cotizacion: cot > 0 && cot < 1000000 ? cot : 0 };
+}
+
 /** Devuelve { state } limpio o { error } con un mensaje para mostrar en el panel. */
 export function cleanMenu(input) {
   if (!input || typeof input !== "object") return { error: "Datos inválidos." };
@@ -44,5 +51,5 @@ export function cleanMenu(input) {
     const cid = ID.test(c?.id || "") ? c.id : "c" + Math.random().toString(36).slice(2, 8);
     categorias.push({ id: cid, nombre, items });
   }
-  return { state: { whatsapp, zonas, promos, categorias, tema: cleanTema(input.tema) } };
+  return { state: { whatsapp, zonas, promos, categorias, tema: cleanTema(input.tema), pagos: cleanPagos(input.pagos) } };
 }

@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Porotox Games · Juegos digitales PS4 y PS5</title>
-<meta name="description" content="Juegos digitales y PS Plus para PS4 y PS5. Elegí y pedí por WhatsApp.">
+<title>Gamesp Digitales · Juegos digitales PS4 y PS5</title>
+<meta name="description" content="Juegos digitales y PS Plus para PS4 y PS5. Elegí tu juego y pagá online con Mercado Pago o transferencia.">
 <meta name="robots" content="index, follow">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Porotox Games · Juegos digitales PS4 y PS5">
-<meta property="og:description" content="Juegos digitales y membresías PS Plus para PS4 y PS5. Pedí por WhatsApp.">
-<meta property="og:image" content="https://porotoxgames.netlify.app/img/og.jpg">
+<meta property="og:title" content="Gamesp Digitales · Juegos digitales PS4 y PS5">
+<meta property="og:description" content="Juegos digitales PS4 y PS5. Pagá online con Mercado Pago o transferencia. Entrega inmediata.">
+<meta property="og:image" content="https://gamespdigitales.netlify.app/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -173,7 +173,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 .item:hover,.promo:hover{border-color:#4a4a54!important;box-shadow:0 0 0 1px #4a4a54,0 12px 30px -16px rgba(255,255,255,.25)}
 .ph{background:#111114!important}
 .price{letter-spacing:.02em}
-#pago button:last-child{grid-column:1/-1}
+
 
 .dis .pals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .pal{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--raised);color:var(--fg);font-size:13px;font-weight:600;text-align:left}
@@ -204,6 +204,14 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 .seclbl{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
 .secrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.secrow .secname{flex:1 1 180px;min-width:0;font-weight:700;font-size:17px}
 .secrow .sm[disabled]{opacity:.35}
+.paybox{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--raised);display:grid;gap:8px}
+.paybox small{color:var(--muted);font-size:13px;line-height:1.4}.paybox small b{color:var(--fg)}
+.prow2{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px}.prow2 span{color:var(--muted)}
+.prow2 code{font:600 14px/1.3 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.mpgo{border:0;border-radius:999px;background:#009ee3;color:#fff;font-weight:700;font-size:15px;padding:14px 18px;cursor:pointer}.mpgo[disabled]{opacity:.6}
+.paybanner{position:sticky;top:0;z-index:60;padding:12px max(16px,env(safe-area-inset-left,0px));background:var(--raised);color:var(--fg);font-weight:600;font-size:14px;text-align:center;border-bottom:1px solid var(--line)}
+.paybanner.ok{background:#0f5132;color:#fff}.paybanner.bad{background:#5c1a1a;color:#fff}
+.chk{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px}.chk input{width:20px;height:20px}
 </style>
 </head>
 <body>
@@ -211,51 +219,17 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 <!-- Datos del local: editá acá el menú, precios, WhatsApp y zonas de delivery. -->
 <script type="application/json" id="config">
 {
-  "nombre": "Porotox Games",
-  "whatsapp": "5493583489447",
-  "instagram": "porotoxgames",
+  "nombre": "Gamesp Digitales",
+  "whatsapp": "5491139283820",
+  "instagram": "",
   "zonas": [
     "Entrega digital"
   ],
   "promos": [],
   "categorias": [
     {
-      "id": "gta6",
-      "nombre": "GTA VI",
-      "items": [
-        {
-          "id": "g6s",
-          "nombre": "GTA VI · Standard Edition",
-          "detalle": "PS5. Juego base, sin contenido adicional",
-          "precio": 81999,
-          "foto": "img/gta6.jpg",
-          "opciones": [
-            "Primaria",
-            "Secundaria"
-          ],
-          "tamanos": [
-            49999
-          ]
-        },
-        {
-          "id": "g6u",
-          "nombre": "GTA VI · Ultimate Edition",
-          "detalle": "PS5. Vehículos premium, armas, estilos y bonificaciones capítulo a capítulo",
-          "precio": 102999,
-          "foto": "img/gta6.jpg",
-          "opciones": [
-            "Primaria",
-            "Secundaria"
-          ],
-          "tamanos": [
-            64999
-          ]
-        }
-      ]
-    },
-    {
       "id": "ofertas",
-      "nombre": "Ofertas hasta el 22/12",
+      "nombre": "Ofertas de la semana",
       "items": [
         {
           "id": "gta5",
@@ -274,7 +248,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
         {
           "id": "mw3",
           "nombre": "Call of Duty: Modern Warfare III",
-          "detalle": "PS4 y PS5 · audio latino",
+          "detalle": "PS4 y PS5",
           "precio": 28999,
           "foto": "img/mw3.jpg",
           "opciones": [
@@ -283,6 +257,214 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
           ],
           "tamanos": [
             18999
+          ]
+        },
+        {
+          "id": "mk1",
+          "nombre": "Mortal Kombat 1",
+          "detalle": "PS5",
+          "precio": 17999,
+          "foto": "img/mk1.jpg",
+          "opciones": [
+            "Primaria",
+            "Secundaria"
+          ],
+          "tamanos": [
+            11000
+          ]
+        },
+        {
+          "id": "hog",
+          "nombre": "Hogwarts Legacy",
+          "detalle": "PS4 y PS5",
+          "precio": 14999,
+          "foto": "img/bq-hogwarts.jpg",
+          "opciones": [
+            "Primaria",
+            "Secundaria"
+          ],
+          "tamanos": [
+            8999
+          ]
+        },
+        {
+          "id": "cup",
+          "nombre": "Cuphead",
+          "detalle": "PS4 y PS5",
+          "precio": 9999,
+          "foto": "img/cuphead.jpg",
+          "opciones": [
+            "Primaria",
+            "Secundaria"
+          ],
+          "tamanos": [
+            5999
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lanzamientos",
+      "nombre": "Lanzamientos",
+      "items": [
+        {
+          "id": "gta6",
+          "nombre": "GTA VI",
+          "detalle": "PS5",
+          "precio": 81999,
+          "foto": "img/gta6.jpg",
+          "opciones": [
+            "Primaria",
+            "Secundaria"
+          ],
+          "tamanos": [
+            49999
+          ]
+        },
+        {
+          "id": "fc27",
+          "nombre": "EA Sports FC 27",
+          "detalle": "PS4 y PS5",
+          "precio": 69999,
+          "foto": "img/gp-fc27.jpg",
+          "opciones": [
+            "Primaria",
+            "Secundaria"
+          ],
+          "tamanos": [
+            42999
+          ]
+        },
+        {
+          "id": "bo7",
+          "nombre": "Call of Duty: Black Ops 7",
+          "detalle": "PS4 y PS5",
+          "precio": 74999,
+          "foto": "img/gp-bo7.jpg",
+          "opciones": [
+            "Primaria",
+            "Secundaria"
+          ],
+          "tamanos": [
+            45999
+          ]
+        },
+        {
+          "id": "bf6",
+          "nombre": "Battlefield 6",
+          "detalle": "PS5",
+          "precio": 64999,
+          "foto": "img/gp-bf6.jpg",
+          "opciones": [
+            "Primaria",
+            "Secundaria"
+          ],
+          "tamanos": [
+            39999
+          ]
+        },
+        {
+          "id": "2k27",
+          "nombre": "NBA 2K27",
+          "detalle": "PS4 y PS5",
+          "precio": 59999,
+          "foto": "img/gp-2k27.jpg",
+          "opciones": [
+            "Primaria",
+            "Secundaria"
+          ],
+          "tamanos": [
+            35999
+          ]
+        },
+        {
+          "id": "re9",
+          "nombre": "Resident Evil Requiem",
+          "detalle": "PS5",
+          "precio": 62999,
+          "foto": "img/gp-re9.jpg",
+          "opciones": [
+            "Primaria",
+            "Secundaria"
+          ],
+          "tamanos": [
+            37999
+          ]
+        },
+        {
+          "id": "wolv",
+          "nombre": "Marvel's Wolverine",
+          "detalle": "PS5",
+          "precio": 69999,
+          "foto": "img/gp-wolverine.jpg",
+          "opciones": [
+            "Primaria",
+            "Secundaria"
+          ],
+          "tamanos": [
+            42999
+          ]
+        },
+        {
+          "id": "ufc6",
+          "nombre": "EA Sports UFC 6",
+          "detalle": "PS5",
+          "precio": 54999,
+          "foto": "img/gp-ufc6.jpg",
+          "opciones": [
+            "Primaria",
+            "Secundaria"
+          ],
+          "tamanos": [
+            32999
+          ]
+        },
+        {
+          "id": "arc",
+          "nombre": "ARC Raiders",
+          "detalle": "PS5",
+          "precio": 39999,
+          "foto": "img/bq-arc.jpg",
+          "opciones": [
+            "Primaria",
+            "Secundaria"
+          ],
+          "tamanos": [
+            23999
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deportes",
+      "nombre": "Deportes y carreras",
+      "items": [
+        {
+          "id": "fc26",
+          "nombre": "EA Sports FC 26",
+          "detalle": "PS4 y PS5",
+          "precio": 34999,
+          "foto": "img/bq-fc26.jpg",
+          "opciones": [
+            "Primaria",
+            "Secundaria"
+          ],
+          "tamanos": [
+            20999
+          ]
+        },
+        {
+          "id": "2k26",
+          "nombre": "NBA 2K26",
+          "detalle": "PS4 y PS5",
+          "precio": 29999,
+          "foto": "img/bq-2k26.jpg",
+          "opciones": [
+            "Primaria",
+            "Secundaria"
+          ],
+          "tamanos": [
+            17999
           ]
         },
         {
@@ -300,95 +482,227 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
           ]
         },
         {
-          "id": "cw",
-          "nombre": "Call of Duty: Black Ops Cold War",
-          "detalle": "PS4",
-          "precio": 14999,
-          "foto": "img/coldwar.jpg",
+          "id": "ufc5",
+          "nombre": "EA Sports UFC 5",
+          "detalle": "PS5",
+          "precio": 21999,
+          "foto": "img/bq-ufc5.jpg",
           "opciones": [
             "Primaria",
             "Secundaria"
           ],
           "tamanos": [
-            9000
+            12999
           ]
         },
         {
-          "id": "sf6",
-          "nombre": "Street Fighter 6",
+          "id": "motor",
+          "nombre": "The Crew Motorfest",
           "detalle": "PS4 y PS5",
-          "precio": 19999,
-          "foto": "img/sf6.jpg",
+          "precio": 17999,
+          "foto": "img/motorfest.jpg",
           "opciones": [
             "Primaria",
             "Secundaria"
           ],
           "tamanos": [
-            12000
+            10999
+          ]
+        },
+        {
+          "id": "assetto",
+          "nombre": "Assetto Corsa Competizione",
+          "detalle": "PS4 y PS5",
+          "precio": 12999,
+          "foto": "img/assetto.jpg",
+          "opciones": [
+            "Primaria",
+            "Secundaria"
+          ],
+          "tamanos": [
+            7999
+          ]
+        },
+        {
+          "id": "sonic",
+          "nombre": "Sonic Racing CrossWorlds",
+          "detalle": "PS4 y PS5",
+          "precio": 29999,
+          "foto": "img/sonic.jpg",
+          "opciones": [
+            "Primaria",
+            "Secundaria"
+          ],
+          "tamanos": [
+            17999
+          ]
+        },
+        {
+          "id": "ctr",
+          "nombre": "Crash Team Racing Nitro-Fueled",
+          "detalle": "PS4",
+          "precio": 12999,
+          "foto": "img/bq-ctr.jpg",
+          "opciones": [
+            "Primaria",
+            "Secundaria"
+          ],
+          "tamanos": [
+            7999
           ]
         }
       ]
     },
     {
-      "id": "finde",
-      "nombre": "Fin de año",
+      "id": "accion",
+      "nombre": "Acción y aventura",
       "items": [
         {
-          "id": "mk1",
-          "nombre": "Mortal Kombat 1 · Edición definitiva",
-          "detalle": "PS5",
-          "precio": 17999,
-          "foto": "img/mk1.jpg",
+          "id": "rdr2",
+          "nombre": "Red Dead Redemption 2",
+          "detalle": "PS4 (juega en PS5)",
+          "precio": 14999,
+          "foto": "img/bq-rdr2.jpg",
           "opciones": [
             "Primaria",
             "Secundaria"
           ],
           "tamanos": [
-            11000
+            8999
           ]
         },
         {
-          "id": "cup",
-          "nombre": "Cuphead + The Delicious Last Course",
+          "id": "gow",
+          "nombre": "God of War Ragnarök",
           "detalle": "PS4 y PS5",
-          "precio": 19999,
-          "foto": "img/cuphead.jpg",
+          "precio": 29999,
+          "foto": "img/gow.jpg",
           "opciones": [
             "Primaria",
             "Secundaria"
           ],
           "tamanos": [
-            12000
+            17999
           ]
         },
         {
-          "id": "hog",
-          "nombre": "Hogwarts Legacy",
+          "id": "tlou2",
+          "nombre": "The Last of Us Part II",
+          "detalle": "PS4 y PS5",
+          "precio": 24999,
+          "foto": "img/tlou2.jpg",
+          "opciones": [
+            "Primaria",
+            "Secundaria"
+          ],
+          "tamanos": [
+            14999
+          ]
+        },
+        {
+          "id": "sm2",
+          "nombre": "Marvel's Spider-Man 2",
+          "detalle": "PS5",
+          "precio": 34999,
+          "foto": "img/bq-spiderman2.jpg",
+          "opciones": [
+            "Primaria",
+            "Secundaria"
+          ],
+          "tamanos": [
+            20999
+          ]
+        },
+        {
+          "id": "days",
+          "nombre": "Days Gone",
+          "detalle": "PS4 y PS5",
+          "precio": 12999,
+          "foto": "img/daysgone.jpg",
+          "opciones": [
+            "Primaria",
+            "Secundaria"
+          ],
+          "tamanos": [
+            7999
+          ]
+        },
+        {
+          "id": "jedi",
+          "nombre": "Star Wars Jedi: Fallen Order",
           "detalle": "PS4 y PS5",
           "precio": 9999,
-          "foto": "img/hogwarts.jpg",
+          "foto": "img/jedifo.jpg",
           "opciones": [
             "Primaria",
             "Secundaria"
           ],
           "tamanos": [
-            6000
+            5999
           ]
         },
         {
-          "id": "dbz",
-          "nombre": "Dragon Ball Z: Kakarot",
-          "detalle": "PS4 y PS5",
-          "precio": 14999,
-          "foto": "img/dbz.jpg",
+          "id": "outlaws",
+          "nombre": "Star Wars Outlaws",
+          "detalle": "PS5",
+          "precio": 24999,
+          "foto": "img/outlaws.jpg",
           "opciones": [
             "Primaria",
             "Secundaria"
           ],
           "tamanos": [
-            9000
+            14999
           ]
         },
+        {
+          "id": "acbf",
+          "nombre": "Assassin's Creed Black Flag",
+          "detalle": "PS4",
+          "precio": 9999,
+          "foto": "img/acbf.jpg",
+          "opciones": [
+            "Primaria",
+            "Secundaria"
+          ],
+          "tamanos": [
+            5999
+          ]
+        },
+        {
+          "id": "plague",
+          "nombre": "A Plague Tale",
+          "detalle": "PS4 y PS5",
+          "precio": 12999,
+          "foto": "img/plague.jpg",
+          "opciones": [
+            "Primaria",
+            "Secundaria"
+          ],
+          "tamanos": [
+            7999
+          ]
+        },
+        {
+          "id": "astro",
+          "nombre": "Astro Bot",
+          "detalle": "PS5",
+          "precio": 29999,
+          "foto": "img/astrobot.jpg",
+          "opciones": [
+            "Primaria",
+            "Secundaria"
+          ],
+          "tamanos": [
+            17999
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shooters",
+      "nombre": "Shooters",
+      "items": [
         {
           "id": "mw19",
           "nombre": "Call of Duty: Modern Warfare (2019)",
@@ -400,307 +714,221 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
             "Secundaria"
           ],
           "tamanos": [
-            9000
+            8999
+          ]
+        },
+        {
+          "id": "cw",
+          "nombre": "Call of Duty: Black Ops Cold War",
+          "detalle": "PS4",
+          "precio": 14999,
+          "foto": "img/coldwar.jpg",
+          "opciones": [
+            "Primaria",
+            "Secundaria"
+          ],
+          "tamanos": [
+            8999
           ]
         }
       ]
     },
     {
-      "id": "catalogo",
-      "nombre": "Más juegos",
+      "id": "pelea",
+      "nombre": "Pelea",
       "items": [
-        {
-          "id": "gow",
-          "nombre": "God of War Ragnarök",
-          "detalle": "Primaria o secundaria. Consultá stock y precio",
-          "precio": 0,
-          "foto": "img/gow.jpg",
-          "opciones": [
-            "Primaria",
-            "Secundaria"
-          ],
-          "tamanos": [
-            0
-          ]
-        },
-        {
-          "id": "tlou",
-          "nombre": "The Last of Us Part II",
-          "detalle": "Primaria o secundaria. Consultá stock y precio",
-          "precio": 0,
-          "foto": "img/tlou2.jpg",
-          "opciones": [
-            "Primaria",
-            "Secundaria"
-          ],
-          "tamanos": [
-            0
-          ]
-        },
-        {
-          "id": "astro",
-          "nombre": "Astro Bot",
-          "detalle": "Primaria o secundaria. Consultá stock y precio",
-          "precio": 0,
-          "foto": "img/astrobot.jpg",
-          "opciones": [
-            "Primaria",
-            "Secundaria"
-          ],
-          "tamanos": [
-            0
-          ]
-        },
-        {
-          "id": "fc26",
-          "nombre": "EA Sports FC 26",
-          "detalle": "Primaria o secundaria. Consultá stock y precio",
-          "precio": 0,
-          "foto": "img/fc26.jpg",
-          "opciones": [
-            "Primaria",
-            "Secundaria"
-          ],
-          "tamanos": [
-            0
-          ]
-        },
-        {
-          "id": "outlaws",
-          "nombre": "Star Wars Outlaws",
-          "detalle": "Primaria o secundaria. Consultá stock y precio",
-          "precio": 0,
-          "foto": "img/outlaws.jpg",
-          "opciones": [
-            "Primaria",
-            "Secundaria"
-          ],
-          "tamanos": [
-            0
-          ]
-        },
-        {
-          "id": "jedifo",
-          "nombre": "Star Wars Jedi: Fallen Order",
-          "detalle": "Primaria o secundaria. Consultá stock y precio",
-          "precio": 0,
-          "foto": "img/jedifo.jpg",
-          "opciones": [
-            "Primaria",
-            "Secundaria"
-          ],
-          "tamanos": [
-            0
-          ]
-        },
-        {
-          "id": "jedib",
-          "nombre": "Star Wars Jedi: Cross-Gen Bundle",
-          "detalle": "Primaria o secundaria. Consultá stock y precio",
-          "precio": 0,
-          "foto": "img/jedibundle.jpg",
-          "opciones": [
-            "Primaria",
-            "Secundaria"
-          ],
-          "tamanos": [
-            0
-          ]
-        },
-        {
-          "id": "days",
-          "nombre": "Days Gone",
-          "detalle": "Primaria o secundaria. Consultá stock y precio",
-          "precio": 0,
-          "foto": "img/daysgone.jpg",
-          "opciones": [
-            "Primaria",
-            "Secundaria"
-          ],
-          "tamanos": [
-            0
-          ]
-        },
-        {
-          "id": "dbfz",
-          "nombre": "Dragon Ball FighterZ",
-          "detalle": "Primaria o secundaria. Consultá stock y precio",
-          "precio": 0,
-          "foto": "img/dbfz.jpg",
-          "opciones": [
-            "Primaria",
-            "Secundaria"
-          ],
-          "tamanos": [
-            0
-          ]
-        },
-        {
-          "id": "motor",
-          "nombre": "The Crew Motorfest",
-          "detalle": "Primaria o secundaria. Consultá stock y precio",
-          "precio": 0,
-          "foto": "img/motorfest.jpg",
-          "opciones": [
-            "Primaria",
-            "Secundaria"
-          ],
-          "tamanos": [
-            0
-          ]
-        },
-        {
-          "id": "sonic",
-          "nombre": "Sonic Racing CrossWorlds",
-          "detalle": "Primaria o secundaria. Consultá stock y precio",
-          "precio": 0,
-          "foto": "img/sonic.jpg",
-          "opciones": [
-            "Primaria",
-            "Secundaria"
-          ],
-          "tamanos": [
-            0
-          ]
-        },
-        {
-          "id": "quarry",
-          "nombre": "The Quarry",
-          "detalle": "Primaria o secundaria. Consultá stock y precio",
-          "precio": 0,
-          "foto": "img/quarry.jpg",
-          "opciones": [
-            "Primaria",
-            "Secundaria"
-          ],
-          "tamanos": [
-            0
-          ]
-        },
         {
           "id": "mkxl",
           "nombre": "Mortal Kombat XL",
-          "detalle": "Primaria o secundaria. Consultá stock y precio",
-          "precio": 0,
+          "detalle": "PS4",
+          "precio": 7999,
           "foto": "img/mkxl.jpg",
           "opciones": [
             "Primaria",
             "Secundaria"
           ],
           "tamanos": [
-            0
+            4999
           ]
         },
         {
-          "id": "plague",
-          "nombre": "A Plague Tale",
-          "detalle": "Primaria o secundaria. Consultá stock y precio",
-          "precio": 0,
-          "foto": "img/plague.jpg",
+          "id": "sf6",
+          "nombre": "Street Fighter 6",
+          "detalle": "PS4 y PS5",
+          "precio": 24999,
+          "foto": "img/sf6.jpg",
           "opciones": [
             "Primaria",
             "Secundaria"
           ],
           "tamanos": [
-            0
+            14999
           ]
         },
         {
-          "id": "assetto",
-          "nombre": "Assetto Corsa Competizione",
-          "detalle": "Primaria o secundaria. Consultá stock y precio",
-          "precio": 0,
-          "foto": "img/assetto.jpg",
+          "id": "dbfz",
+          "nombre": "Dragon Ball FighterZ",
+          "detalle": "PS4",
+          "precio": 9999,
+          "foto": "img/dbfz.jpg",
           "opciones": [
             "Primaria",
             "Secundaria"
           ],
           "tamanos": [
-            0
+            5999
           ]
         },
         {
-          "id": "truck",
-          "nombre": "Truck Driver Gold Edition",
-          "detalle": "Primaria o secundaria. Consultá stock y precio",
-          "precio": 0,
-          "foto": "img/truck.jpg",
+          "id": "dbz",
+          "nombre": "Dragon Ball Z: Kakarot",
+          "detalle": "PS4 y PS5",
+          "precio": 12999,
+          "foto": "img/dbz.jpg",
           "opciones": [
             "Primaria",
             "Secundaria"
           ],
           "tamanos": [
-            0
+            7999
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "amigos",
+      "nombre": "Para jugar con amigos",
+      "items": [
         {
-          "id": "taxi",
-          "nombre": "Taxi Life Supporter Edition",
-          "detalle": "Primaria o secundaria. Consultá stock y precio",
-          "precio": 0,
-          "foto": "img/taxi.jpg",
+          "id": "split",
+          "nombre": "Split Fiction",
+          "detalle": "PS5",
+          "precio": 34999,
+          "foto": "img/bq-split.jpg",
           "opciones": [
             "Primaria",
             "Secundaria"
           ],
           "tamanos": [
-            0
+            20999
+          ]
+        },
+        {
+          "id": "itt",
+          "nombre": "It Takes Two",
+          "detalle": "PS4 y PS5",
+          "precio": 14999,
+          "foto": "img/bq-ittakestwo.jpg",
+          "opciones": [
+            "Primaria",
+            "Secundaria"
+          ],
+          "tamanos": [
+            8999
           ]
         },
         {
           "id": "pvz",
           "nombre": "Plants vs Zombies GW2",
-          "detalle": "Primaria o secundaria. Consultá stock y precio",
-          "precio": 0,
+          "detalle": "PS4",
+          "precio": 6999,
           "foto": "img/pvz.jpg",
           "opciones": [
             "Primaria",
             "Secundaria"
           ],
           "tamanos": [
-            0
+            3999
+          ]
+        }
+      ]
+    },
+    {
+      "id": "terror",
+      "nombre": "Terror y más",
+      "items": [
+        {
+          "id": "quarry",
+          "nombre": "The Quarry",
+          "detalle": "PS4 y PS5",
+          "precio": 12999,
+          "foto": "img/quarry.jpg",
+          "opciones": [
+            "Primaria",
+            "Secundaria"
+          ],
+          "tamanos": [
+            7999
           ]
         },
         {
           "id": "forest",
           "nombre": "The Forest",
-          "detalle": "Primaria o secundaria. Consultá stock y precio",
-          "precio": 0,
+          "detalle": "PS4",
+          "precio": 7999,
           "foto": "img/forest.jpg",
           "opciones": [
             "Primaria",
             "Secundaria"
           ],
           "tamanos": [
-            0
-          ]
-        },
-        {
-          "id": "blasph",
-          "nombre": "Blasphemous",
-          "detalle": "Primaria o secundaria. Consultá stock y precio",
-          "precio": 0,
-          "foto": "img/blasphemous.jpg",
-          "opciones": [
-            "Primaria",
-            "Secundaria"
-          ],
-          "tamanos": [
-            0
+            4999
           ]
         },
         {
           "id": "diablo",
           "nombre": "Diablo II Resurrected",
-          "detalle": "Primaria o secundaria. Consultá stock y precio",
-          "precio": 0,
+          "detalle": "PS4 y PS5",
+          "precio": 12999,
           "foto": "img/diablo2.jpg",
           "opciones": [
             "Primaria",
             "Secundaria"
           ],
           "tamanos": [
-            0
+            7999
+          ]
+        },
+        {
+          "id": "blasph",
+          "nombre": "Blasphemous",
+          "detalle": "PS4",
+          "precio": 6999,
+          "foto": "img/blasphemous.jpg",
+          "opciones": [
+            "Primaria",
+            "Secundaria"
+          ],
+          "tamanos": [
+            3999
+          ]
+        },
+        {
+          "id": "taxi",
+          "nombre": "Taxi Life",
+          "detalle": "PS5",
+          "precio": 14999,
+          "foto": "img/taxi.jpg",
+          "opciones": [
+            "Primaria",
+            "Secundaria"
+          ],
+          "tamanos": [
+            8999
+          ]
+        },
+        {
+          "id": "truck",
+          "nombre": "Truck Driver",
+          "detalle": "PS4 y PS5",
+          "precio": 9999,
+          "foto": "img/truck.jpg",
+          "opciones": [
+            "Primaria",
+            "Secundaria"
+          ],
+          "tamanos": [
+            5999
           ]
         }
       ]
@@ -727,20 +955,36 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
         }
       ]
     }
-  ]
+  ],
+  "tema": {
+    "fondo": "#090d0b",
+    "tarjeta": "#111915",
+    "texto": "#eef6f1",
+    "acento": "#4fae78",
+    "titulos": "",
+    "textos": ""
+  },
+  "pagos": {
+    "alias": "",
+    "cbu": "",
+    "titular": "",
+    "mp": true,
+    "moneda": "ARS",
+    "cotizacion": 0
+  }
 }
 </script>
 
 <header class="hero">
   <div class="wrap hero-in">
     <div>
-      <h1>Porotox<br><em>Games</em></h1>
-      <p>Juegos digitales para PS4 y PS5. Cuentas primarias y secundarias, entrega inmediata y garantía.</p>
+      <h1>Gamesp<br><em>Digitales</em></h1>
+      <p>Juegos digitales para PS4 y PS5. Cuentas primarias y secundarias, entrega inmediata y pago online dentro de la tienda.</p>
     </div>
-    <img class="logo" src="img/logo.png" alt="Porotox Games" width="140" height="140">
+    <img class="logo" src="img/logo.png" alt="Gamesp Digitales" width="140" height="140">
     <div class="chips">
-      <span class="chip">🎮 <b>PS4 · PS5</b></span><span class="chip">⚡ Entrega inmediata</span>
-      <span class="chip">🛡️ Garantía y atención personalizada</span><span class="chip">🕘 Lun a sáb hasta las 21 hs</span><span class="chip">📍 Vicuña Mackenna, Córdoba</span>
+      <span class="chip">🎮 <b>PS4 · PS5</b></span><span class="chip">✍️ Desde 2020</span>
+      <span class="chip">⚡ Entrega inmediata</span><span class="chip">💳 Mercado Pago o transferencia</span><span class="chip">🕙 Todos los días · 10 a 23:30 hs</span><span class="chip">🌐 Venta 100% online</span>
     </div>
   </div>
 </header>
@@ -753,7 +997,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 <div class="wrap adm" id="admin" hidden></div>
 
 <footer class="wrap">
-  Pedidos por WhatsApp <a id="waTxt" href="#">3583 48-9447</a> · <a id="igLink" href="#" target="_blank" rel="noopener">@porotoxgames</a><br>
+  Pedidos por WhatsApp <a id="waTxt" href="#">11 3928-3820</a><a id="igLink" href="#" hidden></a><br>
   Los precios pueden cambiar sin aviso. El pedido se confirma cuando te respondemos.<br><a class="admin-link" href="#admin">Administrar tienda</a>
 </footer>
 
@@ -780,7 +1024,8 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
     </div>
     <div class="field"><label for="nombre">Nombre <span>*</span></label><input class="in" id="nombre" autocomplete="name" placeholder="Ej: Juan"></div>
     <div class="field"><label>Pago</label>
-      <div class="seg" id="pago"><button type="button" data-p="Efectivo" aria-pressed="true">💵 Efectivo</button><button type="button" data-p="Transferencia" aria-pressed="false">📲 Transferencia</button><button type="button" data-p="Tarjeta (consultar plan de cuotas)" aria-pressed="false">💳 Tarjeta · consultar plan</button></div>
+      <div class="seg" id="pago"><button type="button" data-p="Efectivo" aria-pressed="true">💵 Efectivo</button><button type="button" data-p="Transferencia" aria-pressed="false">📲 Transferencia</button><button type="button" data-p="Mercado Pago" aria-pressed="false" id="mpOpt" hidden>💳 Mercado Pago</button><button type="button" data-p="Tarjeta (consultar plan de cuotas)" aria-pressed="false">🏦 Cuotas · consultar plan</button></div>
+      <div id="payBox"></div>
     </div>
     <div class="field"><label for="nota">Aclaraciones <small>(opcional)</small></label><input class="in" id="nota" placeholder="Ej: mail de mi cuenta PSN, primaria o secundaria"></div>
     <p class="err" id="err"></p>
@@ -806,7 +1051,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
   const sel = {};
   const keyOf = (id) => (sel[id] ? `${id}~${sel[id]}` : id);
   let all = {};
-  let cart = store.get("poro-cart", {});
+  let cart = store.get("gsp-cart", {});
   function index() {
     all = {};
     C.promos.forEach((p) => (all[p.id] = p));
@@ -847,7 +1092,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
     document.querySelectorAll(`[data-price="${base}"]`).forEach((s) => (s.textContent = money(all[keyOf(base)].precio)));
     if (key !== base) document.querySelectorAll(`[data-slot="${key}"]`).forEach((s) => (s.innerHTML = qtyCtl(key)));
   }
-  function setQty(id, n) { if (n <= 0) delete cart[id]; else cart[id] = Math.min(n, 30); store.set("poro-cart", cart); refreshSlot(id); updateBar(); if (!$("#sheet").hidden) renderCart(); }
+  function setQty(id, n) { if (n <= 0) delete cart[id]; else cart[id] = Math.min(n, 30); store.set("gsp-cart", cart); refreshSlot(id); updateBar(); if (!$("#sheet").hidden) renderCart(); }
   document.addEventListener("click", (e) => {
     const z = e.target.closest("[data-sz]");
     if (z) { const id = z.dataset.sz; sel[id] = +z.dataset.k; z.parentElement.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === z))); refreshSlot(id); return; }
@@ -885,10 +1130,11 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
   zonas();
   const seg = (box, key, attr) => $(box).addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; st[key] = b.dataset[attr]; $(box).querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); $("#deliveryBox").hidden = st.modo !== "delivery"; validate(); });
   seg("#modo", "modo", "m"); seg("#pago", "pago", "p");
-  const saved = store.get("poro-datos", {});
-  ["nombre", "dir", "zona", "nota"].forEach((k) => { if (saved[k]) $("#" + k).value = saved[k]; $("#" + k).addEventListener("input", () => { saved[k] = $("#" + k).value; store.set("poro-datos", saved); validate(); }); $("#" + k).addEventListener("change", validate); });
+  const saved = store.get("gsp-datos", {});
+  ["nombre", "dir", "zona", "nota"].forEach((k) => { if (saved[k]) $("#" + k).value = saved[k]; $("#" + k).addEventListener("input", () => { saved[k] = $("#" + k).value; store.set("gsp-datos", saved); validate(); }); $("#" + k).addEventListener("change", validate); });
 
   function validate() {
+    setTimeout(renderPay, 0);
     const nombre = $("#nombre").value.trim(), dir = $("#dir").value.trim(), zona = $("#zona").value, nota = $("#nota").value.trim();
     const falta = !count() ? "Agregá al menos un producto." : !nombre ? "Escribí tu nombre." : st.modo === "delivery" && !zona ? "Elegí tu zona de delivery." : st.modo === "delivery" && !dir ? "Escribí tu dirección." : "";
     $("#err").textContent = falta;
@@ -900,6 +1146,58 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
     const txt = `Hola ${C.nombre}! Quiero hacer este pedido:\n\n${lines.join("\n")}\n\nTotal: ${total() ? money(total()) + (Object.keys(cart).some((id) => !(all[id].precio > 0)) ? " + lo que es a consultar" : "") : "a consultar"}\n${entrega}\n💳 Pago: ${st.pago}\n👤 Nombre: ${nombre}${nota ? "\n📝 " + nota : ""}`;
     btn.href = `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(txt)}`;
   }
+
+  /* ---------- cobros: transferencia y Mercado Pago ---------- */
+  const usd = () => !C.pagos || C.pagos.moneda !== "ARS";
+  const ars = (n) => "$" + Math.round(n).toLocaleString("es-AR");
+  const copyBtn = (v, l) => `<button type="button" class="sm cp" data-copy="${esc(v)}">${l}</button>`;
+  function renderPay() {
+    const pg = C.pagos || {}, box = $("#payBox"); if (!box) return;
+    $("#mpOpt").hidden = !pg.mp;
+    if (st.pago === "Mercado Pago" && !pg.mp) { st.pago = "Efectivo"; $("#pago").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.p === "Efectivo"))); }
+    if (st.pago === "Transferencia" && (pg.alias || pg.cbu)) {
+      box.innerHTML = `<div class="paybox"><b>Datos para transferir</b>
+        ${pg.alias ? `<div class="prow2"><span>Alias</span><code>${esc(pg.alias)}</code>${copyBtn(pg.alias, "Copiar")}</div>` : ""}
+        ${pg.cbu ? `<div class="prow2"><span>CBU/CVU</span><code>${esc(pg.cbu)}</code>${copyBtn(pg.cbu, "Copiar")}</div>` : ""}
+        ${pg.titular ? `<div class="prow2"><span>Titular</span><code>${esc(pg.titular)}</code></div>` : ""}
+        <small>Después de transferir, mandá el pedido por WhatsApp con el comprobante.</small></div>`;
+    } else if (st.pago === "Mercado Pago" && pg.mp) {
+      const consultar = Object.keys(cart).some((id) => !(all[id].precio > 0)), t = total();
+      const monto = usd() ? t * (Number(pg.cotizacion) || 0) : t;
+      box.innerHTML = `<div class="paybox"><b>Pagá online con Mercado Pago</b>
+        ${consultar ? `<small>Hay productos «a consultar» en tu pedido: pedilos por WhatsApp para saber el precio, o sacalos para pagar online.</small>` :
+          !count() ? `<small>Agregá productos para pagar.</small>` :
+          `<small>${usd() ? `Total ${money(t)} × cotización $${Number(pg.cotizacion).toLocaleString("es-AR")} = ` : "Total: "}<b>${ars(monto)}</b>. Pagás con tarjeta, débito o dinero en cuenta, y volvés acá.</small>
+          <button type="button" class="mpgo" id="mpGo">Pagar ${ars(monto)} con Mercado Pago</button>`}
+        <p class="err" id="mpErr"></p></div>`;
+    } else box.innerHTML = "";
+  }
+  document.addEventListener("click", async (e) => {
+    const c = e.target.closest("[data-copy]");
+    if (c) { try { await navigator.clipboard.writeText(c.dataset.copy); c.textContent = "¡Copiado!"; } catch { c.textContent = c.dataset.copy; } setTimeout(() => (c.textContent = "Copiar"), 1800); return; }
+    const g = e.target.closest("#mpGo"); if (!g) return;
+    g.disabled = true; g.textContent = "Abriendo Mercado Pago…";
+    try {
+      const r = await fetch("/api/pago", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ items: Object.entries(cart).map(([id, q]) => ({ id, q })) }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.url) throw new Error(d.error || "No se pudo abrir Mercado Pago. Probá de nuevo.");
+      try { localStorage.setItem("gsp-mp", "1"); } catch {}
+      location.href = d.url;
+    } catch (err) { g.disabled = false; g.textContent = "Pagar con Mercado Pago"; $("#mpErr").textContent = err.message; }
+  });
+  $("#pago").addEventListener("click", () => setTimeout(renderPay, 0));
+  // vuelta de Mercado Pago
+  (() => {
+    const q = new URLSearchParams(location.search), est = q.get("pago"); if (!est) return;
+    const op = q.get("payment_id") || q.get("collection_id") || "";
+    const msg = { ok: ["ok", `✅ ¡Pago aprobado${op ? " · operación " + op : ""}! Ahora mandá tu pedido por WhatsApp para coordinar la entrega.`], pendiente: ["", "⏳ Tu pago quedó pendiente. Cuando se acredite, mandá el pedido por WhatsApp."], error: ["bad", "No se completó el pago. Podés intentar de nuevo o elegir transferencia."] }[est];
+    if (!msg) return;
+    if (est === "ok") { st.pago = `Mercado Pago · PAGADO${op ? " (operación " + op + ")" : ""}`; setTimeout(() => $("#pago").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x.id === "mpOpt"))), 700); }
+    const b = document.createElement("div"); b.className = "paybanner " + msg[0]; b.textContent = msg[1];
+    document.body.prepend(b);
+    history.replaceState(null, "", location.pathname + location.hash);
+    setTimeout(() => { try { open(); } catch {} validate(); }, 600);
+  })();
   $("#send").addEventListener("click", (e) => { if (!$("#send").getAttribute("href")) { e.preventDefault(); validate(); } });
 
   $("#waTxt").href = `https://wa.me/${C.whatsapp}`;
@@ -972,7 +1270,7 @@ ${light ? "body:before{opacity:.35}" : ""}
   }
   function applyState(sv) {
     if (!sv) return;
-    C.tema = sv.tema || null; applyTema(C.tema);
+    C.tema = sv.tema || null; applyTema(C.tema); C.pagos = sv.pagos || null;
     Object.assign(C, { whatsapp: sv.whatsapp || C.whatsapp, zonas: sv.zonas?.length ? sv.zonas : C.zonas, promos: sv.promos || C.promos, categorias: sv.categorias || C.categorias });
     index(); zonas();
   }
@@ -980,11 +1278,11 @@ ${light ? "body:before{opacity:.35}" : ""}
 
   /* ---------- panel de administración (/#admin) ---------- */
   const SS = { get(k) { try { return sessionStorage.getItem(k) || ""; } catch { return ""; } }, set(k, v) { try { v ? sessionStorage.setItem(k, v) : sessionStorage.removeItem(k); } catch {} } };
-  let token = SS.get("poro-token"), draft = null;
+  let token = SS.get("gsp-token"), draft = null;
   const api = async (path, opts = {}) => {
     const r = await fetch(path, { ...opts, headers: { ...(opts.headers || {}), ...(token ? { authorization: "Bearer " + token } : {}) } });
     let d = {}; try { d = await r.json(); } catch {}
-    if (r.status === 401 && path !== "/api/login") { token = ""; SS.set("poro-token", ""); }
+    if (r.status === 401 && path !== "/api/login") { token = ""; SS.set("gsp-token", ""); }
     if (!r.ok) throw new Error(d.error || "No se pudo conectar. Probá de nuevo.");
     return d;
   };
@@ -1039,12 +1337,12 @@ ${light ? "body:before{opacity:.35}" : ""}
         <p class="err" id="gateErr">${esc(msg)}</p><button class="go" type="submit">Entrar</button> <a class="admin-link" href="#">Volver al menú</a></form>`;
       $("#gate").addEventListener("submit", async (e) => {
         e.preventDefault();
-        try { const d = await api("/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: $("#pw").value }) }); token = d.token; SS.set("poro-token", token); draft = null; renderAdmin(); }
+        try { const d = await api("/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: $("#pw").value }) }); token = d.token; SS.set("gsp-token", token); draft = null; renderAdmin(); }
         catch (err) { $("#gateErr").textContent = err.message; }
       });
       return;
     }
-    if (!draft) draft = JSON.parse(JSON.stringify({ whatsapp: C.whatsapp, zonas: C.zonas, promos: C.promos, categorias: C.categorias, tema: C.tema || null }));
+    if (!draft) draft = JSON.parse(JSON.stringify({ whatsapp: C.whatsapp, zonas: C.zonas, promos: C.promos, categorias: C.categorias, tema: C.tema || null, pagos: C.pagos || { alias: "", cbu: "", titular: "", mp: false, moneda: "USD", cotizacion: 0 } }));
     FT.concat(FB).forEach((f) => loadFont(f[0]));
     const row = (x, where) => `<div class="card"><div class="prow">
         <div>${x.foto ? `<img class="pimg" src="${esc(x.foto)}" alt="">` : `<div class="pimg" style="display:grid;place-items:center">${x.emoji ? `<span class="emo">${esc(x.emoji)}</span>` : BURGER}</div>`}</div>
@@ -1064,6 +1362,19 @@ ${light ? "body:before{opacity:.35}" : ""}
       <div class="field" style="margin:0"><label for="a-zonas">Zonas de delivery (separadas por coma)</label><input class="in" id="a-zonas" value="${esc(draft.zonas.join(", "))}"></div></div>
             <div class="cat">📊 Estadísticas</div>
       <div class="card" id="statsBox"><p class="sub" style="margin:0">Cargando estadísticas…</p></div>
+      <div class="cat">💳 Cobros</div>
+      <div class="card">
+        <p class="sub" style="margin:0 0 10px">Datos que ve el cliente al elegir cómo pagar.</p>
+        <div class="field"><label for="a-alias">Alias <small>(opcional)</small></label><input class="in" id="a-alias" data-pg="alias" value="${esc(draft.pagos.alias)}" placeholder="Ej: gamesp.digitales"></div>
+        <div class="field"><label for="a-cbu">CBU o CVU <small>(opcional, 22 números)</small></label><input class="in" id="a-cbu" data-pg="cbu" inputmode="numeric" value="${esc(draft.pagos.cbu)}"></div>
+        <div class="field"><label for="a-tit">Titular de la cuenta <small>(opcional)</small></label><input class="in" id="a-tit" data-pg="titular" value="${esc(draft.pagos.titular)}"></div>
+        <label class="chk"><input type="checkbox" id="a-mp" ${draft.pagos.mp ? "checked" : ""}> Cobrar con Mercado Pago dentro de la tienda</label>
+        <div class="grid2" style="grid-template-columns:1fr 1fr;margin-top:10px">
+          <div class="field" style="margin:0"><label for="a-mon">Mis precios están en</label><select class="in" id="a-mon"><option value="USD" ${draft.pagos.moneda !== "ARS" ? "selected" : ""}>Dólares (US$)</option><option value="ARS" ${draft.pagos.moneda === "ARS" ? "selected" : ""}>Pesos ($)</option></select></div>
+          <div class="field" style="margin:0"><label for="a-cot">Cotización del dólar <small>(pesos por US$)</small></label><input class="in" id="a-cot" data-pg="cotizacion" inputmode="numeric" value="${esc(draft.pagos.cotizacion || "")}" placeholder="Ej: 1450"></div>
+        </div>
+        <p class="sub" style="margin:10px 0 0">Mercado Pago cobra en pesos: si tus precios están en dólares, se multiplican por la cotización. Solo se pueden pagar online los productos que tienen precio. Para activarlo, además hay que cargar la clave de Mercado Pago en Netlify (te lo dejamos configurado).</p>
+      </div>
       <div class="cat">🎨 Diseño de la tienda</div>
       <div class="card dis">
         <p class="sub" style="margin:0 0 10px">Elegí una paleta o armá la tuya. Los cambios se ven al instante; tocá «Guardar» para publicarlos.</p>
@@ -1071,7 +1382,7 @@ ${light ? "body:before{opacity:.35}" : ""}
         <div class="cols">${[["fondo", "Fondo"], ["tarjeta", "Tarjetas"], ["texto", "Textos"], ["acento", "Color principal"]].map(([k, l]) => `<label class="col"><input type="color" data-col="${k}" value="${esc((draft.tema && draft.tema[k]) || { fondo: "#0b0b0d", tarjeta: "#141417", texto: "#ececf0", acento: "#e4e4e9" }[k])}"><span>${l}</span></label>`).join("")}</div>
         <div class="field" style="margin-top:14px"><label for="a-ft">Tipografía de títulos</label>
           <select class="in" id="a-ft"><option value="">Original</option>${FT.map((f) => `<option value="${esc(f[0])}" style="font-family:'${esc(f[0])}'" ${draft.tema && draft.tema.titulos === f[0] ? "selected" : ""}>${esc(f[0])}</option>`).join("")}</select>
-          <div class="fprev" id="a-ftp" style="font-family:'${esc((draft.tema && draft.tema.titulos) || "")}',var(--f-display)">Porotox Games · GTA VI</div></div>
+          <div class="fprev" id="a-ftp" style="font-family:'${esc((draft.tema && draft.tema.titulos) || "")}',var(--f-display)">Gamesp Digitales · GTA VI</div></div>
         <div class="fgrid">${FT.map((f) => `<button type="button" class="fbtn" data-ft="${esc(f[0])}" aria-pressed="${!!draft.tema && draft.tema.titulos === f[0]}" style="font-family:'${esc(f[0])}'">${esc(f[0])}</button>`).join("")}</div>
         <div class="field" style="margin-top:14px"><label for="a-fb">Tipografía de textos</label>
           <select class="in" id="a-fb"><option value="">Original</option>${FB.map((f) => `<option value="${esc(f[0])}" ${draft.tema && draft.tema.textos === f[0] ? "selected" : ""}>${esc(f[0])}</option>`).join("")}</select>
@@ -1124,7 +1435,7 @@ ${light ? "body:before{opacity:.35}" : ""}
     else if ("addp" in d) { draft.promos.push({ id: newId(), nombre: "Nueva promo", detalle: "", precio: 0, foto: "", badge: "Promo" }); renderAdmin(); }
     else if (d.addi) { draft.categorias[+d.addi].items.push({ id: newId(), nombre: "Nuevo juego", detalle: "", precio: 0, foto: "", opciones: ["Primaria", "Secundaria"], tamanos: [0] }); renderAdmin(); }
     else if ("addc" in d) { draft.categorias.push({ id: "c" + Date.now().toString(36), nombre: "Nueva sección", items: [] }); renderAdmin(); }
-    else if (t.id === "logout") { token = ""; SS.set("poro-token", ""); draft = null; renderAdmin(); }
+    else if (t.id === "logout") { token = ""; SS.set("gsp-token", ""); draft = null; renderAdmin(); }
     else if (t.id === "save") {
       t.disabled = true; $("#amsg").textContent = "Guardando…"; $("#amsg").className = "msg";
       try { const r = await api("/api/store", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(draft) });
@@ -1162,7 +1473,7 @@ ${light ? "body:before{opacity:.35}" : ""}
     if (p1 !== p2) { m.textContent = "Las dos contraseñas no coinciden."; return; }
     b.disabled = true; m.textContent = "Cambiando…";
     try { const d = await api("/api/password", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: p1 }) });
-      token = d.token; SS.set("poro-token", token); $("#a-pw1").value = $("#a-pw2").value = ""; m.textContent = "✓ Contraseña cambiada. La próxima vez entrá con la nueva."; }
+      token = d.token; SS.set("gsp-token", token); $("#a-pw1").value = $("#a-pw2").value = ""; m.textContent = "✓ Contraseña cambiada. La próxima vez entrá con la nueva."; }
     catch (err) { m.textContent = err.message; if (!token) renderAdmin(err.message); }
     b.disabled = false;
   });
@@ -1176,7 +1487,7 @@ ${light ? "body:before{opacity:.35}" : ""}
   });
 
   /* ---------- estadísticas: solo cuentas por día, sin datos personales ---------- */
-  const STK = "poro-visto";
+  const STK = "gsp-visto";
   const ping = (body) => { if (isAdmin()) return; try { const blob = new Blob([JSON.stringify(body)], { type: "application/json" }); if (!(navigator.sendBeacon && navigator.sendBeacon("/api/stats", blob))) fetch("/api/stats", { method: "POST", body: JSON.stringify(body), keepalive: true }).catch(() => {}); } catch {} };
   const fuente = () => {
     const ua = navigator.userAgent || "", ref = (document.referrer || "").toLowerCase(), q = (location.search || "").toLowerCase();
@@ -1214,7 +1525,15 @@ ${light ? "body:before{opacity:.35}" : ""}
       L.splice(+d.secdel, 1); redo("Sección eliminada. Tocá «Guardar» para publicarlo.");
     }
   });
-  renderAll(); route(); observar();
+  $("#admin").addEventListener("input", (e) => {
+    const t = e.target; if (!draft || !draft.pagos) return;
+    if (t.dataset.pg) draft.pagos[t.dataset.pg] = t.dataset.pg === "cbu" || t.dataset.pg === "cotizacion" ? t.value.replace(/\D/g, "") : t.value;
+  });
+  $("#admin").addEventListener("change", (e) => {
+    const t = e.target; if (!draft || !draft.pagos) return;
+    if (t.id === "a-mp") draft.pagos.mp = t.checked; else if (t.id === "a-mon") draft.pagos.moneda = t.value;
+  });
+  renderAll(); route(); renderPay(); observar();
   fetch("/api/store").then((r) => (r.ok ? r.json() : null)).then((d) => { if (d?.state) { applyState(d.state); if (!isAdmin()) renderAll(); } }).catch(() => {});
 })();
 </script>
