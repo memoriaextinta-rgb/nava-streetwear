@@ -222,6 +222,14 @@ h2{font-weight:700!important;letter-spacing:-.02em!important;text-transform:none
 @keyframes pop{from{transform:scale(.5);opacity:0}}
 .emo{font:700 15px/1.1 Inter,sans-serif!important;color:#8e8e96;text-align:center;padding:4px}
 .sz{flex-wrap:wrap;border-radius:16px!important}
+.paybox{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--raised);display:grid;gap:8px}
+.paybox small{color:var(--muted);font-size:13px;line-height:1.4}.paybox small b{color:var(--fg)}
+.prow2{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px}.prow2 span{color:var(--muted)}
+.prow2 code{font:600 14px/1.3 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.mpgo{border:0;border-radius:999px;background:#009ee3;color:#fff;font-weight:700;font-size:15px;padding:14px 18px;cursor:pointer}.mpgo[disabled]{opacity:.6}
+.paybanner{position:sticky;top:0;z-index:60;padding:12px max(16px,env(safe-area-inset-left,0px));background:var(--raised);color:var(--fg);font-weight:600;font-size:14px;text-align:center;border-bottom:1px solid var(--line)}
+.paybanner.ok{background:#0f5132;color:#fff}.paybanner.bad{background:#5c1a1a;color:#fff}
+.chk{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px}.chk input{width:20px;height:20px}
 </style>
 </head>
 <body>
@@ -504,7 +512,8 @@ h2{font-weight:700!important;letter-spacing:-.02em!important;text-transform:none
     </div>
     <div class="field"><label for="nombre">Nombre <span>*</span></label><input class="in" id="nombre" autocomplete="name" placeholder="Ej: Juan"></div>
     <div class="field"><label>Pago</label>
-      <div class="seg" id="pago"><button type="button" data-p="Efectivo" aria-pressed="true">💵 Efectivo</button><button type="button" data-p="Transferencia" aria-pressed="false">📲 Transferencia</button></div>
+      <div class="seg" id="pago"><button type="button" data-p="Efectivo" aria-pressed="true">💵 Efectivo</button><button type="button" data-p="Transferencia" aria-pressed="false">📲 Transferencia</button><button type="button" data-p="Mercado Pago" aria-pressed="false" id="mpOpt" hidden>💳 Mercado Pago</button></div>
+      <div id="payBox"></div>
     </div>
     <div class="field"><label for="nota">Aclaraciones <small>(opcional)</small></label><input class="in" id="nota" placeholder="Ej: color que prefiero, o modelo de mi usado para canje"></div>
     <p class="err" id="err"></p>
@@ -613,6 +622,7 @@ h2{font-weight:700!important;letter-spacing:-.02em!important;text-transform:none
   ["nombre", "dir", "zona", "nota"].forEach((k) => { if (saved[k]) $("#" + k).value = saved[k]; $("#" + k).addEventListener("input", () => { saved[k] = $("#" + k).value; store.set("ipl-datos", saved); validate(); }); $("#" + k).addEventListener("change", validate); });
 
   function validate() {
+    setTimeout(renderPay, 0);
     const nombre = $("#nombre").value.trim(), dir = $("#dir").value.trim(), zona = $("#zona").value, nota = $("#nota").value.trim();
     const falta = !count() ? "Agregá al menos un producto." : !nombre ? "Escribí tu nombre." : st.modo === "delivery" && !zona ? "Elegí tu zona de delivery." : st.modo === "delivery" && !dir ? "Escribí tu dirección." : "";
     $("#err").textContent = falta;
@@ -624,6 +634,58 @@ h2{font-weight:700!important;letter-spacing:-.02em!important;text-transform:none
     const txt = `Hola ${C.nombre}! Quiero hacer este pedido:\n\n${lines.join("\n")}\n\nTotal: ${total() ? money(total()) + (Object.keys(cart).some((id) => !(all[id].precio > 0)) ? " + lo que es a consultar" : "") : "a consultar"}\n${entrega}\n💳 Pago: ${st.pago}\n👤 Nombre: ${nombre}${nota ? "\n📝 " + nota : ""}`;
     btn.href = `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(txt)}`;
   }
+
+  /* ---------- cobros: transferencia y Mercado Pago ---------- */
+  const usd = () => !C.pagos || C.pagos.moneda !== "ARS";
+  const ars = (n) => "$" + Math.round(n).toLocaleString("es-AR");
+  const copyBtn = (v, l) => `<button type="button" class="sm cp" data-copy="${esc(v)}">${l}</button>`;
+  function renderPay() {
+    const pg = C.pagos || {}, box = $("#payBox"); if (!box) return;
+    $("#mpOpt").hidden = !pg.mp;
+    if (st.pago === "Mercado Pago" && !pg.mp) { st.pago = "Efectivo"; $("#pago").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.p === "Efectivo"))); }
+    if (st.pago === "Transferencia" && (pg.alias || pg.cbu)) {
+      box.innerHTML = `<div class="paybox"><b>Datos para transferir</b>
+        ${pg.alias ? `<div class="prow2"><span>Alias</span><code>${esc(pg.alias)}</code>${copyBtn(pg.alias, "Copiar")}</div>` : ""}
+        ${pg.cbu ? `<div class="prow2"><span>CBU/CVU</span><code>${esc(pg.cbu)}</code>${copyBtn(pg.cbu, "Copiar")}</div>` : ""}
+        ${pg.titular ? `<div class="prow2"><span>Titular</span><code>${esc(pg.titular)}</code></div>` : ""}
+        <small>Después de transferir, mandá el pedido por WhatsApp con el comprobante.</small></div>`;
+    } else if (st.pago === "Mercado Pago" && pg.mp) {
+      const consultar = Object.keys(cart).some((id) => !(all[id].precio > 0)), t = total();
+      const monto = usd() ? t * (Number(pg.cotizacion) || 0) : t;
+      box.innerHTML = `<div class="paybox"><b>Pagá online con Mercado Pago</b>
+        ${consultar ? `<small>Hay productos «a consultar» en tu pedido: pedilos por WhatsApp para saber el precio, o sacalos para pagar online.</small>` :
+          !count() ? `<small>Agregá productos para pagar.</small>` :
+          `<small>${usd() ? `Total ${money(t)} × cotización $${Number(pg.cotizacion).toLocaleString("es-AR")} = ` : "Total: "}<b>${ars(monto)}</b>. Pagás con tarjeta, débito o dinero en cuenta, y volvés acá.</small>
+          <button type="button" class="mpgo" id="mpGo">Pagar ${ars(monto)} con Mercado Pago</button>`}
+        <p class="err" id="mpErr"></p></div>`;
+    } else box.innerHTML = "";
+  }
+  document.addEventListener("click", async (e) => {
+    const c = e.target.closest("[data-copy]");
+    if (c) { try { await navigator.clipboard.writeText(c.dataset.copy); c.textContent = "¡Copiado!"; } catch { c.textContent = c.dataset.copy; } setTimeout(() => (c.textContent = "Copiar"), 1800); return; }
+    const g = e.target.closest("#mpGo"); if (!g) return;
+    g.disabled = true; g.textContent = "Abriendo Mercado Pago…";
+    try {
+      const r = await fetch("/api/pago", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ items: Object.entries(cart).map(([id, q]) => ({ id, q })) }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.url) throw new Error(d.error || "No se pudo abrir Mercado Pago. Probá de nuevo.");
+      try { localStorage.setItem("ipl-mp", "1"); } catch {}
+      location.href = d.url;
+    } catch (err) { g.disabled = false; g.textContent = "Pagar con Mercado Pago"; $("#mpErr").textContent = err.message; }
+  });
+  $("#pago").addEventListener("click", () => setTimeout(renderPay, 0));
+  // vuelta de Mercado Pago
+  (() => {
+    const q = new URLSearchParams(location.search), est = q.get("pago"); if (!est) return;
+    const op = q.get("payment_id") || q.get("collection_id") || "";
+    const msg = { ok: ["ok", `✅ ¡Pago aprobado${op ? " · operación " + op : ""}! Ahora mandá tu pedido por WhatsApp para coordinar la entrega.`], pendiente: ["", "⏳ Tu pago quedó pendiente. Cuando se acredite, mandá el pedido por WhatsApp."], error: ["bad", "No se completó el pago. Podés intentar de nuevo o elegir transferencia."] }[est];
+    if (!msg) return;
+    if (est === "ok") { st.pago = `Mercado Pago · PAGADO${op ? " (operación " + op + ")" : ""}`; setTimeout(() => $("#pago").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x.id === "mpOpt"))), 700); }
+    const b = document.createElement("div"); b.className = "paybanner " + msg[0]; b.textContent = msg[1];
+    document.body.prepend(b);
+    history.replaceState(null, "", location.pathname + location.hash);
+    setTimeout(() => { try { open(); } catch {} validate(); }, 600);
+  })();
   $("#send").addEventListener("click", (e) => { if (!$("#send").getAttribute("href")) { e.preventDefault(); validate(); } });
 
   $("#waTxt").href = `https://wa.me/${C.whatsapp}`;
@@ -696,7 +758,7 @@ ${light ? "body:before{opacity:.35}" : ""}
   }
   function applyState(sv) {
     if (!sv) return;
-    C.tema = sv.tema || null; applyTema(C.tema);
+    C.tema = sv.tema || null; applyTema(C.tema); C.pagos = sv.pagos || null;
     Object.assign(C, { whatsapp: sv.whatsapp || C.whatsapp, zonas: sv.zonas?.length ? sv.zonas : C.zonas, promos: sv.promos || C.promos, categorias: sv.categorias || C.categorias });
     index(); zonas();
   }
@@ -768,7 +830,7 @@ ${light ? "body:before{opacity:.35}" : ""}
       });
       return;
     }
-    if (!draft) draft = JSON.parse(JSON.stringify({ whatsapp: C.whatsapp, zonas: C.zonas, promos: C.promos, categorias: C.categorias, tema: C.tema || null }));
+    if (!draft) draft = JSON.parse(JSON.stringify({ whatsapp: C.whatsapp, zonas: C.zonas, promos: C.promos, categorias: C.categorias, tema: C.tema || null, pagos: C.pagos || { alias: "", cbu: "", titular: "", mp: false, moneda: "USD", cotizacion: 0 } }));
     FT.concat(FB).forEach((f) => loadFont(f[0]));
     const row = (x, where) => `<div class="card"><div class="prow">
         <div>${x.foto ? `<img class="pimg" src="${esc(x.foto)}" alt="">` : `<div class="pimg" style="display:grid;place-items:center">${x.emoji ? `<span class="emo">${esc(x.emoji)}</span>` : BURGER}</div>`}</div>
@@ -786,6 +848,19 @@ ${light ? "body:before{opacity:.35}" : ""}
       <div class="field" style="margin:0"><label for="a-zonas">Zonas de delivery (separadas por coma)</label><input class="in" id="a-zonas" value="${esc(draft.zonas.join(", "))}"></div></div>
             <div class="cat">📊 Estadísticas</div>
       <div class="card" id="statsBox"><p class="sub" style="margin:0">Cargando estadísticas…</p></div>
+      <div class="cat">💳 Cobros</div>
+      <div class="card">
+        <p class="sub" style="margin:0 0 10px">Datos que ve el cliente al elegir cómo pagar.</p>
+        <div class="field"><label for="a-alias">Alias <small>(opcional)</small></label><input class="in" id="a-alias" data-pg="alias" value="${esc(draft.pagos.alias)}" placeholder="Ej: iphone.place.cba"></div>
+        <div class="field"><label for="a-cbu">CBU o CVU <small>(opcional, 22 números)</small></label><input class="in" id="a-cbu" data-pg="cbu" inputmode="numeric" value="${esc(draft.pagos.cbu)}"></div>
+        <div class="field"><label for="a-tit">Titular de la cuenta <small>(opcional)</small></label><input class="in" id="a-tit" data-pg="titular" value="${esc(draft.pagos.titular)}"></div>
+        <label class="chk"><input type="checkbox" id="a-mp" ${draft.pagos.mp ? "checked" : ""}> Cobrar con Mercado Pago dentro de la tienda</label>
+        <div class="grid2" style="grid-template-columns:1fr 1fr;margin-top:10px">
+          <div class="field" style="margin:0"><label for="a-mon">Mis precios están en</label><select class="in" id="a-mon"><option value="USD" ${draft.pagos.moneda !== "ARS" ? "selected" : ""}>Dólares (US$)</option><option value="ARS" ${draft.pagos.moneda === "ARS" ? "selected" : ""}>Pesos ($)</option></select></div>
+          <div class="field" style="margin:0"><label for="a-cot">Cotización del dólar <small>(pesos por US$)</small></label><input class="in" id="a-cot" data-pg="cotizacion" inputmode="numeric" value="${esc(draft.pagos.cotizacion || "")}" placeholder="Ej: 1450"></div>
+        </div>
+        <p class="sub" style="margin:10px 0 0">Mercado Pago cobra en pesos: si tus precios están en dólares, se multiplican por la cotización. Solo se pueden pagar online los productos que tienen precio. Para activarlo, además hay que cargar la clave de Mercado Pago en Netlify (te lo dejamos configurado).</p>
+      </div>
       <div class="cat">🎨 Diseño de la tienda</div>
       <div class="card dis">
         <p class="sub" style="margin:0 0 10px">Elegí una paleta o armá la tuya. Los cambios se ven al instante; tocá «Guardar» para publicarlos.</p>
@@ -920,7 +995,15 @@ ${light ? "body:before{opacity:.35}" : ""}
     const a = e.target.closest("[data-add]"); if (a) ping({ t: "agregado", id: a.dataset.add.split("~")[0] });
     const sbtn = e.target.closest("#send"); if (sbtn && sbtn.getAttribute("href")) ping({ t: "pedido" });
   }, true);
-  renderAll(); route(); observar();
+  $("#admin").addEventListener("input", (e) => {
+    const t = e.target; if (!draft || !draft.pagos) return;
+    if (t.dataset.pg) draft.pagos[t.dataset.pg] = t.dataset.pg === "cbu" || t.dataset.pg === "cotizacion" ? t.value.replace(/\D/g, "") : t.value;
+  });
+  $("#admin").addEventListener("change", (e) => {
+    const t = e.target; if (!draft || !draft.pagos) return;
+    if (t.id === "a-mp") draft.pagos.mp = t.checked; else if (t.id === "a-mon") draft.pagos.moneda = t.value;
+  });
+  renderAll(); route(); renderPay(); observar();
   fetch("/api/store").then((r) => (r.ok ? r.json() : null)).then((d) => { if (d?.state) { applyState(d.state); if (!isAdmin()) renderAll(); } }).catch(() => {});
 })();
 </script>
