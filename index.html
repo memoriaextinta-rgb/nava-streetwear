@@ -173,6 +173,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 .item:hover,.promo:hover{border-color:#4a4a54!important;box-shadow:0 0 0 1px #4a4a54,0 12px 30px -16px rgba(255,255,255,.25)}
 .ph{background:#111114!important}
 .price{letter-spacing:.02em}
+#pago button:last-child{grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -749,7 +750,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
     </div>
     <div class="field"><label for="nombre">Nombre <span>*</span></label><input class="in" id="nombre" autocomplete="name" placeholder="Ej: Juan"></div>
     <div class="field"><label>Pago</label>
-      <div class="seg" id="pago"><button type="button" data-p="Efectivo" aria-pressed="true">💵 Efectivo</button><button type="button" data-p="Transferencia" aria-pressed="false">📲 Transferencia</button></div>
+      <div class="seg" id="pago"><button type="button" data-p="Efectivo" aria-pressed="true">💵 Efectivo</button><button type="button" data-p="Transferencia" aria-pressed="false">📲 Transferencia</button><button type="button" data-p="Tarjeta (consultar plan de cuotas)" aria-pressed="false">💳 Tarjeta · consultar plan</button></div>
     </div>
     <div class="field"><label for="nota">Aclaraciones <small>(opcional)</small></label><input class="in" id="nota" placeholder="Ej: mail de mi cuenta PSN, primaria o secundaria"></div>
     <p class="err" id="err"></p>
