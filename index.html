@@ -1026,6 +1026,10 @@ ${light ? "body:before{opacity:.35}" : ""}
       </div>
       <div class="cat">Promos</div>${draft.promos.map((p) => row(p, "promos")).join("")}<button class="sm" type="button" data-addp>+ Agregar promo</button>
       ${draft.categorias.map((c, ci) => `<div class="cat"><input data-cat="${ci}" value="${esc(c.nombre)}" aria-label="Nombre de la categoría"></div>${c.items.map((i) => row(i, "c" + ci)).join("")}<button class="sm" type="button" data-addi="${ci}">+ Agregar producto</button>`).join("")}
+      <div class="cat">🔒 Cambiar contraseña</div>
+      <div class="card"><div class="field"><label for="a-pw1">Contraseña nueva <span>*</span> <small>(mínimo 6 caracteres)</small></label><input class="in" id="a-pw1" type="password" autocomplete="new-password"></div>
+      <div class="field"><label for="a-pw2">Repetila <span>*</span></label><input class="in" id="a-pw2" type="password" autocomplete="new-password"></div>
+      <p class="err" id="pwMsg"></p><button class="sm" type="button" id="pwSave">Cambiar contraseña</button></div>
       <div class="acts" style="margin-top:18px"><button class="sm" type="button" data-addc>+ Agregar categoría</button><a class="sm" href="#">Ver menú</a><button class="sm" type="button" id="logout">Salir</button></div>
       <div class="savebar"><span class="msg ${kind}" id="amsg">${esc(msg)}</span><button class="go" type="button" id="save">Guardar</button></div>`;
   }
@@ -1091,6 +1095,17 @@ ${light ? "body:before{opacity:.35}" : ""}
     if (b.dataset.pal) { const p = PALETAS[+b.dataset.pal]; setTema({ fondo: p[1], tarjeta: p[2], texto: p[3], acento: p[4] }, true); }
     else if (b.dataset.ft !== undefined && b.classList.contains("fbtn")) setTema({ titulos: b.dataset.ft }, true);
     else if (b.id === "temaReset") { draft.tema = null; applyTema(null); const y = scrollY; renderAdmin("Volviste al diseño original. Tocá «Guardar» para publicarlo.", "ok"); scrollTo(0, y); }
+  });
+  $("#admin").addEventListener("click", async (e) => {
+    const b = e.target.closest("#pwSave"); if (!b) return;
+    const p1 = $("#a-pw1").value, p2 = $("#a-pw2").value, m = $("#pwMsg");
+    if (p1.length < 6) { m.textContent = "La contraseña nueva necesita al menos 6 caracteres."; return; }
+    if (p1 !== p2) { m.textContent = "Las dos contraseñas no coinciden."; return; }
+    b.disabled = true; m.textContent = "Cambiando…";
+    try { const d = await api("/api/password", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: p1 }) });
+      token = d.token; SS.set("poro-token", token); $("#a-pw1").value = $("#a-pw2").value = ""; m.textContent = "✓ Contraseña cambiada. La próxima vez entrá con la nueva."; }
+    catch (err) { m.textContent = err.message; if (!token) renderAdmin(err.message); }
+    b.disabled = false;
   });
   renderAll(); route();
   fetch("/api/store").then((r) => (r.ok ? r.json() : null)).then((d) => { if (d?.state) { applyState(d.state); if (!isAdmin()) renderAll(); } }).catch(() => {});
