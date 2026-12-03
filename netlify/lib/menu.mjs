@@ -11,7 +11,18 @@ function cleanItem(i, ids) {
   if (!nombre) return { error: "Hay un producto sin nombre." };
   if (!Number.isFinite(precio) || precio < 0 || precio > 10000000) return { error: `Revisá el precio de «${nombre}».` };
   const foto = IMG.test(i?.foto || "") ? i.foto : "";
-  return { item: { id, nombre, detalle: str(i?.detalle, 240), precio, foto, ref: !!(foto && i?.ref), oculto: !!i?.oculto, badge: str(i?.badge, 20), emoji: str(i?.emoji, 4), ...(Array.isArray(i?.tamanos) ? { tamanos: i.tamanos.slice(0, 2).map((x) => Math.max(0, Math.min(10000000, Math.round(Number(x) || 0)))) } : {}) } };
+  return { item: { id, nombre, detalle: str(i?.detalle, 240), precio, foto, ref: !!(foto && i?.ref), oculto: !!i?.oculto, badge: str(i?.badge, 20), emoji: str(i?.emoji, 4), ...(Array.isArray(i?.opciones) ? { opciones: i.opciones.slice(0, 8).map((o) => str(o, 30)) } : {}), ...(Array.isArray(i?.tamanos) ? { tamanos: i.tamanos.slice(0, 7).map((x) => Math.max(0, Math.min(10000000, Math.round(Number(x) || 0)))) } : {}) } };
+}
+
+const HEX = /^#[0-9a-f]{6}$/i;
+const FONT = /^[A-Za-z0-9 ]{0,30}$/;
+function cleanTema(t) {
+  if (!t || typeof t !== "object") return null;
+  const c = {};
+  for (const k of ["fondo", "tarjeta", "texto", "acento"]) { if (!HEX.test(t[k] || "")) return null; c[k] = t[k].toLowerCase(); }
+  c.titulos = FONT.test(t.titulos || "") ? str(t.titulos, 30) : "";
+  c.textos = FONT.test(t.textos || "") ? str(t.textos, 30) : "";
+  return c;
 }
 
 /** Devuelve { state } limpio o { error } con un mensaje para mostrar en el panel. */
@@ -33,5 +44,5 @@ export function cleanMenu(input) {
     const cid = ID.test(c?.id || "") ? c.id : "c" + Math.random().toString(36).slice(2, 8);
     categorias.push({ id: cid, nombre, items });
   }
-  return { state: { whatsapp, zonas, promos, categorias } };
+  return { state: { whatsapp, zonas, promos, categorias, tema: cleanTema(input.tema) } };
 }
