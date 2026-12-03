@@ -187,6 +187,19 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 .fbtn{padding:10px 8px;border-radius:10px;border:1px solid var(--line);background:var(--raised);color:var(--fg);font-size:17px;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fbtn[aria-pressed="true"]{outline:2px solid var(--red)}
 .mini{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+
+.sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sbox{background:var(--raised);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.sbox small{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}.sbox b{font:400 32px/1 var(--f-display);font-variant-numeric:tabular-nums}.sbox span{font-size:12px;color:var(--muted)}
+.slabel{margin:16px 0 8px;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.sbars{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:120px}
+.sbar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px;min-width:0}
+.sbar i{display:block;width:100%;min-height:2px;border-radius:4px 4px 0 0;background:var(--red)}.sbar em{font-style:normal;font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}.sbar span{font-size:10px;color:var(--muted)}
+.srow{display:grid;grid-template-columns:90px minmax(0,1fr) 40px;align-items:center;gap:8px;font-size:13px;margin-bottom:6px}
+.strack{height:8px;border-radius:4px;background:var(--raised);overflow:hidden}.strack i{display:block;height:100%;background:var(--red)}.srow b{text-align:right;font-variant-numeric:tabular-nums}
+.s2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stop{margin:0;padding-left:18px;font-size:13px;display:grid;gap:4px}.stop li span{overflow-wrap:anywhere}.stop li b{float:right;font-variant-numeric:tabular-nums;color:var(--muted);margin-left:6px}
+@media (max-width:420px){.s2{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -959,7 +972,7 @@ ${light ? "body:before{opacity:.35}" : ""}
     Object.assign(C, { whatsapp: sv.whatsapp || C.whatsapp, zonas: sv.zonas?.length ? sv.zonas : C.zonas, promos: sv.promos || C.promos, categorias: sv.categorias || C.categorias });
     index(); zonas();
   }
-  function renderAll() { $("#waTxt").href = `https://wa.me/${C.whatsapp}`; renderMenu(); updateBar(); }
+  function renderAll() { setTimeout(() => typeof observar === "function" && observar(), 0); $("#waTxt").href = `https://wa.me/${C.whatsapp}`; renderMenu(); updateBar(); }
 
   /* ---------- panel de administración (/#admin) ---------- */
   const SS = { get(k) { try { return sessionStorage.getItem(k) || ""; } catch { return ""; } }, set(k, v) { try { v ? sessionStorage.setItem(k, v) : sessionStorage.removeItem(k); } catch {} } };
@@ -981,7 +994,40 @@ ${light ? "body:before{opacity:.35}" : ""}
   }
   window.addEventListener("hashchange", route);
 
+
+  async function cargarStats() {
+    const box = document.getElementById("statsBox"); if (!box) return;
+    try {
+      const { days } = await api("/api/stats");
+      const nom = (id) => { for (const c of C.categorias) for (const i of c.items) if (i.id === id) return i.nombre; const p = C.promos.find((x) => x.id === id); return p ? p.nombre : id; };
+      const sum = (arr, k) => arr.reduce((a, d) => a + (d[k] || 0), 0);
+      const last = (n) => days.slice(-n);
+      const merge = (k) => { const m = {}; days.forEach((d) => Object.entries(d[k] || {}).forEach(([id, n]) => (m[id] = (m[id] || 0) + n))); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+      const d14 = last(14), max = Math.max(1, ...d14.map((d) => d.personas || 0));
+      const F = { instagram: "Instagram", whatsapp: "WhatsApp", facebook: "Facebook", google: "Google", directo: "Link directo", otro: "Otros" };
+      const fu = merge("fuentes"), fuTot = fu.reduce((a, x) => a + x[1], 0) || 1;
+      const top = (arr) => arr.length ? `<ol class="stop">${arr.slice(0, 5).map(([id, n]) => `<li><span>${esc(nom(id))}</span><b>${n}</b></li>`).join("")}</ol>` : `<p class="sub" style="margin:0">Todavía no hay datos.</p>`;
+      box.innerHTML = `
+        <div class="sgrid">
+          <div class="sbox"><small>Hoy</small><b>${sum(last(1), "personas")}</b><span>personas</span></div>
+          <div class="sbox"><small>7 días</small><b>${sum(last(7), "personas")}</b><span>personas</span></div>
+          <div class="sbox"><small>30 días</small><b>${sum(days, "personas")}</b><span>personas</span></div>
+          <div class="sbox"><small>Pedidos iniciados · 30 días</small><b>${sum(days, "pedidos")}</b><span>tocaron «Enviar pedido»</span></div>
+        </div>
+        <p class="slabel">Personas por día · últimos 14 días</p>
+        <div class="sbars">${d14.map((d) => `<div class="sbar" title="${d.fecha}: ${d.personas || 0} personas"><i style="height:${Math.round(((d.personas || 0) / max) * 100)}%"></i><em>${d.personas || 0}</em><span>${d.fecha.slice(8, 10)}</span></div>`).join("")}</div>
+        <p class="slabel">De dónde vienen · 30 días</p>
+        ${fu.length ? fu.map(([k, n]) => `<div class="srow"><span>${F[k] || k}</span><div class="strack"><i style="width:${Math.round((n / fuTot) * 100)}%"></i></div><b>${Math.round((n / fuTot) * 100)}%</b></div>`).join("") : `<p class="sub" style="margin:0">Todavía no hay datos.</p>`}
+        <div class="s2">
+          <div><p class="slabel">Juegos más mirados</p>${top(merge("vistos"))}</div>
+          <div><p class="slabel">Más agregados al pedido</p>${top(merge("agregados"))}</div>
+        </div>
+        <p class="sub" style="margin:10px 0 0">Visitas totales en 30 días: ${sum(days, "visitas")} (cuenta también cuando la misma persona vuelve a entrar). Los números son aproximados y empiezan a contar desde que se activó esta sección.</p>`;
+    } catch (err) { box.innerHTML = `<p class="err">${esc(err.message)}</p>`; }
+  }
+  let statsHtml = "";
   function renderAdmin(msg = "", kind = "") {
+    const prevStats = document.getElementById("statsBox"); if (prevStats && !prevStats.querySelector(".sub:only-child")) statsHtml = prevStats.innerHTML;
     const box = $("#admin");
     if (!token) {
       box.innerHTML = `<h1>Administrar tienda</h1><p class="sub">Entrá con la contraseña del panel.</p>
@@ -1012,7 +1058,9 @@ ${light ? "body:before{opacity:.35}" : ""}
     box.innerHTML = `<h1>Administrar tienda</h1><p class="sub">Cambiá precios, fotos y productos. Tocá «Guardar» para publicarlos.</p>
       <div class="card"><div class="field"><label for="a-wa">WhatsApp para pedidos <span>*</span></label><input class="in" id="a-wa" inputmode="tel" value="${esc(draft.whatsapp)}"></div>
       <div class="field" style="margin:0"><label for="a-zonas">Zonas de delivery (separadas por coma)</label><input class="in" id="a-zonas" value="${esc(draft.zonas.join(", "))}"></div></div>
-            <div class="cat">🎨 Diseño de la tienda</div>
+            <div class="cat">📊 Estadísticas</div>
+      <div class="card" id="statsBox"><p class="sub" style="margin:0">Cargando estadísticas…</p></div>
+      <div class="cat">🎨 Diseño de la tienda</div>
       <div class="card dis">
         <p class="sub" style="margin:0 0 10px">Elegí una paleta o armá la tuya. Los cambios se ven al instante; tocá «Guardar» para publicarlos.</p>
         <div class="pals">${PALETAS.map((p, i) => `<button type="button" class="pal" data-pal="${i}" aria-pressed="${!!draft.tema && draft.tema.fondo === p[1] && draft.tema.acento === p[4]}"><span class="dots"><i style="background:${p[1]}"></i><i style="background:${p[2]}"></i><i style="background:${p[3]}"></i><i style="background:${p[4]}"></i></span>${esc(p[0])}</button>`).join("")}</div>
@@ -1034,6 +1082,7 @@ ${light ? "body:before{opacity:.35}" : ""}
       <p class="err" id="pwMsg"></p><button class="sm" type="button" id="pwSave">Cambiar contraseña</button></div>
       <div class="acts" style="margin-top:18px"><button class="sm" type="button" data-addc>+ Agregar categoría</button><a class="sm" href="#">Ver menú</a><button class="sm" type="button" id="logout">Salir</button></div>
       <div class="savebar"><span class="msg ${kind}" id="amsg">${esc(msg)}</span><button class="go" type="button" id="save">Guardar</button></div>`;
+    if (statsHtml) document.getElementById("statsBox").innerHTML = statsHtml; else cargarStats();
   }
   const listOf = (w) => (w === "promos" ? draft.promos : draft.categorias[+w.slice(1)].items);
   const find = (w, id) => listOf(w).find((x) => x.id === id);
@@ -1117,7 +1166,35 @@ ${light ? "body:before{opacity:.35}" : ""}
     else if (v === "no") { delete x.opciones; delete x.tamanos; }
     const y = scrollY; renderAdmin("Tipo de cuenta cambiado. Tocá «Guardar» para publicarlo.", "ok"); scrollTo(0, y);
   });
-  renderAll(); route();
+
+  /* ---------- estadísticas: solo cuentas por día, sin datos personales ---------- */
+  const STK = "poro-visto";
+  const ping = (body) => { if (isAdmin()) return; try { const blob = new Blob([JSON.stringify(body)], { type: "application/json" }); if (!(navigator.sendBeacon && navigator.sendBeacon("/api/stats", blob))) fetch("/api/stats", { method: "POST", body: JSON.stringify(body), keepalive: true }).catch(() => {}); } catch {} };
+  const fuente = () => {
+    const ua = navigator.userAgent || "", ref = (document.referrer || "").toLowerCase(), q = (location.search || "").toLowerCase();
+    if (/instagram/i.test(ua) || ref.includes("instagram")) return "instagram";
+    if (/fban|fbav|fb_iab/i.test(ua) || ref.includes("facebook")) return "facebook";
+    if (ref.includes("whatsapp") || /whatsapp/i.test(ua) || q.includes("v=")) return "whatsapp";
+    if (ref.includes("google")) return "google";
+    return ref && !ref.includes(location.host) ? "otro" : "directo";
+  };
+  if (!isAdmin()) {
+    const hoy = new Date(Date.now() - 3 * 3600 * 1000).toISOString().slice(0, 10);
+    let nuevo = true; try { nuevo = localStorage.getItem(STK) !== hoy; localStorage.setItem(STK, hoy); } catch {}
+    ping({ t: "visita", nuevo, fuente: fuente() });
+  }
+  const vistos = new Set(), pend = new Set();
+  const vio = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { const id = e.target.querySelector("[data-slot]")?.dataset.slot?.split("~")[0]; if (id && !vistos.has(id)) { vistos.add(id); pend.add(id); } } }), { threshold: 0.6 });
+  const observar = () => document.querySelectorAll("#menu .item, #menu .promo").forEach((el) => vio.observe(el));
+  const enviarVistos = () => { if (pend.size) { ping({ t: "vistos", ids: [...pend] }); pend.clear(); } };
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") enviarVistos(); });
+  addEventListener("pagehide", enviarVistos);
+  setInterval(enviarVistos, 20000);
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("[data-add]"); if (a) ping({ t: "agregado", id: a.dataset.add.split("~")[0] });
+    const sbtn = e.target.closest("#send"); if (sbtn && sbtn.getAttribute("href")) ping({ t: "pedido" });
+  }, true);
+  renderAll(); route(); observar();
   fetch("/api/store").then((r) => (r.ok ? r.json() : null)).then((d) => { if (d?.state) { applyState(d.state); if (!isAdmin()) renderAll(); } }).catch(() => {});
 })();
 </script>
