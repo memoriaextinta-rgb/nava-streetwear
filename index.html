@@ -822,7 +822,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
   }
   function sizeCtl(i) {
     const opts = [i.precio, ...(i.tamanos || [])].map((pr, k) => true ? `<button type="button" data-sz="${i.id}" data-k="${k}" aria-pressed="${(sel[i.id] || 0) === k}">${(i.opciones || SIZES)[k]}</button>` : "").join("");
-    return (i.tamanos || []).length ? `<div class="sz" role="group" aria-label="Opción">${opts}</div>` : "";
+    return (i.tamanos || []).length || (i.opciones || []).length === 1 ? `<div class="sz" role="group" aria-label="Opción">${opts}</div>` : "";
   }
   function refreshSlot(key) {
     const base = key.split("~")[0];
@@ -1000,8 +1000,10 @@ ${light ? "body:before{opacity:.35}" : ""}
         <div>${x.foto ? `<img class="pimg" src="${esc(x.foto)}" alt="">` : `<div class="pimg" style="display:grid;place-items:center">${x.emoji ? `<span class="emo">${esc(x.emoji)}</span>` : BURGER}</div>`}</div>
         <div><div class="grid2"><input class="in" data-k="nombre" data-w="${where}" data-id="${x.id}" value="${esc(x.nombre)}" placeholder="Nombre">
         <input class="in" data-k="precio" data-w="${where}" data-id="${x.id}" inputmode="numeric" value="${esc(x.precio)}" placeholder="Precio"></div>
-        ${x.tamanos ? `<p class="sub" style="margin:8px 0 4px">Precio de cada opción (el primero de arriba es «${esc((x.opciones || SIZES)[0])}»)</p><div class="grid2" style="grid-template-columns:1fr 1fr">${x.tamanos.map((v, ti) => `<label class="mini">${esc((x.opciones || SIZES)[ti + 1] || "Opción " + (ti + 2))}<input class="in" data-k="t" data-ti="${ti}" data-w="${where}" data-id="${x.id}" inputmode="numeric" value="${esc(v || "")}" placeholder="0 = a consultar"></label>`).join("")}</div>` : ""}
-        <input class="in" style="margin-top:8px" data-k="detalle" data-w="${where}" data-id="${x.id}" value="${esc(x.detalle)}" placeholder="Ingredientes / detalle">
+        <div class="field" style="margin:8px 0 0"><label>Tipo de cuenta</label><select class="in" data-tipo="${x.id}" data-w="${where}">${(() => { const o = (x.opciones || []).join("|"), cur = o === "Primaria|Secundaria" ? "ps" : o === "Primaria" ? "p" : o === "Secundaria" ? "s" : !o ? "no" : "otro";
+          return [["ps", "Primaria y secundaria (dos precios)"], ["p", "Solo primaria"], ["s", "Solo secundaria"], ["no", "Sin tipo de cuenta"]].concat(cur === "otro" ? [["otro", "Otras opciones: " + (x.opciones || []).join(" / ")]] : []).map(([v, l]) => `<option value="${v}" ${v === cur ? "selected" : ""}>${esc(l)}</option>`).join(""); })()}</select></div>
+        ${x.tamanos ? `<p class="sub" style="margin:8px 0 4px">El precio de arriba es «${esc((x.opciones || SIZES)[0])}». Precio de las otras opciones:</p><div class="grid2" style="grid-template-columns:1fr 1fr">${x.tamanos.map((v, ti) => `<label class="mini">${esc((x.opciones || SIZES)[ti + 1] || "Opción " + (ti + 2))}<input class="in" data-k="t" data-ti="${ti}" data-w="${where}" data-id="${x.id}" inputmode="numeric" value="${esc(v || "")}" placeholder="0 = a consultar"></label>`).join("")}</div>` : ""}
+        <input class="in" style="margin-top:8px" data-k="detalle" data-w="${where}" data-id="${x.id}" value="${esc(x.detalle)}" placeholder="Detalle (consola, edición, etc.)">
         <div class="acts"><label class="sm file">📷 ${x.foto ? (x.ref ? "Poner foto real" : "Cambiar foto") : "Subir foto"}<input type="file" accept="image/*" data-up="${x.id}" data-w="${where}"></label>
         ${x.foto ? `<button class="sm" type="button" data-nofoto="${x.id}" data-w="${where}">Quitar foto</button>` : ""}
         <button class="sm" type="button" data-hide="${x.id}" data-w="${where}">${x.oculto ? "👁 Mostrar" : "🙈 Ocultar"}</button>
@@ -1063,7 +1065,7 @@ ${light ? "body:before{opacity:.35}" : ""}
     else if (d.hide) { const x = find(d.w, d.hide); x.oculto = !x.oculto; renderAdmin(); }
     else if (d.del) { if (t.dataset.sure) { const l = listOf(d.w); l.splice(l.findIndex((x) => x.id === d.del), 1); renderAdmin(); } else { t.dataset.sure = "1"; t.textContent = "Tocá de nuevo para eliminar"; } }
     else if ("addp" in d) { draft.promos.push({ id: newId(), nombre: "Nueva promo", detalle: "", precio: 0, foto: "", badge: "Promo" }); renderAdmin(); }
-    else if (d.addi) { draft.categorias[+d.addi].items.push({ id: newId(), nombre: "Nuevo producto", detalle: "", precio: 0, foto: "" }); renderAdmin(); }
+    else if (d.addi) { draft.categorias[+d.addi].items.push({ id: newId(), nombre: "Nuevo juego", detalle: "", precio: 0, foto: "", opciones: ["Primaria", "Secundaria"], tamanos: [0] }); renderAdmin(); }
     else if ("addc" in d) { draft.categorias.push({ id: "c" + Date.now().toString(36), nombre: "Nueva categoría", items: [] }); renderAdmin(); }
     else if (t.id === "logout") { token = ""; SS.set("poro-token", ""); draft = null; renderAdmin(); }
     else if (t.id === "save") {
@@ -1106,6 +1108,14 @@ ${light ? "body:before{opacity:.35}" : ""}
       token = d.token; SS.set("poro-token", token); $("#a-pw1").value = $("#a-pw2").value = ""; m.textContent = "✓ Contraseña cambiada. La próxima vez entrá con la nueva."; }
     catch (err) { m.textContent = err.message; if (!token) renderAdmin(err.message); }
     b.disabled = false;
+  });
+  $("#admin").addEventListener("change", (e) => {
+    const t = e.target; if (!t.dataset.tipo) return;
+    const x = find(t.dataset.w, t.dataset.tipo), v = t.value;
+    if (v === "ps") { x.opciones = ["Primaria", "Secundaria"]; x.tamanos = [(x.tamanos && x.tamanos[0]) || 0]; }
+    else if (v === "p" || v === "s") { x.opciones = [v === "p" ? "Primaria" : "Secundaria"]; delete x.tamanos; }
+    else if (v === "no") { delete x.opciones; delete x.tamanos; }
+    const y = scrollY; renderAdmin("Tipo de cuenta cambiado. Tocá «Guardar» para publicarlo.", "ok"); scrollTo(0, y);
   });
   renderAll(); route();
   fetch("/api/store").then((r) => (r.ok ? r.json() : null)).then((d) => { if (d?.state) { applyState(d.state); if (!isAdmin()) renderAll(); } }).catch(() => {});
