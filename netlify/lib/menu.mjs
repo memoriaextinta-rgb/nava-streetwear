@@ -29,7 +29,7 @@ function cleanPagos(p) {
   if (!p || typeof p !== "object") return null;
   const cbu = str(p.cbu, 30).replace(/\D/g, "");
   const cot = Math.round(Number(p.cotizacion) || 0);
-  return { alias: str(p.alias, 40), cbu: cbu.length === 22 ? cbu : "", titular: str(p.titular, 60), mp: !!p.mp, moneda: p.moneda === "ARS" ? "ARS" : "USD", cotizacion: cot > 0 && cot < 1000000 ? cot : 0 };
+  return { alias: str(p.alias, 40).replace(/[^\d ]/g, "").trim(), cbu: cbu.length >= 6 && cbu.length <= 20 ? cbu : "", titular: str(p.titular, 60), mp: !!p.mp, moneda: p.moneda === "ARS" ? "ARS" : "USD", cotizacion: cot > 0 && cot < 1000000 ? cot : 0 };
 }
 
 /** Devuelve { state } limpio o { error } con un mensaje para mostrar en el panel. */

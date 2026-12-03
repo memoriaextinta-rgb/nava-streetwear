@@ -24,21 +24,21 @@ export default handle(async (req) => {
   const token = process.env.MP_ACCESS_TOKEN;
   const state = await dataStore().get("state", { type: "json" });
   const pg = state?.pagos;
-  if (!token || !pg?.mp) return json({ error: "Esta tienda todavía no activó Mercado Pago. Elegí otra forma de pago." }, 503);
+  if (!token || !pg?.mp) return json({ error: "Esta tienda todavía no activó Mercado Pago. Elige otra forma de pago." }, 503);
   let body = {};
   try { body = await req.json(); } catch {}
   const lines = Array.isArray(body.items) ? body.items.slice(0, 40) : [];
-  if (!lines.length) return json({ error: "Agregá al menos un producto." }, 400);
+  if (!lines.length) return json({ error: "Agrega al menos un producto." }, 400);
   const rate = pg.moneda === "USD" ? Number(pg.cotizacion) : 1;
-  if (!(rate > 0)) return json({ error: "La tienda no cargó la cotización del dólar. Pagá por transferencia o consultá por WhatsApp." }, 503);
+  if (!(rate > 0)) return json({ error: "La tienda no cargó la cotización del dólar. Paga por transferencia o consulta por WhatsApp." }, 503);
   const all = catalogo(state);
   const items = [];
   for (const l of lines) {
     const x = all[String(l?.id || "")];
     const q = Math.max(1, Math.min(30, Math.round(Number(l?.q) || 1)));
-    if (!x) return json({ error: "Un producto del pedido ya no está disponible. Actualizá la página." }, 400);
-    if (!(x.precio > 0)) return json({ error: `«${x.nombre}» es a consultar: pedilo por WhatsApp para saber el precio.` }, 400);
-    items.push({ title: x.nombre.slice(0, 250), quantity: q, unit_price: Math.round(x.precio * rate), currency_id: "ARS" });
+    if (!x) return json({ error: "Un producto del pedido ya no está disponible. Actualiza la página." }, 400);
+    if (!(x.precio > 0)) return json({ error: `«${x.nombre}» es a consultar: pídelo por WhatsApp para saber el precio.` }, 400);
+    items.push({ title: x.nombre.slice(0, 250), quantity: q, unit_price: Math.round(x.precio * rate), currency_id: "COP" });
   }
   const origin = process.env.URL || new URL(req.url).origin;
   const pref = {
@@ -53,11 +53,11 @@ export default handle(async (req) => {
   });
   if (!r.ok) {
     console.error("Mercado Pago", r.status, (await r.text()).slice(0, 500));
-    return json({ error: "Mercado Pago no respondió. Probá de nuevo o pagá por transferencia." }, 502);
+    return json({ error: "Mercado Pago no respondió. Prueba de nuevo o paga por transferencia." }, 502);
   }
   const d = await r.json();
   const url = d.init_point || d.sandbox_init_point;
-  if (!url) return json({ error: "Mercado Pago no devolvió el link de pago. Probá de nuevo." }, 502);
+  if (!url) return json({ error: "Mercado Pago no devolvió el link de pago. Prueba de nuevo." }, 502);
   return json({ url, total: items.reduce((a, i) => a + i.unit_price * i.quantity, 0) });
 });
 
