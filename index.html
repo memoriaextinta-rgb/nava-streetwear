@@ -9,12 +9,12 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Porotox Games · Juegos digitales PS4 y PS5">
 <meta property="og:description" content="Juegos digitales y membresías PS Plus para PS4 y PS5. Pedí por WhatsApp.">
-<meta property="og:image" content="https://porotoxgames.netlify.app/img/og.jpg">
+<meta property="og:image" content="https://porotoxgames.netlify.app/portada.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0c0b0b">
-<link rel="icon" type="image/png" href="img/icono.png">
+<link rel="icon" type="image/png" href="img/icono.png" id="favicon">
 <link rel="apple-touch-icon" href="img/icono.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap">
 <style>
@@ -204,6 +204,13 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 .seclbl{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
 .secrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.secrow .secname{flex:1 1 180px;min-width:0;font-weight:700;font-size:17px}
 .secrow .sm[disabled]{opacity:.35}
+.hero.conbanner{background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.78)),var(--banner) center/cover no-repeat!important}
+.hero.conbanner p{color:#e8e8ee}
+.imgs{display:grid;gap:14px}.imgrow{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center}
+.imgrow b{display:block;font-size:14px}.imgrow small{display:block;color:var(--muted);font-size:12px;line-height:1.35;margin:2px 0 8px}
+.imgprev{width:96px;height:96px;border-radius:12px;overflow:hidden;background:var(--raised);display:grid;place-items:center;border:1px solid var(--line)}
+.imgprev img{width:100%;height:100%;object-fit:cover}.imgprev.logo{border-radius:50%}.imgprev.banner,.imgprev.portada{height:54px}
+.imgprev span{font-size:11px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -731,13 +738,13 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 }
 </script>
 
-<header class="hero">
+<header class="hero" id="hero">
   <div class="wrap hero-in">
     <div>
       <h1>Porotox<br><em>Games</em></h1>
       <p>Juegos digitales para PS4 y PS5. Cuentas primarias y secundarias, entrega inmediata y garantía.</p>
     </div>
-    <img class="logo" src="img/logo.png" alt="Porotox Games" width="140" height="140">
+    <img class="logo" id="logoImg" src="img/logo.png" alt="Porotox Games" width="140" height="140">
     <div class="chips">
       <span class="chip">🎮 <b>PS4 · PS5</b></span><span class="chip">⚡ Entrega inmediata</span>
       <span class="chip">🛡️ Garantía y atención personalizada</span><span class="chip">🕘 Lun a sáb hasta las 21 hs</span><span class="chip">📍 Vicuña Mackenna, Córdoba</span>
@@ -970,9 +977,27 @@ ${light ? "body:before{opacity:.35}" : ""}
 .tabs{background:color-mix(in srgb,${t.fondo} 92%,transparent)!important}.bar{background:color-mix(in srgb,${t.tarjeta} 95%,transparent)!important}
 .logo{box-shadow:0 0 0 2px ${t.acento},0 0 40px -8px ${t.acento}!important}`;
   }
+
+  /* ---------- imágenes de la tienda: logo, banner y portada del link ---------- */
+  const IMG_DEF = { logo: "img/logo.png", banner: "", portada: "img/og.jpg" };
+  function applyImagenes(im = C.imagenes) {
+    im = im || {};
+    const l = $("#logoImg"); if (l) l.src = im.logo || IMG_DEF.logo;
+    const f = document.getElementById("favicon"); if (f) f.href = im.logo || "img/icono.png";
+    const h = $("#hero"); if (h) { h.classList.toggle("conbanner", !!im.banner); h.style.setProperty("--banner", im.banner ? `url("${im.banner}")` : "none"); }
+  }
+  /** Recorta y achica en el navegador: logo cuadrado, banner ancho, portada 1200×630. */
+  async function prepararImagen(file, tipo) {
+    const bm = await createImageBitmap(file);
+    const [W, H] = tipo === "logo" ? [480, 480] : tipo === "portada" ? [1200, 630] : [1600, Math.round(1600 * Math.min(1, bm.height / bm.width))];
+    const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
+    const k = Math.max(W / bm.width, H / bm.height), w = bm.width * k, h = bm.height * k;
+    g.fillStyle = "#000"; g.fillRect(0, 0, W, H); g.drawImage(bm, (W - w) / 2, (H - h) / 2, w, h);
+    return await new Promise((r) => c.toBlob(r, "image/jpeg", 0.88));
+  }
   function applyState(sv) {
     if (!sv) return;
-    C.tema = sv.tema || null; applyTema(C.tema);
+    C.tema = sv.tema || null; applyTema(C.tema); C.imagenes = sv.imagenes || null; applyImagenes();
     Object.assign(C, { whatsapp: sv.whatsapp || C.whatsapp, zonas: sv.zonas?.length ? sv.zonas : C.zonas, promos: sv.promos || C.promos, categorias: sv.categorias || C.categorias });
     index(); zonas();
   }
@@ -1044,7 +1069,8 @@ ${light ? "body:before{opacity:.35}" : ""}
       });
       return;
     }
-    if (!draft) draft = JSON.parse(JSON.stringify({ whatsapp: C.whatsapp, zonas: C.zonas, promos: C.promos, categorias: C.categorias, tema: C.tema || null }));
+    if (!draft) draft = JSON.parse(JSON.stringify({ whatsapp: C.whatsapp, zonas: C.zonas, promos: C.promos, categorias: C.categorias, tema: C.tema || null, imagenes: C.imagenes || {} }));
+    draft.imagenes = draft.imagenes || {};
     FT.concat(FB).forEach((f) => loadFont(f[0]));
     const row = (x, where) => `<div class="card"><div class="prow">
         <div>${x.foto ? `<img class="pimg" src="${esc(x.foto)}" alt="">` : `<div class="pimg" style="display:grid;place-items:center">${x.emoji ? `<span class="emo">${esc(x.emoji)}</span>` : BURGER}</div>`}</div>
@@ -1064,6 +1090,16 @@ ${light ? "body:before{opacity:.35}" : ""}
       <div class="field" style="margin:0"><label for="a-zonas">Zonas de delivery (separadas por coma)</label><input class="in" id="a-zonas" value="${esc(draft.zonas.join(", "))}"></div></div>
             <div class="cat">📊 Estadísticas</div>
       <div class="card" id="statsBox"><p class="sub" style="margin:0">Cargando estadísticas…</p></div>
+      <div class="cat">🖼️ Imágenes de la tienda</div>
+      <div class="card imgs">
+        <p class="sub" style="margin:0 0 10px">Tocá «Cambiar» y elegí una foto. Se recorta sola al tamaño justo. Después tocá «Guardar».</p>
+        ${[["logo", "Foto de perfil (logo)", "Cuadrada. Se ve redonda arriba de la tienda."], ["banner", "Banner del inicio", "Foto ancha detrás del nombre. Opcional."], ["portada", "Portada del link", "La imagen que aparece al compartir el link por WhatsApp o Instagram (1200×630)."]].map(([k, t, d]) => `
+        <div class="imgrow">
+          <div class="imgprev ${k}">${draft.imagenes[k] || IMG_DEF[k] ? `<img src="${esc(draft.imagenes[k] || IMG_DEF[k])}" alt="">` : "<span>Sin banner</span>"}</div>
+          <div><b>${t}</b><small>${d}</small>
+            <div class="acts"><label class="sm file">📷 Cambiar<input type="file" accept="image/*" data-img="${k}"></label>${draft.imagenes[k] ? `<button type="button" class="sm" data-imgdel="${k}">${k === "banner" ? "Quitar" : "Volver a la original"}</button>` : ""}</div></div>
+        </div>`).join("")}
+      </div>
       <div class="cat">🎨 Diseño de la tienda</div>
       <div class="card dis">
         <p class="sub" style="margin:0 0 10px">Elegí una paleta o armá la tuya. Los cambios se ven al instante; tocá «Guardar» para publicarlos.</p>
@@ -1108,6 +1144,17 @@ ${light ? "body:before{opacity:.35}" : ""}
       const c = document.createElement("canvas"); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k); c.getContext("2d").drawImage(bm, 0, 0, c.width, c.height);
       return (await new Promise((r) => c.toBlob(r, "image/jpeg", 0.86))) || file; } catch { return file; }
   }
+  $("#admin").addEventListener("change", async (e) => {
+    const t = e.target; if (!t.dataset.img || !t.files[0]) return;
+    $("#amsg").textContent = "Subiendo imagen…"; $("#amsg").className = "msg";
+    try { const blob = await prepararImagen(t.files[0], t.dataset.img); const d = await api("/api/foto", { method: "POST", headers: { "content-type": "image/jpeg" }, body: blob });
+      draft.imagenes[t.dataset.img] = d.url; applyImagenes(draft.imagenes); const y = scrollY; renderAdmin("Imagen lista. Tocá «Guardar» para publicarla.", "ok"); scrollTo(0, y); }
+    catch (err) { renderAdmin(err.message || "No se pudo subir la imagen.", "bad"); }
+  });
+  $("#admin").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-imgdel]"); if (!b) return;
+    delete draft.imagenes[b.dataset.imgdel]; applyImagenes(draft.imagenes); const y = scrollY; renderAdmin("Imagen quitada. Tocá «Guardar» para publicarlo.", "ok"); scrollTo(0, y);
+  });
   $("#admin").addEventListener("change", async (e) => {
     const t = e.target; if (!t.dataset.up || !t.files[0]) return;
     $("#amsg").textContent = "Subiendo foto…"; $("#amsg").className = "msg";

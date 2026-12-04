@@ -25,6 +25,14 @@ function cleanTema(t) {
   return c;
 }
 
+const FOTO = /^\/api\/foto\/[0-9a-f]{32}$/;
+function cleanImagenes(im) {
+  if (!im || typeof im !== "object") return null;
+  const c = {};
+  for (const k of ["logo", "banner", "portada"]) if (FOTO.test(im[k] || "")) c[k] = im[k];
+  return Object.keys(c).length ? c : null;
+}
+
 /** Devuelve { state } limpio o { error } con un mensaje para mostrar en el panel. */
 export function cleanMenu(input) {
   if (!input || typeof input !== "object") return { error: "Datos inválidos." };
@@ -44,5 +52,5 @@ export function cleanMenu(input) {
     const cid = ID.test(c?.id || "") ? c.id : "c" + Math.random().toString(36).slice(2, 8);
     categorias.push({ id: cid, nombre, items });
   }
-  return { state: { whatsapp, zonas, promos, categorias, tema: cleanTema(input.tema) } };
+  return { state: { whatsapp, zonas, promos, categorias, tema: cleanTema(input.tema), imagenes: cleanImagenes(input.imagenes) } };
 }
