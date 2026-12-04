@@ -2,8 +2,7 @@
 // Los precios se recalculan acá con el catálogo guardado: el navegador solo manda qué productos y cuántos.
 // Requiere la variable MP_ACCESS_TOKEN en Netlify y Mercado Pago activado desde el panel.
 import { dataStore, handle, json } from "../lib/common.mjs";
-
-const MP_API = process.env.MP_API_URL || "https://api.mercadopago.com";
+import { MP_API, comisionPct, cuentaConectada } from "../lib/mpcuenta.mjs";
 const SIZES = ["Simple", "Doble", "Triple"];
 
 function catalogo(state) {
@@ -21,7 +20,11 @@ function catalogo(state) {
 
 export default handle(async (req) => {
   if (req.method !== "POST") return json({ error: "Método no permitido." }, 405);
-  const token = process.env.MP_ACCESS_TOKEN;
+  // Con la cuenta conectada por OAuth se cobra la comisión; si no, se usa la clave cargada a mano (sin comisión).
+  const cuenta = await cuentaConectada();
+  // Si la web cobra comisión, solo se aceptan pagos con la cuenta conectada (así la comisión no se saltea).
+  const exigeCuenta = comisionPct() > 0 && Boolean(process.env.MP_CLIENT_ID && process.env.MP_CLIENT_SECRET);
+  const token = cuenta?.access_token || (exigeCuenta ? "" : process.env.MP_ACCESS_TOKEN);
   const state = await dataStore().get("state", { type: "json" });
   const pg = state?.pagos;
   if (!token || !pg?.mp) return json({ error: "Esta tienda todavía no activó Mercado Pago. Elegí otra forma de pago." }, 503);
@@ -46,6 +49,8 @@ export default handle(async (req) => {
     back_urls: { success: `${origin}/?pago=ok`, pending: `${origin}/?pago=pendiente`, failure: `${origin}/?pago=error` },
     auto_return: "approved",
   };
+  const total = items.reduce((a, i) => a + i.unit_price * i.quantity, 0);
+  if (cuenta && comisionPct()) pref.marketplace_fee = Math.round((total * comisionPct()) / 100);
   const r = await fetch(`${MP_API}/checkout/preferences`, {
     method: "POST",
     headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
@@ -58,7 +63,7 @@ export default handle(async (req) => {
   const d = await r.json();
   const url = d.init_point || d.sandbox_init_point;
   if (!url) return json({ error: "Mercado Pago no devolvió el link de pago. Probá de nuevo." }, 502);
-  return json({ url, total: items.reduce((a, i) => a + i.unit_price * i.quantity, 0) });
+  return json({ url, total });
 });
 
 export const config = { path: "/api/pago" };

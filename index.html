@@ -214,6 +214,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 .chk{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px}.chk input{width:20px;height:20px}
 .emo{font-size:46px!important;line-height:1!important}
 .item .ph:has(.emo){background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--red) 22%,transparent),transparent 70%),var(--raised)!important}
+.mpcon{margin-top:10px;padding:12px;border-radius:12px;background:var(--raised);display:grid;gap:8px}.mpcon small{color:var(--muted);font-size:13px;line-height:1.4}.mpcon small b{color:var(--fg)}.mpcon .ok{color:#3ecf8e}
 </style>
 </head>
 <body>
@@ -1433,6 +1434,35 @@ ${light ? "body:before{opacity:.35}" : ""}
         <p class="sub" style="margin:10px 0 0">Visitas totales en 30 días: ${sum(days, "visitas")} (cuenta también cuando la misma persona vuelve a entrar). Los números son aproximados y empiezan a contar desde que se activó esta sección.</p>`;
     } catch (err) { box.innerHTML = `<p class="err">${esc(err.message)}</p>`; }
   }
+
+  let mpHtml = null;
+  async function mpEstado(fresco) {
+    const box = document.getElementById("mpCon"); if (!box) return;
+    if (mpHtml !== null && !fresco) { if (mpHtml) box.innerHTML = mpHtml; else box.remove(); return; }
+    try {
+      const d = await api("/api/mp/estado");
+      if (!d.oauth) { mpHtml = ""; box.remove(); return; }
+      const com = d.comision ? `<small>La web cobra una comisión de servicio del <b>${String(d.comision).replace(".", ",")}%</b> en cada pago con Mercado Pago. Mercado Pago la descuenta sola y el resto te llega a tu cuenta.</small>` : "";
+      box.innerHTML = d.conectada
+        ? `<b class="ok">✓ Mercado Pago conectado</b>${com}<button type="button" class="sm" id="mpOff">Desconectar</button>`
+        : `<b>Conectá tu cuenta de Mercado Pago</b><small>Así los pagos de la tienda te llegan directo a tu cuenta.</small>${com}<button type="button" class="mpgo" id="mpOn">Conectar Mercado Pago</button>`;
+      mpHtml = box.innerHTML;
+    } catch (err) { box.innerHTML = `<p class="err">${esc(err.message)}</p>`; }
+  }
+  document.addEventListener("click", async (e) => {
+    const on = e.target.closest("#mpOn"), off = e.target.closest("#mpOff"); if (!on && !off) return;
+    const b = on || off;
+    if (off && !b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Tocá de nuevo para desconectar"; return; }
+    b.disabled = true;
+    try { if (on) { const d = await api("/api/mp/conectar", { method: "POST" }); location.href = d.url; } else { await api("/api/mp/desconectar", { method: "POST" }); mpEstado(true); } }
+    catch (err) { b.disabled = false; const box = document.getElementById("mpCon"); if (box) box.insertAdjacentHTML("beforeend", `<p class="err">${esc(err.message)}</p>`); }
+  });
+  (() => {
+    const q = new URLSearchParams(location.search), r = q.get("mp"); if (!r) return;
+    const t = { ok: ["ok", "✅ Mercado Pago conectado. Los pagos de la tienda ya llegan a tu cuenta."], cancelado: ["", "No se conectó Mercado Pago (cancelaste la autorización)."], vencido: ["bad", "El pedido de conexión venció. Tocá «Conectar Mercado Pago» de nuevo."], error: ["bad", "Mercado Pago no confirmó la conexión. Probá de nuevo."] }[r];
+    history.replaceState(null, "", location.pathname + location.hash);
+    if (!t) return; const b = document.createElement("div"); b.className = "paybanner " + t[0]; b.textContent = t[1]; document.body.prepend(b); setTimeout(() => b.remove(), 9000);
+  })();
   let statsHtml = "";
   function renderAdmin(msg = "", kind = "") {
     const prevStats = document.getElementById("statsBox"); if (prevStats && !prevStats.querySelector(".sub:only-child")) statsHtml = prevStats.innerHTML;
@@ -1475,6 +1505,7 @@ ${light ? "body:before{opacity:.35}" : ""}
         <div class="field"><label for="a-cbu">CBU o CVU <small>(opcional, 22 números)</small></label><input class="in" id="a-cbu" data-pg="cbu" inputmode="numeric" value="${esc(draft.pagos.cbu)}"></div>
         <div class="field"><label for="a-tit">Titular de la cuenta <small>(opcional)</small></label><input class="in" id="a-tit" data-pg="titular" value="${esc(draft.pagos.titular)}"></div>
         <label class="chk"><input type="checkbox" id="a-mp" ${draft.pagos.mp ? "checked" : ""}> Cobrar con Mercado Pago dentro de la tienda</label>
+        <div class="mpcon" id="mpCon"><small>Revisando la conexión con Mercado Pago…</small></div>
         <div class="grid2" style="grid-template-columns:1fr 1fr;margin-top:10px">
           <div class="field" style="margin:0"><label for="a-mon">Mis precios están en</label><select class="in" id="a-mon"><option value="USD" ${draft.pagos.moneda !== "ARS" ? "selected" : ""}>Dólares (US$)</option><option value="ARS" ${draft.pagos.moneda === "ARS" ? "selected" : ""}>Pesos ($)</option></select></div>
           <div class="field" style="margin:0"><label for="a-cot">Cotización del dólar <small>(pesos por US$)</small></label><input class="in" id="a-cot" data-pg="cotizacion" inputmode="numeric" value="${esc(draft.pagos.cotizacion || "")}" placeholder="Ej: 1450"></div>
@@ -1508,6 +1539,7 @@ ${light ? "body:before{opacity:.35}" : ""}
       <div class="acts" style="margin-top:18px"><button class="sm" type="button" data-addc>+ Agregar sección</button><a class="sm" href="#">Ver menú</a><button class="sm" type="button" id="logout">Salir</button></div>
       <div class="savebar"><span class="msg ${kind}" id="amsg">${esc(msg)}</span><button class="go" type="button" id="save">Guardar</button></div>`;
     if (statsHtml) document.getElementById("statsBox").innerHTML = statsHtml; else cargarStats();
+    mpEstado();
   }
   const listOf = (w) => (w === "promos" ? draft.promos : draft.categorias[+w.slice(1)].items);
   const find = (w, id) => listOf(w).find((x) => x.id === id);
