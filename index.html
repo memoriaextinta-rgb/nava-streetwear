@@ -197,6 +197,16 @@ footer a{color:var(--fg)}
 .imgprev{width:96px;height:96px;border-radius:12px;overflow:hidden;background:var(--raised);display:grid;place-items:center;border:1px solid var(--line)}
 .imgprev img{width:100%;height:100%;object-fit:cover}.imgprev.logo{border-radius:50%}.imgprev.banner,.imgprev.portada{height:54px}
 .imgprev span{font-size:11px;color:var(--muted)}
+.paybox{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--raised);display:grid;gap:8px}
+.paybox small{color:var(--muted);font-size:13px;line-height:1.4}.paybox small b{color:var(--fg)}
+.prow2{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px}.prow2 span{color:var(--muted)}
+.prow2 code{font:600 14px/1.3 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.mpgo{border:0;border-radius:14px;background:#009ee3;color:#fff;font-weight:600;font-size:14px;padding:12px 16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:12px;box-shadow:0 4px 14px rgba(0,158,227,.35)}.mpgo svg{width:46px;height:46px;flex:none;background:#fff;color:#009ee3;border-radius:50%;padding:7px}.mpgo span{display:grid;text-align:left;line-height:1.15}.mpgo b{font-size:18px;font-weight:800}.mpgo:active{transform:scale(.98)}.mpfoco{outline:2px solid #009ee3;outline-offset:3px}.mpgo[disabled]{opacity:.6}
+.paybanner{position:sticky;top:0;z-index:60;padding:12px max(16px,env(safe-area-inset-left,0px));background:var(--raised);color:var(--fg);font-weight:600;font-size:14px;text-align:center;border-bottom:1px solid var(--line)}
+.paybanner.ok{background:#0f5132;color:#fff}.paybanner.bad{background:#5c1a1a;color:#fff}
+.chk{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px}.chk input{width:20px;height:20px}
+.mpcon{margin-top:10px;padding:12px;border-radius:12px;background:var(--raised);display:grid;gap:8px}.mpcon small{color:var(--muted);font-size:13px;line-height:1.4}.mpcon small b{color:var(--fg)}.mpcon .ok{color:#3ecf8e}
+#mpOpt{grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -370,7 +380,15 @@ footer a{color:var(--fg)}
         }
       ]
     }
-  ]
+  ],
+  "pagos": {
+    "alias": "",
+    "cbu": "",
+    "titular": "",
+    "mp": false,
+    "moneda": "ARS",
+    "cotizacion": 0
+  }
 }
 </script>
 
@@ -423,7 +441,8 @@ footer a{color:var(--fg)}
     </div>
     <div class="field"><label for="nombre">Nombre <span>*</span></label><input class="in" id="nombre" autocomplete="name" placeholder="Ej: Juan"></div>
     <div class="field"><label>Pago</label>
-      <div class="seg" id="pago"><button type="button" data-p="Efectivo" aria-pressed="true">💵 Efectivo</button><button type="button" data-p="Transferencia" aria-pressed="false">📲 Transferencia</button></div>
+      <div class="seg" id="pago"><button type="button" data-p="Efectivo" aria-pressed="true">💵 Efectivo</button><button type="button" data-p="Transferencia" aria-pressed="false">📲 Transferencia</button><button type="button" data-p="Mercado Pago" aria-pressed="false" id="mpOpt" hidden>💳 Mercado Pago</button></div>
+      <div id="payBox"></div>
     </div>
     <div class="field"><label for="nota">Aclaraciones <small>(opcional)</small></label><input class="in" id="nota" placeholder="Ej: mail de mi cuenta PSN, primaria o secundaria"></div>
     <p class="err" id="err"></p>
@@ -532,6 +551,7 @@ footer a{color:var(--fg)}
   ["nombre", "dir", "zona", "nota"].forEach((k) => { if (saved[k]) $("#" + k).value = saved[k]; $("#" + k).addEventListener("input", () => { saved[k] = $("#" + k).value; store.set("gp-datos", saved); validate(); }); $("#" + k).addEventListener("change", validate); });
 
   function validate() {
+    setTimeout(renderPay, 0);
     const nombre = $("#nombre").value.trim(), dir = $("#dir").value.trim(), zona = $("#zona").value, nota = $("#nota").value.trim();
     const falta = !count() ? "Agregá al menos un producto." : !nombre ? "Escribí tu nombre." : st.modo === "delivery" && !zona ? "Elegí tu zona de delivery." : st.modo === "delivery" && !dir ? "Escribí tu dirección." : "";
     $("#err").textContent = falta;
@@ -543,6 +563,58 @@ footer a{color:var(--fg)}
     const txt = `Hola ${C.nombre}! Quiero hacer este pedido:\n\n${lines.join("\n")}\n\nTotal: ${total() ? money(total()) + (Object.keys(cart).some((id) => !(all[id].precio > 0)) ? " + lo que es a consultar" : "") : "a consultar"}\n${entrega}\n💳 Pago: ${st.pago}\n👤 Nombre: ${nombre}${nota ? "\n📝 " + nota : ""}`;
     btn.href = `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(txt)}`;
   }
+
+  /* ---------- cobros: transferencia y Mercado Pago ---------- */
+  const usd = () => !C.pagos || C.pagos.moneda !== "ARS";
+  const ars = (n) => "$" + Math.round(n).toLocaleString("es-AR");
+  const copyBtn = (v, l) => `<button type="button" class="sm cp" data-copy="${esc(v)}">${l}</button>`;
+  function renderPay() {
+    const pg = C.pagos || {}, box = $("#payBox"); if (!box) return;
+    $("#mpOpt").hidden = !pg.mp;
+    if (st.pago === "Mercado Pago" && !pg.mp) { st.pago = "Efectivo"; $("#pago").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.p === "Efectivo"))); }
+    if (st.pago === "Transferencia" && (pg.alias || pg.cbu)) {
+      box.innerHTML = `<div class="paybox"><b>Datos para transferir</b>
+        ${pg.alias ? `<div class="prow2"><span>Alias</span><code>${esc(pg.alias)}</code>${copyBtn(pg.alias, "Copiar")}</div>` : ""}
+        ${pg.cbu ? `<div class="prow2"><span>CBU/CVU</span><code>${esc(pg.cbu)}</code>${copyBtn(pg.cbu, "Copiar")}</div>` : ""}
+        ${pg.titular ? `<div class="prow2"><span>Titular</span><code>${esc(pg.titular)}</code></div>` : ""}
+        <small>Después de transferir, mandá el pedido por WhatsApp con el comprobante.</small></div>`;
+    } else if (st.pago === "Mercado Pago" && pg.mp) {
+      const consultar = Object.keys(cart).some((id) => !(all[id].precio > 0)), t = total();
+      const monto = usd() ? t * (Number(pg.cotizacion) || 0) : t;
+      box.innerHTML = `<div class="paybox"><b>Pagá online con Mercado Pago</b>
+        ${consultar ? `<small>Hay productos «a consultar» en tu pedido: pedilos por WhatsApp para saber el precio, o sacalos para pagar online.</small>` :
+          !count() ? `<small>Agregá productos para pagar.</small>` :
+          `<small>${usd() ? `Total ${money(t)} × cotización $${Number(pg.cotizacion).toLocaleString("es-AR")} = ` : "Total: "}<b>${ars(monto)}</b>. Pagás con tarjeta, débito o dinero en cuenta, y volvés acá.</small>
+          <button type="button" class="mpgo" id="mpGo">Pagar ${ars(monto)} con Mercado Pago</button>`}
+        <p class="err" id="mpErr"></p></div>`;
+    } else box.innerHTML = "";
+  }
+  document.addEventListener("click", async (e) => {
+    const c = e.target.closest("[data-copy]");
+    if (c) { try { await navigator.clipboard.writeText(c.dataset.copy); c.textContent = "¡Copiado!"; } catch { c.textContent = c.dataset.copy; } setTimeout(() => (c.textContent = "Copiar"), 1800); return; }
+    const g = e.target.closest("#mpGo"); if (!g) return;
+    g.disabled = true; g.textContent = "Abriendo Mercado Pago…";
+    try {
+      const r = await fetch("/api/pago", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ items: Object.entries(cart).map(([id, q]) => ({ id, q })) }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.url) throw new Error(d.error || "No se pudo abrir Mercado Pago. Probá de nuevo.");
+      try { localStorage.setItem("gp-mp", "1"); } catch {}
+      location.href = d.url;
+    } catch (err) { g.disabled = false; g.textContent = "Pagar con Mercado Pago"; $("#mpErr").textContent = err.message; }
+  });
+  $("#pago").addEventListener("click", () => setTimeout(renderPay, 0));
+  // vuelta de Mercado Pago
+  (() => {
+    const q = new URLSearchParams(location.search), est = q.get("pago"); if (!est) return;
+    const op = q.get("payment_id") || q.get("collection_id") || "";
+    const msg = { ok: ["ok", `✅ ¡Pago aprobado${op ? " · operación " + op : ""}! Ahora mandá tu pedido por WhatsApp para coordinar la entrega.`], pendiente: ["", "⏳ Tu pago quedó pendiente. Cuando se acredite, mandá el pedido por WhatsApp."], error: ["bad", "No se completó el pago. Podés intentar de nuevo o elegir transferencia."] }[est];
+    if (!msg) return;
+    if (est === "ok") { st.pago = `Mercado Pago · PAGADO${op ? " (operación " + op + ")" : ""}`; setTimeout(() => $("#pago").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x.id === "mpOpt"))), 700); }
+    const b = document.createElement("div"); b.className = "paybanner " + msg[0]; b.textContent = msg[1];
+    document.body.prepend(b);
+    history.replaceState(null, "", location.pathname + location.hash);
+    setTimeout(() => { try { open(); } catch {} validate(); }, 600);
+  })();
   $("#send").addEventListener("click", (e) => { if (!$("#send").getAttribute("href")) { e.preventDefault(); validate(); } });
 
   $("#waTxt").href = `https://wa.me/${C.whatsapp}`;
@@ -634,7 +706,7 @@ ${light ? "body:before{opacity:.35}" : ""}
   }
   function applyState(sv) {
     if (!sv) return;
-    C.tema = sv.tema || null; applyTema(C.tema); C.imagenes = sv.imagenes || null; applyImagenes();
+    C.tema = sv.tema || null; applyTema(C.tema); C.pagos = sv.pagos || null; C.imagenes = sv.imagenes || null; applyImagenes();
     Object.assign(C, { whatsapp: sv.whatsapp || C.whatsapp, zonas: sv.zonas?.length ? sv.zonas : C.zonas, promos: sv.promos || C.promos, categorias: sv.categorias || C.categorias });
     index(); zonas();
   }
@@ -650,7 +722,7 @@ ${light ? "body:before{opacity:.35}" : ""}
     if (!r.ok) throw new Error(d.error || "No se pudo conectar. Probá de nuevo.");
     return d;
   };
-  const isAdmin = () => location.hash === "#admin";
+  const isAdmin = () => location.hash === "#admin" || location.hash === "#conectar-mp";
   function route() {
     const adm = isAdmin();
     if (adm) close();
@@ -691,6 +763,36 @@ ${light ? "body:before{opacity:.35}" : ""}
         <p class="sub" style="margin:10px 0 0">Visitas totales en 30 días: ${sum(days, "visitas")} (cuenta también cuando la misma persona vuelve a entrar). Los números son aproximados y empiezan a contar desde que se activó esta sección.</p>`;
     } catch (err) { box.innerHTML = `<p class="err">${esc(err.message)}</p>`; }
   }
+
+  let mpHtml = null;
+  async function mpEstado(fresco) {
+    const box = document.getElementById("mpCon"); if (!box) return;
+    if (mpHtml !== null && !fresco) { if (mpHtml) box.innerHTML = mpHtml; else box.remove(); return; }
+    try {
+      const d = await api("/api/mp/estado");
+      if (!d.oauth) { mpHtml = ""; box.remove(); return; }
+      const com = d.comision ? `<small>La web cobra una comisión de servicio del <b>${String(d.comision).replace(".", ",")}%</b> en cada pago con Mercado Pago. Mercado Pago la descuenta sola y el resto te llega a tu cuenta.</small>` : "";
+      box.innerHTML = d.conectada
+        ? `<b class="ok">✓ Mercado Pago conectado</b>${com}<button type="button" class="sm" id="mpOff">Desconectar</button>`
+        : `<b>Conectá tu cuenta de Mercado Pago</b><small>Así los pagos de la tienda te llegan directo a tu cuenta.</small>${com}<button type="button" class="mpgo" id="mpOn" aria-label="Conectar Mercado Pago"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11.115 16.479a.93.927 0 0 1-.939-.886c-.002-.042-.006-.155-.103-.155-.04 0-.074.023-.113.059-.112.103-.254.206-.46.206a.816.814 0 0 1-.305-.066c-.535-.214-.542-.578-.521-.725.006-.038.007-.08-.02-.11l-.032-.03h-.034c-.027 0-.055.012-.093.039a.788.786 0 0 1-.454.16.7.699 0 0 1-.253-.05c-.708-.27-.65-.928-.617-1.126.005-.041-.005-.072-.03-.092l-.05-.04-.047.043a.728.726 0 0 1-.505.203.73.728 0 0 1-.732-.725c0-.4.328-.722.732-.722.364 0 .675.27.721.63l.026.195.11-.165c.01-.018.307-.46.852-.46.102 0 .21.016.316.05.434.13.508.52.519.68.008.094.075.1.09.1.037 0 .064-.024.083-.045a.746.744 0 0 1 .54-.225c.128 0 .263.03.402.09.69.293.379 1.158.374 1.167-.058.144-.061.207-.005.244l.027.013h.02c.03 0 .07-.014.134-.035.093-.032.235-.08.367-.08a.944.942 0 0 1 .94.93.936.934 0 0 1-.94.928zm7.302-4.171c-1.138-.98-3.768-3.24-4.481-3.77-.406-.302-.685-.462-.928-.533a1.559 1.554 0 0 0-.456-.07c-.182 0-.376.032-.58.095-.46.145-.918.505-1.362.854l-.023.018c-.414.324-.84.66-1.164.73a1.986 1.98 0 0 1-.43.049c-.362 0-.687-.104-.81-.258-.02-.025-.007-.066.04-.125l.008-.008 1-1.067c.783-.774 1.525-1.506 3.23-1.545h.085c1.062 0 2.12.469 2.24.524a7.03 7.03 0 0 0 3.056.724c1.076 0 2.188-.263 3.354-.795a9.135 9.11 0 0 0-.405-.317c-1.025.44-2.003.66-2.946.66-.962 0-1.925-.229-2.858-.68-.05-.022-1.22-.567-2.44-.57-.032 0-.065 0-.096.002-1.434.033-2.24.536-2.782.976-.528.013-.982.138-1.388.25-.361.1-.673.186-.979.185-.125 0-.35-.01-.37-.012-.35-.01-2.115-.437-3.518-.962-.143.1-.28.203-.415.31 1.466.593 3.25 1.053 3.812 1.089.157.01.323.027.491.027.372 0 .744-.103 1.104-.203.213-.059.446-.123.692-.17l-.196.194-1.017 1.087c-.08.08-.254.294-.14.557a.705.703 0 0 0 .268.292c.243.162.677.27 1.08.271.152 0 .297-.015.43-.044.427-.095.874-.448 1.349-.82.377-.296.913-.672 1.323-.782a1.494 1.49 0 0 1 .37-.05.611.61 0 0 1 .095.005c.27.034.533.125 1.003.472.835.62 4.531 3.815 4.566 3.846.002.002.238.203.22.537-.007.186-.11.352-.294.466a.902.9 0 0 1-.484.15.804.802 0 0 1-.428-.124c-.014-.01-1.28-1.157-1.746-1.543-.074-.06-.146-.115-.22-.115a.122.122 0 0 0-.096.045c-.073.09.01.212.105.294l1.48 1.47c.002 0 .184.17.204.395.012.244-.106.447-.35.606a.957.955 0 0 1-.526.171.766.764 0 0 1-.42-.127l-.214-.206a21.035 20.978 0 0 0-1.08-1.009c-.072-.058-.148-.112-.221-.112a.127.127 0 0 0-.094.038c-.033.037-.056.103.028.212a.698.696 0 0 0 .075.083l1.078 1.198c.01.01.222.26.024.511l-.038.048a1.18 1.178 0 0 1-.1.096c-.184.15-.43.164-.527.164a.8.798 0 0 1-.147-.012c-.106-.018-.178-.048-.212-.089l-.013-.013c-.06-.06-.602-.609-1.054-.98-.059-.05-.133-.11-.21-.11a.128.128 0 0 0-.096.042c-.09.096.044.24.1.293l.92 1.003a.204.204 0 0 1-.033.062c-.033.044-.144.155-.479.196a.91.907 0 0 1-.122.007c-.345 0-.712-.164-.902-.264a1.343 1.34 0 0 0 .13-.576 1.368 1.365 0 0 0-1.42-1.357c.024-.342-.025-.99-.697-1.274a1.455 1.452 0 0 0-.575-.125c-.146 0-.287.025-.42.075a1.153 1.15 0 0 0-.671-.564 1.52 1.515 0 0 0-.494-.085c-.28 0-.537.08-.767.242a1.168 1.165 0 0 0-.903-.43 1.173 1.17 0 0 0-.82.335c-.287-.217-1.425-.93-4.467-1.613a17.39 17.344 0 0 1-.692-.189 4.822 4.82 0 0 0-.077.494l.67.157c3.108.682 4.136 1.391 4.309 1.525a1.145 1.142 0 0 0-.09.442 1.16 1.158 0 0 0 1.378 1.132c.096.467.406.821.879 1.003a1.165 1.162 0 0 0 .415.08c.09 0 .179-.012.266-.034.086.22.282.493.722.668a1.233 1.23 0 0 0 .457.094c.122 0 .241-.022.355-.063a1.373 1.37 0 0 0 1.269.841c.37.002.726-.147.985-.41.221.121.688.341 1.163.341.06 0 .118-.002.175-.01.47-.059.689-.24.789-.382a.571.57 0 0 0 .048-.078c.11.032.234.058.373.058.255 0 .501-.086.75-.265.244-.174.418-.424.444-.637v-.01c.083.017.167.026.251.026.265 0 .527-.082.773-.242.48-.31.562-.715.554-.98a1.28 1.279 0 0 0 .978-.194 1.04 1.04 0 0 0 .502-.808 1.088 1.085 0 0 0-.16-.653c.804-.342 2.636-1.003 4.795-1.483a4.734 4.721 0 0 0-.067-.492 27.742 27.667 0 0 0-5.049 1.62zm5.123-.763c0 4.027-5.166 7.293-11.537 7.293-6.372 0-11.538-3.266-11.538-7.293 0-4.028 5.165-7.293 11.539-7.293 6.371 0 11.537 3.265 11.537 7.293zm.46.004c0-4.272-5.374-7.755-12-7.755S.002 7.277.002 11.55L0 12.004c0 4.533 4.695 8.203 11.999 8.203 7.347 0 12-3.67 12-8.204z"/></svg><span>Conectar con<b>Mercado Pago</b></span></button>`;
+      mpHtml = box.innerHTML;
+      if (location.hash === "#conectar-mp") { box.classList.add("mpfoco"); box.scrollIntoView({ block: "center", behavior: "smooth" }); }
+    } catch (err) { box.innerHTML = `<p class="err">${esc(err.message)}</p>`; }
+  }
+  document.addEventListener("click", async (e) => {
+    const on = e.target.closest("#mpOn"), off = e.target.closest("#mpOff"); if (!on && !off) return;
+    const b = on || off;
+    if (off && !b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Tocá de nuevo para desconectar"; return; }
+    b.disabled = true;
+    try { if (on) { const d = await api("/api/mp/conectar", { method: "POST" }); location.href = d.url; } else { await api("/api/mp/desconectar", { method: "POST" }); mpEstado(true); } }
+    catch (err) { b.disabled = false; const box = document.getElementById("mpCon"); if (box) box.insertAdjacentHTML("beforeend", `<p class="err">${esc(err.message)}</p>`); }
+  });
+  (() => {
+    const q = new URLSearchParams(location.search), r = q.get("mp"); if (!r) return;
+    const t = { ok: ["ok", C.pagos && C.pagos.mp ? "✅ Mercado Pago conectado. Los pagos de la tienda ya llegan a tu cuenta." : "✅ Mercado Pago conectado. Ahora tildá «Cobrar con Mercado Pago dentro de la tienda» y tocá Guardar."], cancelado: ["", "No se conectó Mercado Pago (cancelaste la autorización)."], vencido: ["bad", "El pedido de conexión venció. Tocá «Conectar Mercado Pago» de nuevo."], error: ["bad", "Mercado Pago no confirmó la conexión. Probá de nuevo."] }[r];
+    history.replaceState(null, "", location.pathname + location.hash);
+    if (!t) return; const b = document.createElement("div"); b.className = "paybanner " + t[0]; b.textContent = t[1]; document.body.prepend(b); setTimeout(() => b.remove(), 9000);
+  })();
   let statsHtml = "";
   function renderAdmin(msg = "", kind = "") {
     const prevStats = document.getElementById("statsBox"); if (prevStats && !prevStats.querySelector(".sub:only-child")) statsHtml = prevStats.innerHTML;
@@ -706,7 +808,7 @@ ${light ? "body:before{opacity:.35}" : ""}
       });
       return;
     }
-    if (!draft) draft = JSON.parse(JSON.stringify({ whatsapp: C.whatsapp, zonas: C.zonas, promos: C.promos, categorias: C.categorias, tema: C.tema || null, imagenes: C.imagenes || {} }));
+    if (!draft) draft = JSON.parse(JSON.stringify({ whatsapp: C.whatsapp, zonas: C.zonas, promos: C.promos, categorias: C.categorias, tema: C.tema || null, imagenes: C.imagenes || {}, pagos: C.pagos || { alias: "", cbu: "", titular: "", mp: false, moneda: "ARS", cotizacion: 0 } }));
     draft.imagenes = draft.imagenes || {};
     FT.concat(FB).forEach((f) => loadFont(f[0]));
     const row = (x, where) => `<div class="card"><div class="prow">
@@ -737,6 +839,20 @@ ${light ? "body:before{opacity:.35}" : ""}
             <div class="acts"><label class="sm file">📷 Cambiar<input type="file" accept="image/*" data-img="${k}"></label>${draft.imagenes[k] ? `<button type="button" class="sm" data-imgdel="${k}">${k === "banner" ? "Quitar" : "Volver a la original"}</button>` : ""}</div></div>
         </div>`).join("")}
       </div>
+      <div class="cat">💳 Cobros</div>
+      <div class="card">
+        <p class="sub" style="margin:0 0 10px">Datos que ve el cliente al elegir cómo pagar.</p>
+        <div class="field"><label for="a-alias">Alias <small>(opcional)</small></label><input class="in" id="a-alias" data-pg="alias" value="${esc(draft.pagos.alias)}" placeholder="Ej: gamerplus.mp"></div>
+        <div class="field"><label for="a-cbu">CBU o CVU <small>(opcional, 22 números)</small></label><input class="in" id="a-cbu" data-pg="cbu" inputmode="numeric" value="${esc(draft.pagos.cbu)}"></div>
+        <div class="field"><label for="a-tit">Titular de la cuenta <small>(opcional)</small></label><input class="in" id="a-tit" data-pg="titular" value="${esc(draft.pagos.titular)}"></div>
+        <label class="chk"><input type="checkbox" id="a-mp" ${draft.pagos.mp ? "checked" : ""}> Cobrar con Mercado Pago dentro de la tienda</label>
+        <div class="mpcon" id="mpCon"><small>Revisando la conexión con Mercado Pago…</small></div>
+        <div class="grid2" style="grid-template-columns:1fr 1fr;margin-top:10px">
+          <div class="field" style="margin:0"><label for="a-mon">Mis precios están en</label><select class="in" id="a-mon"><option value="USD" ${draft.pagos.moneda !== "ARS" ? "selected" : ""}>Dólares (US$)</option><option value="ARS" ${draft.pagos.moneda === "ARS" ? "selected" : ""}>Pesos ($)</option></select></div>
+          <div class="field" style="margin:0"><label for="a-cot">Cotización del dólar <small>(pesos por US$)</small></label><input class="in" id="a-cot" data-pg="cotizacion" inputmode="numeric" value="${esc(draft.pagos.cotizacion || "")}" placeholder="Ej: 1450"></div>
+        </div>
+        <p class="sub" style="margin:10px 0 0">Mercado Pago cobra en pesos: si tus precios están en dólares, se multiplican por la cotización. Solo se pueden pagar online los productos que tienen precio. Para cobrar con Mercado Pago, conectá tu cuenta con el botón de acá arriba y tildá la casilla.</p>
+      </div>
       <div class="cat">🎨 Diseño de la tienda</div>
       <div class="card dis">
         <p class="sub" style="margin:0 0 10px">Elegí una paleta o armá la tuya. Los cambios se ven al instante; tocá «Guardar» para publicarlos.</p>
@@ -764,6 +880,7 @@ ${light ? "body:before{opacity:.35}" : ""}
       <div class="acts" style="margin-top:18px"><button class="sm" type="button" data-addc>+ Agregar sección</button><a class="sm" href="#">Ver menú</a><button class="sm" type="button" id="logout">Salir</button></div>
       <div class="savebar"><span class="msg ${kind}" id="amsg">${esc(msg)}</span><button class="go" type="button" id="save">Guardar</button></div>`;
     if (statsHtml) document.getElementById("statsBox").innerHTML = statsHtml; else cargarStats();
+    mpEstado();
   }
   const listOf = (w) => (w === "promos" ? draft.promos : draft.categorias[+w.slice(1)].items);
   const find = (w, id) => listOf(w).find((x) => x.id === id);
@@ -898,7 +1015,15 @@ ${light ? "body:before{opacity:.35}" : ""}
       L.splice(+d.secdel, 1); redo("Sección eliminada. Tocá «Guardar» para publicarlo.");
     }
   });
-  renderAll(); route(); observar();
+  $("#admin").addEventListener("input", (e) => {
+    const t = e.target; if (!draft || !draft.pagos) return;
+    if (t.dataset.pg) draft.pagos[t.dataset.pg] = t.dataset.pg === "cbu" || t.dataset.pg === "cotizacion" ? t.value.replace(/\D/g, "") : t.value;
+  });
+  $("#admin").addEventListener("change", (e) => {
+    const t = e.target; if (!draft || !draft.pagos) return;
+    if (t.id === "a-mp") draft.pagos.mp = t.checked; else if (t.id === "a-mon") draft.pagos.moneda = t.value;
+  });
+  renderAll(); route(); renderPay(); observar();
   fetch("/api/store").then((r) => (r.ok ? r.json() : null)).then((d) => { if (d?.state) { applyState(d.state); if (!isAdmin()) renderAll(); } }).catch(() => {});
 })();
 </script>
