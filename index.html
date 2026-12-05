@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Smash Point · Menú y pedidos</title>
-<meta name="description" content="Hamburguesas smash. Mirá el menú, armá tu pedido y mandalo por WhatsApp. Delivery en Ituzaingó, Merlo y Merlo Padua.">
+<title>Llamarada · Pizza a la piedra · Carta y pedidos</title>
+<meta name="description" content="Pizzería en Mar del Plata: pizzas a la piedra, fugazzetas rellenas y hamburguesas smash. Abrí la carta y pedí online. Miércoles a domingo de 20:00 a 23:30.">
 <meta name="robots" content="index, follow">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Smash Point · Pedí online">
-<meta property="og:description" content="Mirá el menú, armá tu pedido y mandalo por WhatsApp. Delivery o retiro en el local.">
-<meta property="og:image" content="https://smashpoint-menu.netlify.app/portada.jpg">
+<meta property="og:title" content="Llamarada · La carta online">
+<meta property="og:description" content="Pizzas a la piedra y hamburguesas abundantes en Mar del Plata. Abrí la carta y pedí online.">
+<meta property="og:image" content="https://llamarada-mdq.netlify.app/portada.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0c0b0b">
+<meta name="theme-color" content="#e9e3d8">
 <link rel="icon" type="image/png" href="img/icono.png" id="favicon">
 <link rel="apple-touch-icon" href="img/icono.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600;700&display=swap">
 <style>
 /* Menú digital de una columna: portada, promos, carta por categorías y carrito que se abre desde abajo. */
 :root{
@@ -222,6 +222,117 @@ section h2{letter-spacing:.02em}section h2:after{content:"";display:block;width:
 .chk{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px}.chk input{width:20px;height:20px}
 .mpcon{margin-top:10px;padding:12px;border-radius:12px;background:var(--raised);display:grid;gap:8px}.mpcon small{color:var(--muted);font-size:13px;line-height:1.4}.mpcon small b{color:var(--fg)}.mpcon .ok{color:#3ecf8e}
 #mpOpt{grid-column:1/-1}
+/* ===== Llamarada: carta de papel que se pasa de página ===== */
+body{background:var(--bg)!important}
+body:before{display:none!important}
+/* portada */
+.hero{background:var(--surface)!important;border-bottom:1px solid var(--line)}
+.hero:after{content:"";position:absolute;inset:10px;border:1px solid var(--line);outline:1px solid var(--line);outline-offset:-6px;pointer-events:none}
+.hero-in{grid-template-columns:1fr!important;justify-items:center;text-align:center;padding-block:calc(34px + env(safe-area-inset-top,0px)) 30px!important}
+.hero-in>div{display:flex;flex-direction:column;align-items:center}
+.hero p{margin-inline:auto;max-width:32ch!important}
+.logo{order:-1;width:112px!important;background:#000;box-shadow:0 0 0 1px var(--line),0 0 0 6px var(--surface),0 0 0 7px var(--line),0 16px 30px -18px rgba(0,0,0,.6)!important;animation:none!important}
+.kick{font-size:11px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+#hero h1{background:none!important;-webkit-text-fill-color:currentColor;color:var(--fg)!important;animation:none!important;font:500 clamp(54px,15vw,84px)/.95 var(--f-display);text-transform:none;letter-spacing:.005em}
+#hero h1 em{display:block;font:italic 500 .3em/1.4 var(--f-display);letter-spacing:.12em;color:var(--amber)!important;-webkit-text-fill-color:currentColor;margin-top:6px}
+.orn{display:flex;align-items:center;gap:10px;width:160px;margin:12px 0 4px;color:var(--amber)}
+.orn:before,.orn:after{content:"";flex:1;height:1px;background:currentColor;opacity:.5}
+.orn{font-size:0}.orn{background:radial-gradient(circle,currentColor 2.5px,transparent 3px) center/12px 12px no-repeat}
+.chips{justify-content:center}
+.chip{color:var(--fg);text-decoration:none;font-weight:500!important}
+a.chip:hover{border-color:var(--amber)!important}
+.open{display:inline-flex;align-items:center;gap:8px;margin-top:12px;font-size:12px;font-weight:600;letter-spacing:.04em;padding:5px 11px;border:1px solid var(--line);border-radius:999px;background:var(--bg)}
+.open:before{content:"";width:7px;height:7px;border-radius:50%;background:#a19a90}
+.open.on:before{background:#3f9a6b;box-shadow:0 0 0 0 rgba(63,154,107,.5);animation:ping 2s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 7px rgba(63,154,107,0)}100%{box-shadow:0 0 0 0 rgba(63,154,107,0)}}
+/* buscador y pestañas */
+.finder .in{background:var(--surface)!important}
+.tabs{border-bottom:1px solid var(--line)}
+#tabs .tab{background:transparent!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;padding:8px 4px;margin-right:10px;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)!important;transition:color .2s,border-color .2s}
+body:not(.buscando) #tabs .tab.act,.buscando #tabs .tab.on{color:var(--fg)!important;border-bottom-color:var(--amber)!important}
+/* paginador */
+.pager{display:flex;align-items:center;gap:12px;padding-block:16px 8px}
+.pager button{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:400 24px/1 var(--f-display);display:grid;place-items:center;transition:background .2s,opacity .2s,transform .15s}
+.pager button:active{transform:scale(.94)}
+.pager button:disabled{opacity:.3;cursor:default}
+.pg-mid{flex:1;min-width:0;text-align:center}
+.pg-mid b{display:block;font:italic 600 22px/1.1 var(--f-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg-mid span{display:block;margin-top:3px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.pg-bar{display:block;height:2px;margin-top:9px;background:var(--line);border-radius:2px;overflow:hidden}
+.pg-bar i{display:block;height:100%;width:0;background:var(--amber);transition:width .45s cubic-bezier(.2,.7,.2,1)}
+.pg-hint{display:inline-block;text-transform:none;letter-spacing:.02em;font-size:12.5px;margin-top:6px;font-size:12px;color:var(--amber);animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(6px)}}
+.pager[hidden],.buscando .pager{display:none!important}
+/* hojas de la carta */
+#menu{perspective:1400px}
+#menu section{position:relative;padding:28px 20px 16px!important;margin-bottom:16px;background:var(--surface);border:1px solid var(--line);border-radius:3px;box-shadow:0 1px 0 var(--line),0 22px 40px -30px rgba(40,30,20,.55)}
+#menu section:before{content:"";position:absolute;inset:6px;border:1px solid var(--line);border-radius:2px;pointer-events:none}
+#menu section h2{text-align:center;font:500 34px/1.05 var(--f-display)!important;text-transform:none!important;letter-spacing:.01em!important;margin:0 0 2px}
+#menu section h2 span{display:none}
+#menu section h2:after{width:120px!important;height:9px!important;margin:10px auto 0!important;background:radial-gradient(circle,var(--amber) 2.5px,transparent 3px) center/9px 9px no-repeat,linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat!important}
+#menu section .sub{text-align:center;font-style:italic;margin:8px 0 6px}
+.folio{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.folio span{font:italic 500 16px/1 var(--f-display);letter-spacing:.06em;white-space:nowrap}
+.folio button{border:0;background:none;color:var(--fg);font:600 12px/1.2 var(--f-body);letter-spacing:.04em;padding:8px 2px;max-width:42%;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.folio button:last-child{text-align:right}
+.folio button[hidden]{display:block!important;visibility:hidden}
+.buscando .folio{display:none}
+/* renglones de la carta */
+#menu .items{gap:0!important}
+#menu .item{grid-template-columns:62px minmax(0,1fr)!important;align-items:start!important;gap:14px!important;padding:16px 2px!important;background:none!important;border:0!important;border-bottom:1px dashed var(--line)!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important}
+#menu .item:last-child{border-bottom:0!important}
+#menu .item:hover{transform:none!important}
+#menu .item .ph{width:62px!important;height:62px!important;border-radius:50%!important;background:var(--raised)!important;box-shadow:0 0 0 1px var(--line),0 0 0 4px var(--surface),0 0 0 5px var(--line);cursor:zoom-in;position:relative}
+#menu .item .ph .reftag{display:none}
+#menu .item>div:last-child{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:baseline}
+#menu .item h3{grid-column:1;grid-row:1;display:flex;align-items:baseline;gap:8px;margin:0;font:600 21px/1.15 var(--f-display)!important}
+#menu .item h3:after{content:"";flex:1 1 16px;min-width:16px;border-bottom:1px dotted color-mix(in srgb,var(--fg) 40%,transparent);transform:translateY(-5px)}
+#menu .item .row{display:contents}
+#menu .item .price,#menu .promo .price{grid-column:2;grid-row:1;font:600 16px/1 var(--f-body)!important;color:var(--fg)!important;letter-spacing:0!important;font-variant-numeric:tabular-nums;white-space:nowrap}
+#menu .item p{grid-column:1/-1;grid-row:2;margin:5px 0 10px!important;font-style:italic;font-size:13.5px!important;line-height:1.4!important}
+#menu .item .sz{grid-column:1/-1;grid-row:3;justify-self:start;margin:0 0 10px!important;background:transparent!important;border:1px solid var(--line)!important;border-radius:999px!important}
+#menu .item .sz{display:inline-flex!important;flex-wrap:nowrap!important;width:max-content;max-width:100%}
+#menu .sz button{font-size:11.5px!important;letter-spacing:.03em;white-space:nowrap}
+#menu .sz button[aria-pressed="true"]{background:var(--fg)!important;color:var(--surface)!important}
+#menu .item [data-slot]{grid-column:1/-1;grid-row:4;justify-self:end}
+#menu .add{background:transparent!important;color:var(--fg)!important;border:1px solid color-mix(in srgb,var(--fg) 55%,transparent)!important;border-radius:999px!important;padding:7px 16px!important;font-size:11px!important;font-weight:700!important;letter-spacing:.14em;text-transform:uppercase;transition:background .2s,color .2s}
+#menu .add:hover{background:var(--fg)!important;color:var(--surface)!important}
+#menu .qty{background:var(--fg)!important;color:var(--surface);border:0!important}
+#menu .qty button{color:var(--surface)}
+/* destacados: tarjetas en columna dentro de la hoja */
+#menu .promos{display:grid!important;grid-auto-flow:row!important;grid-auto-columns:auto!important;gap:14px!important;overflow:visible!important;margin:12px 0 4px!important;padding:0!important}
+#menu .promo{border:1px solid var(--line)!important;border-radius:3px!important;background:var(--bg)!important;box-shadow:none!important}
+#menu .promo .ph{aspect-ratio:16/8!important}
+#menu .promo .ph img{filter:saturate(.92)}
+#menu .promo .badge{transform:none!important;background:var(--surface)!important;color:var(--fg)!important;border:1px solid var(--line)!important;font:500 13px/1 var(--f-body)!important;letter-spacing:.02em;text-transform:none!important;text-decoration:line-through;text-decoration-color:#b0412e;border-radius:999px!important;padding:6px 10px!important}
+#menu .promo h3{font:600 26px/1.05 var(--f-display)!important;text-transform:none!important}
+#menu .promo p{font-style:italic}
+#menu .promo .price{font-size:20px!important}
+/* modo carta: hojas en fila, se deslizan */
+#menu.carta{display:flex;align-items:flex-start;gap:18px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;scroll-padding-inline:max(16px,env(safe-area-inset-left,0px));padding-block:4px 26px;transition:height .45s cubic-bezier(.2,.7,.2,1)}
+#menu.carta::-webkit-scrollbar{display:none}
+#menu.carta>section{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;margin-bottom:0;transform-origin:50% 50%;will-change:transform}
+.buscando #menu.carta{display:block;height:auto!important;overflow:visible}
+.buscando #menu.carta>section{transform:none!important;opacity:1!important}
+/* barra del pedido */
+.bar{border-top:1px solid var(--line)}
+.go{border-radius:999px!important}
+/* foto ampliada */
+.lb{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:24px;background:rgba(20,16,12,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .25s}
+.lb.on{opacity:1}
+.lb figure{margin:0;max-width:min(92vw,520px);background:var(--surface);padding:10px 10px 14px;border-radius:4px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6);transform:scale(.94);transition:transform .25s}
+.lb.on figure{transform:none}
+.lb img{width:100%;max-height:62vh;object-fit:cover;border-radius:2px}
+.lb figcaption{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-top:10px;font:600 20px/1.2 var(--f-display);color:var(--fg)}
+.lb figcaption small{font:500 11px/1.3 var(--f-body);color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+@media (prefers-reduced-motion:reduce){.open.on:before,.pg-hint{animation:none}#menu.carta{transition:none}.lb,.lb figure{transition:none}}
+/* panel en colores claros */
+.savebar{background:color-mix(in srgb,var(--surface) 96%,transparent)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.msg.ok{color:#2f7d55!important}.msg.bad{color:#b0412e!important}.mpcon .ok{color:#2f7d55!important}
+#menu .item .ph{overflow:visible!important}
+#menu .item .ph img{border-radius:50%}
+#menu .item .ph:has(.reftag)::after{content:"ilustrativa";position:absolute;left:50%;top:calc(100% + 9px);transform:translateX(-50%);font-size:8.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+
 </style>
 </head>
 <body>
@@ -229,186 +340,517 @@ section h2{letter-spacing:.02em}section h2:after{content:"";display:block;width:
 <!-- Datos del local: editá acá el menú, precios, WhatsApp y zonas de delivery. -->
 <script type="application/json" id="config">
 {
-  "nombre": "Smash Point",
-  "whatsapp": "5491153699892",
-  "instagram": "smashpoint._",
+  "nombre": "Llamarada",
+  "whatsapp": "5492235332273",
+  "instagram": "llamaradamdq",
   "zonas": [
-    "Ituzaingó",
-    "Merlo",
-    "Merlo Padua"
+    "Mar del Plata"
   ],
   "promos": [
     {
-      "id": "p-2triple",
-      "nombre": "2 Cheese Triple",
-      "detalle": "Dos cheese triple: 3 carnes y 5 fetas de cheddar cada una",
-      "precio": 28000,
-      "foto": "img/promo-triple.jpg",
-      "badge": "Promo"
+      "id": "pr1",
+      "nombre": "Strummer · promo",
+      "detalle": "Doble medallón, doble cheddar, panceta y salsa thousand. Con papas",
+      "precio": 12000,
+      "foto": "img/b-strummer-w.jpg",
+      "ref": true,
+      "badge": "Antes $19.000"
     },
     {
-      "id": "p-2barba",
-      "nombre": "2 Barba Burgers",
-      "detalle": "Dos barba burger: 2 carnes, cheddar, barbacoa, cebolla y panceta",
-      "precio": 27000,
-      "foto": "img/promo-barba.jpg",
-      "badge": "Promo"
+      "id": "pr2",
+      "nombre": "Doble Cheese · promo",
+      "detalle": "Doble medallón, doble cheddar y salsa thousand. Con papas",
+      "precio": 10000,
+      "foto": "img/b-cheese-w.jpg",
+      "ref": true,
+      "badge": "Antes $17.000"
     },
     {
-      "id": "p-2doble",
-      "nombre": "2 Cheese Dobles",
-      "detalle": "Dos cheese doble: 2 carnes y 3 fetas de cheddar cada una",
-      "precio": 24500,
-      "foto": "img/promo-doble.jpg",
-      "badge": "Imperdible"
+      "id": "pr3",
+      "nombre": "Fried Onion · promo",
+      "detalle": "Doble medallón, doble cheddar y cebolla. Con papas",
+      "precio": 12000,
+      "foto": "img/b-onion-w.jpg",
+      "ref": true,
+      "badge": "Antes $17.000"
     }
   ],
   "categorias": [
     {
-      "id": "cheese",
-      "nombre": "Cheese",
+      "id": "pizzas",
+      "nombre": "Pizzas a la piedra",
+      "items": [
+        {
+          "id": "z1",
+          "nombre": "Muzzarella",
+          "detalle": "Salsa de tomate y muzzarella",
+          "precio": 20000,
+          "foto": "img/p-muzza.jpg",
+          "ref": true,
+          "opciones": [
+            "Entera · 12 porc.",
+            "Media · 8 porc."
+          ],
+          "tamanos": [
+            12000
+          ]
+        },
+        {
+          "id": "z2",
+          "nombre": "Cebolla",
+          "detalle": "Salsa de tomate, muzzarella y cebolla",
+          "precio": 21000,
+          "foto": "img/p-cebolla.jpg",
+          "ref": true,
+          "opciones": [
+            "Entera · 12 porc.",
+            "Media · 8 porc."
+          ],
+          "tamanos": [
+            13000
+          ]
+        },
+        {
+          "id": "z3",
+          "nombre": "Napolitana",
+          "detalle": "Salsa de tomate, muzzarella y tomate",
+          "precio": 24000,
+          "foto": "img/p-napo.jpg",
+          "ref": true,
+          "opciones": [
+            "Entera · 12 porc.",
+            "Media · 8 porc."
+          ],
+          "tamanos": [
+            16000
+          ]
+        },
+        {
+          "id": "z4",
+          "nombre": "Jamón",
+          "detalle": "Salsa de tomate, muzzarella y jamón",
+          "precio": 24000,
+          "foto": "img/p-jamon.jpg",
+          "ref": true,
+          "opciones": [
+            "Entera · 12 porc.",
+            "Media · 8 porc."
+          ],
+          "tamanos": [
+            16000
+          ]
+        },
+        {
+          "id": "z5",
+          "nombre": "Roquefort",
+          "detalle": "Salsa de tomate, muzzarella y roquefort",
+          "precio": 24000,
+          "foto": "img/p-roque.jpg",
+          "ref": true,
+          "opciones": [
+            "Entera · 12 porc.",
+            "Media · 8 porc."
+          ],
+          "tamanos": [
+            16000
+          ]
+        },
+        {
+          "id": "z6",
+          "nombre": "Cebolla con jamón",
+          "detalle": "Salsa de tomate, muzzarella, cebolla y jamón",
+          "precio": 24000,
+          "foto": "img/p-cebjam.jpg",
+          "ref": true,
+          "opciones": [
+            "Entera · 12 porc.",
+            "Media · 8 porc."
+          ],
+          "tamanos": [
+            15000
+          ]
+        },
+        {
+          "id": "z7",
+          "nombre": "Calabresa",
+          "detalle": "Salsa de tomate, muzzarella y calabresa",
+          "precio": 25000,
+          "foto": "img/p-cala.jpg",
+          "ref": true,
+          "opciones": [
+            "Entera · 12 porc.",
+            "Media · 8 porc."
+          ],
+          "tamanos": [
+            15000
+          ]
+        },
+        {
+          "id": "z8",
+          "nombre": "Calabresa con morrones",
+          "detalle": "Salsa de tomate, muzzarella, calabresa y morrones",
+          "precio": 27000,
+          "foto": "img/p-calamorr.jpg",
+          "ref": true,
+          "opciones": [
+            "Entera · 12 porc."
+          ]
+        },
+        {
+          "id": "z9",
+          "nombre": "Provoleta",
+          "detalle": "Salsa de tomate, muzzarella y provoleta",
+          "precio": 27000,
+          "foto": "img/p-provo.jpg",
+          "ref": true,
+          "opciones": [
+            "Entera · 12 porc.",
+            "Media · 8 porc."
+          ],
+          "tamanos": [
+            19000
+          ]
+        },
+        {
+          "id": "z10",
+          "nombre": "Provoleta completa",
+          "detalle": "Salsa de tomate, muzzarella y provoleta, completa",
+          "precio": 32000,
+          "foto": "img/p-provo2.jpg",
+          "ref": true,
+          "opciones": [
+            "Entera · 12 porc.",
+            "Media · 8 porc."
+          ],
+          "tamanos": [
+            21000
+          ]
+        },
+        {
+          "id": "z11",
+          "nombre": "Panceta",
+          "detalle": "Salsa de tomate, muzzarella y panceta",
+          "precio": 27000,
+          "foto": "img/p-panceta.jpg",
+          "ref": true,
+          "opciones": [
+            "Entera · 12 porc.",
+            "Media · 8 porc."
+          ],
+          "tamanos": [
+            19000
+          ]
+        },
+        {
+          "id": "z12",
+          "nombre": "Panceta y huevo frito",
+          "detalle": "Salsa de tomate, muzzarella, panceta y huevo frito",
+          "precio": 30000,
+          "foto": "img/p-huevo.jpg",
+          "ref": true,
+          "opciones": [
+            "Entera · 12 porc.",
+            "Media · 8 porc."
+          ],
+          "tamanos": [
+            21000
+          ]
+        },
+        {
+          "id": "z13",
+          "nombre": "Anchoas",
+          "detalle": "Salsa de tomate, muzzarella, anchoas y aceitunas",
+          "precio": 30000,
+          "foto": "img/p-anchoas.jpg",
+          "ref": true,
+          "opciones": [
+            "Entera · 12 porc.",
+            "Media · 8 porc."
+          ],
+          "tamanos": [
+            20000
+          ]
+        }
+      ]
+    },
+    {
+      "id": "promos-pizza",
+      "nombre": "Promos de pizzas",
       "items": [
         {
           "id": "c1",
-          "nombre": "Cheese Simple",
-          "detalle": "1 carne, 2 fetas de cheddar",
-          "precio": 11500,
-          "foto": "img/ref-simple.jpg",
-          "ref": true
+          "nombre": "1 Muzza + 6 empanadas",
+          "detalle": "Precio promo, solo en efectivo",
+          "precio": 30000,
+          "foto": "img/c-muzzaemp.jpg",
+          "ref": true,
+          "efectivo": true
         },
         {
           "id": "c2",
-          "nombre": "Cheese Doble",
-          "detalle": "2 carnes, 3 fetas de cheddar",
-          "precio": 13000,
-          "foto": "img/doble.jpg"
+          "nombre": "2 Muzzas",
+          "detalle": "Precio promo, solo en efectivo",
+          "precio": 34000,
+          "foto": "img/c-2muzza.jpg",
+          "ref": true,
+          "efectivo": true
         },
         {
           "id": "c3",
-          "nombre": "Cheese Triple",
-          "detalle": "3 carnes, 5 fetas de cheddar",
-          "precio": 15000,
-          "foto": "img/triple.jpg"
+          "nombre": "1 Muzza + 3 fainá",
+          "detalle": "Precio promo, solo en efectivo",
+          "precio": 23000,
+          "foto": "img/c-faina.jpg",
+          "ref": true,
+          "efectivo": true
         },
         {
           "id": "c4",
-          "nombre": "Cheese Cuádruple",
-          "detalle": "4 carnes, 6 fetas de cheddar",
-          "precio": 16500,
-          "foto": "img/ref-cuadruple.jpg",
+          "nombre": "1 Muzza + 1 Napolitana",
+          "detalle": "Precio promo, solo en efectivo",
+          "precio": 37000,
+          "foto": "img/c-napo.jpg",
+          "ref": true,
+          "efectivo": true
+        },
+        {
+          "id": "c5",
+          "nombre": "1 Muzza + 1 Jamón y morrón",
+          "detalle": "Precio promo, solo en efectivo",
+          "precio": 40000,
+          "foto": "img/c-jym.jpg",
+          "ref": true,
+          "efectivo": true
+        },
+        {
+          "id": "c6",
+          "nombre": "1 Napolitana + 1 Jamón y morrón",
+          "detalle": "Precio promo, solo en efectivo",
+          "precio": 43000,
+          "foto": "img/c-napojym.jpg",
+          "ref": true,
+          "efectivo": true
+        },
+        {
+          "id": "c7",
+          "nombre": "1 Cuatro quesos + 1 Calabresa",
+          "detalle": "Precio promo, solo en efectivo",
+          "precio": 48000,
+          "foto": "img/c-4q.jpg",
+          "ref": true,
+          "efectivo": true
+        },
+        {
+          "id": "c8",
+          "nombre": "1 docena de empanadas",
+          "detalle": "Precio promo, solo en efectivo",
+          "precio": 26000,
+          "foto": "img/c-docena.jpg",
+          "ref": true,
+          "efectivo": true
+        },
+        {
+          "id": "c9",
+          "nombre": "1 Muzza + 1 Napolitana + 1 Cebolla",
+          "detalle": "Precio promo, solo en efectivo",
+          "precio": 55000,
+          "foto": "img/c-tres.jpg",
+          "ref": true,
+          "efectivo": true
+        }
+      ]
+    },
+    {
+      "id": "fugazzetas",
+      "nombre": "Fugazzetas rellenas",
+      "items": [
+        {
+          "id": "f1",
+          "nombre": "Fugazzeta rellena completa",
+          "detalle": "Único tamaño, para compartir",
+          "precio": 38000,
+          "foto": "img/f-completa.jpg",
+          "ref": true
+        },
+        {
+          "id": "f2",
+          "nombre": "Fugazzeta común",
+          "detalle": "Rellena de jamón y muzzarella",
+          "precio": 33000,
+          "foto": "img/f-comun.jpg",
           "ref": true
         }
       ]
     },
     {
-      "id": "point",
-      "nombre": "Point (con panceta)",
+      "id": "hamburguesas",
+      "nombre": "Hamburguesas smash",
       "items": [
         {
-          "id": "o1",
-          "nombre": "Point Simple",
-          "detalle": "1 carne, 2 fetas de cheddar, panceta x2",
-          "precio": 12000,
-          "foto": "img/ref-cheese.jpg",
+          "id": "h1",
+          "nombre": "Cheese",
+          "detalle": "Medallón simple, cheddar y salsa thousand. Con papas fritas",
+          "precio": 13000,
+          "foto": "img/b-cheese.jpg",
           "ref": true
         },
         {
-          "id": "o2",
-          "nombre": "Point Doble",
-          "detalle": "2 carnes, 3 fetas de cheddar, panceta x2",
-          "precio": 13500,
-          "foto": "img/ref-point.jpg",
+          "id": "h2",
+          "nombre": "Simplota",
+          "detalle": "Medallón simple, jamón, muzzarella, lechuga y tomate. Con papas fritas",
+          "precio": 15000,
+          "foto": "img/b-simplota.jpg",
           "ref": true
         },
         {
-          "id": "o3",
-          "nombre": "Point Triple",
-          "detalle": "3 carnes, 5 fetas de cheddar, panceta x2",
-          "precio": 15500,
-          "foto": "img/triple.jpg"
-        },
-        {
-          "id": "o4",
-          "nombre": "Point Cuádruple",
-          "detalle": "4 carnes, 6 fetas de cheddar, panceta x2",
+          "id": "h3",
+          "nombre": "Doble Cheese",
+          "detalle": "Doble medallón, cheddar y salsa thousand. Con papas fritas",
           "precio": 17000,
-          "foto": "img/ref-cuadruple.jpg",
+          "foto": "img/b-doble.jpg",
+          "ref": true
+        },
+        {
+          "id": "h4",
+          "nombre": "Fried Onion",
+          "detalle": "Doble medallón, doble cheddar y cebolla. Con papas fritas",
+          "precio": 17000,
+          "foto": "img/b-onion.jpg",
+          "ref": true
+        },
+        {
+          "id": "h5",
+          "nombre": "Strummer",
+          "detalle": "Doble medallón, doble cheddar, panceta y salsa thousand. Con papas fritas",
+          "precio": 19000,
+          "foto": "img/b-strummer.jpg",
+          "ref": true
+        },
+        {
+          "id": "h6",
+          "nombre": "Hookers",
+          "detalle": "Doble medallón, mayonesa con perejil, doble cheddar, cebolla asada y huevo frito. Con papas fritas",
+          "precio": 20000,
+          "foto": "img/b-huevo.jpg",
+          "ref": true
+        },
+        {
+          "id": "h7",
+          "nombre": "Brian Jones",
+          "detalle": "Doble medallón, lechuga y tomate. Con papas fritas",
+          "precio": 20000,
+          "foto": "img/b-lechuga.jpg",
+          "ref": true
+        },
+        {
+          "id": "h8",
+          "nombre": "Triplota",
+          "detalle": "Triple medallón y triple cheddar. Con papas fritas",
+          "precio": 20000,
+          "foto": "img/b-triple.jpg",
+          "ref": true
+        },
+        {
+          "id": "h9",
+          "nombre": "Dee Dee Ramone",
+          "detalle": "Doble medallón, panceta y cheddar. Con papas fritas",
+          "precio": 21000,
+          "foto": "img/b-bacon.jpg",
+          "ref": true
+        },
+        {
+          "id": "h10",
+          "nombre": "Piltrafa",
+          "detalle": "Doble medallón, provoleta, lechuga, chorizo y salsa criolla. Con papas fritas",
+          "precio": 22000,
+          "foto": "img/b-provo.jpg",
+          "ref": true
+        },
+        {
+          "id": "h11",
+          "nombre": "Cliff Burton",
+          "detalle": "Doble medallón y provoleta. Con papas fritas",
+          "precio": 22000,
+          "foto": "img/b-provo2.jpg",
+          "ref": true
+        },
+        {
+          "id": "h12",
+          "nombre": "Bon Scott",
+          "detalle": "Triple medallón, cheddar y panceta. Con papas fritas",
+          "precio": 23000,
+          "foto": "img/b-bonscott.jpg",
           "ref": true
         }
       ]
     },
     {
       "id": "especiales",
-      "nombre": "Especiales",
+      "nombre": "Especiales de la casa",
       "items": [
         {
           "id": "e1",
-          "nombre": "Huevo y Panceta",
-          "detalle": "2 carnes, 3 fetas de cheddar, huevo y panceta",
-          "precio": 14500,
-          "foto": "img/huevo.jpg"
+          "nombre": "Vicious",
+          "detalle": "Sándwich en pan de pizza con doble medallón",
+          "precio": 20000,
+          "foto": "img/e-vicious.jpg",
+          "ref": true
         },
         {
           "id": "e2",
-          "nombre": "Barba Burger",
-          "detalle": "2 carnes, 3 fetas de cheddar, barbacoa, panceta x2 y cebolla",
-          "precio": 14500,
-          "foto": "img/barba.jpg"
-        },
-        {
-          "id": "e3",
-          "nombre": "Tasty",
-          "detalle": "2 carnes, 3 fetas de cheddar, tomate, lechuga y salsa tasty",
-          "precio": 14500,
-          "foto": "img/ref-tasty.jpg",
-          "ref": true
-        },
-        {
-          "id": "e4",
-          "nombre": "Grand Tasty",
-          "detalle": "3 carnes, 5 fetas de cheddar, lechuga, tomate y salsa tasty",
-          "precio": 16000,
-          "foto": "img/ref-grand.jpg",
-          "ref": true
-        },
-        {
-          "id": "e5",
-          "nombre": "Mexicana",
-          "detalle": "2 carnes, 3 fetas de cheddar, guacamole y nachos",
-          "precio": 15500,
-          "foto": "img/ref-point.jpg",
+          "nombre": "Paul Sin Cartney",
+          "detalle": "Hamburguesa vegetariana: medallón de garbanzos, mix de hojas, tomates secos, queso, morrón, cebolla salteada y huevo frito. Con papas",
+          "precio": 17000,
+          "foto": "img/e-veggie.jpg",
           "ref": true
         }
       ]
     },
     {
-      "id": "cajas",
-      "nombre": "Cajas y papas",
+      "id": "horno",
+      "nombre": "Empanadas, fainá y papas",
       "items": [
         {
-          "id": "k1",
-          "nombre": "Caja de Papas",
-          "detalle": "Papas con cheddar, verdeo y panceta. Para 2 personas",
-          "precio": 8000,
-          "foto": "img/papas.jpg"
+          "id": "o1",
+          "nombre": "Empanadas al horno",
+          "detalle": "Por unidad. Consultá los gustos del día",
+          "precio": 2500,
+          "foto": "img/o-empanadas.jpg",
+          "ref": true
         },
         {
-          "id": "k2",
-          "nombre": "Caja Especial",
-          "detalle": "4 mitades de hamburguesa simple con cheddar y papas con cheddar y bacon",
-          "precio": 22500,
-          "foto": "img/ref-caja.jpg",
+          "id": "o2",
+          "nombre": "Fainá común",
+          "detalle": "Fainá clásica, por porción",
+          "precio": 2000,
+          "foto": "img/o-faina.jpg",
+          "ref": true
+        },
+        {
+          "id": "o3",
+          "nombre": "Fainá rellena",
+          "detalle": "Rellena con jamón y muzzarella",
+          "precio": 3000,
+          "foto": "img/o-faina2.jpg",
+          "ref": true
+        },
+        {
+          "id": "o4",
+          "nombre": "Papas fritas",
+          "detalle": "Porción de papas fritas",
+          "precio": 8000,
+          "foto": "img/o-papas.jpg",
           "ref": true
         }
       ]
     }
   ],
   "tema": {
-    "fondo": "#0f1012",
-    "tarjeta": "#181a1d",
-    "texto": "#eceef1",
-    "acento": "#c7cbd1",
-    "titulos": "Playfair Display",
+    "fondo": "#e9e3d8",
+    "tarjeta": "#f8f5ef",
+    "texto": "#2a2622",
+    "acento": "#8a6f52",
+    "titulos": "Cormorant Garamond",
     "textos": "Inter"
   },
   "pagos": {
@@ -425,17 +867,21 @@ section h2{letter-spacing:.02em}section h2:after{content:"";display:block;width:
 <header class="hero" id="hero">
   <div class="wrap hero-in">
     <div>
-      <h1>Smash<br><em>Point</em></h1>
-      <p>Hamburguesas smash hechas al momento. Elegí, armá tu pedido y te lo confirmamos por WhatsApp.</p>
+      <span class="kick">Pizzería · Mar del Plata</span>
+      <h1>Llamarada<em>pizza a la piedra</em></h1>
+      <span class="orn" aria-hidden="true"></span>
+      <p>Pizzas y hamburguesas abundantes, con diez años de oficio. Abrí la carta, pasá las páginas y armá tu pedido.</p>
+      <span class="open" id="openNow" hidden></span>
     </div>
-    <img class="logo" id="logoImg" src="img/logo.png" alt="Smash Point" width="140" height="140">
+    <img class="logo" id="logoImg" src="img/logo.png" alt="Llamarada · Pizza a la piedra" width="140" height="140">
     <div class="chips">
-      <span class="chip">🛵 Delivery <b>Ituzaingó · Merlo · Merlo Padua</b></span>
-      <span class="chip">🏠 Retiro en el local</span><span class="chip">💵 Efectivo o transferencia</span>
+      <span class="chip">🕗 Miércoles a domingo <b>20:00 a 23:30</b></span>
+      <a class="chip" href="https://www.google.com/maps/search/?api=1&query=9+de+Julio+4067%2C+Mar+del+Plata" target="_blank" rel="noopener">📍 <b>9 de Julio 4067</b></a>
+      <span class="chip">🛵 Delivery o retiro</span>
     </div>
   </div>
 </header>
-<div class="wrap finder"><input class="in" id="q" type="search" inputmode="search" autocomplete="off" placeholder="Buscá en el menú… ej: cheese, tasty, papas" aria-label="Buscar"><span id="qn"></span></div>
+<div class="wrap finder"><input class="in" id="q" type="search" inputmode="search" autocomplete="off" placeholder="Buscá en la carta… ej: napolitana, fugazzeta, cheese" aria-label="Buscar"><span id="qn"></span></div>
 
 
 <nav class="tabs" aria-label="Secciones del menú"><div class="wrap tabs-in" id="tabs"></div></nav>
@@ -444,8 +890,8 @@ section h2{letter-spacing:.02em}section h2:after{content:"";display:block;width:
 <div class="wrap adm" id="admin" hidden></div>
 
 <footer class="wrap">
-  Pedidos por WhatsApp <a id="waTxt" href="#">11 5369-9892</a> · <a id="igLink" href="#" target="_blank" rel="noopener">@smashpoint._</a><br>
-  Los precios pueden cambiar sin aviso. El pedido se confirma cuando te respondemos.<br><a class="admin-link" href="#admin">Administrar menú</a>
+  Pedidos por WhatsApp <a id="waTxt" href="#">223 533-2273</a> · <a id="igLink" href="#" target="_blank" rel="noopener">@llamaradamdq</a><br>
+  Los precios pueden cambiar sin aviso. El pedido se confirma cuando te respondemos.<br><a class="admin-link" href="creditos.html">Créditos de las fotos</a> · <a class="admin-link" href="#admin">Administrar menú</a>
 </footer>
 
 <div class="bar" id="bar">
@@ -498,7 +944,7 @@ section h2{letter-spacing:.02em}section h2:after{content:"";display:block;width:
   const sel = {};
   const keyOf = (id) => (sel[id] ? `${id}~${sel[id]}` : id);
   let all = {};
-  let cart = store.get("sp-cart", {});
+  let cart = store.get("llm-cart", {});
   function index() {
     all = {};
     C.promos.forEach((p) => (all[p.id] = p));
@@ -519,7 +965,7 @@ section h2{letter-spacing:.02em}section h2:after{content:"";display:block;width:
     ? `<div class="qty" data-id="${id}"><button type="button" data-d="-1" aria-label="Quitar uno">−</button><span>${cart[id]}</span><button type="button" data-d="1" aria-label="Sumar uno">+</button></div>`
     : `<button class="add" type="button" data-add="${id}">Agregar</button>`;
   function renderMenu() {
-    const promos = `<section id="promos"><h2>Destacados <span>✦</span></h2><p class="sub">Deslizá para ver todas</p><div class="promos">${vis(C.promos).map((p) => `
+    const promos = `<section id="promos"><h2>Destacados <span>✦</span></h2><p class="sub">Precios especiales por tiempo limitado</p><div class="promos">${vis(C.promos).map((p) => `
       <article class="promo"><div class="ph">${p.foto ? `<img src="${esc(p.foto)}" alt="${esc(p.nombre)}" loading="lazy">` : ""}<span class="badge">${esc(p.badge || "Promo")}</span>${tag(p)}</div>
       <div class="bd"><h3>${esc(p.nombre)}</h3><p>${esc(p.detalle)}</p><div class="row"><span class="price">${money(p.precio)}</span><span data-slot="${p.id}">${qtyCtl(p.id)}</span></div></div></article>`).join("")}</div></section>`;
     const cats = C.categorias.filter((c) => vis(c.items).length).map((c) => `<section id="${c.id}"><h2>${esc(c.nombre)}</h2><div class="items">${vis(c.items).map((i) => `
@@ -539,7 +985,7 @@ section h2{letter-spacing:.02em}section h2:after{content:"";display:block;width:
     document.querySelectorAll(`[data-price="${base}"]`).forEach((s) => (s.textContent = money(all[keyOf(base)].precio)));
     if (key !== base) document.querySelectorAll(`[data-slot="${key}"]`).forEach((s) => (s.innerHTML = qtyCtl(key)));
   }
-  function setQty(id, n) { if (n <= 0) delete cart[id]; else cart[id] = Math.min(n, 30); store.set("sp-cart", cart); refreshSlot(id); updateBar(); if (!$("#sheet").hidden) renderCart(); }
+  function setQty(id, n) { if (n <= 0) delete cart[id]; else cart[id] = Math.min(n, 30); store.set("llm-cart", cart); refreshSlot(id); updateBar(); if (!$("#sheet").hidden) renderCart(); }
   document.addEventListener("click", (e) => {
     const z = e.target.closest("[data-sz]");
     if (z) { const id = z.dataset.sz; sel[id] = +z.dataset.k; z.parentElement.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === z))); refreshSlot(id); return; }
@@ -577,8 +1023,8 @@ section h2{letter-spacing:.02em}section h2:after{content:"";display:block;width:
   zonas();
   const seg = (box, key, attr) => $(box).addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; st[key] = b.dataset[attr]; $(box).querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); $("#deliveryBox").hidden = st.modo !== "delivery"; validate(); });
   seg("#modo", "modo", "m"); seg("#pago", "pago", "p");
-  const saved = store.get("sp-datos", {});
-  ["nombre", "dir", "zona", "nota"].forEach((k) => { if (saved[k]) $("#" + k).value = saved[k]; $("#" + k).addEventListener("input", () => { saved[k] = $("#" + k).value; store.set("sp-datos", saved); validate(); }); $("#" + k).addEventListener("change", validate); });
+  const saved = store.get("llm-datos", {});
+  ["nombre", "dir", "zona", "nota"].forEach((k) => { if (saved[k]) $("#" + k).value = saved[k]; $("#" + k).addEventListener("input", () => { saved[k] = $("#" + k).value; store.set("llm-datos", saved); validate(); }); $("#" + k).addEventListener("change", validate); });
 
   function validate() {
     setTimeout(renderPay, 0);
@@ -600,7 +1046,12 @@ section h2{letter-spacing:.02em}section h2:after{content:"";display:block;width:
   const copyBtn = (v, l) => `<button type="button" class="sm cp" data-copy="${esc(v)}">${l}</button>`;
   function renderPay() {
     const pg = C.pagos || {}, box = $("#payBox"); if (!box) return;
-    $("#mpOpt").hidden = !pg.mp;
+    // Las promos marcadas «efectivo» no se pueden pagar con transferencia ni Mercado Pago.
+    const ef = Object.keys(cart).some((id) => all[id] && all[id].efectivo);
+    $("#mpOpt").hidden = !pg.mp || ef;
+    const tb = $('#pago [data-p="Transferencia"]'); if (tb) tb.hidden = ef;
+    if (ef && st.pago !== "Efectivo") { st.pago = "Efectivo"; $("#pago").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.p === "Efectivo"))); validate(); }
+    if (ef) { box.innerHTML = `<div class="paybox"><small>Tu pedido tiene <b>promos que se pagan solo en efectivo</b>.</small></div>`; return; }
     if (st.pago === "Mercado Pago" && !pg.mp) { st.pago = "Efectivo"; $("#pago").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.p === "Efectivo"))); }
     if (st.pago === "Transferencia" && (pg.alias || pg.cbu)) {
       box.innerHTML = `<div class="paybox"><b>Datos para transferir</b>
@@ -628,7 +1079,7 @@ section h2{letter-spacing:.02em}section h2:after{content:"";display:block;width:
       const r = await fetch("/api/pago", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ items: Object.entries(cart).map(([id, q]) => ({ id, q })) }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d.url) throw new Error(d.error || "No se pudo abrir Mercado Pago. Probá de nuevo.");
-      try { localStorage.setItem("sp-mp", "1"); } catch {}
+      try { localStorage.setItem("llm-mp", "1"); } catch {}
       location.href = d.url;
     } catch (err) { g.disabled = false; g.textContent = "Pagar con Mercado Pago"; $("#mpErr").textContent = err.message; }
   });
@@ -652,7 +1103,9 @@ section h2{letter-spacing:.02em}section h2:after{content:"";display:block;width:
 
   /* ---------- diseño elegido desde el panel: colores y tipografías ---------- */
   const PALETAS = [
-    ["Gris formal (original)", "#0f1012", "#181a1d", "#eceef1", "#c7cbd1"],
+    ["Carta neutra (original)", "#e9e3d8", "#f8f5ef", "#2a2622", "#8a6f52"],
+    ["Piedra", "#dcd8d1", "#f2f0ec", "#26272a", "#5f646b"],
+    ["Gris formal", "#0f1012", "#181a1d", "#eceef1", "#c7cbd1"],
     ["Grafito", "#0b0b0d", "#141417", "#ececf0", "#e4e4e9"],
     ["Medianoche azul", "#060b1f", "#0d1533", "#eef2ff", "#3d7bff"],
     ["PlayStation", "#00113a", "#06205c", "#ffffff", "#2d8cff"],
@@ -680,7 +1133,7 @@ section h2{letter-spacing:.02em}section h2:after{content:"";display:block;width:
     ["Press Start 2P", "Press+Start+2P"], ["Bungee", "Bungee"], ["Teko", "Teko:wght@600"], ["Rajdhani", "Rajdhani:wght@700"],
     ["Chakra Petch", "Chakra+Petch:wght@700"], ["Exo 2", "Exo+2:wght@800"], ["Saira Condensed", "Saira+Condensed:wght@800"], ["Bangers", "Bangers"],
     ["Righteous", "Righteous"], ["Montserrat", "Montserrat:wght@800"], ["Poppins", "Poppins:wght@800"], ["Space Grotesk", "Space+Grotesk:wght@700"],
-    ["Playfair Display", "Playfair+Display:wght@700"], ["Permanent Marker", "Permanent+Marker"], ["Lobster", "Lobster"], ["Monoton", "Monoton"],
+    ["Playfair Display", "Playfair+Display:wght@700"], ["Cormorant Garamond", "Cormorant+Garamond:ital,wght@0,500;0,600;1,500"], ["Permanent Marker", "Permanent+Marker"], ["Lobster", "Lobster"], ["Monoton", "Monoton"],
   ];
   const FB = [
     ["Inter", "Inter:wght@400;500;600;700"], ["Roboto", "Roboto:wght@400;500;700"], ["Poppins", "Poppins:wght@400;500;600;700"],
@@ -744,11 +1197,11 @@ ${light ? "body:before{opacity:.35}" : ""}
 
   /* ---------- panel de administración (/#admin) ---------- */
   const SS = { get(k) { try { return sessionStorage.getItem(k) || ""; } catch { return ""; } }, set(k, v) { try { v ? sessionStorage.setItem(k, v) : sessionStorage.removeItem(k); } catch {} } };
-  let token = SS.get("sp-token"), draft = null;
+  let token = SS.get("llm-token"), draft = null;
   const api = async (path, opts = {}) => {
     const r = await fetch(path, { ...opts, headers: { ...(opts.headers || {}), ...(token ? { authorization: "Bearer " + token } : {}) } });
     let d = {}; try { d = await r.json(); } catch {}
-    if (r.status === 401 && path !== "/api/login") { token = ""; SS.set("sp-token", ""); }
+    if (r.status === 401 && path !== "/api/login") { token = ""; SS.set("llm-token", ""); }
     if (!r.ok) throw new Error(d.error || "No se pudo conectar. Probá de nuevo.");
     return d;
   };
@@ -833,7 +1286,7 @@ ${light ? "body:before{opacity:.35}" : ""}
         <p class="err" id="gateErr">${esc(msg)}</p><button class="go" type="submit">Entrar</button> <a class="admin-link" href="#">Volver al menú</a></form>`;
       $("#gate").addEventListener("submit", async (e) => {
         e.preventDefault();
-        try { const d = await api("/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: $("#pw").value }) }); token = d.token; SS.set("sp-token", token); draft = null; renderAdmin(); }
+        try { const d = await api("/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: $("#pw").value }) }); token = d.token; SS.set("llm-token", token); draft = null; renderAdmin(); }
         catch (err) { $("#gateErr").textContent = err.message; }
       });
       return;
@@ -849,9 +1302,10 @@ ${light ? "body:before{opacity:.35}" : ""}
         <input class="in" style="margin-top:8px" data-k="detalle" data-w="${where}" data-id="${x.id}" value="${esc(x.detalle)}" placeholder="Ingredientes / detalle">
         <div class="acts"><label class="sm file">📷 ${x.foto ? (x.ref ? "Poner foto real" : "Cambiar foto") : "Subir foto"}<input type="file" accept="image/*" data-up="${x.id}" data-w="${where}"></label>
         ${x.foto ? `<button class="sm" type="button" data-nofoto="${x.id}" data-w="${where}">Quitar foto</button>` : ""}
+        <button class="sm" type="button" data-efe="${x.id}" data-w="${where}" aria-pressed="${!!x.efectivo}">${x.efectivo ? "💵 Solo efectivo: sí" : "💵 Solo efectivo: no"}</button>
         <button class="sm" type="button" data-hide="${x.id}" data-w="${where}">${x.oculto ? "👁 Mostrar" : "🙈 Ocultar"}</button>
         <button class="sm red" type="button" data-del="${x.id}" data-w="${where}">Eliminar</button></div>
-        ${x.ref ? `<p class="sub" style="margin:6px 0 0">Foto ilustrativa: reemplazala por una foto real cuando puedas.</p>` : ""}${x.oculto ? `<p class="sub" style="margin:6px 0 0">Oculto: no se ve en el menú.</p>` : ""}</div></div></div>`;
+        ${x.ref ? `<p class="sub" style="margin:6px 0 0">Foto ilustrativa: reemplazala por una foto real cuando puedas.</p>` : ""}${x.oculto ? `<p class="sub" style="margin:6px 0 0">Oculto: no se ve en el menú.</p>` : ""}${x.efectivo ? `<p class="sub" style="margin:6px 0 0">Solo efectivo: con este producto en el pedido no se ofrece transferencia ni Mercado Pago.</p>` : ""}</div></div></div>`;
     box.innerHTML = `<h1>Administrar tienda</h1><p class="sub">Cambiá precios, fotos y productos. Tocá «Guardar» para publicarlos.</p>
       <div class="card"><div class="field"><label for="a-wa">WhatsApp para pedidos <span>*</span></label><input class="in" id="a-wa" inputmode="tel" value="${esc(draft.whatsapp)}"></div>
       <div class="field" style="margin:0"><label for="a-zonas">Zonas de delivery (separadas por coma)</label><input class="in" id="a-zonas" value="${esc(draft.zonas.join(", "))}"></div></div>
@@ -870,7 +1324,7 @@ ${light ? "body:before{opacity:.35}" : ""}
       <div class="cat">💳 Cobros</div>
       <div class="card">
         <p class="sub" style="margin:0 0 10px">Datos que ve el cliente al elegir cómo pagar.</p>
-        <div class="field"><label for="a-alias">Alias <small>(opcional)</small></label><input class="in" id="a-alias" data-pg="alias" value="${esc(draft.pagos.alias)}" placeholder="Ej: smashpoint.mp"></div>
+        <div class="field"><label for="a-alias">Alias <small>(opcional)</small></label><input class="in" id="a-alias" data-pg="alias" value="${esc(draft.pagos.alias)}" placeholder="Ej: llamarada.mp"></div>
         <div class="field"><label for="a-cbu">CBU o CVU <small>(opcional, 22 números)</small></label><input class="in" id="a-cbu" data-pg="cbu" inputmode="numeric" value="${esc(draft.pagos.cbu)}"></div>
         <div class="field"><label for="a-tit">Titular de la cuenta <small>(opcional)</small></label><input class="in" id="a-tit" data-pg="titular" value="${esc(draft.pagos.titular)}"></div>
         <label class="chk"><input type="checkbox" id="a-mp" ${draft.pagos.mp ? "checked" : ""}> Cobrar con Mercado Pago dentro de la tienda</label>
@@ -888,11 +1342,11 @@ ${light ? "body:before{opacity:.35}" : ""}
         <div class="cols">${[["fondo", "Fondo"], ["tarjeta", "Tarjetas"], ["texto", "Textos"], ["acento", "Color principal"]].map(([k, l]) => `<label class="col"><input type="color" data-col="${k}" value="${esc((draft.tema && draft.tema[k]) || { fondo: "#0b0b0d", tarjeta: "#141417", texto: "#ececf0", acento: "#e4e4e9" }[k])}"><span>${l}</span></label>`).join("")}</div>
         <div class="field" style="margin-top:14px"><label for="a-ft">Tipografía de títulos</label>
           <select class="in" id="a-ft"><option value="">Original</option>${FT.map((f) => `<option value="${esc(f[0])}" style="font-family:'${esc(f[0])}'" ${draft.tema && draft.tema.titulos === f[0] ? "selected" : ""}>${esc(f[0])}</option>`).join("")}</select>
-          <div class="fprev" id="a-ftp" style="font-family:'${esc((draft.tema && draft.tema.titulos) || "")}',var(--f-display)">Smash Point · GTA VI</div></div>
+          <div class="fprev" id="a-ftp" style="font-family:'${esc((draft.tema && draft.tema.titulos) || "")}',var(--f-display)">Llamarada · Pizza a la piedra</div></div>
         <div class="fgrid">${FT.map((f) => `<button type="button" class="fbtn" data-ft="${esc(f[0])}" aria-pressed="${!!draft.tema && draft.tema.titulos === f[0]}" style="font-family:'${esc(f[0])}'">${esc(f[0])}</button>`).join("")}</div>
         <div class="field" style="margin-top:14px"><label for="a-fb">Tipografía de textos</label>
           <select class="in" id="a-fb"><option value="">Original</option>${FB.map((f) => `<option value="${esc(f[0])}" ${draft.tema && draft.tema.textos === f[0] ? "selected" : ""}>${esc(f[0])}</option>`).join("")}</select>
-          <div class="fprev small" id="a-fbp" style="font-family:'${esc((draft.tema && draft.tema.textos) || "")}',var(--f-body)">Elegí tu hamburguesa y te la llevamos.</div></div>
+          <div class="fprev small" id="a-fbp" style="font-family:'${esc((draft.tema && draft.tema.textos) || "")}',var(--f-body)">Elegí de la carta y te lo llevamos.</div></div>
         <div class="acts"><button class="sm" type="button" id="temaReset">Volver al diseño original</button></div>
       </div>
       <div class="cat">Promos</div>${draft.promos.map((p) => row(p, "promos")).join("")}<button class="sm" type="button" data-addp>+ Agregar promo</button>
@@ -948,12 +1402,13 @@ ${light ? "body:before{opacity:.35}" : ""}
     const t = e.target.closest("button"); if (!t) return;
     const d = t.dataset;
     if (d.nofoto) { const x = find(d.w, d.nofoto); x.foto = ""; x.ref = false; renderAdmin(); }
+    else if (d.efe) { const x = find(d.w, d.efe); if (x.efectivo) delete x.efectivo; else x.efectivo = true; renderAdmin(); }
     else if (d.hide) { const x = find(d.w, d.hide); x.oculto = !x.oculto; renderAdmin(); }
     else if (d.del) { if (t.dataset.sure) { const l = listOf(d.w); l.splice(l.findIndex((x) => x.id === d.del), 1); renderAdmin(); } else { t.dataset.sure = "1"; t.textContent = "Tocá de nuevo para eliminar"; } }
     else if ("addp" in d) { draft.promos.push({ id: newId(), nombre: "Nueva promo", detalle: "", precio: 0, foto: "", badge: "Promo" }); renderAdmin(); }
     else if (d.addi) { draft.categorias[+d.addi].items.push({ id: newId(), nombre: "Nuevo producto", detalle: "", precio: 0, foto: "" }); renderAdmin(); }
     else if ("addc" in d) { draft.categorias.push({ id: "c" + Date.now().toString(36), nombre: "Nueva sección", items: [] }); renderAdmin(); }
-    else if (t.id === "logout") { token = ""; SS.set("sp-token", ""); draft = null; renderAdmin(); }
+    else if (t.id === "logout") { token = ""; SS.set("llm-token", ""); draft = null; renderAdmin(); }
     else if (t.id === "save") {
       t.disabled = true; $("#amsg").textContent = "Guardando…"; $("#amsg").className = "msg";
       try { const r = await api("/api/store", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(draft) });
@@ -991,7 +1446,7 @@ ${light ? "body:before{opacity:.35}" : ""}
     if (p1 !== p2) { m.textContent = "Las dos contraseñas no coinciden."; return; }
     b.disabled = true; m.textContent = "Cambiando…";
     try { const d = await api("/api/password", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: p1 }) });
-      token = d.token; SS.set("sp-token", token); $("#a-pw1").value = $("#a-pw2").value = ""; m.textContent = "✓ Contraseña cambiada. La próxima vez entrá con la nueva."; }
+      token = d.token; SS.set("llm-token", token); $("#a-pw1").value = $("#a-pw2").value = ""; m.textContent = "✓ Contraseña cambiada. La próxima vez entrá con la nueva."; }
     catch (err) { m.textContent = err.message; if (!token) renderAdmin(err.message); }
     b.disabled = false;
   });
@@ -1005,7 +1460,7 @@ ${light ? "body:before{opacity:.35}" : ""}
   });
 
   /* ---------- estadísticas: solo cuentas por día, sin datos personales ---------- */
-  const STK = "sp-visto";
+  const STK = "llm-visto";
   const ping = (body) => { if (isAdmin()) return; try { const blob = new Blob([JSON.stringify(body)], { type: "application/json" }); if (!(navigator.sendBeacon && navigator.sendBeacon("/api/stats", blob))) fetch("/api/stats", { method: "POST", body: JSON.stringify(body), keepalive: true }).catch(() => {}); } catch {} };
   const fuente = () => {
     const ua = navigator.userAgent || "", ref = (document.referrer || "").toLowerCase(), q = (location.search || "").toLowerCase();
@@ -1063,10 +1518,159 @@ ${light ? "body:before{opacity:.35}" : ""}
     document.querySelectorAll("#menu section").forEach((sec) => { let v = 0;
       sec.querySelectorAll(".item,.promo").forEach((el) => { const ok = w.every((x) => norm(el.textContent).includes(x)); el.classList.toggle("noq", !ok); if (ok) v++; });
       sec.classList.toggle("noq", !v); n += v; });
-    qn.textContent = w.length ? (n ? n + (n === 1 ? " resultado" : " resultados") : "No lo encontramos. Pedilo por WhatsApp, lo conseguimos.") : ""; };
+    qn.textContent = w.length ? (n ? n + (n === 1 ? " resultado" : " resultados") : "No está en la carta. Probá con otra palabra o consultanos por WhatsApp.") : ""; };
   q.addEventListener("input", run);
   new MutationObserver(() => q.value && run()).observe(document.getElementById("menu"), { childList: true });
 })();
+</script>
+<script>
+/* Carta que se pasa de página: cada sección es una hoja; se desliza con el dedo, flechas, pestañas o teclado.
+   Al buscar, la carta vuelve a una lista para mostrar todos los resultados juntos. */
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const menu = $("#menu"), q = $("#q"), tabs = $(".tabs");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const SEEN = "llm-hojeo";
+  const pager = document.createElement("div");
+  pager.className = "wrap pager";
+  pager.innerHTML = `<button type="button" class="pg-prev" aria-label="Página anterior">‹</button>
+    <div class="pg-mid" aria-live="polite"><b id="pgName"></b><span id="pgNum"></span><i class="pg-bar"><i id="pgFill"></i></i></div>
+    <button type="button" class="pg-next" aria-label="Página siguiente">›</button>`;
+  menu.before(pager);
+  menu.classList.add("carta");
+  let pages = [], cur = 0, raf = 0, settleT = 0;
+  const seen = () => { try { return localStorage.getItem(SEEN) === "1"; } catch { return false; } };
+  const enCarta = () => !document.body.classList.contains("buscando") && !menu.hidden && pages.length > 1;
+  const step = () => (pages.length > 1 ? pages[1].offsetLeft - pages[0].offsetLeft : menu.clientWidth) || 1;
+  const nameOf = (p) => (p ? ($("h2", p)?.childNodes[0]?.textContent || "").trim() : "");
+
+  function setHeight() {
+    if (!enCarta() || !pages[cur]) { menu.style.height = ""; return; }
+    menu.style.height = pages[cur].offsetHeight + 30 + "px";
+  }
+  function paint() {
+    raf = 0;
+    if (!enCarta()) return;
+    const x = menu.scrollLeft, w = step();
+    pages.forEach((p, i) => {
+      const d = Math.max(-1, Math.min(1, (i * w - x) / w));
+      if (reduce || Math.abs(d) < 0.001) { p.style.transform = ""; p.style.opacity = ""; return; }
+      p.style.transformOrigin = d > 0 ? "0% 50%" : "100% 50%";
+      p.style.transform = `rotateY(${(-d * 16).toFixed(2)}deg) scale(${(1 - Math.abs(d) * 0.06).toFixed(3)})`;
+      p.style.opacity = (1 - Math.abs(d) * 0.45).toFixed(3);
+    });
+    const i = Math.round(x / w);
+    if (i !== cur && pages[i]) { cur = i; update(); }
+  }
+  function update() {
+    const n = pages.length, p = pages[cur];
+    $("#pgName").textContent = nameOf(p);
+    $("#pgNum").innerHTML = n ? `Página ${cur + 1} de ${n}` + (!seen() && cur === 0 ? `<br><em class="pg-hint">Deslizá la hoja para pasar de página ›</em>` : "") : "";
+    $("#pgFill").style.width = n ? ((cur + 1) / n) * 100 + "%" : "0";
+    $(".pg-prev", pager).disabled = cur <= 0;
+    $(".pg-next", pager).disabled = cur >= n - 1;
+    if (p) document.querySelectorAll("#tabs .tab").forEach((t) => {
+      const on = t.getAttribute("href") === "#" + p.id;
+      t.classList.toggle("act", on); t.classList.toggle("on", on);
+      if (on) { const s = t.parentElement; s.scrollTo({ left: t.offsetLeft - s.clientWidth / 2 + t.offsetWidth / 2, behavior: reduce ? "auto" : "smooth" }); }
+    });
+    setHeight();
+    if (cur > 0) { try { localStorage.setItem(SEEN, "1"); } catch {} }
+  }
+  // Al terminar de pasar la hoja, si el lector estaba más abajo, lo lleva al comienzo de la nueva hoja.
+  function settle() {
+    clearTimeout(settleT);
+    settleT = setTimeout(() => {
+      const top = pager.getBoundingClientRect().top + scrollY - (tabs ? tabs.offsetHeight : 0) - 4;
+      if (scrollY > top + 40) scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
+    }, 160);
+  }
+  function go(i, smooth = true) {
+    if (!pages[i]) return;
+    menu.scrollTo({ left: i * step(), behavior: smooth && !reduce ? "smooth" : "auto" });
+    if (!smooth || reduce) { cur = i; update(); paint(); }
+    settle();
+  }
+  // Arma las hojas cada vez que se dibuja el menú (al cargar y después de guardar desde el panel).
+  function build() {
+    pages = [...menu.querySelectorAll(":scope > section")];
+    pages.forEach((p, i) => {
+      $(".folio", p)?.remove();
+      const f = document.createElement("div");
+      f.className = "folio";
+      const prev = pages[i - 1], next = pages[i + 1];
+      f.innerHTML = `<button type="button" data-hoja="${i - 1}" ${prev ? "" : "hidden"}>‹ ${nameOf(prev)}</button><span>— ${i + 1} —</span><button type="button" data-hoja="${i + 1}" ${next ? "" : "hidden"}>${nameOf(next)} ›</button>`;
+      p.append(f);
+    });
+    cur = Math.min(cur, Math.max(0, pages.length - 1));
+    menu.scrollLeft = cur * step();
+    update(); paint();
+    pages.forEach((p) => ro.observe(p));
+  }
+  const ro = new ResizeObserver(() => setHeight());
+  menu.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(paint); }, { passive: true });
+  if ("onscrollend" in window) menu.addEventListener("scrollend", () => { paint(); settle(); });
+  else menu.addEventListener("scroll", () => { clearTimeout(settleT); settleT = setTimeout(() => { paint(); settle(); }, 180); }, { passive: true });
+  $(".pg-prev", pager).addEventListener("click", () => go(cur - 1));
+  $(".pg-next", pager).addEventListener("click", () => go(cur + 1));
+  menu.addEventListener("click", (e) => { const b = e.target.closest("[data-hoja]"); if (b) go(+b.dataset.hoja); });
+  // Pestañas: en modo carta abren la hoja en vez de saltar con el ancla.
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("#tabs a.tab"); if (!a || !enCarta()) return;
+    const i = pages.findIndex((p) => "#" + p.id === a.getAttribute("href")); if (i < 0) return;
+    e.preventDefault(); go(i);
+  }, true);
+  document.addEventListener("keydown", (e) => {
+    if (!enCarta() || !$("#sheet").hidden || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if (e.key === "ArrowRight") go(cur + 1); else if (e.key === "ArrowLeft") go(cur - 1);
+  });
+  // Buscar: lista completa; al borrar la búsqueda vuelve a la carta.
+  q.addEventListener("input", () => {
+    const b = q.value.trim() !== "";
+    if (b === document.body.classList.contains("buscando")) return;
+    document.body.classList.toggle("buscando", b);
+    pages.forEach((p) => { p.style.transform = ""; p.style.opacity = ""; });
+    if (!b) requestAnimationFrame(() => { menu.scrollLeft = cur * step(); setHeight(); paint(); });
+    else setHeight();
+  });
+  new MutationObserver(build).observe(menu, { childList: true });
+  new MutationObserver(() => { pager.hidden = menu.hidden; if (!menu.hidden) requestAnimationFrame(() => { menu.scrollLeft = cur * step(); setHeight(); paint(); }); }).observe(menu, { attributes: true, attributeFilter: ["hidden"] });
+  addEventListener("resize", () => { menu.scrollLeft = cur * step(); setHeight(); });
+  if (menu.children.length) build();
+  pager.hidden = menu.hidden;
+
+  // Foto ampliada al tocar la imagen de un plato.
+  document.addEventListener("click", (e) => {
+    const img = e.target.closest("#menu .item .ph img"); if (!img) return;
+    const it = img.closest(".item"), lb = document.createElement("div");
+    const ref = it.querySelector(".reftag") ? "<small>Foto ilustrativa</small>" : "";
+    lb.className = "lb"; lb.setAttribute("role", "dialog"); lb.setAttribute("aria-label", "Foto ampliada");
+    lb.innerHTML = `<figure><img src="${img.currentSrc || img.src}" alt=""><figcaption><span></span>${ref}</figcaption></figure>`;
+    lb.querySelector("figcaption span").textContent = it.querySelector("h3").textContent;
+    const close = () => { lb.classList.remove("on"); setTimeout(() => lb.remove(), 250); removeEventListener("keydown", esc); };
+    const esc = (k) => { if (k.key === "Escape") close(); };
+    lb.addEventListener("click", close); addEventListener("keydown", esc);
+    document.body.append(lb); requestAnimationFrame(() => lb.classList.add("on"));
+  });
+
+  // «Abierto ahora»: miércoles a domingo, 20:00 a 23:30 (hora de Argentina).
+  const o = $("#openNow");
+  const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"], ABRE = [0, 3, 4, 5, 6];
+  function horario() {
+    const p = new Intl.DateTimeFormat("en-US", { timeZone: "America/Argentina/Buenos_Aires", weekday: "short", hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(new Date());
+    const g = (t) => p.find((x) => x.type === t).value;
+    const d = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(g("weekday")), m = +g("hour") * 60 + +g("minute");
+    const hoy = ABRE.includes(d), on = hoy && m >= 1200 && m < 1410;
+    let txt = "Abierto ahora · hasta las 23:30";
+    if (!on) {
+      if (hoy && m < 1200) txt = "Cerrado · hoy abrimos a las 20:00";
+      else { let k = 1; while (!ABRE.includes((d + k) % 7)) k++; txt = `Cerrado · abrimos ${k === 1 ? "mañana" : "el " + DIAS[(d + k) % 7]} a las 20:00`; }
+    }
+    o.hidden = false; o.classList.toggle("on", on); o.textContent = txt;
+  }
+  try { horario(); setInterval(horario, 60000); } catch {}
+})();
+
 </script>
 </body>
 </html>

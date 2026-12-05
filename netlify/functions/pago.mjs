@@ -10,8 +10,8 @@ function catalogo(state) {
   const add = (i) => {
     if (!i || i.oculto) return;
     const ops = Array.isArray(i.opciones) ? i.opciones : null;
-    all[i.id] = { nombre: ops ? `${i.nombre} ${ops[0]}` : i.nombre, precio: Number(i.precio) || 0 };
-    (i.tamanos || []).forEach((pr, k) => { all[`${i.id}~${k + 1}`] = { nombre: `${i.nombre} ${(ops || SIZES)[k + 1] || ""}`.trim(), precio: Number(pr) || 0 }; });
+    all[i.id] = { nombre: ops ? `${i.nombre} ${ops[0]}` : i.nombre, precio: Number(i.precio) || 0, efectivo: i.efectivo === true };
+    (i.tamanos || []).forEach((pr, k) => { all[`${i.id}~${k + 1}`] = { nombre: `${i.nombre} ${(ops || SIZES)[k + 1] || ""}`.trim(), precio: Number(pr) || 0, efectivo: i.efectivo === true }; });
   };
   (state.promos || []).forEach(add);
   (state.categorias || []).forEach((c) => (c.items || []).forEach(add));
@@ -40,6 +40,7 @@ export default handle(async (req) => {
     const x = all[String(l?.id || "")];
     const q = Math.max(1, Math.min(30, Math.round(Number(l?.q) || 1)));
     if (!x) return json({ error: "Un producto del pedido ya no está disponible. Actualizá la página." }, 400);
+    if (x.efectivo) return json({ error: `«${x.nombre}» es una promo solo en efectivo: sacala del pedido para pagar online.` }, 400);
     if (!(x.precio > 0)) return json({ error: `«${x.nombre}» es a consultar: pedilo por WhatsApp para saber el precio.` }, 400);
     items.push({ title: x.nombre.slice(0, 250), quantity: q, unit_price: Math.round(x.precio * rate), currency_id: "ARS" });
   }
