@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Smash Point · Menú y pedidos</title>
-<meta name="description" content="Hamburguesas smash. Mirá el menú, armá tu pedido y mandalo por WhatsApp. Delivery en Ituzaingó, Merlo y Merlo Padua.">
+<title>Lo de Carmen · Hamburguesería · Menú y pedidos</title>
+<meta name="description" content="Hamburguesas en pan brioche premium. Mirá el menú y pedí online. Delivery en Rafael Castillo, Atalaya, Morón Sur y El Cortijo, de lunes a lunes de 20:00 a 00:30.">
 <meta name="robots" content="index, follow">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Smash Point · Pedí online">
-<meta property="og:description" content="Mirá el menú, armá tu pedido y mandalo por WhatsApp. Delivery o retiro en el local.">
-<meta property="og:image" content="https://smashpoint-menu.netlify.app/portada.jpg">
+<meta property="og:title" content="Lo de Carmen · Pedí online">
+<meta property="og:description" content="Hamburguesas en pan brioche premium. Delivery de lunes a lunes, de 20:00 a 00:30.">
+<meta property="og:image" content="https://lodecarmen.netlify.app/portada.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0c0b0b">
+<meta name="theme-color" content="#0d0c0a">
 <link rel="icon" type="image/png" href="img/icono.png" id="favicon">
 <link rel="apple-touch-icon" href="img/icono.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap">
@@ -222,6 +222,24 @@ section h2{letter-spacing:.02em}section h2:after{content:"";display:block;width:
 .chk{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px}.chk input{width:20px;height:20px}
 .mpcon{margin-top:10px;padding:12px;border-radius:12px;background:var(--raised);display:grid;gap:8px}.mpcon small{color:var(--muted);font-size:13px;line-height:1.4}.mpcon small b{color:var(--fg)}.mpcon .ok{color:#3ecf8e}
 #mpOpt{grid-column:1/-1}
+.logo{background:#fff}
+.emo{font:400 40px/1 system-ui!important}
+.hero:before{content:"";position:absolute;inset:-40px;z-index:-1;pointer-events:none;opacity:.07;background:repeating-conic-gradient(#f3c74d 0 25%,transparent 0 50%) 0 0/44px 44px;-webkit-mask-image:linear-gradient(115deg,transparent 35%,#000 100%);mask-image:linear-gradient(115deg,transparent 35%,#000 100%);animation:pan 18s linear infinite}
+.hero{isolation:isolate}@keyframes pan{to{transform:translate(44px,44px)}}
+.kick{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--amber);margin-bottom:10px}
+.hero h1 em{color:var(--amber)!important;-webkit-text-fill-color:var(--amber)}
+.open{display:inline-flex;align-items:center;gap:8px;margin-top:12px;font-size:12px;font-weight:600;letter-spacing:.04em;padding:5px 10px;border:1px solid var(--line);border-radius:6px}
+.open:before{content:"";width:8px;height:8px;border-radius:50%;background:#8a8a8a}.open.on:before{background:#3ecf8e;box-shadow:0 0 0 0 rgba(62,207,142,.6);animation:ping 1.8s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 8px rgba(62,207,142,0)}100%{box-shadow:0 0 0 0 rgba(62,207,142,0)}}
+.ticker{overflow:hidden;border-bottom:1px solid var(--line);background:var(--surface);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.tk{display:flex;width:max-content;animation:tick 40s linear infinite}.tk span{padding:9px 0;white-space:nowrap}.tk span:after{content:"✦";color:var(--amber);margin:0 22px}
+@keyframes tick{to{transform:translateX(-50%)}}
+.item,.promo{animation:none!important}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .6s cubic-bezier(.2,.7,.2,1),transform .6s cubic-bezier(.2,.7,.2,1),border-color .2s,box-shadow .2s}.rv.in{opacity:1;transform:none}
+.rv.in:hover{transform:translateY(-3px)}
+section h2:after{background:var(--amber)!important;width:0!important;transition:width .8s .1s cubic-bezier(.2,.7,.2,1)}section.in h2:after{width:44px!important}
+.bar.bump .go{animation:bump .45s}@keyframes bump{40%{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.hero:before,.tk,.open.on:before,.bar.bump .go{animation:none!important}.rv{opacity:1;transform:none;transition:none}section h2:after{width:44px!important;transition:none}}
 </style>
 </head>
 <body>
@@ -229,185 +247,237 @@ section h2{letter-spacing:.02em}section h2:after{content:"";display:block;width:
 <!-- Datos del local: editá acá el menú, precios, WhatsApp y zonas de delivery. -->
 <script type="application/json" id="config">
 {
-  "nombre": "Smash Point",
-  "whatsapp": "5491153699892",
-  "instagram": "smashpoint._",
+  "nombre": "Lo de Carmen",
+  "whatsapp": "5491144958028",
+  "instagram": "lodecarmen_23",
   "zonas": [
-    "Ituzaingó",
-    "Merlo",
-    "Merlo Padua"
+    "Rafael Castillo",
+    "Atalaya",
+    "Morón Sur",
+    "El Cortijo"
   ],
-  "promos": [
-    {
-      "id": "p-2triple",
-      "nombre": "2 Cheese Triple",
-      "detalle": "Dos cheese triple: 3 carnes y 5 fetas de cheddar cada una",
-      "precio": 28000,
-      "foto": "img/promo-triple.jpg",
-      "badge": "Promo"
-    },
-    {
-      "id": "p-2barba",
-      "nombre": "2 Barba Burgers",
-      "detalle": "Dos barba burger: 2 carnes, cheddar, barbacoa, cebolla y panceta",
-      "precio": 27000,
-      "foto": "img/promo-barba.jpg",
-      "badge": "Promo"
-    },
-    {
-      "id": "p-2doble",
-      "nombre": "2 Cheese Dobles",
-      "detalle": "Dos cheese doble: 2 carnes y 3 fetas de cheddar cada una",
-      "precio": 24500,
-      "foto": "img/promo-doble.jpg",
-      "badge": "Imperdible"
-    }
-  ],
+  "promos": [],
   "categorias": [
     {
-      "id": "cheese",
-      "nombre": "Cheese",
+      "id": "hamburguesas",
+      "nombre": "Hamburguesas",
       "items": [
         {
-          "id": "c1",
-          "nombre": "Cheese Simple",
-          "detalle": "1 carne, 2 fetas de cheddar",
-          "precio": 11500,
-          "foto": "img/ref-simple.jpg",
+          "id": "h1",
+          "nombre": "Nueva Lonely",
+          "detalle": "Pan brioche premium",
+          "precio": 14000,
+          "foto": "img/lonely.jpg",
           "ref": true
         },
         {
-          "id": "c2",
-          "nombre": "Cheese Doble",
-          "detalle": "2 carnes, 3 fetas de cheddar",
+          "id": "h2",
+          "nombre": "Focus",
+          "detalle": "Pan brioche premium",
+          "precio": 14000,
+          "foto": "img/focus.jpg",
+          "ref": true
+        },
+        {
+          "id": "h3",
+          "nombre": "Gege",
+          "detalle": "Pan brioche premium",
           "precio": 13000,
-          "foto": "img/doble.jpg"
-        },
-        {
-          "id": "c3",
-          "nombre": "Cheese Triple",
-          "detalle": "3 carnes, 5 fetas de cheddar",
-          "precio": 15000,
-          "foto": "img/triple.jpg"
-        },
-        {
-          "id": "c4",
-          "nombre": "Cheese Cuádruple",
-          "detalle": "4 carnes, 6 fetas de cheddar",
-          "precio": 16500,
-          "foto": "img/ref-cuadruple.jpg",
+          "foto": "img/gege.jpg",
           "ref": true
-        }
-      ]
-    },
-    {
-      "id": "point",
-      "nombre": "Point (con panceta)",
-      "items": [
+        },
         {
-          "id": "o1",
-          "nombre": "Point Simple",
-          "detalle": "1 carne, 2 fetas de cheddar, panceta x2",
+          "id": "h4",
+          "nombre": "Yankee",
+          "detalle": "Pan brioche premium",
+          "precio": 13000,
+          "foto": "img/yankee.jpg",
+          "ref": true
+        },
+        {
+          "id": "h5",
+          "nombre": "Doble Cuarto",
+          "detalle": "Pan brioche premium",
+          "precio": 12500,
+          "foto": "img/cuarto.jpg",
+          "ref": true
+        },
+        {
+          "id": "h6",
+          "nombre": "Depaul",
+          "detalle": "Pan brioche premium",
+          "precio": 13000,
+          "foto": "img/depaul.jpg",
+          "ref": true
+        },
+        {
+          "id": "h7",
+          "nombre": "Mega Cheese",
+          "detalle": "Pan brioche premium",
+          "precio": 13000,
+          "foto": "img/mega.jpg",
+          "ref": true
+        },
+        {
+          "id": "h8",
+          "nombre": "Cheese",
+          "detalle": "Pan brioche premium",
           "precio": 12000,
-          "foto": "img/ref-cheese.jpg",
+          "foto": "img/cheese.jpg",
           "ref": true
         },
         {
-          "id": "o2",
-          "nombre": "Point Doble",
-          "detalle": "2 carnes, 3 fetas de cheddar, panceta x2",
-          "precio": 13500,
-          "foto": "img/ref-point.jpg",
+          "id": "h9",
+          "nombre": "Brave",
+          "detalle": "Pan brioche premium",
+          "precio": 15000,
+          "foto": "img/brave.jpg",
           "ref": true
         },
         {
-          "id": "o3",
-          "nombre": "Point Triple",
-          "detalle": "3 carnes, 5 fetas de cheddar, panceta x2",
-          "precio": 15500,
-          "foto": "img/triple.jpg"
-        },
-        {
-          "id": "o4",
-          "nombre": "Point Cuádruple",
-          "detalle": "4 carnes, 6 fetas de cheddar, panceta x2",
-          "precio": 17000,
-          "foto": "img/ref-cuadruple.jpg",
-          "ref": true
-        }
-      ]
-    },
-    {
-      "id": "especiales",
-      "nombre": "Especiales",
-      "items": [
-        {
-          "id": "e1",
-          "nombre": "Huevo y Panceta",
-          "detalle": "2 carnes, 3 fetas de cheddar, huevo y panceta",
-          "precio": 14500,
-          "foto": "img/huevo.jpg"
-        },
-        {
-          "id": "e2",
-          "nombre": "Barba Burger",
-          "detalle": "2 carnes, 3 fetas de cheddar, barbacoa, panceta x2 y cebolla",
-          "precio": 14500,
-          "foto": "img/barba.jpg"
-        },
-        {
-          "id": "e3",
-          "nombre": "Tasty",
-          "detalle": "2 carnes, 3 fetas de cheddar, tomate, lechuga y salsa tasty",
-          "precio": 14500,
-          "foto": "img/ref-tasty.jpg",
+          "id": "h10",
+          "nombre": "Delujo",
+          "detalle": "Pan brioche premium",
+          "precio": 19000,
+          "foto": "img/delujo.jpg",
           "ref": true
         },
         {
-          "id": "e4",
-          "nombre": "Grand Tasty",
-          "detalle": "3 carnes, 5 fetas de cheddar, lechuga, tomate y salsa tasty",
-          "precio": 16000,
-          "foto": "img/ref-grand.jpg",
+          "id": "h11",
+          "nombre": "Georgi",
+          "detalle": "Pan brioche",
+          "precio": 13000,
+          "foto": "img/georgi.jpg",
           "ref": true
         },
         {
-          "id": "e5",
-          "nombre": "Mexicana",
-          "detalle": "2 carnes, 3 fetas de cheddar, guacamole y nachos",
-          "precio": 15500,
-          "foto": "img/ref-point.jpg",
+          "id": "h12",
+          "nombre": "Messias",
+          "detalle": "Doble carne, pan brioche premium",
+          "precio": 14000,
+          "foto": "img/messias.jpg",
+          "ref": true
+        },
+        {
+          "id": "h13",
+          "nombre": "Argento",
+          "detalle": "Pan brioche premium",
+          "precio": 13000,
+          "foto": "img/argento.jpg",
+          "ref": true
+        },
+        {
+          "id": "h14",
+          "nombre": "Agregar carne + cheddar",
+          "detalle": "Sumá a tu hamburguesa carne y cheddar",
+          "precio": 3000,
+          "foto": "img/extra.jpg",
           "ref": true
         }
       ]
     },
     {
-      "id": "cajas",
-      "nombre": "Cajas y papas",
+      "id": "acompanamientos",
+      "nombre": "Acompañamientos",
       "items": [
         {
-          "id": "k1",
-          "nombre": "Caja de Papas",
-          "detalle": "Papas con cheddar, verdeo y panceta. Para 2 personas",
-          "precio": 8000,
-          "foto": "img/papas.jpg"
+          "id": "a1",
+          "nombre": "Papas simple grande",
+          "detalle": "Porción grande de papas fritas",
+          "precio": 9000,
+          "foto": "img/papas.jpg",
+          "ref": true
         },
         {
-          "id": "k2",
-          "nombre": "Caja Especial",
-          "detalle": "4 mitades de hamburguesa simple con cheddar y papas con cheddar y bacon",
-          "precio": 22500,
-          "foto": "img/ref-caja.jpg",
+          "id": "a2",
+          "nombre": "Papas completa chica",
+          "detalle": "Papas con cheddar, verdeo y panceta",
+          "precio": 9000,
+          "foto": "img/papas-chica.jpg",
+          "ref": true
+        },
+        {
+          "id": "a3",
+          "nombre": "Papas completas grandes",
+          "detalle": "Papas con cheddar, verdeo y panceta",
+          "precio": 11000,
+          "foto": "img/papas-grande.jpg",
+          "ref": true
+        },
+        {
+          "id": "a4",
+          "nombre": "Bastones de muzza",
+          "detalle": "Bastones de muzzarella x10",
+          "precio": 10000,
+          "foto": "img/bastones.jpg",
+          "ref": true
+        },
+        {
+          "id": "a5",
+          "nombre": "Nuggets de pollo",
+          "detalle": "10 nuggets",
+          "precio": 12000,
+          "foto": "img/nuggets.jpg",
+          "ref": true
+        },
+        {
+          "id": "a6",
+          "nombre": "Dip de cheddar",
+          "detalle": "Para acompañar",
+          "precio": 3000,
+          "emoji": "🧀"
+        },
+        {
+          "id": "a7",
+          "nombre": "4 Aderezos",
+          "detalle": "Para acompañar",
+          "precio": 3000,
+          "emoji": "🥫"
+        }
+      ]
+    },
+    {
+      "id": "bebidas",
+      "nombre": "Bebidas",
+      "items": [
+        {
+          "id": "b1",
+          "nombre": "Coca-Cola 500 ml",
+          "detalle": "",
+          "precio": 3000,
+          "foto": "img/coca.jpg",
+          "ref": true
+        },
+        {
+          "id": "b2",
+          "nombre": "Fanta 600 ml",
+          "detalle": "",
+          "precio": 3000,
+          "emoji": "🥤"
+        },
+        {
+          "id": "b3",
+          "nombre": "7up 500 ml",
+          "detalle": "",
+          "precio": 3000,
+          "emoji": "🥤"
+        },
+        {
+          "id": "b4",
+          "nombre": "Pepsi lata",
+          "detalle": "",
+          "precio": 2500,
+          "foto": "img/pepsi.jpg",
           "ref": true
         }
       ]
     }
   ],
   "tema": {
-    "fondo": "#0f1012",
-    "tarjeta": "#181a1d",
-    "texto": "#eceef1",
-    "acento": "#c7cbd1",
+    "fondo": "#0d0c0a",
+    "tarjeta": "#171511",
+    "texto": "#f4efe4",
+    "acento": "#f3c74d",
     "titulos": "Playfair Display",
     "textos": "Inter"
   },
@@ -425,26 +495,30 @@ section h2{letter-spacing:.02em}section h2:after{content:"";display:block;width:
 <header class="hero" id="hero">
   <div class="wrap hero-in">
     <div>
-      <h1>Smash<br><em>Point</em></h1>
-      <p>Hamburguesas smash hechas al momento. Elegí, armá tu pedido y te lo confirmamos por WhatsApp.</p>
+      <span class="kick">Hamburguesería</span>
+      <h1>Lo de<br><em>Carmen</em></h1>
+      <p>Hamburguesas en pan brioche premium, hechas al momento. Armá tu pedido y pagalo como quieras.</p>
+      <span class="open" id="openNow" hidden></span>
     </div>
-    <img class="logo" id="logoImg" src="img/logo.png" alt="Smash Point" width="140" height="140">
+    <img class="logo" id="logoImg" src="img/logo.png" alt="Lo de Carmen" width="140" height="140">
     <div class="chips">
-      <span class="chip">🛵 Delivery <b>Ituzaingó · Merlo · Merlo Padua</b></span>
-      <span class="chip">🏠 Retiro en el local</span><span class="chip">💵 Efectivo o transferencia</span>
+      <span class="chip">🕗 Lunes a lunes <b>20:00 a 00:30</b></span>
+      <span class="chip">🛵 Delivery <b>Rafael Castillo · Atalaya · Morón Sur · El Cortijo</b></span>
+      <span class="chip">🏠 Retiro</span><span class="chip">💵 Efectivo o transferencia</span>
     </div>
   </div>
 </header>
-<div class="wrap finder"><input class="in" id="q" type="search" inputmode="search" autocomplete="off" placeholder="Buscá en el menú… ej: cheese, tasty, papas" aria-label="Buscar"><span id="qn"></span></div>
+<div class="wrap finder"><input class="in" id="q" type="search" inputmode="search" autocomplete="off" placeholder="Buscá en el menú… ej: cheese, papas, nuggets" aria-label="Buscar"><span id="qn"></span></div>
 
 
+<div class="ticker" aria-hidden="true"><div class="tk"><span>Pan brioche premium</span><span>Lunes a lunes · 20:00 a 00:30</span><span>Delivery en Rafael Castillo, Atalaya, Morón Sur y El Cortijo</span><span>Pagá con transferencia o Mercado Pago</span><span>Pan brioche premium</span><span>Lunes a lunes · 20:00 a 00:30</span><span>Delivery en Rafael Castillo, Atalaya, Morón Sur y El Cortijo</span><span>Pagá con transferencia o Mercado Pago</span></div></div>
 <nav class="tabs" aria-label="Secciones del menú"><div class="wrap tabs-in" id="tabs"></div></nav>
 
 <main class="wrap" id="menu"></main>
 <div class="wrap adm" id="admin" hidden></div>
 
 <footer class="wrap">
-  Pedidos por WhatsApp <a id="waTxt" href="#">11 5369-9892</a> · <a id="igLink" href="#" target="_blank" rel="noopener">@smashpoint._</a><br>
+  Pedidos por WhatsApp <a id="waTxt" href="#">11 4495-8028</a> · <a id="igLink" href="#" target="_blank" rel="noopener">@lodecarmen_23</a><br>
   Los precios pueden cambiar sin aviso. El pedido se confirma cuando te respondemos.<br><a class="admin-link" href="#admin">Administrar menú</a>
 </footer>
 
@@ -498,7 +572,7 @@ section h2{letter-spacing:.02em}section h2:after{content:"";display:block;width:
   const sel = {};
   const keyOf = (id) => (sel[id] ? `${id}~${sel[id]}` : id);
   let all = {};
-  let cart = store.get("sp-cart", {});
+  let cart = store.get("ldc-cart", {});
   function index() {
     all = {};
     C.promos.forEach((p) => (all[p.id] = p));
@@ -539,7 +613,7 @@ section h2{letter-spacing:.02em}section h2:after{content:"";display:block;width:
     document.querySelectorAll(`[data-price="${base}"]`).forEach((s) => (s.textContent = money(all[keyOf(base)].precio)));
     if (key !== base) document.querySelectorAll(`[data-slot="${key}"]`).forEach((s) => (s.innerHTML = qtyCtl(key)));
   }
-  function setQty(id, n) { if (n <= 0) delete cart[id]; else cart[id] = Math.min(n, 30); store.set("sp-cart", cart); refreshSlot(id); updateBar(); if (!$("#sheet").hidden) renderCart(); }
+  function setQty(id, n) { if (n <= 0) delete cart[id]; else cart[id] = Math.min(n, 30); store.set("ldc-cart", cart); refreshSlot(id); updateBar(); if (!$("#sheet").hidden) renderCart(); }
   document.addEventListener("click", (e) => {
     const z = e.target.closest("[data-sz]");
     if (z) { const id = z.dataset.sz; sel[id] = +z.dataset.k; z.parentElement.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === z))); refreshSlot(id); return; }
@@ -577,8 +651,8 @@ section h2{letter-spacing:.02em}section h2:after{content:"";display:block;width:
   zonas();
   const seg = (box, key, attr) => $(box).addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; st[key] = b.dataset[attr]; $(box).querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); $("#deliveryBox").hidden = st.modo !== "delivery"; validate(); });
   seg("#modo", "modo", "m"); seg("#pago", "pago", "p");
-  const saved = store.get("sp-datos", {});
-  ["nombre", "dir", "zona", "nota"].forEach((k) => { if (saved[k]) $("#" + k).value = saved[k]; $("#" + k).addEventListener("input", () => { saved[k] = $("#" + k).value; store.set("sp-datos", saved); validate(); }); $("#" + k).addEventListener("change", validate); });
+  const saved = store.get("ldc-datos", {});
+  ["nombre", "dir", "zona", "nota"].forEach((k) => { if (saved[k]) $("#" + k).value = saved[k]; $("#" + k).addEventListener("input", () => { saved[k] = $("#" + k).value; store.set("ldc-datos", saved); validate(); }); $("#" + k).addEventListener("change", validate); });
 
   function validate() {
     setTimeout(renderPay, 0);
@@ -628,7 +702,7 @@ section h2{letter-spacing:.02em}section h2:after{content:"";display:block;width:
       const r = await fetch("/api/pago", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ items: Object.entries(cart).map(([id, q]) => ({ id, q })) }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d.url) throw new Error(d.error || "No se pudo abrir Mercado Pago. Probá de nuevo.");
-      try { localStorage.setItem("sp-mp", "1"); } catch {}
+      try { localStorage.setItem("ldc-mp", "1"); } catch {}
       location.href = d.url;
     } catch (err) { g.disabled = false; g.textContent = "Pagar con Mercado Pago"; $("#mpErr").textContent = err.message; }
   });
@@ -652,7 +726,8 @@ section h2{letter-spacing:.02em}section h2:after{content:"";display:block;width:
 
   /* ---------- diseño elegido desde el panel: colores y tipografías ---------- */
   const PALETAS = [
-    ["Gris formal (original)", "#0f1012", "#181a1d", "#eceef1", "#c7cbd1"],
+    ["Lo de Carmen (original)", "#0d0c0a", "#171511", "#f4efe4", "#f3c74d"],
+    ["Gris formal", "#0f1012", "#181a1d", "#eceef1", "#c7cbd1"],
     ["Grafito", "#0b0b0d", "#141417", "#ececf0", "#e4e4e9"],
     ["Medianoche azul", "#060b1f", "#0d1533", "#eef2ff", "#3d7bff"],
     ["PlayStation", "#00113a", "#06205c", "#ffffff", "#2d8cff"],
@@ -744,11 +819,11 @@ ${light ? "body:before{opacity:.35}" : ""}
 
   /* ---------- panel de administración (/#admin) ---------- */
   const SS = { get(k) { try { return sessionStorage.getItem(k) || ""; } catch { return ""; } }, set(k, v) { try { v ? sessionStorage.setItem(k, v) : sessionStorage.removeItem(k); } catch {} } };
-  let token = SS.get("sp-token"), draft = null;
+  let token = SS.get("ldc-token"), draft = null;
   const api = async (path, opts = {}) => {
     const r = await fetch(path, { ...opts, headers: { ...(opts.headers || {}), ...(token ? { authorization: "Bearer " + token } : {}) } });
     let d = {}; try { d = await r.json(); } catch {}
-    if (r.status === 401 && path !== "/api/login") { token = ""; SS.set("sp-token", ""); }
+    if (r.status === 401 && path !== "/api/login") { token = ""; SS.set("ldc-token", ""); }
     if (!r.ok) throw new Error(d.error || "No se pudo conectar. Probá de nuevo.");
     return d;
   };
@@ -833,7 +908,7 @@ ${light ? "body:before{opacity:.35}" : ""}
         <p class="err" id="gateErr">${esc(msg)}</p><button class="go" type="submit">Entrar</button> <a class="admin-link" href="#">Volver al menú</a></form>`;
       $("#gate").addEventListener("submit", async (e) => {
         e.preventDefault();
-        try { const d = await api("/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: $("#pw").value }) }); token = d.token; SS.set("sp-token", token); draft = null; renderAdmin(); }
+        try { const d = await api("/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: $("#pw").value }) }); token = d.token; SS.set("ldc-token", token); draft = null; renderAdmin(); }
         catch (err) { $("#gateErr").textContent = err.message; }
       });
       return;
@@ -870,7 +945,7 @@ ${light ? "body:before{opacity:.35}" : ""}
       <div class="cat">💳 Cobros</div>
       <div class="card">
         <p class="sub" style="margin:0 0 10px">Datos que ve el cliente al elegir cómo pagar.</p>
-        <div class="field"><label for="a-alias">Alias <small>(opcional)</small></label><input class="in" id="a-alias" data-pg="alias" value="${esc(draft.pagos.alias)}" placeholder="Ej: smashpoint.mp"></div>
+        <div class="field"><label for="a-alias">Alias <small>(opcional)</small></label><input class="in" id="a-alias" data-pg="alias" value="${esc(draft.pagos.alias)}" placeholder="Ej: lodecarmen.mp"></div>
         <div class="field"><label for="a-cbu">CBU o CVU <small>(opcional, 22 números)</small></label><input class="in" id="a-cbu" data-pg="cbu" inputmode="numeric" value="${esc(draft.pagos.cbu)}"></div>
         <div class="field"><label for="a-tit">Titular de la cuenta <small>(opcional)</small></label><input class="in" id="a-tit" data-pg="titular" value="${esc(draft.pagos.titular)}"></div>
         <label class="chk"><input type="checkbox" id="a-mp" ${draft.pagos.mp ? "checked" : ""}> Cobrar con Mercado Pago dentro de la tienda</label>
@@ -888,7 +963,7 @@ ${light ? "body:before{opacity:.35}" : ""}
         <div class="cols">${[["fondo", "Fondo"], ["tarjeta", "Tarjetas"], ["texto", "Textos"], ["acento", "Color principal"]].map(([k, l]) => `<label class="col"><input type="color" data-col="${k}" value="${esc((draft.tema && draft.tema[k]) || { fondo: "#0b0b0d", tarjeta: "#141417", texto: "#ececf0", acento: "#e4e4e9" }[k])}"><span>${l}</span></label>`).join("")}</div>
         <div class="field" style="margin-top:14px"><label for="a-ft">Tipografía de títulos</label>
           <select class="in" id="a-ft"><option value="">Original</option>${FT.map((f) => `<option value="${esc(f[0])}" style="font-family:'${esc(f[0])}'" ${draft.tema && draft.tema.titulos === f[0] ? "selected" : ""}>${esc(f[0])}</option>`).join("")}</select>
-          <div class="fprev" id="a-ftp" style="font-family:'${esc((draft.tema && draft.tema.titulos) || "")}',var(--f-display)">Smash Point · GTA VI</div></div>
+          <div class="fprev" id="a-ftp" style="font-family:'${esc((draft.tema && draft.tema.titulos) || "")}',var(--f-display)">Lo de Carmen · Nueva Lonely</div></div>
         <div class="fgrid">${FT.map((f) => `<button type="button" class="fbtn" data-ft="${esc(f[0])}" aria-pressed="${!!draft.tema && draft.tema.titulos === f[0]}" style="font-family:'${esc(f[0])}'">${esc(f[0])}</button>`).join("")}</div>
         <div class="field" style="margin-top:14px"><label for="a-fb">Tipografía de textos</label>
           <select class="in" id="a-fb"><option value="">Original</option>${FB.map((f) => `<option value="${esc(f[0])}" ${draft.tema && draft.tema.textos === f[0] ? "selected" : ""}>${esc(f[0])}</option>`).join("")}</select>
@@ -953,7 +1028,7 @@ ${light ? "body:before{opacity:.35}" : ""}
     else if ("addp" in d) { draft.promos.push({ id: newId(), nombre: "Nueva promo", detalle: "", precio: 0, foto: "", badge: "Promo" }); renderAdmin(); }
     else if (d.addi) { draft.categorias[+d.addi].items.push({ id: newId(), nombre: "Nuevo producto", detalle: "", precio: 0, foto: "" }); renderAdmin(); }
     else if ("addc" in d) { draft.categorias.push({ id: "c" + Date.now().toString(36), nombre: "Nueva sección", items: [] }); renderAdmin(); }
-    else if (t.id === "logout") { token = ""; SS.set("sp-token", ""); draft = null; renderAdmin(); }
+    else if (t.id === "logout") { token = ""; SS.set("ldc-token", ""); draft = null; renderAdmin(); }
     else if (t.id === "save") {
       t.disabled = true; $("#amsg").textContent = "Guardando…"; $("#amsg").className = "msg";
       try { const r = await api("/api/store", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(draft) });
@@ -991,7 +1066,7 @@ ${light ? "body:before{opacity:.35}" : ""}
     if (p1 !== p2) { m.textContent = "Las dos contraseñas no coinciden."; return; }
     b.disabled = true; m.textContent = "Cambiando…";
     try { const d = await api("/api/password", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: p1 }) });
-      token = d.token; SS.set("sp-token", token); $("#a-pw1").value = $("#a-pw2").value = ""; m.textContent = "✓ Contraseña cambiada. La próxima vez entrá con la nueva."; }
+      token = d.token; SS.set("ldc-token", token); $("#a-pw1").value = $("#a-pw2").value = ""; m.textContent = "✓ Contraseña cambiada. La próxima vez entrá con la nueva."; }
     catch (err) { m.textContent = err.message; if (!token) renderAdmin(err.message); }
     b.disabled = false;
   });
@@ -1005,7 +1080,7 @@ ${light ? "body:before{opacity:.35}" : ""}
   });
 
   /* ---------- estadísticas: solo cuentas por día, sin datos personales ---------- */
-  const STK = "sp-visto";
+  const STK = "ldc-visto";
   const ping = (body) => { if (isAdmin()) return; try { const blob = new Blob([JSON.stringify(body)], { type: "application/json" }); if (!(navigator.sendBeacon && navigator.sendBeacon("/api/stats", blob))) fetch("/api/stats", { method: "POST", body: JSON.stringify(body), keepalive: true }).catch(() => {}); } catch {} };
   const fuente = () => {
     const ua = navigator.userAgent || "", ref = (document.referrer || "").toLowerCase(), q = (location.search || "").toLowerCase();
@@ -1066,6 +1141,23 @@ ${light ? "body:before{opacity:.35}" : ""}
     qn.textContent = w.length ? (n ? n + (n === 1 ? " resultado" : " resultados") : "No lo encontramos. Pedilo por WhatsApp, lo conseguimos.") : ""; };
   q.addEventListener("input", run);
   new MutationObserver(() => q.value && run()).observe(document.getElementById("menu"), { childList: true });
+})();
+</script>
+<script>
+/* Animaciones de entrada, estado «abierto ahora» y pulso del carrito. */
+(() => {
+  const red = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const io = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -2% 0px" }) : null;
+  const scan = () => document.querySelectorAll("#menu .item:not(.rv),#menu .promo:not(.rv),#menu section:not([data-rv])").forEach((el) => {
+    if (el.tagName === "SECTION") el.dataset.rv = "1"; else { el.classList.add("rv"); const k = [...el.parentNode.children].indexOf(el) % 4; el.style.transitionDelay = k * 60 + "ms"; }
+    if (red || !io) el.classList.add("in"); else io.observe(el);
+  });
+  scan(); new MutationObserver(scan).observe(document.getElementById("menu"), { childList: true, subtree: true });
+  const o = document.getElementById("openNow");
+  const hora = () => { const p = new Intl.DateTimeFormat("es-AR", { timeZone: "America/Argentina/Buenos_Aires", hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(new Date()); const m = +p.find((x) => x.type === "hour").value * 60 + +p.find((x) => x.type === "minute").value; const on = m >= 1200 || m < 30; o.hidden = false; o.classList.toggle("on", on); o.textContent = on ? "Abierto ahora · hasta las 00:30" : "Cerrado · abrimos a las 20:00"; };
+  try { hora(); setInterval(hora, 60000); } catch {}
+  const t = document.getElementById("barTotal"), bar = document.getElementById("bar");
+  if (t && bar) new MutationObserver(() => { bar.classList.remove("bump"); void bar.offsetWidth; bar.classList.add("bump"); }).observe(t, { childList: true, characterData: true, subtree: true });
 })();
 </script>
 </body>
