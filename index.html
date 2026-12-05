@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Llamarada · Pizza a la piedra · Carta y pedidos</title>
-<meta name="description" content="Pizzería en Mar del Plata: pizzas a la piedra, fugazzetas rellenas y hamburguesas smash. Abrí la carta y pedí online. Miércoles a domingo de 20:00 a 23:30.">
+<title>La Carmela · Casa de comidas · Carta y pedidos</title>
+<meta name="description" content="La Carmela Casa de Comidas: pastas caseras, empanadas, tartas, ensaladas y bagels. Abrí la carta y pedí online. Lunes a viernes de 11:00 a 15:00, Nación 75.">
 <meta name="robots" content="index, follow">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Llamarada · La carta online">
-<meta property="og:description" content="Pizzas a la piedra y hamburguesas abundantes en Mar del Plata. Abrí la carta y pedí online.">
-<meta property="og:image" content="https://llamarada-mdq.netlify.app/portada.jpg">
+<meta property="og:title" content="La Carmela · La carta online">
+<meta property="og:description" content="Pastas caseras todos los días, empanadas, tartas y ensaladas. Abrí la carta y pedí online.">
+<meta property="og:image" content="https://lacarmela-casadecomidas.netlify.app/portada.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#e9e3d8">
+<meta name="theme-color" content="#ebe7dc">
 <link rel="icon" type="image/png" href="img/icono.png" id="favicon">
 <link rel="apple-touch-icon" href="img/icono.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600;700&display=swap">
@@ -222,7 +222,7 @@ section h2{letter-spacing:.02em}section h2:after{content:"";display:block;width:
 .chk{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px}.chk input{width:20px;height:20px}
 .mpcon{margin-top:10px;padding:12px;border-radius:12px;background:var(--raised);display:grid;gap:8px}.mpcon small{color:var(--muted);font-size:13px;line-height:1.4}.mpcon small b{color:var(--fg)}.mpcon .ok{color:#3ecf8e}
 #mpOpt{grid-column:1/-1}
-/* ===== Llamarada: carta de papel que se pasa de página ===== */
+/* ===== La Carmela: carta de papel que se pasa de página ===== */
 body{background:var(--bg)!important}
 body:before{display:none!important}
 /* portada */
@@ -333,6 +333,9 @@ body:not(.buscando) #tabs .tab.act,.buscando #tabs .tab.on{color:var(--fg)!impor
 #menu .item .ph img{border-radius:50%}
 #menu .item .ph:has(.reftag)::after{content:"ilustrativa";position:absolute;left:50%;top:calc(100% + 9px);transform:translateX(-50%);font-size:8.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
 
+#menu .item .ph .emo{font:400 30px/62px system-ui,Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif!important;display:block;text-align:center;color:initial}
+#menu .item .ph:not(:has(img)){background:var(--surface)!important}
+#menu .item .ph:not(:has(img)){cursor:default;display:block}
 </style>
 </head>
 <body>
@@ -340,516 +343,334 @@ body:not(.buscando) #tabs .tab.act,.buscando #tabs .tab.on{color:var(--fg)!impor
 <!-- Datos del local: editá acá el menú, precios, WhatsApp y zonas de delivery. -->
 <script type="application/json" id="config">
 {
-  "nombre": "Llamarada",
-  "whatsapp": "5492235332273",
-  "instagram": "llamaradamdq",
+  "nombre": "La Carmela",
+  "whatsapp": "5490000000000",
+  "instagram": "lacarmelacasadecomidas",
   "zonas": [
-    "Mar del Plata"
+    "Envío a domicilio",
+    "Retiro en el local · Nación 75"
   ],
-  "promos": [
-    {
-      "id": "pr1",
-      "nombre": "Strummer · promo",
-      "detalle": "Doble medallón, doble cheddar, panceta y salsa thousand. Con papas",
-      "precio": 12000,
-      "foto": "img/b-strummer-w.jpg",
-      "ref": true,
-      "badge": "Antes $19.000"
-    },
-    {
-      "id": "pr2",
-      "nombre": "Doble Cheese · promo",
-      "detalle": "Doble medallón, doble cheddar y salsa thousand. Con papas",
-      "precio": 10000,
-      "foto": "img/b-cheese-w.jpg",
-      "ref": true,
-      "badge": "Antes $17.000"
-    },
-    {
-      "id": "pr3",
-      "nombre": "Fried Onion · promo",
-      "detalle": "Doble medallón, doble cheddar y cebolla. Con papas",
-      "precio": 12000,
-      "foto": "img/b-onion-w.jpg",
-      "ref": true,
-      "badge": "Antes $17.000"
-    }
-  ],
+  "promos": [],
   "categorias": [
     {
-      "id": "pizzas",
-      "nombre": "Pizzas a la piedra",
+      "id": "pastas",
+      "nombre": "Pastas caseras",
       "items": [
         {
-          "id": "z1",
-          "nombre": "Muzzarella",
-          "detalle": "Salsa de tomate y muzzarella",
-          "precio": 20000,
-          "foto": "img/p-muzza.jpg",
-          "ref": true,
+          "id": "s1",
+          "nombre": "Sorrentinos de jamón y muzzarella",
+          "detalle": "Pasta casera, todos los días",
+          "precio": 12500,
+          "emoji": "🍝",
           "opciones": [
-            "Entera · 12 porc.",
-            "Media · 8 porc."
+            "Bolognesa",
+            "Filetto",
+            "Mixta"
           ],
           "tamanos": [
-            12000
+            10500,
+            14500
           ]
         },
         {
-          "id": "z2",
-          "nombre": "Cebolla",
-          "detalle": "Salsa de tomate, muzzarella y cebolla",
-          "precio": 21000,
-          "foto": "img/p-cebolla.jpg",
-          "ref": true,
+          "id": "s2",
+          "nombre": "Sorrentinos de calabaza y muzzarella",
+          "detalle": "Pasta casera, todos los días",
+          "precio": 12500,
+          "emoji": "🍝",
           "opciones": [
-            "Entera · 12 porc.",
-            "Media · 8 porc."
+            "Bolognesa",
+            "Filetto",
+            "Mixta"
           ],
           "tamanos": [
-            13000
+            10500,
+            14500
           ]
         },
         {
-          "id": "z3",
-          "nombre": "Napolitana",
-          "detalle": "Salsa de tomate, muzzarella y tomate",
-          "precio": 24000,
-          "foto": "img/p-napo.jpg",
-          "ref": true,
+          "id": "s3",
+          "nombre": "Sorrentinos de verdura y pollo",
+          "detalle": "Pasta casera, todos los días",
+          "precio": 12500,
+          "emoji": "🍝",
           "opciones": [
-            "Entera · 12 porc.",
-            "Media · 8 porc."
+            "Bolognesa",
+            "Filetto",
+            "Mixta"
           ],
           "tamanos": [
-            16000
+            10500,
+            14500
           ]
         },
         {
-          "id": "z4",
-          "nombre": "Jamón",
-          "detalle": "Salsa de tomate, muzzarella y jamón",
-          "precio": 24000,
-          "foto": "img/p-jamon.jpg",
-          "ref": true,
+          "id": "r1",
+          "nombre": "Ravioles de verdura y ricota",
+          "detalle": "Pasta casera, todos los días",
+          "precio": 12500,
+          "emoji": "🍝",
           "opciones": [
-            "Entera · 12 porc.",
-            "Media · 8 porc."
+            "Bolognesa",
+            "Filetto",
+            "Mixta"
           ],
           "tamanos": [
-            16000
+            10500,
+            14500
           ]
         },
         {
-          "id": "z5",
-          "nombre": "Roquefort",
-          "detalle": "Salsa de tomate, muzzarella y roquefort",
-          "precio": 24000,
-          "foto": "img/p-roque.jpg",
-          "ref": true,
+          "id": "r2",
+          "nombre": "Ravioles de verdura y pollo",
+          "detalle": "Pasta casera, todos los días",
+          "precio": 12500,
+          "emoji": "🍝",
           "opciones": [
-            "Entera · 12 porc.",
-            "Media · 8 porc."
+            "Bolognesa",
+            "Filetto",
+            "Mixta"
           ],
           "tamanos": [
-            16000
-          ]
-        },
-        {
-          "id": "z6",
-          "nombre": "Cebolla con jamón",
-          "detalle": "Salsa de tomate, muzzarella, cebolla y jamón",
-          "precio": 24000,
-          "foto": "img/p-cebjam.jpg",
-          "ref": true,
-          "opciones": [
-            "Entera · 12 porc.",
-            "Media · 8 porc."
-          ],
-          "tamanos": [
-            15000
-          ]
-        },
-        {
-          "id": "z7",
-          "nombre": "Calabresa",
-          "detalle": "Salsa de tomate, muzzarella y calabresa",
-          "precio": 25000,
-          "foto": "img/p-cala.jpg",
-          "ref": true,
-          "opciones": [
-            "Entera · 12 porc.",
-            "Media · 8 porc."
-          ],
-          "tamanos": [
-            15000
-          ]
-        },
-        {
-          "id": "z8",
-          "nombre": "Calabresa con morrones",
-          "detalle": "Salsa de tomate, muzzarella, calabresa y morrones",
-          "precio": 27000,
-          "foto": "img/p-calamorr.jpg",
-          "ref": true,
-          "opciones": [
-            "Entera · 12 porc."
-          ]
-        },
-        {
-          "id": "z9",
-          "nombre": "Provoleta",
-          "detalle": "Salsa de tomate, muzzarella y provoleta",
-          "precio": 27000,
-          "foto": "img/p-provo.jpg",
-          "ref": true,
-          "opciones": [
-            "Entera · 12 porc.",
-            "Media · 8 porc."
-          ],
-          "tamanos": [
-            19000
-          ]
-        },
-        {
-          "id": "z10",
-          "nombre": "Provoleta completa",
-          "detalle": "Salsa de tomate, muzzarella y provoleta, completa",
-          "precio": 32000,
-          "foto": "img/p-provo2.jpg",
-          "ref": true,
-          "opciones": [
-            "Entera · 12 porc.",
-            "Media · 8 porc."
-          ],
-          "tamanos": [
-            21000
-          ]
-        },
-        {
-          "id": "z11",
-          "nombre": "Panceta",
-          "detalle": "Salsa de tomate, muzzarella y panceta",
-          "precio": 27000,
-          "foto": "img/p-panceta.jpg",
-          "ref": true,
-          "opciones": [
-            "Entera · 12 porc.",
-            "Media · 8 porc."
-          ],
-          "tamanos": [
-            19000
-          ]
-        },
-        {
-          "id": "z12",
-          "nombre": "Panceta y huevo frito",
-          "detalle": "Salsa de tomate, muzzarella, panceta y huevo frito",
-          "precio": 30000,
-          "foto": "img/p-huevo.jpg",
-          "ref": true,
-          "opciones": [
-            "Entera · 12 porc.",
-            "Media · 8 porc."
-          ],
-          "tamanos": [
-            21000
-          ]
-        },
-        {
-          "id": "z13",
-          "nombre": "Anchoas",
-          "detalle": "Salsa de tomate, muzzarella, anchoas y aceitunas",
-          "precio": 30000,
-          "foto": "img/p-anchoas.jpg",
-          "ref": true,
-          "opciones": [
-            "Entera · 12 porc.",
-            "Media · 8 porc."
-          ],
-          "tamanos": [
-            20000
+            10500,
+            14500
           ]
         }
       ]
     },
     {
-      "id": "promos-pizza",
-      "nombre": "Promos de pizzas",
-      "items": [
-        {
-          "id": "c1",
-          "nombre": "1 Muzza + 6 empanadas",
-          "detalle": "Precio promo, solo en efectivo",
-          "precio": 30000,
-          "foto": "img/c-muzzaemp.jpg",
-          "ref": true,
-          "efectivo": true
-        },
-        {
-          "id": "c2",
-          "nombre": "2 Muzzas",
-          "detalle": "Precio promo, solo en efectivo",
-          "precio": 34000,
-          "foto": "img/c-2muzza.jpg",
-          "ref": true,
-          "efectivo": true
-        },
-        {
-          "id": "c3",
-          "nombre": "1 Muzza + 3 fainá",
-          "detalle": "Precio promo, solo en efectivo",
-          "precio": 23000,
-          "foto": "img/c-faina.jpg",
-          "ref": true,
-          "efectivo": true
-        },
-        {
-          "id": "c4",
-          "nombre": "1 Muzza + 1 Napolitana",
-          "detalle": "Precio promo, solo en efectivo",
-          "precio": 37000,
-          "foto": "img/c-napo.jpg",
-          "ref": true,
-          "efectivo": true
-        },
-        {
-          "id": "c5",
-          "nombre": "1 Muzza + 1 Jamón y morrón",
-          "detalle": "Precio promo, solo en efectivo",
-          "precio": 40000,
-          "foto": "img/c-jym.jpg",
-          "ref": true,
-          "efectivo": true
-        },
-        {
-          "id": "c6",
-          "nombre": "1 Napolitana + 1 Jamón y morrón",
-          "detalle": "Precio promo, solo en efectivo",
-          "precio": 43000,
-          "foto": "img/c-napojym.jpg",
-          "ref": true,
-          "efectivo": true
-        },
-        {
-          "id": "c7",
-          "nombre": "1 Cuatro quesos + 1 Calabresa",
-          "detalle": "Precio promo, solo en efectivo",
-          "precio": 48000,
-          "foto": "img/c-4q.jpg",
-          "ref": true,
-          "efectivo": true
-        },
-        {
-          "id": "c8",
-          "nombre": "1 docena de empanadas",
-          "detalle": "Precio promo, solo en efectivo",
-          "precio": 26000,
-          "foto": "img/c-docena.jpg",
-          "ref": true,
-          "efectivo": true
-        },
-        {
-          "id": "c9",
-          "nombre": "1 Muzza + 1 Napolitana + 1 Cebolla",
-          "detalle": "Precio promo, solo en efectivo",
-          "precio": 55000,
-          "foto": "img/c-tres.jpg",
-          "ref": true,
-          "efectivo": true
-        }
-      ]
-    },
-    {
-      "id": "fugazzetas",
-      "nombre": "Fugazzetas rellenas",
-      "items": [
-        {
-          "id": "f1",
-          "nombre": "Fugazzeta rellena completa",
-          "detalle": "Único tamaño, para compartir",
-          "precio": 38000,
-          "foto": "img/f-completa.jpg",
-          "ref": true
-        },
-        {
-          "id": "f2",
-          "nombre": "Fugazzeta común",
-          "detalle": "Rellena de jamón y muzzarella",
-          "precio": 33000,
-          "foto": "img/f-comun.jpg",
-          "ref": true
-        }
-      ]
-    },
-    {
-      "id": "hamburguesas",
-      "nombre": "Hamburguesas smash",
-      "items": [
-        {
-          "id": "h1",
-          "nombre": "Cheese",
-          "detalle": "Medallón simple, cheddar y salsa thousand. Con papas fritas",
-          "precio": 13000,
-          "foto": "img/b-cheese.jpg",
-          "ref": true
-        },
-        {
-          "id": "h2",
-          "nombre": "Simplota",
-          "detalle": "Medallón simple, jamón, muzzarella, lechuga y tomate. Con papas fritas",
-          "precio": 15000,
-          "foto": "img/b-simplota.jpg",
-          "ref": true
-        },
-        {
-          "id": "h3",
-          "nombre": "Doble Cheese",
-          "detalle": "Doble medallón, cheddar y salsa thousand. Con papas fritas",
-          "precio": 17000,
-          "foto": "img/b-doble.jpg",
-          "ref": true
-        },
-        {
-          "id": "h4",
-          "nombre": "Fried Onion",
-          "detalle": "Doble medallón, doble cheddar y cebolla. Con papas fritas",
-          "precio": 17000,
-          "foto": "img/b-onion.jpg",
-          "ref": true
-        },
-        {
-          "id": "h5",
-          "nombre": "Strummer",
-          "detalle": "Doble medallón, doble cheddar, panceta y salsa thousand. Con papas fritas",
-          "precio": 19000,
-          "foto": "img/b-strummer.jpg",
-          "ref": true
-        },
-        {
-          "id": "h6",
-          "nombre": "Hookers",
-          "detalle": "Doble medallón, mayonesa con perejil, doble cheddar, cebolla asada y huevo frito. Con papas fritas",
-          "precio": 20000,
-          "foto": "img/b-huevo.jpg",
-          "ref": true
-        },
-        {
-          "id": "h7",
-          "nombre": "Brian Jones",
-          "detalle": "Doble medallón, lechuga y tomate. Con papas fritas",
-          "precio": 20000,
-          "foto": "img/b-lechuga.jpg",
-          "ref": true
-        },
-        {
-          "id": "h8",
-          "nombre": "Triplota",
-          "detalle": "Triple medallón y triple cheddar. Con papas fritas",
-          "precio": 20000,
-          "foto": "img/b-triple.jpg",
-          "ref": true
-        },
-        {
-          "id": "h9",
-          "nombre": "Dee Dee Ramone",
-          "detalle": "Doble medallón, panceta y cheddar. Con papas fritas",
-          "precio": 21000,
-          "foto": "img/b-bacon.jpg",
-          "ref": true
-        },
-        {
-          "id": "h10",
-          "nombre": "Piltrafa",
-          "detalle": "Doble medallón, provoleta, lechuga, chorizo y salsa criolla. Con papas fritas",
-          "precio": 22000,
-          "foto": "img/b-provo.jpg",
-          "ref": true
-        },
-        {
-          "id": "h11",
-          "nombre": "Cliff Burton",
-          "detalle": "Doble medallón y provoleta. Con papas fritas",
-          "precio": 22000,
-          "foto": "img/b-provo2.jpg",
-          "ref": true
-        },
-        {
-          "id": "h12",
-          "nombre": "Bon Scott",
-          "detalle": "Triple medallón, cheddar y panceta. Con papas fritas",
-          "precio": 23000,
-          "foto": "img/b-bonscott.jpg",
-          "ref": true
-        }
-      ]
-    },
-    {
-      "id": "especiales",
-      "nombre": "Especiales de la casa",
+      "id": "empanadas",
+      "nombre": "Empanadas",
       "items": [
         {
           "id": "e1",
-          "nombre": "Vicious",
-          "detalle": "Sándwich en pan de pizza con doble medallón",
-          "precio": 20000,
-          "foto": "img/e-vicious.jpg",
-          "ref": true
+          "nombre": "Jamón y queso",
+          "detalle": "Empanada casera al horno. Por unidad, media docena o docena",
+          "precio": 2000,
+          "emoji": "🥟",
+          "opciones": [
+            "Unidad",
+            "1/2 docena",
+            "Docena"
+          ],
+          "tamanos": [
+            11000,
+            22000
+          ]
         },
         {
           "id": "e2",
-          "nombre": "Paul Sin Cartney",
-          "detalle": "Hamburguesa vegetariana: medallón de garbanzos, mix de hojas, tomates secos, queso, morrón, cebolla salteada y huevo frito. Con papas",
-          "precio": 17000,
-          "foto": "img/e-veggie.jpg",
-          "ref": true
+          "nombre": "Verdura",
+          "detalle": "Empanada casera al horno. Por unidad, media docena o docena",
+          "precio": 2000,
+          "emoji": "🥟",
+          "opciones": [
+            "Unidad",
+            "1/2 docena",
+            "Docena"
+          ],
+          "tamanos": [
+            11000,
+            22000
+          ]
+        },
+        {
+          "id": "e3",
+          "nombre": "Calabaza y queso",
+          "detalle": "Empanada casera al horno. Por unidad, media docena o docena",
+          "precio": 2000,
+          "emoji": "🥟",
+          "opciones": [
+            "Unidad",
+            "1/2 docena",
+            "Docena"
+          ],
+          "tamanos": [
+            11000,
+            22000
+          ]
+        },
+        {
+          "id": "e4",
+          "nombre": "Carne salada",
+          "detalle": "Empanada casera al horno. Por unidad, media docena o docena",
+          "precio": 2000,
+          "emoji": "🥟",
+          "opciones": [
+            "Unidad",
+            "1/2 docena",
+            "Docena"
+          ],
+          "tamanos": [
+            11000,
+            22000
+          ]
+        },
+        {
+          "id": "e5",
+          "nombre": "Carne dulce",
+          "detalle": "Empanada casera al horno. Por unidad, media docena o docena",
+          "precio": 2000,
+          "emoji": "🥟",
+          "opciones": [
+            "Unidad",
+            "1/2 docena",
+            "Docena"
+          ],
+          "tamanos": [
+            11000,
+            22000
+          ]
+        },
+        {
+          "id": "e6",
+          "nombre": "Árabes",
+          "detalle": "Empanada casera al horno. Por unidad, media docena o docena",
+          "precio": 2000,
+          "emoji": "🥟",
+          "opciones": [
+            "Unidad",
+            "1/2 docena",
+            "Docena"
+          ],
+          "tamanos": [
+            11000,
+            22000
+          ]
+        },
+        {
+          "id": "e7",
+          "nombre": "Pollo",
+          "detalle": "Empanada casera al horno. Por unidad, media docena o docena",
+          "precio": 2000,
+          "emoji": "🥟",
+          "opciones": [
+            "Unidad",
+            "1/2 docena",
+            "Docena"
+          ],
+          "tamanos": [
+            11000,
+            22000
+          ]
         }
       ]
     },
     {
-      "id": "horno",
-      "nombre": "Empanadas, fainá y papas",
+      "id": "tartas",
+      "nombre": "Tartas",
       "items": [
         {
-          "id": "o1",
-          "nombre": "Empanadas al horno",
-          "detalle": "Por unidad. Consultá los gustos del día",
-          "precio": 2500,
-          "foto": "img/o-empanadas.jpg",
-          "ref": true
+          "id": "t1",
+          "nombre": "Vegetales salteados",
+          "detalle": "Tarta individual de masa casera",
+          "precio": 7000,
+          "emoji": "🥧"
         },
         {
-          "id": "o2",
-          "nombre": "Fainá común",
-          "detalle": "Fainá clásica, por porción",
-          "precio": 2000,
-          "foto": "img/o-faina.jpg",
-          "ref": true
+          "id": "t2",
+          "nombre": "Cebolla y queso azul",
+          "detalle": "Tarta individual de masa casera",
+          "precio": 7000,
+          "emoji": "🥧"
         },
         {
-          "id": "o3",
-          "nombre": "Fainá rellena",
-          "detalle": "Rellena con jamón y muzzarella",
-          "precio": 3000,
-          "foto": "img/o-faina2.jpg",
-          "ref": true
+          "id": "t3",
+          "nombre": "Zapallitos",
+          "detalle": "Tarta individual de masa casera",
+          "precio": 7000,
+          "emoji": "🥧"
         },
         {
-          "id": "o4",
-          "nombre": "Papas fritas",
-          "detalle": "Porción de papas fritas",
+          "id": "t4",
+          "nombre": "Jamón y queso",
+          "detalle": "Tarta individual de masa casera",
+          "precio": 7000,
+          "emoji": "🥧"
+        },
+        {
+          "id": "t5",
+          "nombre": "Pollo y verdeo",
+          "detalle": "Tarta individual de masa casera",
+          "precio": 7500,
+          "emoji": "🥧"
+        }
+      ]
+    },
+    {
+      "id": "ensaladas",
+      "nombre": "Ensaladas",
+      "items": [
+        {
+          "id": "n1",
+          "nombre": "Simple",
+          "detalle": "Ensalada fresca del día",
+          "precio": 6500,
+          "emoji": "🥗"
+        },
+        {
+          "id": "n2",
+          "nombre": "César",
+          "detalle": "La clásica ensalada César",
           "precio": 8000,
-          "foto": "img/o-papas.jpg",
-          "ref": true
+          "emoji": "🥗"
+        },
+        {
+          "id": "n3",
+          "nombre": "Primaveral",
+          "detalle": "Mix fresco de estación",
+          "precio": 8000,
+          "emoji": "🥗"
+        },
+        {
+          "id": "n4",
+          "nombre": "De la casa",
+          "detalle": "La ensalada de La Carmela",
+          "precio": 8500,
+          "emoji": "🥗"
+        },
+        {
+          "id": "n5",
+          "nombre": "Del campo",
+          "detalle": "Bien completa, para un almuerzo",
+          "precio": 8500,
+          "emoji": "🥗"
+        }
+      ]
+    },
+    {
+      "id": "bagels",
+      "nombre": "Bagels",
+      "items": [
+        {
+          "id": "b1",
+          "nombre": "Jamón crudo, rúcula y queso",
+          "detalle": "Bagel relleno",
+          "precio": 4300,
+          "emoji": "🥯"
+        },
+        {
+          "id": "b2",
+          "nombre": "Jamón, queso y queso crema",
+          "detalle": "Bagel relleno",
+          "precio": 4300,
+          "emoji": "🥯"
+        },
+        {
+          "id": "b3",
+          "nombre": "Vegetales salteados grill",
+          "detalle": "Bagel relleno",
+          "precio": 4300,
+          "emoji": "🥯"
         }
       ]
     }
   ],
   "tema": {
-    "fondo": "#e9e3d8",
-    "tarjeta": "#f8f5ef",
-    "texto": "#2a2622",
-    "acento": "#8a6f52",
+    "fondo": "#ebe7dc",
+    "tarjeta": "#f8f6ef",
+    "texto": "#262a1f",
+    "acento": "#55652f",
     "titulos": "Cormorant Garamond",
     "textos": "Inter"
   },
@@ -867,21 +688,21 @@ body:not(.buscando) #tabs .tab.act,.buscando #tabs .tab.on{color:var(--fg)!impor
 <header class="hero" id="hero">
   <div class="wrap hero-in">
     <div>
-      <span class="kick">Pizzería · Mar del Plata</span>
-      <h1>Llamarada<em>pizza a la piedra</em></h1>
+      <span class="kick">Casa de comidas</span>
+      <h1>La Carmela<em>casa de comidas</em></h1>
       <span class="orn" aria-hidden="true"></span>
-      <p>Pizzas y hamburguesas abundantes, con diez años de oficio. Abrí la carta, pasá las páginas y armá tu pedido.</p>
+      <p>Pastas caseras todos los días, empanadas, tartas y ensaladas. Abrí la carta, pasá las páginas y armá tu pedido.</p>
       <span class="open" id="openNow" hidden></span>
     </div>
-    <img class="logo" id="logoImg" src="img/logo.png" alt="Llamarada · Pizza a la piedra" width="140" height="140">
+    <img class="logo" id="logoImg" src="img/logo.png" alt="La Carmela · Casa de comidas" width="140" height="140">
     <div class="chips">
-      <span class="chip">🕗 Miércoles a domingo <b>20:00 a 23:30</b></span>
-      <a class="chip" href="https://www.google.com/maps/search/?api=1&query=9+de+Julio+4067%2C+Mar+del+Plata" target="_blank" rel="noopener">📍 <b>9 de Julio 4067</b></a>
-      <span class="chip">🛵 Delivery o retiro</span>
+      <span class="chip">🕚 Lunes a viernes <b>11:00 a 15:00</b></span>
+      <a class="chip" href="https://www.google.com/maps/search/?api=1&query=La+Carmela+Casa+de+Comidas+Naci%C3%B3n+75" target="_blank" rel="noopener">📍 <b>Nación 75</b></a>
+      <span class="chip">🛵 Delivery · Catering · Empresas</span>
     </div>
   </div>
 </header>
-<div class="wrap finder"><input class="in" id="q" type="search" inputmode="search" autocomplete="off" placeholder="Buscá en la carta… ej: napolitana, fugazzeta, cheese" aria-label="Buscar"><span id="qn"></span></div>
+<div class="wrap finder"><input class="in" id="q" type="search" inputmode="search" autocomplete="off" placeholder="Buscá en la carta… ej: sorrentinos, tarta, césar" aria-label="Buscar"><span id="qn"></span></div>
 
 
 <nav class="tabs" aria-label="Secciones del menú"><div class="wrap tabs-in" id="tabs"></div></nav>
@@ -890,8 +711,8 @@ body:not(.buscando) #tabs .tab.act,.buscando #tabs .tab.on{color:var(--fg)!impor
 <div class="wrap adm" id="admin" hidden></div>
 
 <footer class="wrap">
-  Pedidos por WhatsApp <a id="waTxt" href="#">223 533-2273</a> · <a id="igLink" href="#" target="_blank" rel="noopener">@llamaradamdq</a><br>
-  Los precios pueden cambiar sin aviso. El pedido se confirma cuando te respondemos.<br><a class="admin-link" href="creditos.html">Créditos de las fotos</a> · <a class="admin-link" href="#admin">Administrar menú</a>
+  Pedidos por WhatsApp <a id="waTxt" href="#">5490000000000</a> · <a id="igLink" href="#" target="_blank" rel="noopener">@lacarmelacasadecomidas</a><br>
+  Los precios pueden cambiar sin aviso. El pedido se confirma cuando te respondemos.<br><a class="admin-link" href="#admin">Administrar menú</a>
 </footer>
 
 <div class="bar" id="bar">
@@ -944,7 +765,7 @@ body:not(.buscando) #tabs .tab.act,.buscando #tabs .tab.on{color:var(--fg)!impor
   const sel = {};
   const keyOf = (id) => (sel[id] ? `${id}~${sel[id]}` : id);
   let all = {};
-  let cart = store.get("llm-cart", {});
+  let cart = store.get("lcm-cart", {});
   function index() {
     all = {};
     C.promos.forEach((p) => (all[p.id] = p));
@@ -985,7 +806,7 @@ body:not(.buscando) #tabs .tab.act,.buscando #tabs .tab.on{color:var(--fg)!impor
     document.querySelectorAll(`[data-price="${base}"]`).forEach((s) => (s.textContent = money(all[keyOf(base)].precio)));
     if (key !== base) document.querySelectorAll(`[data-slot="${key}"]`).forEach((s) => (s.innerHTML = qtyCtl(key)));
   }
-  function setQty(id, n) { if (n <= 0) delete cart[id]; else cart[id] = Math.min(n, 30); store.set("llm-cart", cart); refreshSlot(id); updateBar(); if (!$("#sheet").hidden) renderCart(); }
+  function setQty(id, n) { if (n <= 0) delete cart[id]; else cart[id] = Math.min(n, 30); store.set("lcm-cart", cart); refreshSlot(id); updateBar(); if (!$("#sheet").hidden) renderCart(); }
   document.addEventListener("click", (e) => {
     const z = e.target.closest("[data-sz]");
     if (z) { const id = z.dataset.sz; sel[id] = +z.dataset.k; z.parentElement.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === z))); refreshSlot(id); return; }
@@ -1023,8 +844,8 @@ body:not(.buscando) #tabs .tab.act,.buscando #tabs .tab.on{color:var(--fg)!impor
   zonas();
   const seg = (box, key, attr) => $(box).addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; st[key] = b.dataset[attr]; $(box).querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); $("#deliveryBox").hidden = st.modo !== "delivery"; validate(); });
   seg("#modo", "modo", "m"); seg("#pago", "pago", "p");
-  const saved = store.get("llm-datos", {});
-  ["nombre", "dir", "zona", "nota"].forEach((k) => { if (saved[k]) $("#" + k).value = saved[k]; $("#" + k).addEventListener("input", () => { saved[k] = $("#" + k).value; store.set("llm-datos", saved); validate(); }); $("#" + k).addEventListener("change", validate); });
+  const saved = store.get("lcm-datos", {});
+  ["nombre", "dir", "zona", "nota"].forEach((k) => { if (saved[k]) $("#" + k).value = saved[k]; $("#" + k).addEventListener("input", () => { saved[k] = $("#" + k).value; store.set("lcm-datos", saved); validate(); }); $("#" + k).addEventListener("change", validate); });
 
   function validate() {
     setTimeout(renderPay, 0);
@@ -1079,7 +900,7 @@ body:not(.buscando) #tabs .tab.act,.buscando #tabs .tab.on{color:var(--fg)!impor
       const r = await fetch("/api/pago", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ items: Object.entries(cart).map(([id, q]) => ({ id, q })) }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d.url) throw new Error(d.error || "No se pudo abrir Mercado Pago. Probá de nuevo.");
-      try { localStorage.setItem("llm-mp", "1"); } catch {}
+      try { localStorage.setItem("lcm-mp", "1"); } catch {}
       location.href = d.url;
     } catch (err) { g.disabled = false; g.textContent = "Pagar con Mercado Pago"; $("#mpErr").textContent = err.message; }
   });
@@ -1103,7 +924,8 @@ body:not(.buscando) #tabs .tab.act,.buscando #tabs .tab.on{color:var(--fg)!impor
 
   /* ---------- diseño elegido desde el panel: colores y tipografías ---------- */
   const PALETAS = [
-    ["Carta neutra (original)", "#e9e3d8", "#f8f5ef", "#2a2622", "#8a6f52"],
+    ["Carta oliva (original)", "#ebe7dc", "#f8f6ef", "#262a1f", "#55652f"],
+    ["Carta neutra", "#e9e3d8", "#f8f5ef", "#2a2622", "#8a6f52"],
     ["Piedra", "#dcd8d1", "#f2f0ec", "#26272a", "#5f646b"],
     ["Gris formal", "#0f1012", "#181a1d", "#eceef1", "#c7cbd1"],
     ["Grafito", "#0b0b0d", "#141417", "#ececf0", "#e4e4e9"],
@@ -1197,11 +1019,11 @@ ${light ? "body:before{opacity:.35}" : ""}
 
   /* ---------- panel de administración (/#admin) ---------- */
   const SS = { get(k) { try { return sessionStorage.getItem(k) || ""; } catch { return ""; } }, set(k, v) { try { v ? sessionStorage.setItem(k, v) : sessionStorage.removeItem(k); } catch {} } };
-  let token = SS.get("llm-token"), draft = null;
+  let token = SS.get("lcm-token"), draft = null;
   const api = async (path, opts = {}) => {
     const r = await fetch(path, { ...opts, headers: { ...(opts.headers || {}), ...(token ? { authorization: "Bearer " + token } : {}) } });
     let d = {}; try { d = await r.json(); } catch {}
-    if (r.status === 401 && path !== "/api/login") { token = ""; SS.set("llm-token", ""); }
+    if (r.status === 401 && path !== "/api/login") { token = ""; SS.set("lcm-token", ""); }
     if (!r.ok) throw new Error(d.error || "No se pudo conectar. Probá de nuevo.");
     return d;
   };
@@ -1286,7 +1108,7 @@ ${light ? "body:before{opacity:.35}" : ""}
         <p class="err" id="gateErr">${esc(msg)}</p><button class="go" type="submit">Entrar</button> <a class="admin-link" href="#">Volver al menú</a></form>`;
       $("#gate").addEventListener("submit", async (e) => {
         e.preventDefault();
-        try { const d = await api("/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: $("#pw").value }) }); token = d.token; SS.set("llm-token", token); draft = null; renderAdmin(); }
+        try { const d = await api("/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: $("#pw").value }) }); token = d.token; SS.set("lcm-token", token); draft = null; renderAdmin(); }
         catch (err) { $("#gateErr").textContent = err.message; }
       });
       return;
@@ -1324,7 +1146,7 @@ ${light ? "body:before{opacity:.35}" : ""}
       <div class="cat">💳 Cobros</div>
       <div class="card">
         <p class="sub" style="margin:0 0 10px">Datos que ve el cliente al elegir cómo pagar.</p>
-        <div class="field"><label for="a-alias">Alias <small>(opcional)</small></label><input class="in" id="a-alias" data-pg="alias" value="${esc(draft.pagos.alias)}" placeholder="Ej: llamarada.mp"></div>
+        <div class="field"><label for="a-alias">Alias <small>(opcional)</small></label><input class="in" id="a-alias" data-pg="alias" value="${esc(draft.pagos.alias)}" placeholder="Ej: lacarmela.mp"></div>
         <div class="field"><label for="a-cbu">CBU o CVU <small>(opcional, 22 números)</small></label><input class="in" id="a-cbu" data-pg="cbu" inputmode="numeric" value="${esc(draft.pagos.cbu)}"></div>
         <div class="field"><label for="a-tit">Titular de la cuenta <small>(opcional)</small></label><input class="in" id="a-tit" data-pg="titular" value="${esc(draft.pagos.titular)}"></div>
         <label class="chk"><input type="checkbox" id="a-mp" ${draft.pagos.mp ? "checked" : ""}> Cobrar con Mercado Pago dentro de la tienda</label>
@@ -1342,7 +1164,7 @@ ${light ? "body:before{opacity:.35}" : ""}
         <div class="cols">${[["fondo", "Fondo"], ["tarjeta", "Tarjetas"], ["texto", "Textos"], ["acento", "Color principal"]].map(([k, l]) => `<label class="col"><input type="color" data-col="${k}" value="${esc((draft.tema && draft.tema[k]) || { fondo: "#0b0b0d", tarjeta: "#141417", texto: "#ececf0", acento: "#e4e4e9" }[k])}"><span>${l}</span></label>`).join("")}</div>
         <div class="field" style="margin-top:14px"><label for="a-ft">Tipografía de títulos</label>
           <select class="in" id="a-ft"><option value="">Original</option>${FT.map((f) => `<option value="${esc(f[0])}" style="font-family:'${esc(f[0])}'" ${draft.tema && draft.tema.titulos === f[0] ? "selected" : ""}>${esc(f[0])}</option>`).join("")}</select>
-          <div class="fprev" id="a-ftp" style="font-family:'${esc((draft.tema && draft.tema.titulos) || "")}',var(--f-display)">Llamarada · Pizza a la piedra</div></div>
+          <div class="fprev" id="a-ftp" style="font-family:'${esc((draft.tema && draft.tema.titulos) || "")}',var(--f-display)">La Carmela · Casa de comidas</div></div>
         <div class="fgrid">${FT.map((f) => `<button type="button" class="fbtn" data-ft="${esc(f[0])}" aria-pressed="${!!draft.tema && draft.tema.titulos === f[0]}" style="font-family:'${esc(f[0])}'">${esc(f[0])}</button>`).join("")}</div>
         <div class="field" style="margin-top:14px"><label for="a-fb">Tipografía de textos</label>
           <select class="in" id="a-fb"><option value="">Original</option>${FB.map((f) => `<option value="${esc(f[0])}" ${draft.tema && draft.tema.textos === f[0] ? "selected" : ""}>${esc(f[0])}</option>`).join("")}</select>
@@ -1408,7 +1230,7 @@ ${light ? "body:before{opacity:.35}" : ""}
     else if ("addp" in d) { draft.promos.push({ id: newId(), nombre: "Nueva promo", detalle: "", precio: 0, foto: "", badge: "Promo" }); renderAdmin(); }
     else if (d.addi) { draft.categorias[+d.addi].items.push({ id: newId(), nombre: "Nuevo producto", detalle: "", precio: 0, foto: "" }); renderAdmin(); }
     else if ("addc" in d) { draft.categorias.push({ id: "c" + Date.now().toString(36), nombre: "Nueva sección", items: [] }); renderAdmin(); }
-    else if (t.id === "logout") { token = ""; SS.set("llm-token", ""); draft = null; renderAdmin(); }
+    else if (t.id === "logout") { token = ""; SS.set("lcm-token", ""); draft = null; renderAdmin(); }
     else if (t.id === "save") {
       t.disabled = true; $("#amsg").textContent = "Guardando…"; $("#amsg").className = "msg";
       try { const r = await api("/api/store", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(draft) });
@@ -1446,7 +1268,7 @@ ${light ? "body:before{opacity:.35}" : ""}
     if (p1 !== p2) { m.textContent = "Las dos contraseñas no coinciden."; return; }
     b.disabled = true; m.textContent = "Cambiando…";
     try { const d = await api("/api/password", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: p1 }) });
-      token = d.token; SS.set("llm-token", token); $("#a-pw1").value = $("#a-pw2").value = ""; m.textContent = "✓ Contraseña cambiada. La próxima vez entrá con la nueva."; }
+      token = d.token; SS.set("lcm-token", token); $("#a-pw1").value = $("#a-pw2").value = ""; m.textContent = "✓ Contraseña cambiada. La próxima vez entrá con la nueva."; }
     catch (err) { m.textContent = err.message; if (!token) renderAdmin(err.message); }
     b.disabled = false;
   });
@@ -1460,7 +1282,7 @@ ${light ? "body:before{opacity:.35}" : ""}
   });
 
   /* ---------- estadísticas: solo cuentas por día, sin datos personales ---------- */
-  const STK = "llm-visto";
+  const STK = "lcm-visto";
   const ping = (body) => { if (isAdmin()) return; try { const blob = new Blob([JSON.stringify(body)], { type: "application/json" }); if (!(navigator.sendBeacon && navigator.sendBeacon("/api/stats", blob))) fetch("/api/stats", { method: "POST", body: JSON.stringify(body), keepalive: true }).catch(() => {}); } catch {} };
   const fuente = () => {
     const ua = navigator.userAgent || "", ref = (document.referrer || "").toLowerCase(), q = (location.search || "").toLowerCase();
@@ -1530,7 +1352,7 @@ ${light ? "body:before{opacity:.35}" : ""}
   const $ = (s, r = document) => r.querySelector(s);
   const menu = $("#menu"), q = $("#q"), tabs = $(".tabs");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const SEEN = "llm-hojeo";
+  const SEEN = "lcm-hojeo";
   const pager = document.createElement("div");
   pager.className = "wrap pager";
   pager.innerHTML = `<button type="button" class="pg-prev" aria-label="Página anterior">‹</button>
@@ -1653,18 +1475,18 @@ ${light ? "body:before{opacity:.35}" : ""}
     document.body.append(lb); requestAnimationFrame(() => lb.classList.add("on"));
   });
 
-  // «Abierto ahora»: miércoles a domingo, 20:00 a 23:30 (hora de Argentina).
+  // «Abierto ahora»: lunes a viernes, 11:00 a 15:00 (hora de Argentina).
   const o = $("#openNow");
-  const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"], ABRE = [0, 3, 4, 5, 6];
+  const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"], ABRE = [1, 2, 3, 4, 5];
   function horario() {
     const p = new Intl.DateTimeFormat("en-US", { timeZone: "America/Argentina/Buenos_Aires", weekday: "short", hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(new Date());
     const g = (t) => p.find((x) => x.type === t).value;
     const d = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(g("weekday")), m = +g("hour") * 60 + +g("minute");
-    const hoy = ABRE.includes(d), on = hoy && m >= 1200 && m < 1410;
-    let txt = "Abierto ahora · hasta las 23:30";
+    const hoy = ABRE.includes(d), on = hoy && m >= 660 && m < 900;
+    let txt = "Abierto ahora · hasta las 15:00";
     if (!on) {
-      if (hoy && m < 1200) txt = "Cerrado · hoy abrimos a las 20:00";
-      else { let k = 1; while (!ABRE.includes((d + k) % 7)) k++; txt = `Cerrado · abrimos ${k === 1 ? "mañana" : "el " + DIAS[(d + k) % 7]} a las 20:00`; }
+      if (hoy && m < 660) txt = "Cerrado · hoy abrimos a las 11:00";
+      else { let k = 1; while (!ABRE.includes((d + k) % 7)) k++; txt = `Cerrado · abrimos ${k === 1 ? "mañana" : "el " + DIAS[(d + k) % 7]} a las 11:00`; }
     }
     o.hidden = false; o.classList.toggle("on", on); o.textContent = txt;
   }
