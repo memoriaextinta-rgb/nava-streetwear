@@ -1467,6 +1467,331 @@ export const SEMILLA = {
      ]
     }
    ]
+  },
+  {
+   "slug": "bohemia",
+   "nombre": "Bohemia Cervecería",
+   "tipo": "Cervecería",
+   "descripcion": "Cervecería artesanal desde 2020. Pizzas, burgers, panchos gourmet y frituras.",
+   "logo": "/img/logo-bohemia.png",
+   "color": "#8a6512",
+   "whatsapp": "5493774437988",
+   "instagram": "bohemia.cerveceria",
+   "direccion": "Caá Guazú 582",
+   "horario": {
+    "dias": [],
+    "abre": "20:00",
+    "cierra": "23:59"
+   },
+   "horarioTexto": "Todos los días desde las 20:00",
+   "categorias": [
+    {
+     "id": "pizzas",
+     "nombre": "Pizzas",
+     "items": [
+      {
+       "id": "bp1",
+       "nombre": "Muzza",
+       "detalle": "Salsa estilo italiano, muzzarella, orégano y aceitunas verdes.",
+       "precio": 0,
+       "emoji": "🍕",
+       "opciones": [
+        {
+         "n": "Individual",
+         "p": 8000
+        },
+        {
+         "n": "8 porciones",
+         "p": 16500
+        }
+       ]
+      },
+      {
+       "id": "bp2",
+       "nombre": "Fugazzeta",
+       "detalle": "Salsa estilo italiano, muzzarella, cebolla, orégano y aceitunas.",
+       "precio": 0,
+       "emoji": "🍕",
+       "opciones": [
+        {
+         "n": "Individual",
+         "p": 12000
+        },
+        {
+         "n": "8 porciones",
+         "p": 20500
+        }
+       ]
+      },
+      {
+       "id": "bp3",
+       "nombre": "Calabresa",
+       "detalle": "Salsa estilo italiano, muzzarella, longaniza, orégano y aceitunas.",
+       "precio": 0,
+       "emoji": "🍕",
+       "opciones": [
+        {
+         "n": "Individual",
+         "p": 13000
+        },
+        {
+         "n": "8 porciones",
+         "p": 22000
+        }
+       ]
+      },
+      {
+       "id": "bp4",
+       "nombre": "Napolitana",
+       "detalle": "Salsa estilo italiano, muzzarella, rodajas de tomate, cherry, provenzal, orégano y aceitunas.",
+       "precio": 0,
+       "emoji": "🍕",
+       "opciones": [
+        {
+         "n": "Individual",
+         "p": 13000
+        },
+        {
+         "n": "8 porciones",
+         "p": 21500
+        }
+       ]
+      },
+      {
+       "id": "bp5",
+       "nombre": "Especial",
+       "detalle": "Salsa estilo italiano, muzzarella, jamón cocido, pimiento asado, orégano y aceitunas.",
+       "precio": 0,
+       "emoji": "🍕",
+       "opciones": [
+        {
+         "n": "Individual",
+         "p": 13000
+        },
+        {
+         "n": "8 porciones",
+         "p": 21500
+        }
+       ]
+      },
+      {
+       "id": "bp6",
+       "nombre": "Rúcula y crudo",
+       "detalle": "Salsa estilo italiano, muzzarella, rúcula, jamón crudo, escamas de queso y aceitunas negras.",
+       "precio": 0,
+       "emoji": "🍕",
+       "opciones": [
+        {
+         "n": "Individual",
+         "p": 13000
+        },
+        {
+         "n": "8 porciones",
+         "p": 21500
+        }
+       ]
+      },
+      {
+       "id": "bp7",
+       "nombre": "Roquefort",
+       "detalle": "Salsa estilo italiano, muzzarella, queso azul y aceitunas negras.",
+       "precio": 0,
+       "emoji": "🍕",
+       "opciones": [
+        {
+         "n": "Individual",
+         "p": 13000
+        },
+        {
+         "n": "8 porciones",
+         "p": 24500
+        }
+       ]
+      },
+      {
+       "id": "bp8",
+       "nombre": "Bohemia ⭐",
+       "detalle": "Salsa estilo italiano, albóndigas en BBQ, muzzarella, cheddar y panceta crocante.",
+       "precio": 0,
+       "emoji": "🍕",
+       "opciones": [
+        {
+         "n": "Individual",
+         "p": 16000
+        },
+        {
+         "n": "8 porciones",
+         "p": 24000
+        }
+       ]
+      },
+      {
+       "id": "bp9",
+       "nombre": "Fugazzeta rellena",
+       "detalle": "Salsa estilo italiano, muzzarella, cebolla, orégano y aceitunas. 8 porciones.",
+       "precio": 27000,
+       "emoji": "🍕"
+      }
+     ]
+    },
+    {
+     "id": "burgers",
+     "nombre": "Burgers",
+     "items": [
+      {
+       "id": "bb1",
+       "nombre": "Clásica",
+       "detalle": "Medallón smash, cheddar, lechuga, tomate y salsa de la casa.",
+       "precio": 14000,
+       "emoji": "🍔"
+      },
+      {
+       "id": "bb2",
+       "nombre": "Pecadora",
+       "detalle": "Medallón smash, doble cheddar, bacon crocante y salsa BBQ.",
+       "precio": 14000,
+       "emoji": "🍔"
+      },
+      {
+       "id": "bb3",
+       "nombre": "Chacho",
+       "detalle": "Medallón smash, jamón, huevo, cheddar, lechuga, tomate y salsa de la casa.",
+       "precio": 16500,
+       "emoji": "🍔"
+      },
+      {
+       "id": "bb4",
+       "nombre": "Full Bacon",
+       "detalle": "Medallón smash, queso cheddar, bacon, lechuga, huevo, cebolla morada y salsa BBQ.",
+       "precio": 16500,
+       "emoji": "🍔"
+      },
+      {
+       "id": "bb5",
+       "nombre": "Bañada ⭐",
+       "detalle": "Medallón smash, cheddar, bacon, baño de cheddar y salsa BBQ.",
+       "precio": 17500,
+       "emoji": "🍔"
+      },
+      {
+       "id": "bb6",
+       "nombre": "Bohemia Prime ⭐",
+       "detalle": "Medallón smash, queso provolone, rúcula, cebolla asada, bacon y mayonesa con chimichurri.",
+       "precio": 16500,
+       "emoji": "🍔"
+      }
+     ]
+    },
+    {
+     "id": "frituras",
+     "nombre": "Frituras",
+     "items": [
+      {
+       "id": "bf1",
+       "nombre": "Papas bastón",
+       "detalle": "Papas clásicas con salsa.",
+       "precio": 11000,
+       "emoji": "🍟"
+      },
+      {
+       "id": "bf2",
+       "nombre": "Papas con cheddar",
+       "detalle": "",
+       "precio": 11500,
+       "emoji": "🍟"
+      },
+      {
+       "id": "bf3",
+       "nombre": "Papas con cheddar y bacon",
+       "detalle": "Papas, cheddar fundido y bacon.",
+       "precio": 12000,
+       "emoji": "🍟"
+      },
+      {
+       "id": "bf4",
+       "nombre": "Pechuguitas de pollo",
+       "detalle": "Rebozadas con cereal. Con la salsa de la casa y ketchup.",
+       "precio": 15500,
+       "emoji": "🍗"
+      }
+     ]
+    },
+    {
+     "id": "panchos",
+     "nombre": "Panchos gourmet",
+     "items": [
+      {
+       "id": "bh1",
+       "nombre": "Pancho simple",
+       "detalle": "Salchicha, pan, aderezo a elección y papas pay.",
+       "precio": 0,
+       "emoji": "🌭"
+      },
+      {
+       "id": "bh2",
+       "nombre": "Pancho argento",
+       "detalle": "Mayonesa, salsa criolla y papas pay.",
+       "precio": 0,
+       "emoji": "🌭"
+      },
+      {
+       "id": "bh3",
+       "nombre": "Pancho cheddar y bacon",
+       "detalle": "",
+       "precio": 0,
+       "emoji": "🌭"
+      },
+      {
+       "id": "bh4",
+       "nombre": "Pancho Bohemia ⭐",
+       "detalle": "Salsa estilo italiano, muzzarella, pimientos y aceitunas.",
+       "precio": 0,
+       "emoji": "🌭"
+      },
+      {
+       "id": "bh5",
+       "nombre": "Pancho mexicano",
+       "detalle": "Guacamole y nachos crocantes.",
+       "precio": 0,
+       "emoji": "🌭"
+      }
+     ]
+    },
+    {
+     "id": "bebidas",
+     "nombre": "Bebidas sin alcohol",
+     "items": [
+      {
+       "id": "bd1",
+       "nombre": "Agua o soda",
+       "detalle": "",
+       "precio": 3500,
+       "emoji": "💧"
+      },
+      {
+       "id": "bd2",
+       "nombre": "Agua saborizada",
+       "detalle": "",
+       "precio": 3500,
+       "emoji": "🧃"
+      },
+      {
+       "id": "bd3",
+       "nombre": "Gaseosa en lata",
+       "detalle": "Línea Pepsi.",
+       "precio": 3000,
+       "emoji": "🥤"
+      },
+      {
+       "id": "bd4",
+       "nombre": "Gaseosa",
+       "detalle": "Línea Pepsi.",
+       "precio": 4000,
+       "emoji": "🥤"
+      }
+     ]
+    }
+   ]
   }
  ]
 };
