@@ -347,10 +347,11 @@ function horarioTxt(l) {
   const d = !h.dias.length || h.dias.length === 7 ? "Todos los días" : h.dias.map((x) => DIAS[x]).join(", ");
   return `${d} de ${h.abre} a ${h.cierra}`;
 }
+const abreTxt = (l) => (l.horario && !l.turnos?.length ? l.horario.abre : "");
 function estadoLocal(l) {
   if (l.abierto) return `<span class="badge on">Abierto</span>`;
   if (l.pausado) return `<span class="badge pa">Pausado</span>`;
-  return `<span class="badge off">Cerrado${l.horario ? ` · abre ${E(l.horario.abre)}` : ""}</span>`;
+  return `<span class="badge off">Cerrado${abreTxt(l) ? ` · abre ${E(abreTxt(l))}` : ""}</span>`;
 }
 function precioItem(x) {
   if (x.opciones?.length) {
@@ -679,7 +680,7 @@ function abrirCarrito() {
         </div>
       </div>
       ${minimoFalta ? `<div class="notice warn">El pedido mínimo es ${$m(l.pedidoMinimo)}. Te faltan ${$m(l.pedidoMinimo - sub)}.</div>` : ""}
-      ${!l.abierto ? `<div class="notice warn">${E(l.nombre)} está cerrado ahora${l.horario ? `: abre a las ${E(l.horario.abre)}` : ""}. Vas a poder enviar el pedido cuando abra.</div>` : ""}
+      ${!l.abierto ? `<div class="notice warn">${E(l.nombre)} está cerrado ahora${abreTxt(l) ? `: abre a las ${E(abreTxt(l))}` : ""}. Vas a poder enviar el pedido cuando abra.</div>` : ""}
       ${msg ? `<div class="err-msg">${E(msg)}</div>` : ""}
       <div style="height:6px"></div>`;
     $("#cfoot", m.el).innerHTML = `<button class="btn block acc" id="enviar" ${!l.abierto || minimoFalta ? "disabled" : ""}>${pagaMp ? "Ir a pagar con Mercado Pago" : "Hacer el pedido"}</button>`;

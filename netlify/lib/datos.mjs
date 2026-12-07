@@ -55,6 +55,10 @@ export function limpiarLocal(l) {
     horario: HORA.test(h.abre || "") && HORA.test(h.cierra || "")
       ? { dias: (Array.isArray(h.dias) ? h.dias : []).map(Number).filter((d) => d >= 0 && d <= 6), abre: h.abre, cierra: h.cierra }
       : null,
+    // Franjas extra (por ejemplo, turno del mediodía además del de la noche).
+    turnos: (Array.isArray(l?.turnos) ? l.turnos : []).slice(0, 6)
+      .filter((t) => HORA.test(t?.abre || "") && HORA.test(t?.cierra || ""))
+      .map((t) => ({ dias: (Array.isArray(t.dias) ? t.dias : []).map(Number).filter((d) => d >= 0 && d <= 6), abre: t.abre, cierra: t.cierra })),
     horarioTexto: str(l?.horarioTexto, 80),
     pausado: l?.pausado === true, oculto: l?.oculto === true, retiro: l?.retiro !== false,
     pedidoMinimo: N(l?.pedidoMinimo),
@@ -92,7 +96,11 @@ export function linea(local, { id, op, q, nota }) {
 /** ¿Está abierto ahora? Hora de Argentina. Sin horario cargado se considera abierto. */
 export function abierto(l, ahora = new Date()) {
   if (l.pausado) return false;
-  const h = l.horario; if (!h) return true;
+  if (!l.horario) return true;
+  return [l.horario, ...(l.turnos || [])].some((h) => enFranja(h, ahora));
+}
+
+function enFranja(h, ahora) {
   const p = new Intl.DateTimeFormat("en-US", { timeZone: "America/Argentina/Buenos_Aires", weekday: "short", hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(ahora);
   const g = (t) => p.find((x) => x.type === t).value;
   const d = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(g("weekday")), m = +g("hour") * 60 + +g("minute");

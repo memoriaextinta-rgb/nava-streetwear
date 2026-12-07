@@ -1208,6 +1208,265 @@ export const SEMILLA = {
      ]
     }
    ]
+  },
+  {
+   "slug": "la-terminal",
+   "nombre": "La Terminal de Empanadas",
+   "tipo": "Empanadas",
+   "descripcion": "¡Probalas que son adictivas! Empanadas, canastitas, sándwiches y tartas.",
+   "logo": "/img/logo-terminal.png",
+   "color": "#2a2a24",
+   "whatsapp": "5493774415103",
+   "instagram": "laterminal.empanadas.curuzu",
+   "direccion": "Caá Guazú 582",
+   "horario": {
+    "dias": [
+     0,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "abre": "20:00",
+    "cierra": "23:30"
+   },
+   "turnos": [
+    {
+     "dias": [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "abre": "10:00",
+     "cierra": "14:00"
+    }
+   ],
+   "horarioTexto": "Mar. a sáb. 10 a 14 y 20 a 23:30 · Dom. 20 a 23:30",
+   "categorias": [
+    {
+     "id": "empanadas",
+     "nombre": "Empanadas",
+     "items": [
+      {
+       "id": "lt1",
+       "nombre": "Cebolla y queso",
+       "detalle": "",
+       "precio": 2600,
+       "emoji": "🥟"
+      },
+      {
+       "id": "lt2",
+       "nombre": "Capresse",
+       "detalle": "",
+       "precio": 2600,
+       "emoji": "🥟"
+      },
+      {
+       "id": "lt3",
+       "nombre": "Verdura",
+       "detalle": "",
+       "precio": 2600,
+       "emoji": "🥟"
+      },
+      {
+       "id": "lt4",
+       "nombre": "Criolla",
+       "detalle": "",
+       "precio": 2600,
+       "emoji": "🥟"
+      },
+      {
+       "id": "lt5",
+       "nombre": "Carne agridulce",
+       "detalle": "",
+       "precio": 2600,
+       "emoji": "🥟"
+      },
+      {
+       "id": "lt6",
+       "nombre": "Pollo",
+       "detalle": "",
+       "precio": 2600,
+       "emoji": "🥟"
+      },
+      {
+       "id": "lt7",
+       "nombre": "Carne picante",
+       "detalle": "",
+       "precio": 2600,
+       "emoji": "🥟"
+      },
+      {
+       "id": "lt8",
+       "nombre": "Calabresa",
+       "detalle": "",
+       "precio": 2600,
+       "emoji": "🥟"
+      },
+      {
+       "id": "lt9",
+       "nombre": "Cheeseburger",
+       "detalle": "",
+       "precio": 2600,
+       "emoji": "🥟"
+      },
+      {
+       "id": "lt10",
+       "nombre": "Jamón y queso",
+       "detalle": "",
+       "precio": 2600,
+       "emoji": "🥟"
+      },
+      {
+       "id": "lt11",
+       "nombre": "Jamón y roquefort",
+       "detalle": "",
+       "precio": 2600,
+       "emoji": "🥟"
+      },
+      {
+       "id": "lt12",
+       "nombre": "Carne cortada a cuchillo",
+       "detalle": "",
+       "precio": 2600,
+       "emoji": "🥟"
+      },
+      {
+       "id": "lt13",
+       "nombre": "Vacío y provoleta",
+       "detalle": "",
+       "precio": 2600,
+       "emoji": "🥟"
+      },
+      {
+       "id": "lt14",
+       "nombre": "Humita",
+       "detalle": "",
+       "precio": 2600,
+       "emoji": "🥟"
+      },
+      {
+       "id": "lt15",
+       "nombre": "Cuatro quesos",
+       "detalle": "",
+       "precio": 2600,
+       "emoji": "🥟"
+      },
+      {
+       "id": "lt16",
+       "nombre": "Salteña",
+       "detalle": "",
+       "precio": 1500,
+       "emoji": "🥟"
+      },
+      {
+       "id": "lt17",
+       "nombre": "Canastita de jamón crudo, muzza y rúcula",
+       "detalle": "",
+       "precio": 2900,
+       "emoji": "🥟"
+      },
+      {
+       "id": "lt18",
+       "nombre": "Canastita de jamón, muzza, palmitos, huevo y salsa golf",
+       "detalle": "",
+       "precio": 3400,
+       "emoji": "🥟"
+      }
+     ]
+    },
+    {
+     "id": "sandwiches",
+     "nombre": "Sándwiches",
+     "items": [
+      {
+       "id": "lts1",
+       "nombre": "Sándwich de milanesa",
+       "detalle": "Milanesa, jamón, queso y más.",
+       "precio": 17000,
+       "emoji": "🥪"
+      },
+      {
+       "id": "lts2",
+       "nombre": "Sándwich de lomito",
+       "detalle": "Lomo, jamón, queso, huevo y más.",
+       "precio": 17000,
+       "emoji": "🥪"
+      },
+      {
+       "id": "lts3",
+       "nombre": "Miga de jamón y queso x6",
+       "detalle": "6 unidades.",
+       "precio": 12000,
+       "emoji": "🥪"
+      },
+      {
+       "id": "lts4",
+       "nombre": "Miga de jamón y queso x2",
+       "detalle": "2 unidades.",
+       "precio": 4000,
+       "emoji": "🥪"
+      }
+     ]
+    },
+    {
+     "id": "tartas",
+     "nombre": "Tartas y papas",
+     "items": [
+      {
+       "id": "ltt1",
+       "nombre": "Papas fritas",
+       "detalle": "Porción de papas fritas.",
+       "precio": 8500,
+       "emoji": "🍟"
+      },
+      {
+       "id": "ltt2",
+       "nombre": "Media tarta de verduras",
+       "detalle": "Acelga, espinaca, queso y más.",
+       "precio": 9000,
+       "emoji": "🥧"
+      },
+      {
+       "id": "ltt3",
+       "nombre": "Media tarta de jamón y queso",
+       "detalle": "",
+       "precio": 10000,
+       "emoji": "🥧"
+      }
+     ]
+    },
+    {
+     "id": "salsas",
+     "nombre": "Salsas",
+     "items": [
+      {
+       "id": "ltz1",
+       "nombre": "Salsa barbacoa",
+       "detalle": "",
+       "precio": 1000,
+       "emoji": "🥫"
+      },
+      {
+       "id": "ltz2",
+       "nombre": "Salsa alioli",
+       "detalle": "",
+       "precio": 1000,
+       "emoji": "🧄"
+      },
+      {
+       "id": "ltz3",
+       "nombre": "Salsa yasgua",
+       "detalle": "Picante.",
+       "precio": 1000,
+       "emoji": "🌶️"
+      }
+     ]
+    }
+   ]
   }
  ]
 };
