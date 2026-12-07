@@ -7,6 +7,7 @@ import {
 import { abierto, ajustes, guardarLocales, limpiarAjustes, limpiarLocal, locales, publico } from "../lib/datos.mjs";
 import { callback, comisionPct, cuenta, desconectar, linkConectar, oauthListo, preferencia } from "../lib/mp.mjs";
 import { accion, conFee, crear, leer, listar, verificarPago, vistaCliente, vistaRep } from "../lib/pedidos.mjs";
+import * as quejas from "../lib/quejas.mjs";
 import * as reps from "../lib/repartidores.mjs";
 
 const origen = (req) => process.env.URL || new URL(req.url).origin;
@@ -74,6 +75,7 @@ async function rutas(req, partes) {
     return new Response(null, { status: 302, headers: { location: `${origen(req)}/local?mp=${est}`, "cache-control": "no-store" } });
   }
   if (a === "repartidores" && m === "POST") return json(await reps.inscribir(await body(req)));
+  if (a === "quejas" && m === "POST") return json(await quejas.crear(await body(req)));
   if (a === "foto" && b && m === "GET") {
     if (!/^[0-9a-f]{32}$/.test(b)) fail(404, "Foto no encontrada.");
     const e = await fotos().getWithMetadata(b, { type: "arrayBuffer" }); if (!e) fail(404, "Foto no encontrada.");
@@ -146,6 +148,10 @@ async function rutas(req, partes) {
       if (pw.length < 6) fail(400, "La contraseña del local necesita al menos 6 caracteres.");
       const ls = await locales(), l = ls.find((x) => x.slug === d.slug); if (!l) fail(404, "No existe ese local.");
       l.pw = hashPw(pw); await guardarLocales(ls); return json({ ok: true });
+    }
+    if (b === "quejas" && m === "GET") return json({ quejas: await quejas.todas() });
+    if (b === "queja" && m === "POST") {
+      const d = await body(req); return json(await quejas.cambiar(str(d.id, 20), str(d.accion, 20)));
     }
     if (b === "repartidor" && m === "POST") {
       const d = await body(req); return json(await reps.cambiar(str(d.id, 20), str(d.accion, 20)));

@@ -107,6 +107,16 @@ img{display:block;max-width:100%}
 .chev{color:#b9b0a2;flex:none}
 .empty{text-align:center;padding:36px 16px;color:var(--muted)}
 .empty img{width:76px;margin:0 auto 10px;opacity:.9}
+.fabq{position:fixed;left:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:35;width:62px;height:62px;border-radius:50%;background:#111;border:3px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.28);display:grid;place-items:center;cursor:pointer;padding:0;transition:transform .2s,bottom .25s}
+.fabq img{width:44px;height:44px;background:#fff;border-radius:50%;padding:3px}
+.fabq:active{transform:scale(.92)}
+.fabq .fq-b{position:absolute;top:-4px;right:-4px;width:22px;height:22px;border-radius:50%;background:#e0245e;color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;border:2px solid #fff}
+.bar:not(.hidden) ~ .fabq{bottom:calc(96px + env(safe-area-inset-bottom))}
+.qsh{text-align:center}.qsh .qcat{width:96px;margin:4px auto 2px}.qsh h2{font-size:24px;font-weight:800}
+.qsh form{text-align:left;margin-top:12px}.qsh .chips{flex-wrap:wrap;overflow:visible}
+.qsh .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.qcard .qm{white-space:pre-wrap;margin:8px 0 2px}.qcard.res{opacity:.6}
+.big-state img.fest{width:76px}
 .empty img.duerme{width:150px;opacity:1}.empty img.saluda{width:110px;opacity:1}
 .hero .search{position:relative}
 .hero .gatito{position:absolute;right:12px;bottom:calc(100% - 10px);width:92px;pointer-events:none;z-index:0}
@@ -354,6 +364,7 @@ textarea.in{min-height:76px;resize:vertical}
 </div></header>
 <main id="app"></main>
 <div id="bar" class="bar hidden"></div>
+<button id="fabq" class="fabq hidden" type="button" aria-label="Buzón de quejas de Seven"><img src="/img/seven.svg" alt=""><span class="fq-b">!</span></button>
 <div id="modal"></div>
 
 <script>
@@ -363,7 +374,7 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const app = $("#app");
 const E = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $m = (n) => "$" + Math.round(Number(n) || 0).toLocaleString("es-AR");
-const CAT = "/img/seven.svg", CAT_SALUDA = "/img/seven-saluda.svg", CAT_DUERME = "/img/seven-duerme.svg";
+const CAT = "/img/seven.svg", CAT_SALUDA = "/img/seven-saluda.svg", CAT_DUERME = "/img/seven-duerme.svg", CAT_FESTEJA = "/img/seven-festeja.svg", CAT_ANOTA = "/img/seven-anota.svg";
 const DIAS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 const ls = {
   get(k, d = null) { try { const v = localStorage.getItem("seven-" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
@@ -580,11 +591,59 @@ document.addEventListener("click", (e) => {
 });
 addEventListener("popstate", render);
 
+// ---------------- buzón de quejas ----------------
+const RUTAS_FABQ = new Set(["home", "local-pub", "pedido", "inscripcion", "404"]);
+const MOTIVOS_Q = ["Mi pedido", "Un local", "Un repartidor", "La app", "Otro"];
+function abrirQuejas() {
+  const r = ruta();
+  const f = { motivo: r.v === "pedido" ? "Mi pedido" : r.v === "local-pub" ? "Un local" : "", local: r.v === "local-pub" ? r.slug : "", texto: "", nombre: "", contacto: "" };
+  const m = modal(`<div class="sh-in qsh" id="qsh"></div>`);
+  const box = $("#qsh", m.el);
+  const leer = () => { for (const k of ["local", "texto", "nombre", "contacto"]) f[k] = $("#q-" + k, box).value.trim(); };
+  const pintar = (msg = "", err = {}) => {
+    const locs = APP?.locales || [];
+    box.innerHTML = `<img class="qcat" src="${CAT_ANOTA}" alt=""><h2>Buzón de quejas</h2>
+      <p class="muted small">Contanos qué pasó. Lo lee una persona de Seven y lo usamos para mejorar. <b>Si es urgente por un pedido en curso, escribile también al local.</b></p>
+      <form id="qf" novalidate>
+        <label class="f"><span>¿Sobre qué es? <i>(opcional)</i></span></label>
+        <div class="chips" id="q-mot">${MOTIVOS_Q.map((x) => `<button type="button" class="chip ${f.motivo === x ? "on" : ""}" data-m="${x}">${x}</button>`).join("")}</div>
+        <label class="f"><span>Local <i>(opcional)</i></span><select class="in" id="q-local"><option value="">Ninguno en particular</option>${locs.map((l) => `<option value="${E(l.slug)}" ${f.local === l.slug ? "selected" : ""}>${E(l.nombre)}</option>`).join("")}</select></label>
+        <label class="f"><span>¿Qué pasó? <i>(obligatorio)</i></span><textarea class="in ${err.texto ? "err" : ""}" id="q-texto" maxlength="1000" rows="4" placeholder="Ej.: el pedido llegó frío y tardó más de una hora">${E(f.texto)}</textarea><div class="hint">Mínimo 10 letras.</div></label>
+        <div class="grid2"><label class="f"><span>Tu nombre <i>(opcional)</i></span><input class="in" id="q-nombre" maxlength="60" autocomplete="name" value="${E(f.nombre)}"></label>
+        <label class="f"><span>WhatsApp <i>(opcional)</i></span><input class="in ${err.contacto ? "err" : ""}" id="q-contacto" inputmode="tel" maxlength="20" placeholder="3774 123456" value="${E(f.contacto)}"></label></div>
+        <div class="hint">Dejá tu WhatsApp si querés que te respondamos.</div>
+        <input class="hp" id="q-web" tabindex="-1" autocomplete="off" aria-hidden="true">
+        ${msg ? `<div class="err-msg">${E(msg)}</div>` : ""}
+        <button class="btn acc block" id="q-env" style="margin-top:14px">Enviar queja</button>
+      </form><div style="height:10px"></div>`;
+    $$("#q-mot .chip", box).forEach((b) => b.onclick = () => { leer(); f.motivo = f.motivo === b.dataset.m ? "" : b.dataset.m; pintar(); });
+    $("#qf", box).onsubmit = async (e) => {
+      e.preventDefault(); leer();
+      const err = {};
+      if (f.texto.length < 10) err.texto = 1;
+      const nc = f.contacto.replace(/\D/g, "");
+      if (nc && nc.length < 8) err.contacto = 1;
+      if (err.texto) return pintar("Contanos un poco más qué pasó (al menos 10 letras).", err);
+      if (err.contacto) return pintar("Revisá el WhatsApp: con característica, sin 0 ni 15. O dejalo vacío.", err);
+      $("#q-env", box).disabled = true;
+      try {
+        await api("quejas", { method: "POST", body: { ...f, motivo: f.motivo || "Otro", pedido: r.v === "pedido" ? r.id : "", web: $("#q-web", box).value } });
+        box.innerHTML = `<img class="qcat" src="${CAT_ANOTA}" alt=""><h2>¡Anotado!</h2><p class="muted">Gracias por contarnos. ${f.contacto ? "Si hace falta, te escribimos por WhatsApp." : "Lo vamos a revisar."}</p><button class="btn block" id="q-ok" style="margin-top:14px">Cerrar</button><div style="height:10px"></div>`;
+        $("#q-ok", box).onclick = m.close;
+      } catch (er) { pintar(er.message); }
+    };
+  };
+  pintar();
+  if (!APP) cargarApp().then(() => { if ($("#q-local", box)) { leer(); pintar(); } }).catch(() => {});
+}
+$("#fabq").onclick = abrirQuejas;
+
 async function render() {
   limpiar.forEach((f) => f()); limpiar = [];
   closeModal(); setTop("");
   const r = ruta();
   pintarBarra();
+  $("#fabq").classList.toggle("hidden", !RUTAS_FABQ.has(r.v));
   const sk = setTimeout(() => { if (["home", "local-pub", "pedido"].includes(r.v)) app.innerHTML = esqueleto(); }, 120);
   if (!app.firstChild) app.innerHTML = ["home", "local-pub", "pedido"].includes(r.v) ? esqueleto() : "";
   try {
@@ -908,7 +967,7 @@ async function vPedido(id, k) {
     const titulo = p.estado === "cancelado" ? "Pedido cancelado" : p.estado === "pago_pendiente" ? "Falta el pago" : p.estadoTxt;
     const envio = p.entrega === "envio" ? p.envio : 0;
     app.innerHTML = `<div class="wrap" style="padding-top:18px;padding-bottom:60px">
-      <div class="box"><div class="big-state"><img src="${CAT_SALUDA}" alt=""><div><div class="muted small">Pedido #${corto(p.id)} · ${E(p.local.nombre)}</div><h1>${E(titulo)}</h1></div></div>
+      <div class="box"><div class="big-state"><img class="${p.estado === "entregado" ? "fest" : ""}" src="${p.estado === "entregado" ? CAT_FESTEJA : CAT_SALUDA}" alt=""><div><div class="muted small">Pedido #${corto(p.id)} · ${E(p.local.nombre)}</div><h1>${E(titulo)}</h1></div></div>
       ${p.estado === "pago_pendiente" ? `<div class="notice warn">Tu pedido se envía al local cuando se aprueba el pago con Mercado Pago. Si ya pagaste, esperá unos segundos.</div><button class="btn acc block" id="pagar" style="margin-top:12px">Pagar ${$m(p.subtotal)} con Mercado Pago</button>` : ""}
       ${p.estado === "cancelado" ? `<div class="notice bad">El local canceló este pedido. ${p.pagado ? "Si pagaste con Mercado Pago, escribile al local por la devolución." : ""}</div>` : ""}
       ${p.estado === "buscando" ? `<div class="notice info">Ya está casi listo: estamos buscando un repartidor.</div>` : ""}
@@ -996,7 +1055,7 @@ async function vInscripcion() {
         f.zonas ? `Zonas: ${f.zonas}` : null, f.horarios ? `Días y horarios: ${f.horarios}` : null,
         f.vehiculo !== "Bici" ? `Carnet vigente: ${f.carnet ? "sí" : "no"} · Seguro: ${f.seguro ? "sí" : "no"}` : null,
         `Mayor de 18: sí`].filter((x) => x !== null).join("\n");
-      app.innerHTML = `<div class="wrap"><div class="login"><div class="box" style="text-align:center"><img class="cat cuerpo" src="${CAT_SALUDA}" alt="">
+      app.innerHTML = `<div class="wrap"><div class="login"><div class="box" style="text-align:center"><img class="cat cuerpo" src="${CAT_FESTEJA}" alt="">
         <h1>${nro ? "Último paso" : `¡Listo, ${E(f.nombre.split(" ")[0])}!`}</h1>
         ${nro ? `<p class="s">Mandanos tu solicitud por WhatsApp para completar la inscripción. Se abre con tus datos ya escritos: solo tocá enviar.</p>
         <a class="btn wa block" id="i-wa-env" target="_blank" rel="noopener" href="${wa(nro, txt)}" style="margin-top:14px">${IC.wa} Enviar solicitud por WhatsApp</a>
@@ -1320,10 +1379,10 @@ async function vAdmin() {
     });
   }
   salirBtn("admin");
-  let tab = "pedidos", data = null, pedidos = [], filtro = "activos", vistosRep = null;
+  let tab = "pedidos", data = null, pedidos = [], quejas = [], filtro = "activos", vistosRep = null;
   const A = (path, o = {}) => api(path, { token: tok, ...o }).catch((e) => { if (e.status === 401) { ls.del("admin"); render(); } throw e; });
   const cargar = async () => {
-    [data, { pedidos }] = await Promise.all([A("admin"), A("admin/pedidos")]);
+    [data, { pedidos }, { quejas }] = await Promise.all([A("admin"), A("admin/pedidos"), A("admin/quejas")]);
     const esp = new Set(data.repartidores.filter((r) => r.estado === "espera").map((r) => r.id));
     if (vistosRep && [...esp].some((i) => !vistosRep.has(i))) ding();
     vistosRep = esp;
@@ -1331,13 +1390,14 @@ async function vAdmin() {
   const pintar = () => {
     const esp = data.repartidores.filter((r) => r.estado === "espera").length;
     const act = pedidos.filter((p) => ACTIVOS.includes(p.estado)).length;
+    const qn = quejas.filter((q) => q.estado === "nueva").length;
     app.innerHTML = `<div class="wrap" style="padding-bottom:60px">
       <div class="ptop row between"><h1>Panel general</h1>${sonidoBtn()}</div>
-      <div class="ptabs">${[["pedidos", "Pedidos", act], ["locales", "Locales", 0], ["reps", "Repartidores", esp], ["ajustes", "Ajustes", 0]].map(([k, t, n]) => `<button class="tab ${tab === k ? "on" : ""}" data-t="${k}">${t}${n ? `<span class="cnt">${n}</span>` : ""}</button>`).join("")}</div>
+      <div class="ptabs">${[["pedidos", "Pedidos", act], ["locales", "Locales", 0], ["reps", "Repartidores", esp], ["quejas", "Quejas", qn], ["ajustes", "Ajustes", 0]].map(([k, t, n]) => `<button class="tab ${tab === k ? "on" : ""}" data-t="${k}">${t}${n ? `<span class="cnt">${n}</span>` : ""}</button>`).join("")}</div>
       <div id="pbody"></div></div>`;
     bindSonido();
-    $$(".ptabs .tab").forEach((b) => b.onclick = async () => { tab = b.dataset.t; pintar(); if (tab === "pedidos" || tab === "reps") { await cargar().catch(() => {}); pintar(); } });
-    ({ pedidos: tPedidos, locales: tLocales, reps: tReps, ajustes: tAjustes })[tab]($("#pbody"));
+    $$(".ptabs .tab").forEach((b) => b.onclick = async () => { tab = b.dataset.t; pintar(); if (tab === "pedidos" || tab === "reps" || tab === "quejas") { await cargar().catch(() => {}); pintar(); } });
+    ({ pedidos: tPedidos, locales: tLocales, reps: tReps, quejas: tQuejas, ajustes: tAjustes })[tab]($("#pbody"));
   };
   function tPedidos(pb) {
     const nombreLocal = (s) => data.locales.find((l) => l.slug === s)?.nombre || s;
@@ -1453,6 +1513,30 @@ async function vAdmin() {
         } else toast("Listo");
         await cargar(); if (!d.codigo) pintar(); else tReps(pb);
       } catch (err) { toast(err.message, 4500); b.disabled = false; }
+    };
+  }
+  function tQuejas(pb) {
+    const nombreLocal = (s) => data.locales.find((l) => l.slug === s)?.nombre || s;
+    const card = (q) => `<div class="ord qcard ${q.estado === "resuelta" ? "res" : ""}">
+        <div class="row between"><h3>${E(q.motivo)}</h3><span class="pill">${q.estado === "nueva" ? "Nueva" : "Resuelta ✓"}</span></div>
+        <p class="qm">${E(q.texto)}</p>
+        <div class="kv"><div><span>Fecha</span><b>${new Date(q.creado).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short" })}</b></div>
+          ${q.local ? `<div><span>Local</span><b>${E(nombreLocal(q.local))}</b></div>` : ""}
+          ${q.pedido ? `<div><span>Pedido</span><b>#${E(corto(q.pedido))}</b></div>` : ""}
+          ${q.nombre ? `<div><span>Nombre</span><b>${E(q.nombre)}</b></div>` : ""}
+          ${q.contacto ? `<div><span>WhatsApp</span><b><a href="${wa(q.contacto, `Hola${q.nombre ? " " + q.nombre.split(" ")[0] : ""}! Te escribimos de Seven por la queja que nos dejaste.`)}" target="_blank" rel="noopener">${E(q.contacto)}</a></b></div>` : ""}</div>
+        <div class="btns">${q.estado === "nueva" ? `<button class="btn ok sm" data-q="resolver" data-id="${q.id}">Marcar resuelta</button>` : `<button class="btn ghost sm" data-q="reabrir" data-id="${q.id}">Reabrir</button>`}
+          <button class="btn bad sm" data-q="borrar" data-id="${q.id}">Borrar</button></div></div>`;
+    const nuevas = quejas.filter((q) => q.estado === "nueva"), res = quejas.filter((q) => q.estado !== "nueva");
+    pb.innerHTML = !quejas.length ? `<div class="empty"><img class="saluda" src="${CAT_FESTEJA}" alt=""><p>No hay quejas. ¡Todo marcha bien!<br>Lo que la gente deje en el botón redondo del gatito aparece acá.</p></div>`
+      : (nuevas.length ? `<div class="sec"><h2>Nuevas</h2><span class="muted small">${nuevas.length}</span></div>${nuevas.map(card).join("")}` : `<div class="notice ok" style="margin-top:12px">No hay quejas nuevas.</div>`) +
+        (res.length ? `<div class="sec"><h2>Resueltas</h2><span class="muted small">${res.length}</span></div>${res.map(card).join("")}` : "");
+    pb.onclick = async (e) => {
+      const b = e.target.closest("[data-q]"); if (!b) return;
+      if (b.dataset.q === "borrar" && !confirm("¿Borrar esta queja?")) return;
+      b.disabled = true;
+      try { await A("admin/queja", { method: "POST", body: { id: b.dataset.id, accion: b.dataset.q } }); await cargar(); pintar(); }
+      catch (err) { toast(err.message, 4500); b.disabled = false; }
     };
   }
   function tAjustes(pb) {
