@@ -280,6 +280,16 @@ textarea.in{min-height:76px;resize:vertical}
 .loading{display:grid;place-items:center;padding:80px 0;color:var(--muted)}
 .loading img{width:64px;animation:bob 1s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-6px)}}
+/* favoritos */
+.fav{flex:none;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;cursor:pointer;color:#9b9b9b;transition:background-color .2s,color .2s}
+.fav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
+.fav:hover{background:var(--soft)}
+.fav.on{color:#e0245e}
+.fav.on svg{fill:currentColor}
+.lhead .fav{position:absolute;right:0;top:54px;background:var(--card);box-shadow:var(--sh);width:46px;height:46px}
+.favsec .loc{border:1.5px solid #e9c3cf}
+@media (prefers-reduced-motion:no-preference){.fav.pop svg{animation:latido .5s cubic-bezier(.2,.8,.2,1.4)}@keyframes latido{30%{transform:scale(1.35)}60%{transform:scale(.9)}}}
+
 /* movimiento */
 .rot{display:inline-block;color:#fff;background:linear-gradient(transparent 64%,#555 64%,#555 92%,transparent 92%)}
 .live{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px;vertical-align:1px;position:relative}
@@ -358,6 +368,7 @@ const IC = {
   chev: '<svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>',
   back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg>',
   wa: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3Z"/></svg>',
+  heart: '<svg viewBox="0 0 24 24"><path d="M12 20.3s-7.6-4.6-9.3-9.4C1.6 7.6 3.7 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.3 0 5.4 3.1 4.3 6.4-1.7 4.8-9.3 9.4-9.3 9.4Z"/></svg>',
   bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
 };
 
@@ -477,6 +488,32 @@ function esqueleto() {
 const EMO_TIPO = [[/burg|hambur/i, "🍔"], [/pizz/i, "🍕"], [/empan/i, "🥟"], [/helad|caf/i, "🍦"], [/cerve|bar/i, "🍺"], [/sushi/i, "🍣"], [/comida|rotis|casa/i, "🍲"]];
 const emoTipo = (t) => (EMO_TIPO.find(([r]) => r.test(t)) || [0, "🍽️"])[1];
 
+// ---------------- favoritos (se guardan en el celular del cliente) ----------------
+let favs = new Set(ls.get("favs", []));
+let alCambiarFav = null;
+const favHtml = (slug) => `<span class="fav ${favs.has(slug) ? "on" : ""}" role="button" tabindex="0" data-fav="${E(slug)}" aria-pressed="${favs.has(slug)}" aria-label="${favs.has(slug) ? "Quitar de favoritos" : "Agregar a favoritos"}">${IC.heart}</span>`;
+function cambiarFav(slug) {
+  const on = !favs.has(slug);
+  on ? favs.add(slug) : favs.delete(slug);
+  ls.set("favs", [...favs]);
+  $$(`[data-fav="${CSS.escape(slug)}"]`).forEach((el) => {
+    el.classList.toggle("on", on); el.setAttribute("aria-pressed", on);
+    el.setAttribute("aria-label", on ? "Quitar de favoritos" : "Agregar a favoritos");
+    el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+  });
+  const l = localDe(slug);
+  toast(on ? `❤️ ${l?.nombre || "Local"} está en tus favoritos` : "Lo sacaste de favoritos");
+  if (alCambiarFav) setTimeout(alCambiarFav, 380);
+}
+document.addEventListener("click", (e) => {
+  const f = e.target.closest("[data-fav]"); if (!f) return;
+  e.preventDefault(); e.stopPropagation(); cambiarFav(f.dataset.fav);
+}, true);
+document.addEventListener("keydown", (e) => {
+  const f = e.target.closest?.("[data-fav]"); if (!f || (e.key !== "Enter" && e.key !== " ")) return;
+  e.preventDefault(); cambiarFav(f.dataset.fav);
+});
+
 // ---------------- datos y carrito ----------------
 let APP = null;
 async function cargarApp(force) {
@@ -575,7 +612,7 @@ function listaLocales(locs) {
       ${logoHtml(l)}
       <div class="grow"><h3>${E(l.nombre)}</h3>
         <div class="meta"><span>${E(l.tipo)}</span>${horarioTxt(l) ? `<span>${E(horarioTxt(l))}</span>` : ""}</div>
-        <div style="margin-top:6px">${estadoLocal(l)}</div></div>${IC.chev}</a>`).join("")}</div>`;
+        <div style="margin-top:6px">${estadoLocal(l)}</div></div>${favHtml(l.slug)}</a>`).join("")}</div>`;
 }
 const ordenLocales = (locs) => [...locs].sort((a, b) => (b.abierto - a.abierto) || a.nombre.localeCompare(b.nombre));
 function pedidosEnCurso() {
@@ -599,8 +636,9 @@ async function vHome() {
       <div class="search">${IC.search}<input id="q" type="search" placeholder="Buscar local o comida" autocomplete="off" aria-label="Buscar"></div>
       ${tipos.length > 1 ? `<div class="chips" id="tipos"><button class="chip on" data-t="">Todos</button>${tipos.map((t) => `<button class="chip" data-t="${E(t)}">${emoTipo(t)} ${E(t)}</button>`).join("")}</div>` : ""}
     </section></div>
+    <div id="favsec" class="favsec"></div>
     <div class="sec"><h2>Locales</h2><span class="muted small"><span class="live"></span>${locales.filter((l) => l.abierto).length} abiertos ahora</span></div>
-    <div id="lista">${listaLocales(ordenLocales(locales))}</div>
+    <div id="lista"></div>
     <div class="cta">
       <a class="dark" href="/repartidores" data-link><b>Repartí con Seven</b><span>Ganá plata con tu moto, bici o auto.</span></a>
       <a href="${aj.whatsapp ? wa(aj.whatsapp, "Hola! Tengo un local y quiero sumarme a Seven.") : "/ingresar"}" ${aj.whatsapp ? 'target="_blank" rel="noopener"' : "data-link"}><b>¿Tenés un local?</b><span>Sumate gratis y recibí pedidos.</span></a>
@@ -613,8 +651,14 @@ async function vHome() {
     const n = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
     const r = locales.filter((l) => (!tipo || l.tipo === tipo) && (!q || n(l.nombre + " " + l.tipo + " " + l.descripcion).includes(q) ||
       l.categorias.some((c) => c.items.some((x) => n(x.nombre).includes(q)))));
-    $("#lista").innerHTML = listaLocales(ordenLocales(r)); animar($("#lista"));
+    const fs = r.filter((l) => favs.has(l.slug)), resto = r.filter((l) => !favs.has(l.slug));
+    $("#favsec").innerHTML = fs.length ? `<div class="sec"><h2>❤️ Tus favoritos</h2></div>${listaLocales(ordenLocales(fs))}` : "";
+    $("#lista").innerHTML = resto.length || !fs.length ? listaLocales(ordenLocales(resto)) : `<p class="muted small">Todos tus resultados están en favoritos.</p>`;
+    animar($("#favsec")); animar($("#lista"));
   };
+  filtrar();
+  alCambiarFav = filtrar;
+  alSalir(() => { alCambiarFav = null; });
   // palabra que va cambiando en la portada
   const pal = ["hamburguesas", "pizzas", "empanadas", "helados", "sándwiches", "lo que quieras"];
   let ip = 0;
@@ -645,6 +689,7 @@ async function vLocal(slug) {
     <div class="cover" style="--c:${E(l.color)}"></div>
     <div class="wrap">
       <div class="lhead">${logoHtml(l)}
+        ${favHtml(l.slug)}
         <h1>${E(l.nombre)}</h1>
         <div class="meta">${estadoLocal(l)}<span>${E(l.tipo)}</span>${l.direccion ? `<span>📍 ${E(l.direccion)}</span>` : ""}</div>
         ${l.descripcion ? `<p class="desc">${E(l.descripcion)}</p>` : ""}
