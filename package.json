@@ -1,8 +1,8 @@
 {
-  "name": "menu-digital",
+  "name": "seven",
   "private": true,
   "type": "module",
-  "description": "Menú digital con pedidos por WhatsApp y panel de administración (Netlify Functions + Netlify Blobs)",
+  "description": "Seven: app de pedidos de Curuzú Cuatiá: varios locales, repartidores y Mercado Pago (Netlify Functions + Blobs)",
   "dependencies": {
     "@netlify/blobs": "11.1.5"
   }

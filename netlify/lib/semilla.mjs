@@ -1,0 +1,1213 @@
+// Datos iniciales de la app (los primeros locales y zonas). Desde el panel se reemplazan por lo guardado.
+export const SEMILLA = {
+ "ajustes": {
+  "nombre": "Seven",
+  "ciudad": "Curuzú Cuatiá",
+  "whatsapp": "",
+  "cupo": 25,
+  "zonas": [
+   {
+    "id": "centro",
+    "nombre": "Centro",
+    "envio": 1500
+   },
+   {
+    "id": "cerca",
+    "nombre": "Barrios cercanos",
+    "envio": 2000
+   },
+   {
+    "id": "lejos",
+    "nombre": "Barrios alejados",
+    "envio": 2500
+   }
+  ]
+ },
+ "locales": [
+  {
+   "slug": "el-rebajon",
+   "nombre": "El Rebajón",
+   "tipo": "Hamburguesería",
+   "descripcion": "Best burger in town. Hamburguesas en pan de papa, papas y para picar.",
+   "logo": "/img/logo-rebajon.png",
+   "color": "#f5a90a",
+   "whatsapp": "5493774630821",
+   "instagram": "elrebajon.cc",
+   "direccion": "Sarmiento y Don Bosco",
+   "horario": {
+    "dias": [],
+    "abre": "20:30",
+    "cierra": "23:30"
+   },
+   "categorias": [
+    {
+     "id": "promos",
+     "nombre": "Promos",
+     "items": [
+      {
+       "id": "rb1",
+       "nombre": "Promo Bajón",
+       "detalle": "2 Burger Bajón + 2 papas + 2 bebidas línea Pepsi",
+       "precio": 26000,
+       "foto": "/img/rb-promo.jpg",
+       "ref": true
+      }
+     ]
+    },
+    {
+     "id": "burgers",
+     "nombre": "Hamburguesas",
+     "items": [
+      {
+       "id": "rb2",
+       "nombre": "Rocky x4",
+       "detalle": "Cuádruple. Pan de papa de elaboración propia.",
+       "precio": 18500,
+       "foto": "/img/rb-rocky4.jpg",
+       "ref": true
+      },
+      {
+       "id": "rb3",
+       "nombre": "Classic Burger",
+       "detalle": "Pan de papa de elaboración propia.",
+       "precio": 13500,
+       "foto": "/img/rb-classic.jpg",
+       "ref": true
+      },
+      {
+       "id": "rb4",
+       "nombre": "Rocky Burger",
+       "detalle": "Pan de papa de elaboración propia.",
+       "precio": 13500,
+       "foto": "/img/rb-rocky.jpg",
+       "ref": true
+      },
+      {
+       "id": "rb5",
+       "nombre": "Burger Mexicana",
+       "detalle": "Pan de papa de elaboración propia.",
+       "precio": 13500,
+       "foto": "/img/rb-mexicana.jpg",
+       "ref": true
+      },
+      {
+       "id": "rb6",
+       "nombre": "Crispy Burger",
+       "detalle": "Pan de papa de elaboración propia.",
+       "precio": 13500,
+       "foto": "/img/rb-crispy.jpg",
+       "ref": true
+      },
+      {
+       "id": "rb7",
+       "nombre": "Big Bajón",
+       "detalle": "Pan de papa de elaboración propia.",
+       "precio": 13000,
+       "foto": "/img/rb-big.jpg",
+       "ref": true
+      },
+      {
+       "id": "rb8",
+       "nombre": "Burger Bajón",
+       "detalle": "Pan de papa de elaboración propia.",
+       "precio": 12500,
+       "foto": "/img/rb-bajon.jpg",
+       "ref": true
+      },
+      {
+       "id": "rb9",
+       "nombre": "American Burger",
+       "detalle": "Pan de papa de elaboración propia.",
+       "precio": 12500,
+       "foto": "/img/rb-american.jpg",
+       "ref": true
+      },
+      {
+       "id": "rb10",
+       "nombre": "Cabala Burger",
+       "detalle": "Pan de papa de elaboración propia.",
+       "precio": 12000,
+       "foto": "/img/rb-cabala.jpg",
+       "ref": true
+      },
+      {
+       "id": "rb11",
+       "nombre": "Cheese Burger",
+       "detalle": "Pan de papa de elaboración propia.",
+       "precio": 11000,
+       "foto": "/img/rb-cheese.jpg",
+       "ref": true
+      }
+     ]
+    },
+    {
+     "id": "papas",
+     "nombre": "Papas",
+     "items": [
+      {
+       "id": "rb12",
+       "nombre": "Papas Bajón",
+       "detalle": "Papas fritas McCain con cheddar y toppings",
+       "precio": 10500,
+       "foto": "/img/rb-papasch.jpg",
+       "ref": true,
+       "opciones": [
+        {
+         "n": "Porción",
+         "p": 10500
+        },
+        {
+         "n": "Box grande",
+         "p": 20000
+        }
+       ]
+      },
+      {
+       "id": "rb13",
+       "nombre": "Papas con cheddar",
+       "detalle": "Papas fritas McCain con cheddar",
+       "precio": 9000,
+       "foto": "/img/rb-papasch.jpg",
+       "ref": true,
+       "opciones": [
+        {
+         "n": "Porción",
+         "p": 9000
+        },
+        {
+         "n": "Box grande",
+         "p": 17000
+        }
+       ]
+      },
+      {
+       "id": "rb14",
+       "nombre": "Papas fritas",
+       "detalle": "Papas fritas McCain",
+       "precio": 8000,
+       "foto": "/img/rb-papas.jpg",
+       "ref": true,
+       "opciones": [
+        {
+         "n": "Porción",
+         "p": 8000
+        },
+        {
+         "n": "Box grande",
+         "p": 15000
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "picar",
+     "nombre": "Para picar",
+     "items": [
+      {
+       "id": "rb15",
+       "nombre": "Aros de cebolla",
+       "detalle": "15 unidades + 2 aderezos a elección",
+       "precio": 10000,
+       "emoji": "🧅",
+       "nota": "¿Qué aderezos?"
+      },
+      {
+       "id": "rb16",
+       "nombre": "Bastones de muzzarella",
+       "detalle": "10 unidades + 2 aderezos a elección",
+       "precio": 10000,
+       "foto": "/img/rb-bastones.jpg",
+       "ref": true,
+       "nota": "¿Qué aderezos?"
+      },
+      {
+       "id": "rb17",
+       "nombre": "Nuggets de pollo",
+       "detalle": "10 unidades + 2 aderezos a elección",
+       "precio": 10000,
+       "foto": "/img/rb-nuggets.jpg",
+       "ref": true,
+       "nota": "¿Qué aderezos?"
+      }
+     ]
+    },
+    {
+     "id": "extras",
+     "nombre": "Extras",
+     "items": [
+      {
+       "id": "rb18",
+       "nombre": "Medallón de carne + cheddar",
+       "detalle": "Extra para tu burger",
+       "precio": 3000,
+       "emoji": "🥩"
+      },
+      {
+       "id": "rb19",
+       "nombre": "Bacon",
+       "detalle": "Extra para tu burger",
+       "precio": 1500,
+       "emoji": "🥓"
+      },
+      {
+       "id": "rb20",
+       "nombre": "Cheddar",
+       "detalle": "Extra para tu burger",
+       "precio": 1500,
+       "emoji": "🧀"
+      },
+      {
+       "id": "rb21",
+       "nombre": "Huevo",
+       "detalle": "Extra para tu burger",
+       "precio": 1000,
+       "emoji": "🍳"
+      },
+      {
+       "id": "rb22",
+       "nombre": "Guarnición de papas fritas",
+       "detalle": "",
+       "precio": 3000,
+       "emoji": "🍟"
+      }
+     ]
+    },
+    {
+     "id": "bebidas",
+     "nombre": "Bebidas",
+     "items": [
+      {
+       "id": "rb23",
+       "nombre": "Pepsi / Mirinda / Seven Up",
+       "detalle": "",
+       "precio": 2500,
+       "foto": "/img/rb-pepsi.jpg",
+       "ref": true,
+       "opciones": [
+        {
+         "n": "Pepsi",
+         "p": 2500
+        },
+        {
+         "n": "Mirinda",
+         "p": 2500
+        },
+        {
+         "n": "Seven Up",
+         "p": 2500
+        }
+       ]
+      },
+      {
+       "id": "rb24",
+       "nombre": "Coca-Cola / Sprite",
+       "detalle": "",
+       "precio": 3000,
+       "foto": "/img/rb-coca.jpg",
+       "ref": true,
+       "opciones": [
+        {
+         "n": "Coca-Cola",
+         "p": 3000
+        },
+        {
+         "n": "Sprite",
+         "p": 3000
+        }
+       ]
+      },
+      {
+       "id": "rb25",
+       "nombre": "Agua saborizada Aquarius",
+       "detalle": "",
+       "precio": 2500,
+       "emoji": "🧃",
+       "opciones": [
+        {
+         "n": "Pera",
+         "p": 2500
+        },
+        {
+         "n": "Manzana",
+         "p": 2500
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "don-guillermo",
+   "nombre": "Don Guillermo",
+   "tipo": "Casa de comidas",
+   "descripcion": "Comidas caseras: minutas, milanesas, pastas, empanadas, tartas y pizzas.",
+   "logo": "/img/logo-donguillermo.png",
+   "color": "#4f474e",
+   "whatsapp": "",
+   "direccion": "",
+   "horario": null,
+   "categorias": [
+    {
+     "id": "platos",
+     "nombre": "Platos del día",
+     "items": [
+      {
+       "id": "dg1",
+       "nombre": "Pastas con salsa",
+       "detalle": "",
+       "precio": 0,
+       "emoji": "🍝",
+       "opciones": [
+        {
+         "n": "Tallarines",
+         "p": 0
+        },
+        {
+         "n": "Ñoquis",
+         "p": 0
+        },
+        {
+         "n": "Ravioles",
+         "p": 0
+        },
+        {
+         "n": "Canelones de verdura",
+         "p": 0
+        }
+       ]
+      },
+      {
+       "id": "dg2",
+       "nombre": "Pastas con estofado",
+       "detalle": "De carne o pollo",
+       "precio": 0,
+       "emoji": "🍝",
+       "opciones": [
+        {
+         "n": "Tallarines",
+         "p": 0
+        },
+        {
+         "n": "Ñoquis",
+         "p": 0
+        },
+        {
+         "n": "Ravioles",
+         "p": 0
+        },
+        {
+         "n": "Canelones de verdura",
+         "p": 0
+        }
+       ],
+       "nota": "¿Estofado de carne o de pollo?"
+      },
+      {
+       "id": "dg3",
+       "nombre": "Albóndigas con guarnición",
+       "detalle": "",
+       "precio": 0,
+       "emoji": "🍲"
+      },
+      {
+       "id": "dg4",
+       "nombre": "Locro",
+       "detalle": "",
+       "precio": 0,
+       "emoji": "🍲"
+      },
+      {
+       "id": "dg5",
+       "nombre": "Buseca",
+       "detalle": "",
+       "precio": 0,
+       "emoji": "🍲"
+      },
+      {
+       "id": "dg6",
+       "nombre": "Cazuela de mondongo con arroz",
+       "detalle": "",
+       "precio": 0,
+       "emoji": "🍲"
+      },
+      {
+       "id": "dg7",
+       "nombre": "Feijoada",
+       "detalle": "",
+       "precio": 0,
+       "emoji": "🍲"
+      },
+      {
+       "id": "dg8",
+       "nombre": "Estofado por kilo",
+       "detalle": "",
+       "precio": 0,
+       "emoji": "🍲",
+       "opciones": [
+        {
+         "n": "De carne",
+         "p": 0
+        },
+        {
+         "n": "De pollo",
+         "p": 0
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "milanesas",
+     "nombre": "Milanesas",
+     "items": [
+      {
+       "id": "dg9",
+       "nombre": "Milanesa",
+       "detalle": "De carne, pollo o cerdo. Completa: con 2 huevos y guarnición. Gratinada: con queso tostado encima. Guarnición: puré de papas, de calabaza o mixto, papas fritas, papas al horno o ensalada",
+       "precio": 0,
+       "emoji": "🥩",
+       "opciones": [
+        {
+         "n": "Sola",
+         "p": 0
+        },
+        {
+         "n": "Con guarnición",
+         "p": 0
+        },
+        {
+         "n": "Completa",
+         "p": 0
+        },
+        {
+         "n": "Gratinada",
+         "p": 0
+        },
+        {
+         "n": "Gratinada con guarnición",
+         "p": 0
+        }
+       ],
+       "nota": "¿De carne, pollo o cerdo? ¿Qué guarnición?"
+      },
+      {
+       "id": "dg10",
+       "nombre": "Milanesa Don Guillermo",
+       "detalle": "Salsa golf, jamón, queso, cebolla rehogada, huevo frito y papas fritas",
+       "precio": 0,
+       "emoji": "🥩",
+       "nota": "¿De carne, pollo o cerdo?"
+      },
+      {
+       "id": "dg11",
+       "nombre": "Milanesa napolitana",
+       "detalle": "Con salsa de tomate, jamón y queso. Guarnición: puré de papas, de calabaza o mixto, papas fritas, papas al horno o ensalada",
+       "precio": 0,
+       "emoji": "🥩",
+       "opciones": [
+        {
+         "n": "Sola",
+         "p": 0
+        },
+        {
+         "n": "Con guarnición",
+         "p": 0
+        }
+       ],
+       "nota": "¿De carne, pollo o cerdo? ¿Qué guarnición?"
+      }
+     ]
+    },
+    {
+     "id": "sandwiches",
+     "nombre": "Sándwiches y hamburguesas",
+     "items": [
+      {
+       "id": "dg12",
+       "nombre": "Sándwiches de miga",
+       "detalle": "",
+       "precio": 0,
+       "emoji": "🥪",
+       "opciones": [
+        {
+         "n": "Simples",
+         "p": 0
+        },
+        {
+         "n": "Triples",
+         "p": 0
+        }
+       ]
+      },
+      {
+       "id": "dg13",
+       "nombre": "Carlitos",
+       "detalle": "",
+       "precio": 0,
+       "emoji": "🥪",
+       "opciones": [
+        {
+         "n": "Común",
+         "p": 0
+        },
+        {
+         "n": "Triple",
+         "p": 0
+        }
+       ]
+      },
+      {
+       "id": "dg14",
+       "nombre": "Sándwich de milanesa",
+       "detalle": "De carne o pollo",
+       "precio": 0,
+       "emoji": "🥪",
+       "opciones": [
+        {
+         "n": "Común",
+         "p": 0
+        },
+        {
+         "n": "Especial",
+         "p": 0
+        }
+       ],
+       "nota": "¿De carne o de pollo?"
+      },
+      {
+       "id": "dg15",
+       "nombre": "Sándwich de arrollado",
+       "detalle": "",
+       "precio": 0,
+       "emoji": "🥪",
+       "opciones": [
+        {
+         "n": "De pollo",
+         "p": 0
+        },
+        {
+         "n": "De carne",
+         "p": 0
+        }
+       ]
+      },
+      {
+       "id": "dg16",
+       "nombre": "Sándwich de lomito",
+       "detalle": "",
+       "precio": 0,
+       "emoji": "🥪"
+      },
+      {
+       "id": "dg17",
+       "nombre": "Hamburguesa",
+       "detalle": "Común: con lechuga y tomate",
+       "precio": 0,
+       "emoji": "🍔",
+       "opciones": [
+        {
+         "n": "Común",
+         "p": 0
+        },
+        {
+         "n": "Especial",
+         "p": 0
+        },
+        {
+         "n": "Especial con papas fritas",
+         "p": 0
+        }
+       ]
+      },
+      {
+       "id": "dg18",
+       "nombre": "Hamburguesa Don Guillermo",
+       "detalle": "Con papas fritas",
+       "precio": 0,
+       "emoji": "🍔"
+      },
+      {
+       "id": "dg19",
+       "nombre": "Hamburguesa gratinada",
+       "detalle": "Con papas fritas",
+       "precio": 0,
+       "emoji": "🍔"
+      },
+      {
+       "id": "dg20",
+       "nombre": "Hamburpizza",
+       "detalle": "",
+       "precio": 0,
+       "emoji": "🍔"
+      }
+     ]
+    },
+    {
+     "id": "pizzas",
+     "nombre": "Pizzas",
+     "items": [
+      {
+       "id": "dg21",
+       "nombre": "Pizza",
+       "detalle": "Especial: jamón, queso, tomate, huevos picados, aceitunas. Capresse: queso, tomate y albahaca. Tropical: jamón, queso y ananá",
+       "precio": 0,
+       "foto": "/img/dg-pizza.jpg",
+       "ref": true,
+       "opciones": [
+        {
+         "n": "Muzzarella",
+         "p": 0
+        },
+        {
+         "n": "Fugazzetta",
+         "p": 0
+        },
+        {
+         "n": "Roquefort",
+         "p": 0
+        },
+        {
+         "n": "Especial",
+         "p": 0
+        },
+        {
+         "n": "Capresse",
+         "p": 0
+        },
+        {
+         "n": "Calabresa",
+         "p": 0
+        },
+        {
+         "n": "Palmitos",
+         "p": 0
+        },
+        {
+         "n": "Tropical",
+         "p": 0
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "empanadas",
+     "nombre": "Empanadas y tartas",
+     "items": [
+      {
+       "id": "dg22",
+       "nombre": "Empanadas",
+       "detalle": "Fritas o al horno",
+       "precio": 0,
+       "foto": "/img/dg-empanadas.jpg",
+       "ref": true,
+       "opciones": [
+        {
+         "n": "Carne",
+         "p": 0
+        },
+        {
+         "n": "Pollo",
+         "p": 0
+        },
+        {
+         "n": "Jamón y queso",
+         "p": 0
+        },
+        {
+         "n": "Cebolla y queso",
+         "p": 0
+        },
+        {
+         "n": "Verdura",
+         "p": 0
+        },
+        {
+         "n": "Napolitana",
+         "p": 0
+        },
+        {
+         "n": "Humita",
+         "p": 0
+        },
+        {
+         "n": "Atún",
+         "p": 0
+        }
+       ],
+       "nota": "¿Fritas o al horno?"
+      },
+      {
+       "id": "dg23",
+       "nombre": "Canastitas capresse",
+       "detalle": "Queso, tomate y albahaca",
+       "precio": 0,
+       "emoji": "🥟"
+      },
+      {
+       "id": "dg24",
+       "nombre": "Tarta",
+       "detalle": "Entera o media",
+       "precio": 0,
+       "emoji": "🥧",
+       "opciones": [
+        {
+         "n": "Pollo",
+         "p": 0
+        },
+        {
+         "n": "Jamón y queso",
+         "p": 0
+        },
+        {
+         "n": "Cebolla y queso",
+         "p": 0
+        },
+        {
+         "n": "Verdura",
+         "p": 0
+        },
+        {
+         "n": "Zapallito",
+         "p": 0
+        },
+        {
+         "n": "Napolitana",
+         "p": 0
+        },
+        {
+         "n": "Humita",
+         "p": 0
+        },
+        {
+         "n": "Atún",
+         "p": 0
+        }
+       ],
+       "nota": "¿Entera o media?"
+      }
+     ]
+    },
+    {
+     "id": "tortillas",
+     "nombre": "Tortillas y omelettes",
+     "items": [
+      {
+       "id": "dg25",
+       "nombre": "Omelette de jamón y queso",
+       "detalle": "",
+       "precio": 0,
+       "emoji": "🍳"
+      },
+      {
+       "id": "dg26",
+       "nombre": "Tortilla de papas o verduras",
+       "detalle": "",
+       "precio": 0,
+       "emoji": "🍳",
+       "opciones": [
+        {
+         "n": "De papas",
+         "p": 0
+        },
+        {
+         "n": "De verduras",
+         "p": 0
+        }
+       ]
+      },
+      {
+       "id": "dg27",
+       "nombre": "Tortilla completa",
+       "detalle": "Rellena con jamón y queso, o solo queso",
+       "precio": 0,
+       "emoji": "🍳"
+      }
+     ]
+    },
+    {
+     "id": "guarniciones",
+     "nombre": "Guarniciones y extras",
+     "items": [
+      {
+       "id": "dg28",
+       "nombre": "Papas fritas",
+       "detalle": "",
+       "precio": 0,
+       "foto": "/img/dg-papas.jpg",
+       "ref": true,
+       "opciones": [
+        {
+         "n": "Comunes",
+         "p": 0
+        },
+        {
+         "n": "Gratinadas",
+         "p": 0
+        }
+       ]
+      },
+      {
+       "id": "dg29",
+       "nombre": "Puré de papas",
+       "detalle": "",
+       "precio": 0,
+       "emoji": "🥔"
+      },
+      {
+       "id": "dg30",
+       "nombre": "Ensalada",
+       "detalle": "Rusa: papa, zanahoria, arvejas y mayonesa. Mixta: 2 ingredientes. Completa: lechuga, tomate, zanahoria, cebolla y huevo duro",
+       "precio": 0,
+       "emoji": "🥗",
+       "opciones": [
+        {
+         "n": "Rusa",
+         "p": 0
+        },
+        {
+         "n": "Mixta",
+         "p": 0
+        },
+        {
+         "n": "Completa",
+         "p": 0
+        }
+       ]
+      },
+      {
+       "id": "dg31",
+       "nombre": "Huevo frito",
+       "detalle": "",
+       "precio": 0,
+       "emoji": "🍳"
+      },
+      {
+       "id": "dg32",
+       "nombre": "Pan",
+       "detalle": "",
+       "precio": 0,
+       "emoji": "🥖"
+      }
+     ]
+    },
+    {
+     "id": "postres",
+     "nombre": "Postres",
+     "items": [
+      {
+       "id": "dg33",
+       "nombre": "Ensalada de frutas",
+       "detalle": "",
+       "precio": 0,
+       "emoji": "🍓"
+      },
+      {
+       "id": "dg34",
+       "nombre": "Budín de pan",
+       "detalle": "",
+       "precio": 0,
+       "emoji": "🍮"
+      },
+      {
+       "id": "dg35",
+       "nombre": "Flan",
+       "detalle": "",
+       "precio": 0,
+       "emoji": "🍮"
+      },
+      {
+       "id": "dg36",
+       "nombre": "Dulce con queso",
+       "detalle": "",
+       "precio": 0,
+       "emoji": "🧀",
+       "opciones": [
+        {
+         "n": "Membrillo",
+         "p": 0
+        },
+        {
+         "n": "Batata",
+         "p": 0
+        },
+        {
+         "n": "Mamón",
+         "p": 0
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "bebidas",
+     "nombre": "Bebidas sin alcohol",
+     "items": [
+      {
+       "id": "dg37",
+       "nombre": "Gaseosa 500 ml",
+       "detalle": "",
+       "precio": 0,
+       "emoji": "🥤",
+       "opciones": [
+        {
+         "n": "Pepsi",
+         "p": 0
+        },
+        {
+         "n": "7up",
+         "p": 0
+        },
+        {
+         "n": "Mirinda",
+         "p": 0
+        },
+        {
+         "n": "Coca-Cola",
+         "p": 0
+        },
+        {
+         "n": "Sprite",
+         "p": 0
+        },
+        {
+         "n": "Fanta",
+         "p": 0
+        }
+       ]
+      },
+      {
+       "id": "dg38",
+       "nombre": "Gaseosa 1,5 L",
+       "detalle": "",
+       "precio": 0,
+       "emoji": "🥤",
+       "opciones": [
+        {
+         "n": "Pepsi",
+         "p": 0
+        },
+        {
+         "n": "7up",
+         "p": 0
+        },
+        {
+         "n": "Mirinda",
+         "p": 0
+        },
+        {
+         "n": "Pepsi Black",
+         "p": 0
+        },
+        {
+         "n": "7up Free",
+         "p": 0
+        },
+        {
+         "n": "Paso de los Toros",
+         "p": 0
+        },
+        {
+         "n": "H2OH!",
+         "p": 0
+        },
+        {
+         "n": "Coca-Cola",
+         "p": 0
+        },
+        {
+         "n": "Sprite",
+         "p": 0
+        },
+        {
+         "n": "Fanta",
+         "p": 0
+        }
+       ]
+      },
+      {
+       "id": "dg39",
+       "nombre": "Coca-Cola vidrio",
+       "detalle": "",
+       "precio": 0,
+       "emoji": "🥤",
+       "opciones": [
+        {
+         "n": "1 L",
+         "p": 0
+        },
+        {
+         "n": "1,5 L",
+         "p": 0
+        }
+       ]
+      },
+      {
+       "id": "dg40",
+       "nombre": "Sprite / Fanta 2 L retornable",
+       "detalle": "",
+       "precio": 0,
+       "emoji": "🥤",
+       "opciones": [
+        {
+         "n": "Sprite",
+         "p": 0
+        },
+        {
+         "n": "Fanta",
+         "p": 0
+        }
+       ]
+      },
+      {
+       "id": "dg41",
+       "nombre": "Agua mineral",
+       "detalle": "",
+       "precio": 0,
+       "emoji": "💧",
+       "opciones": [
+        {
+         "n": "500 ml",
+         "p": 0
+        },
+        {
+         "n": "1,5 L",
+         "p": 0
+        }
+       ]
+      },
+      {
+       "id": "dg42",
+       "nombre": "Agua con gas 500 ml",
+       "detalle": "",
+       "precio": 0,
+       "emoji": "💧"
+      },
+      {
+       "id": "dg43",
+       "nombre": "Soda grande",
+       "detalle": "",
+       "precio": 0,
+       "emoji": "💧"
+      },
+      {
+       "id": "dg44",
+       "nombre": "Agua saborizada",
+       "detalle": "",
+       "precio": 0,
+       "emoji": "🧃",
+       "opciones": [
+        {
+         "n": "500 ml",
+         "p": 0
+        },
+        {
+         "n": "1,5 L",
+         "p": 0
+        }
+       ]
+      },
+      {
+       "id": "dg45",
+       "nombre": "Gatorade / Powerade 500 ml",
+       "detalle": "",
+       "precio": 0,
+       "emoji": "🧃"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "sei-tu",
+   "nombre": "Sei Tu",
+   "tipo": "Heladería y café",
+   "descripcion": "Heladería, cafetería y pastelería.",
+   "logo": "/img/logo-seitu.png",
+   "color": "#3d9ad8",
+   "whatsapp": "5493774410777",
+   "instagram": "seitucuruzu",
+   "direccion": "Berón de Astrada 775",
+   "horario": null,
+   "categorias": [
+    {
+     "id": "helados",
+     "nombre": "Helados",
+     "items": [
+      {
+       "id": "st1",
+       "nombre": "Helado por peso",
+       "detalle": "Elegí el tamaño y contanos los gustos",
+       "precio": 0,
+       "emoji": "🍨",
+       "opciones": [
+        {
+         "n": "1/4 kg",
+         "p": 0
+        },
+        {
+         "n": "1/2 kg",
+         "p": 0
+        },
+        {
+         "n": "1 kg",
+         "p": 0
+        }
+       ],
+       "nota": "Gustos (hasta 3 en 1/4, 4 en 1/2 y 1 kg)"
+      },
+      {
+       "id": "st2",
+       "nombre": "Postres helados",
+       "detalle": "Consultá los del día",
+       "precio": 0,
+       "emoji": "🍰"
+      }
+     ]
+    },
+    {
+     "id": "cafe",
+     "nombre": "Cafetería",
+     "items": [
+      {
+       "id": "st3",
+       "nombre": "Café",
+       "detalle": "",
+       "precio": 0,
+       "emoji": "☕"
+      },
+      {
+       "id": "st4",
+       "nombre": "Café con leche",
+       "detalle": "",
+       "precio": 0,
+       "emoji": "☕"
+      },
+      {
+       "id": "st5",
+       "nombre": "Frappé",
+       "detalle": "",
+       "precio": 0,
+       "emoji": "🥤"
+      }
+     ]
+    },
+    {
+     "id": "pasteleria",
+     "nombre": "Pastelería",
+     "items": [
+      {
+       "id": "st6",
+       "nombre": "Tortas y pastelería",
+       "detalle": "Consultá lo del día",
+       "precio": 0,
+       "emoji": "🧁"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+};

@@ -1,0 +1,144 @@
+// Pedidos: creación con precios del servidor, vistas según quién mira (cliente, local, repartidor) y cambios de estado.
+import { db, fail, randomId, str, timeId } from "./base.mjs";
+import { abierto, ajustes, linea, locales } from "./datos.mjs";
+import { cuenta, pagoAprobado } from "./mp.mjs";
+
+const key = (id) => `pedidos/${id}`;
+export const ESTADOS = {
+  pago_pendiente: "Esperando el pago", nuevo: "Pedido recibido", preparando: "En preparación",
+  buscando: "Buscando repartidor", asignado: "Repartidor asignado", listo: "Listo para retirar",
+  en_camino: "En camino", entregado: "Entregado", cancelado: "Cancelado",
+};
+
+export const leer = (id) => (/^[0-9a-z]{15}$/.test(id) ? db().getWithMetadata(key(id), { type: "json" }) : null);
+
+/**
+ * Guarda solo si nadie lo cambió desde que se leyó (dos repartidores no pueden tomar el mismo pedido).
+ * `etag` null = pedido nuevo. Sin etag de lectura (el emulador local no lo da) se guarda sin condición.
+ */
+async function guardar(p, etag) {
+  const r = await db().setJSON(key(p.id), p, etag === null ? { onlyIfNew: true } : etag ? { onlyIfMatch: etag } : {});
+  if (r && r.modified === false) fail(409, "El pedido cambió recién. Actualizá y volvé a intentar.");
+}
+
+/** Arma el pedido con la carta guardada: el navegador solo manda qué productos, cuántos y la opción. */
+export async function crear(b) {
+  const [locs, aj] = await Promise.all([locales(), ajustes()]);
+  const l = locs.find((x) => x.slug === str(b.slug, 40) && !x.oculto);
+  if (!l) fail(404, "Ese local ya no está en la app.");
+  if (!abierto(l)) fail(409, l.pausado ? `${l.nombre} no está tomando pedidos en este momento.` : `${l.nombre} está cerrado ahora.`);
+  const lines = Array.isArray(b.items) ? b.items.slice(0, 40) : [];
+  if (!lines.length) fail(400, "Agregá al menos un producto.");
+  const items = lines.map((x) => linea(l, x || {}));
+  if (items.some((x) => !x)) fail(400, "Un producto del pedido ya no está disponible. Actualizá la página.");
+  const aConfirmar = items.some((x) => !(x.precio > 0));
+  const subtotal = items.reduce((a, x) => a + x.precio * x.q, 0);
+  if (!aConfirmar && l.pedidoMinimo && subtotal < l.pedidoMinimo) fail(400, `El pedido mínimo en ${l.nombre} es de $${l.pedidoMinimo.toLocaleString("es-AR")}.`);
+  const c = b.cliente || {};
+  const nombre = str(c.nombre, 60), wa = str(c.wa, 20).replace(/\D/g, "");
+  if (nombre.length < 2) fail(400, "Escribí tu nombre.");
+  if (wa.length < 8) fail(400, "Escribí tu WhatsApp con característica, sin 0 ni 15.");
+  const retiro = b.entrega === "retiro";
+  if (retiro && !l.retiro) fail(400, "Este local no tiene retiro: elegí envío a domicilio.");
+  let zona = null, direccion = "";
+  if (!retiro) {
+    zona = aj.zonas.find((z) => z.id === b.zona);
+    if (!zona) fail(400, "Elegí tu zona para calcular el envío.");
+    direccion = str(b.direccion, 140);
+    if (direccion.length < 4) fail(400, "Escribí la dirección de entrega.");
+  }
+  const mp = aConfirmar ? null : await cuenta(l.slug);
+  const p = {
+    id: timeId(), k: randomId(10), slug: l.slug,
+    local: { nombre: l.nombre, direccion: l.direccion, whatsapp: l.whatsapp },
+    creado: new Date().toISOString(), items, subtotal, aConfirmar,
+    entrega: retiro ? "retiro" : "envio", zona, envio: zona ? zona.envio : 0,
+    cliente: { nombre, wa }, direccion, referencia: str(b.referencia, 140), nota: str(b.nota, 300),
+    // Si el local cobra con Mercado Pago, la comida se paga siempre online (así sale la comisión).
+    pago: mp ? "mp" : "recibir", pagado: false, mpFee: 0,
+    estado: mp ? "pago_pendiente" : "nuevo", reparto: null, rep: null,
+    historial: [{ e: mp ? "pago_pendiente" : "nuevo", t: Date.now() }],
+  };
+  await guardar(p, null);
+  return { p, mp };
+}
+
+export const conFee = async (p, fee) => { const r = await leer(p.id); r.data.mpFee = fee; await guardar(r.data, r.etag); };
+
+/** Si el pedido espera el pago, consulta a Mercado Pago y lo pasa a «nuevo» cuando está aprobado. */
+export async function verificarPago(id) {
+  const r = await leer(id); if (!r) return null;
+  let p = r.data;
+  if (p.estado !== "pago_pendiente") return p;
+  const c = await cuenta(p.slug); if (!c) return p;
+  const pago = await pagoAprobado(p, c);
+  if (!pago) return p;
+  p = { ...p, pagado: true, pagoId: String(pago.id), estado: "nuevo", historial: [...p.historial, { e: "nuevo", t: Date.now() }] };
+  try { await guardar(p, r.etag); } catch { return (await leer(id)).data; }
+  return p;
+}
+
+/** Lo que ve el cliente en el seguimiento. */
+export const vistaCliente = (p) => ({
+  id: p.id, estado: p.estado, estadoTxt: ESTADOS[p.estado], local: p.local, items: p.items, subtotal: p.subtotal,
+  aConfirmar: p.aConfirmar, entrega: p.entrega, envio: p.envio, zona: p.zona?.nombre || "", pago: p.pago, pagado: p.pagado,
+  rep: p.rep ? { nombre: p.rep.nombre.split(" ")[0] } : null, creado: p.creado, historial: p.historial,
+});
+
+/** Lo que ve un repartidor: los datos del cliente solo cuando el pedido es suyo. */
+export function vistaRep(p, repId) {
+  const mio = p.rep?.id === repId;
+  return {
+    id: p.id, estado: p.estado, estadoTxt: ESTADOS[p.estado], local: p.local, zona: p.zona?.nombre || "", envio: p.envio,
+    cantidad: p.items.reduce((a, x) => a + x.q, 0), creado: p.creado, mio,
+    ...(mio ? { cliente: p.cliente, direccion: p.direccion, referencia: p.referencia, nota: p.nota, items: p.items, pago: p.pago, pagado: p.pagado, subtotal: p.subtotal, aConfirmar: p.aConfirmar } : {}),
+  };
+}
+
+/** Últimos pedidos (los más nuevos primero). Con `filtro`, solo los que cumplen. */
+export async function listar(filtro = () => true, max = 120) {
+  const { blobs } = await db().list({ prefix: "pedidos/" });
+  const keys = blobs.map((b) => b.key).sort().reverse().slice(0, 400);
+  const out = [];
+  for (let i = 0; i < keys.length && out.length < max; i += 20) {
+    const ps = await Promise.all(keys.slice(i, i + 20).map((k) => db().get(k, { type: "json" })));
+    for (const p of ps) if (p && filtro(p)) out.push(p);
+  }
+  return out.slice(0, max);
+}
+
+// Qué puede hacer cada uno según el estado. Cada entrada: estados de origen → estado nuevo.
+const LOCAL = {
+  aceptar: [["nuevo"], "preparando"],
+  propio: [["nuevo", "preparando", "buscando"], "en_camino", (p) => { p.reparto = "propio"; p.rep = null; }],
+  buscar: [["nuevo", "preparando"], "buscando", (p) => { p.reparto = "app"; }],
+  listo: [["nuevo", "preparando"], "listo"],
+  entregado: [["en_camino", "listo", "asignado"], "entregado"],
+  cancelar: [["pago_pendiente", "nuevo", "preparando", "buscando"], "cancelado"],
+};
+const REP = {
+  tomar: [["buscando"], "asignado"],
+  en_camino: [["asignado"], "en_camino"],
+  entregado: [["en_camino", "asignado"], "entregado"],
+  soltar: [["asignado"], "buscando"],
+};
+
+/** Aplica una acción del local (`actor` = slug) o del repartidor (`actor` = repartidor), validando estado y dueño. */
+export async function accion(id, quien, acc, actor) {
+  const r = await leer(id); if (!r) fail(404, "No encontramos ese pedido.");
+  const p = structuredClone(r.data);
+  const tabla = quien === "rep" ? REP : LOCAL;
+  const t = tabla[acc]; if (!t) fail(400, "Acción desconocida.");
+  if (quien === "local" && p.slug !== actor) fail(403, "Ese pedido es de otro local.");
+  if (quien === "rep" && acc !== "tomar" && p.rep?.id !== actor.id) fail(403, "Ese pedido lo tiene otro repartidor.");
+  if (quien === "local" && acc === "listo" && p.entrega !== "retiro") fail(400, "Este pedido es con envío.");
+  if (quien === "local" && (acc === "buscar" || acc === "propio") && p.entrega !== "envio") fail(400, "Este pedido es para retirar en el local.");
+  if (!t[0].includes(p.estado)) fail(409, `El pedido está «${ESTADOS[p.estado]}». Actualizá la pantalla.`);
+  p.estado = t[1]; t[2]?.(p);
+  if (quien === "rep" && acc === "tomar") p.rep = { id: actor.id, nombre: actor.nombre, wa: actor.wa };
+  if (quien === "rep" && acc === "soltar") p.rep = null;
+  p.historial.push({ e: p.estado, t: Date.now() });
+  await guardar(p, r.etag);
+  return p;
+}
+

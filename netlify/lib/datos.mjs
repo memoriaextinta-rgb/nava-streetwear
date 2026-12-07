@@ -1,0 +1,103 @@
+// Lectura y validación de los datos de la app: ajustes (zonas, cupos), locales con su carta, y precios del lado del servidor.
+import { db, str } from "./base.mjs";
+import { SEMILLA } from "./semilla.mjs";
+
+const N = (v) => Math.max(0, Math.round(Number(v) || 0));
+
+/** Ajustes generales. Si todavía no se guardó nada, usa los de la semilla. */
+export async function ajustes() {
+  const a = (await db().get("ajustes", { type: "json" })) || SEMILLA.ajustes;
+  return limpiarAjustes(a);
+}
+
+export function limpiarAjustes(a) {
+  return {
+    nombre: str(a?.nombre, 60) || "Seven",
+    ciudad: str(a?.ciudad, 60) || "Curuzú Cuatiá",
+    whatsapp: str(a?.whatsapp, 20).replace(/\D/g, ""),
+    cupo: Math.min(500, Math.max(1, N(a?.cupo) || 25)),
+    // Mientras sea true la app muestra un aviso de vista previa y no se indexa en buscadores.
+    muestra: a?.muestra !== false,
+    pagoEnvio: str(a?.pagoEnvio, 200) || "El envío se paga al repartidor al recibir: efectivo o transferencia.",
+    zonas: (Array.isArray(a?.zonas) ? a.zonas : []).slice(0, 40).map((z, i) => ({
+      id: str(z?.id, 30) || `z${i + 1}`, nombre: str(z?.nombre, 60), envio: N(z?.envio),
+    })).filter((z) => z.nombre),
+  };
+}
+
+/** Locales guardados (con datos privados). Si todavía no se guardó nada, usa los de la semilla. */
+export async function locales() {
+  const l = (await db().get("locales", { type: "json" })) || SEMILLA.locales;
+  return l.map(limpiarLocal);
+}
+export const guardarLocales = (l) => db().setJSON("locales", l.map(limpiarLocal));
+
+const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
+function limpiarItem(x, i) {
+  const ops = (Array.isArray(x?.opciones) ? x.opciones : []).slice(0, 12)
+    .map((o) => ({ n: str(o?.n, 60), p: N(o?.p) })).filter((o) => o.n);
+  return {
+    id: str(x?.id, 40) || `i${i}`, nombre: str(x?.nombre, 90), detalle: str(x?.detalle, 300),
+    precio: N(x?.precio), opciones: ops, nota: str(x?.nota, 80),
+    foto: str(x?.foto, 300), ref: x?.ref === true, emoji: str(x?.emoji, 8), oculto: x?.oculto === true,
+  };
+}
+
+/** Normaliza un local: recorta textos, fuerza tipos y descarta campos desconocidos. */
+export function limpiarLocal(l) {
+  const h = l?.horario || {};
+  return {
+    slug: str(l?.slug, 40).toLowerCase().replace(/[^a-z0-9-]/g, ""),
+    nombre: str(l?.nombre, 60), tipo: str(l?.tipo, 40), descripcion: str(l?.descripcion, 200),
+    logo: str(l?.logo, 300), color: /^#[0-9a-f]{6}$/i.test(l?.color || "") ? l.color : "#f2542d",
+    whatsapp: str(l?.whatsapp, 20).replace(/\D/g, ""), instagram: str(l?.instagram, 40).replace(/^@/, ""),
+    direccion: str(l?.direccion, 120),
+    horario: HORA.test(h.abre || "") && HORA.test(h.cierra || "")
+      ? { dias: (Array.isArray(h.dias) ? h.dias : []).map(Number).filter((d) => d >= 0 && d <= 6), abre: h.abre, cierra: h.cierra }
+      : null,
+    horarioTexto: str(l?.horarioTexto, 80),
+    pausado: l?.pausado === true, oculto: l?.oculto === true, retiro: l?.retiro !== false,
+    pedidoMinimo: N(l?.pedidoMinimo),
+    categorias: (Array.isArray(l?.categorias) ? l.categorias : []).slice(0, 40).map((c, i) => ({
+      id: str(c?.id, 40) || `c${i}`, nombre: str(c?.nombre, 60),
+      items: (Array.isArray(c?.items) ? c.items : []).slice(0, 120).map(limpiarItem).filter((x) => x.nombre),
+    })).filter((c) => c.nombre),
+    pw: l?.pw?.salt && l?.pw?.hash ? { salt: l.pw.salt, hash: l.pw.hash } : null,
+  };
+}
+
+/** Versión pública de un local: sin contraseña ni productos ocultos. */
+export function publico(l, mp = false) {
+  const { pw, ...rest } = l;
+  return {
+    ...rest, mp,
+    categorias: l.categorias.map((c) => ({ ...c, items: c.items.filter((x) => !x.oculto) })).filter((c) => c.items.length),
+  };
+}
+
+/** Precio de una línea del carrito calculado con la carta guardada. null si el producto ya no existe. */
+export function linea(local, { id, op, q, nota }) {
+  for (const c of local.categorias) for (const x of c.items) {
+    if (x.id !== id || x.oculto) continue;
+    const o = x.opciones.length ? x.opciones[Math.min(x.opciones.length - 1, Math.max(0, Number(op) || 0))] : null;
+    const precio = o ? o.p : x.precio;
+    return {
+      id, op: o ? x.opciones.indexOf(o) : 0, nombre: o ? `${x.nombre} · ${o.n}` : x.nombre,
+      precio, q: Math.max(1, Math.min(30, Math.round(Number(q) || 1))), nota: str(nota, 120),
+    };
+  }
+  return null;
+}
+
+/** ¿Está abierto ahora? Hora de Argentina. Sin horario cargado se considera abierto. */
+export function abierto(l, ahora = new Date()) {
+  if (l.pausado) return false;
+  const h = l.horario; if (!h) return true;
+  const p = new Intl.DateTimeFormat("en-US", { timeZone: "America/Argentina/Buenos_Aires", weekday: "short", hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(ahora);
+  const g = (t) => p.find((x) => x.type === t).value;
+  const d = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(g("weekday")), m = +g("hour") * 60 + +g("minute");
+  const [a, c] = [h.abre, h.cierra].map((x) => +x.slice(0, 2) * 60 + +x.slice(3));
+  const dias = h.dias.length ? h.dias : [0, 1, 2, 3, 4, 5, 6];
+  if (c > a) return dias.includes(d) && m >= a && m < c;
+  return (dias.includes(d) && m >= a) || (dias.includes((d + 6) % 7) && m < c); // pasa la medianoche
+}

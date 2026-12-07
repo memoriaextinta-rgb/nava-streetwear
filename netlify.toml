@@ -1,7 +1,13 @@
-# Sitio estático + funciones del panel (/#admin). Requiere la variable ADMIN_PASSWORD (scope Functions).
+# App de pedidos con varios locales. Variables (scope Functions): ADMIN_PASSWORD, MP_CLIENT_ID, MP_CLIENT_SECRET, COMISION_PCT.
 [build]
   publish = "."
 
 [functions]
   directory = "netlify/functions"
   node_bundler = "esbuild"
+
+# Rutas de la app (/r/<local>, /repartidores, /admin, /local, /reparto, /pedido/<id>) las resuelve index.html.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

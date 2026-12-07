@@ -1,0 +1,219 @@
+// API de la app: una sola función con rutas bajo /api/. Público (carta, pedidos, inscripción),
+// panel general (admin), panel de cada local y pantalla de repartidores.
+import crypto from "node:crypto";
+import {
+  HttpError, adminPassword, body, checkPw, db, fail, fotos, hashPw, json, makeToken, pause, readToken, safeEqual, str,
+} from "../lib/base.mjs";
+import { abierto, ajustes, guardarLocales, limpiarAjustes, limpiarLocal, locales, publico } from "../lib/datos.mjs";
+import { callback, comisionPct, cuenta, desconectar, linkConectar, oauthListo, preferencia } from "../lib/mp.mjs";
+import { accion, conFee, crear, leer, listar, verificarPago, vistaCliente, vistaRep } from "../lib/pedidos.mjs";
+import * as reps from "../lib/repartidores.mjs";
+
+const origen = (req) => process.env.URL || new URL(req.url).origin;
+const FOTO_TIPOS = new Set(["image/jpeg", "image/png", "image/webp"]);
+const ACTIVOS = new Set(["pago_pendiente", "nuevo", "preparando", "buscando", "asignado", "listo", "en_camino"]);
+
+async function sesion(req, rol) {
+  const t = readToken(req);
+  if (!t || t.r !== rol) fail(401, "La sesión venció. Volvé a entrar.");
+  if (rol === "local") {
+    const l = (await locales()).find((x) => x.slug === t.id);
+    if (!l?.pw || l.pw.hash.slice(0, 12) !== t.v) fail(401, "La sesión venció. Volvé a entrar.");
+    return l;
+  }
+  if (rol === "rep") {
+    const r = await reps.leer(t.id);
+    if (!r || r.estado !== "activo" || r.v !== t.v) fail(401, "Tu acceso cambió. Volvé a entrar con tu código.");
+    return r;
+  }
+  return t;
+}
+
+const mpEstado = async (slug) => Boolean(await cuenta(slug));
+
+async function rutas(req, partes) {
+  const [a, b, c] = partes, m = req.method;
+
+  // ---------- público ----------
+  if (a === "app" && m === "GET") {
+    const [aj, ls] = await Promise.all([ajustes(), locales()]);
+    const vis = ls.filter((l) => !l.oculto);
+    const mps = await Promise.all(vis.map((l) => mpEstado(l.slug)));
+    return json({ ajustes: aj, locales: vis.map((l, i) => ({ ...publico(l, mps[i]), abierto: abierto(l) })) });
+  }
+  if (a === "pedidos" && !b && m === "POST") {
+    const { p, mp } = await crear(await body(req));
+    if (!mp) return json({ id: p.id, k: p.k });
+    const pref = await preferencia(p, mp, origen(req));
+    if (!pref?.url) return json({ id: p.id, k: p.k, error: "Mercado Pago no respondió. Probá pagar de nuevo desde el seguimiento." }, 502);
+    await conFee(p, pref.fee);
+    return json({ id: p.id, k: p.k, url: pref.url });
+  }
+  if (a === "pedidos" && b && !c && m === "GET") {
+    const r = await leer(b); const k = new URL(req.url).searchParams.get("k") || "";
+    if (!r || !safeEqual(k, r.data.k)) fail(404, "No encontramos ese pedido.");
+    const p = await verificarPago(b);
+    return json(vistaCliente(p));
+  }
+  if (a === "pedidos" && b && c === "pagar" && m === "POST") {
+    const r = await leer(b); const k = (await body(req)).k || "";
+    if (!r || !safeEqual(k, r.data.k)) fail(404, "No encontramos ese pedido.");
+    if (r.data.estado !== "pago_pendiente") fail(409, "Este pedido ya no espera un pago.");
+    const mp = await cuenta(r.data.slug); if (!mp) fail(503, "El local desconectó Mercado Pago. Escribile por WhatsApp.");
+    const pref = await preferencia(r.data, mp, origen(req));
+    if (!pref?.url) fail(502, "Mercado Pago no respondió. Probá de nuevo en un momento.");
+    return json({ url: pref.url });
+  }
+  if (a === "mp" && b === "webhook") {
+    const id = new URL(req.url).searchParams.get("p") || "";
+    if (/^[0-9a-z]{15}$/.test(id)) await verificarPago(id);
+    return json({ ok: true });
+  }
+  if (a === "mp" && b === "callback" && m === "GET") {
+    const est = await callback(new URL(req.url).searchParams, `${origen(req)}/api/mp/callback`);
+    return new Response(null, { status: 302, headers: { location: `${origen(req)}/local?mp=${est}`, "cache-control": "no-store" } });
+  }
+  if (a === "repartidores" && m === "POST") return json(await reps.inscribir(await body(req)));
+  if (a === "foto" && b && m === "GET") {
+    if (!/^[0-9a-f]{32}$/.test(b)) fail(404, "Foto no encontrada.");
+    const e = await fotos().getWithMetadata(b, { type: "arrayBuffer" }); if (!e) fail(404, "Foto no encontrada.");
+    return new Response(e.data, { headers: { "content-type": e.metadata?.type || "image/jpeg", "cache-control": "public, max-age=31536000, immutable" } });
+  }
+
+  // ---------- ingreso ----------
+  if (a === "login" && m === "POST") {
+    const d = await body(req);
+    if (d.tipo === "admin") {
+      if (!safeEqual(str(d.password), adminPassword())) { await pause(); fail(401, "Contraseña incorrecta."); }
+      return json({ token: makeToken("admin") });
+    }
+    if (d.tipo === "local") {
+      const l = (await locales()).find((x) => x.slug === str(d.slug, 40));
+      if (!l?.pw || !checkPw(str(d.password), l.pw)) { await pause(); fail(401, "Local o contraseña incorrectos."); }
+      return json({ token: makeToken("local", l.slug, l.pw.hash.slice(0, 12)), slug: l.slug });
+    }
+    if (d.tipo === "rep") {
+      const r = await reps.buscarPorWa(d.wa);
+      if (!r?.codigo || !checkPw(str(d.codigo), r.codigo)) { await pause(); fail(401, "WhatsApp o código incorrectos. Si no tenés código, pedíselo al administrador."); }
+      return json({ token: makeToken("rep", r.id, r.v) });
+    }
+    fail(400, "Elegí cómo entrar.");
+  }
+
+  // ---------- fotos (admin o local) ----------
+  if (a === "foto" && !b && m === "POST") {
+    const t = readToken(req); if (!t || !["admin", "local"].includes(t.r)) fail(401, "La sesión venció. Volvé a entrar.");
+    if (t.r === "local") await sesion(req, "local");
+    const type = (req.headers.get("content-type") || "").split(";")[0].trim();
+    if (!FOTO_TIPOS.has(type)) fail(415, "Subí una foto en JPG, PNG o WEBP.");
+    const buf = await req.arrayBuffer();
+    if (!buf.byteLength || buf.byteLength > 4 * 1024 * 1024) fail(413, "La foto tiene que pesar menos de 4 MB.");
+    const k = crypto.randomBytes(16).toString("hex");
+    await fotos().set(k, buf, { metadata: { type } });
+    return json({ url: `/api/foto/${k}` });
+  }
+
+  // ---------- panel general ----------
+  if (a === "admin") {
+    await sesion(req, "admin");
+    if (!b && m === "GET") {
+      const [aj, ls, rs] = await Promise.all([ajustes(), locales(), reps.todos()]);
+      const mps = await Promise.all(ls.map((l) => mpEstado(l.slug)));
+      return json({
+        ajustes: aj, repartidores: rs.map(reps.vista), comision: comisionPct(), oauth: oauthListo(),
+        locales: ls.map(({ pw, ...l }, i) => ({ ...l, tieneClave: Boolean(pw), mp: mps[i] })),
+      });
+    }
+    if (b === "pedidos" && m === "GET") {
+      const ps = await listar(() => true, 150);
+      return json({ pedidos: ps.map((p) => ({ ...vistaCliente(p), slug: p.slug, cliente: p.cliente, direccion: p.direccion, rep: p.rep, mpFee: p.mpFee })) });
+    }
+    if (b === "ajustes" && m === "PUT") {
+      const aj = limpiarAjustes(await body(req));
+      if (!aj.zonas.length) fail(400, "Cargá al menos una zona de envío.");
+      await db().setJSON("ajustes", aj); return json({ ok: true });
+    }
+    if (b === "locales" && m === "PUT") {
+      const prev = await locales();
+      const nuevos = ((await body(req)).locales || []).slice(0, 200).map((l) => limpiarLocal({ ...l, pw: prev.find((x) => x.slug === l.slug)?.pw || null }));
+      const slugs = nuevos.map((l) => l.slug);
+      if (nuevos.some((l) => !l.slug || !l.nombre)) fail(400, "Cada local necesita nombre y dirección web (slug).");
+      if (new Set(slugs).size !== slugs.length) fail(400, "Hay dos locales con la misma dirección web.");
+      await guardarLocales(nuevos); return json({ ok: true });
+    }
+    if (b === "clave-local" && m === "POST") {
+      const d = await body(req), pw = str(d.password, 100);
+      if (pw.length < 6) fail(400, "La contraseña del local necesita al menos 6 caracteres.");
+      const ls = await locales(), l = ls.find((x) => x.slug === d.slug); if (!l) fail(404, "No existe ese local.");
+      l.pw = hashPw(pw); await guardarLocales(ls); return json({ ok: true });
+    }
+    if (b === "repartidor" && m === "POST") {
+      const d = await body(req); return json(await reps.cambiar(str(d.id, 20), str(d.accion, 20)));
+    }
+    fail(404, "No encontrado.");
+  }
+
+  // ---------- panel del local ----------
+  if (a === "local") {
+    const l = await sesion(req, "local");
+    if (!b && m === "GET") {
+      let ps = await listar((p) => p.slug === l.slug, 80);
+      // Si el webhook de Mercado Pago no llegó, confirma acá los pagos de la última hora.
+      const pend = ps.filter((p) => p.estado === "pago_pendiente" && Date.now() - new Date(p.creado) < 3600e3).slice(0, 5);
+      if (pend.length) {
+        const ok = new Map((await Promise.all(pend.map((p) => verificarPago(p.id)))).filter(Boolean).map((p) => [p.id, p]));
+        ps = ps.map((p) => ok.get(p.id) || p);
+      }
+      return json({
+        local: { ...publico(l, await mpEstado(l.slug)), categorias: l.categorias, abierto: abierto(l) },
+        oauth: oauthListo(), comision: comisionPct(),
+        pedidos: ps.map((p) => ({ ...vistaCliente(p), cliente: p.cliente, direccion: p.direccion, referencia: p.referencia, nota: p.nota, zona: p.zona?.nombre || "", rep: p.rep, reparto: p.reparto })),
+      });
+    }
+    if (b === "pedido" && m === "POST") {
+      const d = await body(req); const p = await accion(str(d.id, 20), "local", str(d.accion, 20), l.slug);
+      if (p.estado === "entregado" && p.rep) await reps.sumarEntrega(p.rep.id);
+      return json({ ok: true, estado: p.estado });
+    }
+    if (b === "carta" && m === "PUT") {
+      const d = await body(req), ls = await locales(), i = ls.findIndex((x) => x.slug === l.slug);
+      ls[i] = limpiarLocal({ ...ls[i], categorias: d.categorias ?? ls[i].categorias, pausado: d.pausado ?? ls[i].pausado });
+      await guardarLocales(ls); return json({ ok: true });
+    }
+    if (b === "mp" && c === "conectar" && m === "POST") {
+      if (!oauthListo()) fail(503, "La conexión con Mercado Pago todavía no está habilitada en la app.");
+      return json({ url: await linkConectar(l.slug, `${origen(req)}/api/mp/callback`) });
+    }
+    if (b === "mp" && c === "desconectar" && m === "POST") { await desconectar(l.slug); return json({ ok: true }); }
+    fail(404, "No encontrado.");
+  }
+
+  // ---------- repartidores ----------
+  if (a === "rep") {
+    const r = await sesion(req, "rep");
+    if (!b && m === "GET") {
+      const ps = await listar((p) => p.estado === "buscando" || (p.rep?.id === r.id && ACTIVOS.has(p.estado)), 60);
+      return json({ yo: reps.vista(r), pedidos: ps.map((p) => vistaRep(p, r.id)) });
+    }
+    if (b === "pedido" && m === "POST") {
+      const d = await body(req); const p = await accion(str(d.id, 20), "rep", str(d.accion, 20), r);
+      if (p.estado === "entregado") await reps.sumarEntrega(r.id);
+      return json({ ok: true, estado: p.estado });
+    }
+    fail(404, "No encontrado.");
+  }
+  fail(404, "No encontrado.");
+}
+
+export default async (req) => {
+  try {
+    const partes = new URL(req.url).pathname.replace(/^\/api\/?/, "").split("/").filter(Boolean);
+    return await rutas(req, partes);
+  } catch (err) {
+    if (err instanceof HttpError) return json({ error: err.message }, err.status);
+    console.error(err);
+    return json({ error: "Error del servidor. Probá de nuevo en un momento." }, 500);
+  }
+};
+
+export const config = { path: "/api/*" };
