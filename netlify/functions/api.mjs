@@ -7,6 +7,7 @@ import {
 import { abierto, ajustes, guardarLocales, limpiarAjustes, limpiarLocal, locales, publico } from "../lib/datos.mjs";
 import { callback, comisionPct, cuenta, desconectar, linkConectar, oauthListo, preferencia } from "../lib/mp.mjs";
 import { accion, conFee, crear, leer, listar, verificarPago, vistaCliente, vistaRep } from "../lib/pedidos.mjs";
+import { delMes } from "../lib/estadisticas.mjs";
 import * as quejas from "../lib/quejas.mjs";
 import * as reps from "../lib/repartidores.mjs";
 
@@ -150,6 +151,10 @@ async function rutas(req, partes) {
       l.pw = hashPw(pw); await guardarLocales(ls); return json({ ok: true });
     }
     if (b === "quejas" && m === "GET") return json({ quejas: await quejas.todas() });
+    if (b === "estadisticas" && m === "GET") {
+      const nombres = Object.fromEntries((await locales()).map((l) => [l.slug, l.nombre]));
+      return json(await delMes(new URL(req.url).searchParams.get("mes"), nombres));
+    }
     if (b === "queja" && m === "POST") {
       const d = await body(req); return json(await quejas.cambiar(str(d.id, 20), str(d.accion, 20)));
     }

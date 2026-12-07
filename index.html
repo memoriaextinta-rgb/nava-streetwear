@@ -115,6 +115,24 @@ img{display:block;max-width:100%}
 .qsh form{text-align:left;margin-top:12px}.qsh .chips{flex-wrap:wrap;overflow:visible}
 .qsh .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .qcard .qm{white-space:pre-wrap;margin:8px 0 2px}.qcard.res{opacity:.6}
+.stk{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.stk .box{margin:0;padding:14px}.stk .box+.box{margin:0}
+.stk .lbl{color:var(--muted);font-size:13px}.stk .val{font-size:24px;font-weight:800;letter-spacing:-.02em;margin-top:2px}
+.stk .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.stk .hero{grid-column:1/-1;background:#111;color:#fff}.stk .hero .lbl,.stk .hero .sub{color:#b5b5b5}.stk .hero .val{font-size:36px}
+.mesnav{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+.mesnav b{font-size:18px;text-transform:capitalize}
+.chart{margin-top:6px}.chart .tip{font-size:13px;color:var(--muted);min-height:20px;margin-bottom:6px}.chart .tip b{color:var(--ink)}
+.bars{display:flex;align-items:flex-end;gap:2px;height:130px;border-bottom:1px solid var(--line);touch-action:pan-y}
+.bars .b{flex:1;height:100%;display:flex;align-items:flex-end;cursor:pointer;position:relative}
+.bars .b i{display:block;width:100%;background:#111;border-radius:4px 4px 0 0;min-height:0}
+.bars .b.z i{background:transparent}.bars .b.sel i{background:#e0245e}
+.bars .b:hover i{opacity:.75}
+.bx{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}
+.lrow{padding:10px 0;border-top:1px solid var(--line)}.lrow:first-of-type{border-top:0}
+.lrow .t{display:flex;justify-content:space-between;gap:10px;font-size:14px}.lrow .t b{font-weight:700}
+.lrow .trk{height:8px;background:var(--soft);border-radius:4px;margin:6px 0 4px;overflow:hidden}.lrow .trk i{display:block;height:100%;background:#111;border-radius:4px}
+.lrow .m{font-size:12px;color:var(--muted)}
 .big-state img.fest{width:76px}
 .empty img.duerme{width:150px;opacity:1}.empty img.saluda{width:110px;opacity:1}
 .hero .search{position:relative}
@@ -1378,7 +1396,7 @@ async function vAdmin() {
     });
   }
   salirBtn("admin");
-  let tab = "pedidos", data = null, pedidos = [], quejas = [], filtro = "activos", vistosRep = null;
+  let tab = "pedidos", data = null, pedidos = [], quejas = [], statsMes = "", stats = null, filtro = "activos", vistosRep = null;
   const A = (path, o = {}) => api(path, { token: tok, ...o }).catch((e) => { if (e.status === 401) { ls.del("admin"); render(); } throw e; });
   const cargar = async () => {
     [data, { pedidos }, { quejas }] = await Promise.all([A("admin"), A("admin/pedidos"), A("admin/quejas")]);
@@ -1392,11 +1410,11 @@ async function vAdmin() {
     const qn = quejas.filter((q) => q.estado === "nueva").length;
     app.innerHTML = `<div class="wrap" style="padding-bottom:60px">
       <div class="ptop row between"><h1>Panel general</h1>${sonidoBtn()}</div>
-      <div class="ptabs">${[["pedidos", "Pedidos", act], ["locales", "Locales", 0], ["reps", "Repartidores", esp], ["quejas", "Quejas", qn], ["ajustes", "Ajustes", 0]].map(([k, t, n]) => `<button class="tab ${tab === k ? "on" : ""}" data-t="${k}">${t}${n ? `<span class="cnt">${n}</span>` : ""}</button>`).join("")}</div>
+      <div class="ptabs">${[["pedidos", "Pedidos", act], ["locales", "Locales", 0], ["reps", "Repartidores", esp], ["numeros", "Números", 0], ["quejas", "Quejas", qn], ["ajustes", "Ajustes", 0]].map(([k, t, n]) => `<button class="tab ${tab === k ? "on" : ""}" data-t="${k}">${t}${n ? `<span class="cnt">${n}</span>` : ""}</button>`).join("")}</div>
       <div id="pbody"></div></div>`;
     bindSonido();
     $$(".ptabs .tab").forEach((b) => b.onclick = async () => { tab = b.dataset.t; pintar(); if (tab === "pedidos" || tab === "reps" || tab === "quejas") { await cargar().catch(() => {}); pintar(); } });
-    ({ pedidos: tPedidos, locales: tLocales, reps: tReps, quejas: tQuejas, ajustes: tAjustes })[tab]($("#pbody"));
+    ({ pedidos: tPedidos, locales: tLocales, reps: tReps, quejas: tQuejas, numeros: tNumeros, ajustes: tAjustes })[tab]($("#pbody"));
   };
   function tPedidos(pb) {
     const nombreLocal = (s) => data.locales.find((l) => l.slug === s)?.nombre || s;
@@ -1513,6 +1531,64 @@ async function vAdmin() {
         await cargar(); if (!d.codigo) pintar(); else tReps(pb);
       } catch (err) { toast(err.message, 4500); b.disabled = false; }
     };
+  }
+  async function tNumeros(pb) {
+    const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+    const hoyMes = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires", year: "numeric", month: "2-digit" }).format(new Date()).slice(0, 7);
+    if (!statsMes) statsMes = hoyMes;
+    const mover = (n) => { const [y, m] = statsMes.split("-").map(Number); const d = new Date(Date.UTC(y, m - 1 + n, 1)); statsMes = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`; stats = null; tNumeros(pb); };
+    const [yy, mm] = statsMes.split("-").map(Number);
+    const nav = `<div class="mesnav"><button class="iconbtn" id="mprev" aria-label="Mes anterior">‹</button><b>${MESES[mm - 1]} ${yy}</b><button class="iconbtn" id="mnext" aria-label="Mes siguiente" ${statsMes >= hoyMes ? "disabled" : ""}>›</button></div>`;
+    const bindNav = () => { $("#mprev", pb).onclick = () => mover(-1); $("#mnext", pb).onclick = () => mover(1); };
+    if (!stats || stats.mes !== statsMes) {
+      pb.innerHTML = nav + `<div class="empty"><p>Calculando…</p></div>`; bindNav();
+      try { stats = await A(`admin/estadisticas?mes=${statsMes}`); } catch (e) { pb.innerHTML = nav + `<div class="notice bad" style="margin-top:12px">${E(e.message)}</div>`; bindNav(); return; }
+      if (tab !== "numeros") return;
+    }
+    const t = stats.totales, st = stats;
+    if (!t.entregados && !t.cancelados && !t.enCurso) {
+      pb.innerHTML = nav + `<div class="empty"><img class="duerme" src="${CAT_DUERME}" alt=""><p>No hubo pedidos en ${MESES[mm - 1]}.<br>Cuando se entreguen, los números aparecen acá.</p></div>`;
+      bindNav(); return;
+    }
+    const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+    const maxD = Math.max(1, ...st.porDia.map((d) => d.pedidos));
+    const maxH = Math.max(1, ...st.porHora.map((h) => h.pedidos));
+    const maxL = Math.max(1, ...st.locales.map((l) => l.ventas));
+    const fechaTxt = (d) => `${d} de ${MESES[mm - 1]}`;
+    const esHoy = statsMes === hoyMes;
+    pb.innerHTML = nav + `
+      <div class="stk">
+        <div class="box hero"><div class="lbl">Ganaste este mes (tu ${data.comision || 0}%)</div><div class="val">${$m(t.comision)}</div>
+          <div class="sub">${data.oauth ? `Comisión de ${$m(t.pagadoMp)} pagados con Mercado Pago` : "Todavía no cobrás comisión: falta conectar Mercado Pago en Netlify."}</div></div>
+        <div class="box"><div class="lbl">Ventas de comida</div><div class="val">${$m(t.ventas)}</div><div class="sub">${pct(t.pagadoMp, t.ventas)}% pagado con MP</div></div>
+        <div class="box"><div class="lbl">Pedidos entregados</div><div class="val">${t.entregados}</div><div class="sub">${t.cancelados} cancelados${t.enCurso ? ` · ${t.enCurso} en curso` : ""}</div></div>
+        <div class="box"><div class="lbl">Ticket promedio</div><div class="val">${$m(t.ticket)}</div><div class="sub">Solo comida, sin envío</div></div>
+        <div class="box"><div class="lbl">Envíos</div><div class="val">${t.envios}</div><div class="sub">${$m(t.montoEnvios)} para repartidores · ${t.retiros} retiros</div></div>
+      </div>
+      ${t.aConfirmar ? `<p class="hint" style="margin-top:8px">${t.aConfirmar} pedido${t.aConfirmar > 1 ? "s" : ""} con precio «a confirmar» no suman a las ventas.</p>` : ""}
+      <div class="box" style="margin-top:12px"><h3>Pedidos por día</h3>
+        <div class="chart"><div class="tip" id="tipd">Tocá una barra para ver el día.</div>
+        <div class="bars" id="bd">${st.porDia.map((d) => `<div class="b ${d.pedidos ? "" : "z"}" data-i="${d.dia - 1}" role="img" aria-label="${fechaTxt(d.dia)}: ${d.pedidos} pedidos, ${$m(d.ventas)}"><i style="height:${(d.pedidos / maxD) * 100}%"></i></div>`).join("")}</div>
+        <div class="bx"><span>1</span><span>${Math.ceil(st.porDia.length / 2)}</span><span>${st.porDia.length}</span></div></div></div>
+      <div class="box" style="margin-top:12px"><h3>Por local</h3>
+        ${st.locales.map((l) => `<div class="lrow"><div class="t"><b>${E(l.nombre)}</b><span>${$m(l.ventas)}</span></div>
+          <div class="trk"><i style="width:${(l.ventas / maxL) * 100}%"></i></div>
+          <div class="m">${l.pedidos} entregado${l.pedidos === 1 ? "" : "s"}${l.cancelados ? ` · ${l.cancelados} cancelado${l.cancelados === 1 ? "" : "s"}` : ""}${l.pagadoMp ? ` · ${$m(l.pagadoMp)} por MP` : ""} · tu comisión ${$m(l.comision)}</div></div>`).join("")}</div>
+      <div class="box" style="margin-top:12px"><h3>Horarios con más pedidos</h3>
+        <div class="chart"><div class="tip" id="tiph">Tocá una barra para ver la hora.</div>
+        <div class="bars" id="bh" style="height:90px">${st.porHora.map((h) => `<div class="b ${h.pedidos ? "" : "z"}" data-i="${h.hora}" role="img" aria-label="De ${h.hora} a ${(h.hora + 1) % 24} h: ${h.pedidos} pedidos"><i style="height:${(h.pedidos / maxH) * 100}%"></i></div>`).join("")}</div>
+        <div class="bx"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>23 h</span></div></div></div>
+      ${st.productos.length ? `<div class="box" style="margin-top:12px"><h3>Lo más pedido</h3>${st.productos.map((x, i) => `<div class="lrow"><div class="t"><span><b>${i + 1}.</b> ${E(x.nombre)} <span class="muted small">· ${E(x.local)}</span></span><b>${x.cantidad}</b></div></div>`).join("")}</div>` : ""}`;
+    bindNav();
+    const tocar = (id, tipId, txt) => {
+      const cont = $(id, pb), tip = $(tipId, pb);
+      const sel = (b) => { $$(".b", cont).forEach((x) => x.classList.toggle("sel", x === b)); tip.innerHTML = txt(+b.dataset.i); };
+      cont.addEventListener("pointerover", (e) => { const b = e.target.closest(".b"); if (b) sel(b); });
+      cont.addEventListener("click", (e) => { const b = e.target.closest(".b"); if (b) sel(b); });
+    };
+    tocar("#bd", "#tipd", (i) => { const d = st.porDia[i]; return `<b>${fechaTxt(d.dia)}</b> · ${d.pedidos} pedido${d.pedidos === 1 ? "" : "s"} · ${$m(d.ventas)}`; });
+    tocar("#bh", "#tiph", (i) => { const h = st.porHora[i]; return `<b>De ${h.hora} a ${(h.hora + 1) % 24} h</b> · ${h.pedidos} pedido${h.pedidos === 1 ? "" : "s"}`; });
+    if (esHoy) { const hoy = +new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires", day: "2-digit" }).format(new Date()); const b = $(`#bd .b[data-i="${hoy - 1}"]`, pb); if (b) { b.classList.add("sel"); $("#tipd", pb).innerHTML = `<b>Hoy</b> · ${st.porDia[hoy - 1].pedidos} pedidos · ${$m(st.porDia[hoy - 1].ventas)}`; } }
   }
   function tQuejas(pb) {
     const nombreLocal = (s) => data.locales.find((l) => l.slug === s)?.nombre || s;
