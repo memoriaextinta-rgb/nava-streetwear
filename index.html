@@ -485,7 +485,7 @@ function esqueleto() {
   const card = `<div class="sk" style="height:92px;margin-top:10px"></div>`;
   return `<div class="wrap"><div class="heroband" style="padding-top:22px"><div class="sk" style="height:34px;width:80%;opacity:.25"></div><div class="sk" style="height:34px;width:55%;margin-top:8px;opacity:.25"></div><div class="sk" style="height:52px;margin-top:18px;opacity:.25"></div></div><div class="sk" style="height:22px;width:40%;margin-top:24px"></div>${card.repeat(4)}</div>`;
 }
-const EMO_TIPO = [[/burg|hambur/i, "🍔"], [/pizz/i, "🍕"], [/empan/i, "🥟"], [/helad|caf/i, "🍦"], [/cerve|bar/i, "🍺"], [/sushi/i, "🍣"], [/comida|rotis|casa/i, "🍲"]];
+const EMO_TIPO = [[/burg|hambur/i, "🍔"], [/pizz/i, "🍕"], [/empan/i, "🥟"], [/helad|caf/i, "🍦"], [/cerve|bar/i, "🍺"], [/sushi/i, "🍣"], [/s[aá]ndw/i, "🥪"], [/comida|rotis|casa/i, "🍲"]];
 const emoTipo = (t) => (EMO_TIPO.find(([r]) => r.test(t)) || [0, "🍽️"])[1];
 
 // ---------------- favoritos (se guardan en el celular del cliente) ----------------

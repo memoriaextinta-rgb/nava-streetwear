@@ -1792,6 +1792,190 @@ export const SEMILLA = {
      ]
     }
    ]
+  },
+  {
+   "slug": "el-patio",
+   "nombre": "El Patio",
+   "tipo": "Sandwichería",
+   "descripcion": "Tu salida perfecta. Hamburguesas y sándwiches en pan gourmet, con o sin papas.",
+   "logo": "/img/logo-patio.png",
+   "color": "#a8853a",
+   "whatsapp": "5493774503721",
+   "instagram": "elpatio_curuzu",
+   "direccion": "Av. Eva Duarte de Perón 3095 (acceso oeste)",
+   "horario": {
+    "dias": [],
+    "abre": "20:00",
+    "cierra": "23:59"
+   },
+   "horarioTexto": "Todos los días desde las 20:00",
+   "categorias": [
+    {
+     "id": "hamburguesas",
+     "nombre": "Hamburguesas",
+     "items": [
+      {
+       "id": "pt1",
+       "nombre": "Hamburguesa clásica",
+       "detalle": "Pan gourmet, carne 100 g, queso tybo, tomate y salsa de la casa.",
+       "precio": 0,
+       "emoji": "🍔",
+       "opciones": [
+        {
+         "n": "Sin papas",
+         "p": 4500
+        },
+        {
+         "n": "Con papas",
+         "p": 6000
+        }
+       ]
+      },
+      {
+       "id": "pt2",
+       "nombre": "Hamburguesa especial",
+       "detalle": "Pan gourmet, carne 100 g, queso cheddar, jamón, huevo, tomate, repollo y salsa de la casa.",
+       "precio": 0,
+       "emoji": "🍔",
+       "opciones": [
+        {
+         "n": "Sin papas",
+         "p": 5500
+        },
+        {
+         "n": "Con papas",
+         "p": 7000
+        }
+       ]
+      },
+      {
+       "id": "pt3",
+       "nombre": "Hamburguesa «El Patio»",
+       "detalle": "Pan gourmet, carne doble 100 g, queso cheddar, panceta ahumada, huevo, tomate, repollo, cebolla caramelizada y salsa de la casa.",
+       "precio": 0,
+       "emoji": "🍔",
+       "opciones": [
+        {
+         "n": "Sin papas",
+         "p": 7000
+        },
+        {
+         "n": "Con papas",
+         "p": 8500
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sandwiches",
+     "nombre": "Sándwiches",
+     "items": [
+      {
+       "id": "pt4",
+       "nombre": "Sándwich de milanesa «El Patio»",
+       "detalle": "Pan gourmet, milanesa, queso cheddar, jamón, huevo, tomate, repollo, cebolla caramelizada y salsa de la casa.",
+       "precio": 0,
+       "emoji": "🥪",
+       "opciones": [
+        {
+         "n": "Sin papas",
+         "p": 8500
+        },
+        {
+         "n": "Con papas",
+         "p": 10000
+        }
+       ]
+      },
+      {
+       "id": "pt5",
+       "nombre": "Sándwich de pollo",
+       "detalle": "Pan gourmet, pechuga de pollo, queso tybo, jamón, tomate, repollo y salsa de la casa.",
+       "precio": 0,
+       "emoji": "🥪",
+       "opciones": [
+        {
+         "n": "Sin papas",
+         "p": 7000
+        },
+        {
+         "n": "Con papas",
+         "p": 8500
+        }
+       ]
+      },
+      {
+       "id": "pt6",
+       "nombre": "Sándwich de lomito",
+       "detalle": "Pan gourmet, lomito, queso tybo, jamón, tomate y salsa de la casa.",
+       "precio": 0,
+       "emoji": "🥩",
+       "opciones": [
+        {
+         "n": "Sin papas",
+         "p": 7000
+        },
+        {
+         "n": "Con papas",
+         "p": 8500
+        }
+       ]
+      },
+      {
+       "id": "pt7",
+       "nombre": "Sándwich de lomito «El Patio»",
+       "detalle": "Pan gourmet, lomito, queso cheddar, jamón, huevo, tomate, repollo, cebolla caramelizada y salsa de la casa.",
+       "precio": 0,
+       "emoji": "🥩",
+       "opciones": [
+        {
+         "n": "Sin papas",
+         "p": 8000
+        },
+        {
+         "n": "Con papas",
+         "p": 9500
+        }
+       ]
+      },
+      {
+       "id": "pt8",
+       "nombre": "Sándwich de bondiola",
+       "detalle": "Pan gourmet, bondiola, tomate, repollo, cebolla caramelizada y salsa de la casa.",
+       "precio": 0,
+       "emoji": "🥪",
+       "opciones": [
+        {
+         "n": "Sin papas",
+         "p": 9000
+        },
+        {
+         "n": "Con papas",
+         "p": 10500
+        }
+       ]
+      },
+      {
+       "id": "pt9",
+       "nombre": "Sándwich de picaña",
+       "detalle": "Pan gourmet, picaña, tomate, repollo, cebolla caramelizada y salsa de la casa.",
+       "precio": 0,
+       "emoji": "🥩",
+       "opciones": [
+        {
+         "n": "Sin papas",
+         "p": 9000
+        },
+        {
+         "n": "Con papas",
+         "p": 10500
+        }
+       ]
+      }
+     ]
+    }
+   ]
   }
  ]
 };
