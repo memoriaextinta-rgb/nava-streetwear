@@ -280,6 +280,51 @@ textarea.in{min-height:76px;resize:vertical}
 .loading{display:grid;place-items:center;padding:80px 0;color:var(--muted)}
 .loading img{width:64px;animation:bob 1s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-6px)}}
+/* movimiento */
+.rot{display:inline-block;color:#fff;background:linear-gradient(transparent 64%,#555 64%,#555 92%,transparent 92%)}
+.live{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px;vertical-align:1px;position:relative}
+.live::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--ok)}
+.dest{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:4px 16px 14px;scrollbar-width:none;scroll-behavior:smooth}
+.dest::-webkit-scrollbar{display:none}
+.dcard{flex:none;width:168px;scroll-snap-align:start;background:var(--card);border-radius:var(--r);overflow:hidden;text-decoration:none;box-shadow:var(--sh)}
+.dcard .dimg{height:118px;background:var(--soft);display:grid;place-items:center;overflow:hidden;position:relative}
+.dcard .dimg img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.dcard .dimg .emo{font-size:58px}
+.dcard .tx{padding:10px 12px 12px}
+.dcard b{display:block;font-size:14.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dcard span{display:block;font-size:12.5px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dcard .p{color:var(--ink);font-weight:700;margin-top:6px}
+.sk{background:linear-gradient(90deg,#dcdcdc 25%,#ececec 50%,#dcdcdc 75%);background-size:200% 100%;border-radius:16px}
+.loc,.it,.dcard,.chip,.tab,.iconbtn{transition:transform .18s cubic-bezier(.2,.7,.2,1),box-shadow .18s,background-color .2s,color .2s,border-color .2s}
+.loc:active,.it:active,.dcard:active{transform:scale(.98)}
+@media (hover:hover){.loc:hover,.it:hover,.dcard:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(0,0,0,.06),0 14px 30px rgba(0,0,0,.12)}.dcard:hover .dimg img,.it:hover .th img{transform:scale(1.06)}}
+.th img{transition:transform .5s}
+@media (prefers-reduced-motion:no-preference){
+  #app.enter{animation:pg .38s cubic-bezier(.2,.7,.2,1)}
+  @keyframes pg{from{opacity:0;transform:translateY(10px)}}
+  .rv{opacity:0;transform:translateY(18px) scale(.985);transition:opacity .55s cubic-bezier(.2,.7,.2,1),transform .55s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0ms)}
+  .rv.on{opacity:1;transform:none}
+  .rot.r-out{animation:rotOut .26s ease-in forwards}
+  .rot.r-in{animation:rotIn .42s cubic-bezier(.2,.8,.2,1.2)}
+  @keyframes rotOut{to{opacity:0;transform:translateY(-60%) rotateX(60deg)}}
+  @keyframes rotIn{from{opacity:0;transform:translateY(60%) rotateX(-60deg)}}
+  .live::after{animation:ping 1.6s cubic-bezier(0,0,.2,1) infinite}
+  .badge.on::before{animation:blink 1.6s ease-in-out infinite}
+  @keyframes ping{75%,100%{transform:scale(2.6);opacity:0}}
+  @keyframes blink{50%{opacity:.35}}
+  .sk{animation:sh 1.2s linear infinite}
+  @keyframes sh{to{background-position:-200% 0}}
+  .bar .btn{animation:barUp .4s cubic-bezier(.2,.8,.2,1.1)}
+  @keyframes barUp{from{transform:translateY(120%)}}
+  .bar .btn.bump{animation:bump .45s cubic-bezier(.2,.8,.2,1.4)}
+  @keyframes bump{35%{transform:scale(1.05)}}
+  .th .q{animation:pop .35s cubic-bezier(.2,.8,.2,1.5)}
+  @keyframes pop{from{transform:scale(0)}}
+  .st.now .dot{animation:ringp 1.8s ease-out infinite}
+  @keyframes ringp{0%{box-shadow:0 0 0 0 rgba(0,0,0,.25)}100%{box-shadow:0 0 0 12px rgba(0,0,0,0)}}
+  .heroband .search input{transition:box-shadow .25s,transform .25s}
+  .heroband .search input:focus{box-shadow:0 0 0 4px rgba(255,255,255,.18);transform:translateY(-1px)}
+}
 @media (max-width:380px){.th{width:92px;height:92px}.cta{grid-template-columns:1fr}}
 </style>
 </head>
@@ -290,7 +335,7 @@ textarea.in{min-height:76px;resize:vertical}
   <div class="sp"></div>
   <div id="topr"></div>
 </div></header>
-<main id="app"><div class="loading"><img src="/img/seven.svg" alt=""><div>Cargando…</div></div></main>
+<main id="app"></main>
 <div id="bar" class="bar hidden"></div>
 <div id="modal"></div>
 
@@ -405,6 +450,33 @@ function avisarTitulo(txt) {
   tituloTimer = setInterval(() => { document.title = (on = !on) ? txt : base; if (!document.hidden) { clearInterval(tituloTimer); document.title = base; } }, 1000);
 }
 
+// ---------------- movimiento ----------------
+const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const revelar = new IntersectionObserver((ents) => {
+  let k = 0;
+  for (const en of ents) {
+    if (!en.isIntersecting) continue;
+    const el = en.target; revelar.unobserve(el);
+    el.style.setProperty("--d", Math.min(k++, 8) * 60 + "ms");
+    requestAnimationFrame(() => el.classList.add("on"));
+    el.addEventListener("transitionend", () => { el.classList.remove("rv", "on"); el.style.removeProperty("--d"); }, { once: true });
+  }
+}, { rootMargin: "0px 0px -4% 0px" });
+/** Hace aparecer en cascada las tarjetas a medida que entran en pantalla. */
+function animar(root = app) {
+  if (quieto) return;
+  $$(".loc,.it,.box,.cat h2,.sec,.dcard,.cta a,.fact,.lhead,.notice", root).forEach((el) => {
+    if (el.classList.contains("rv")) return;
+    el.classList.add("rv"); revelar.observe(el);
+  });
+}
+function esqueleto() {
+  const card = `<div class="sk" style="height:92px;margin-top:10px"></div>`;
+  return `<div class="wrap"><div class="heroband" style="padding-top:22px"><div class="sk" style="height:34px;width:80%;opacity:.25"></div><div class="sk" style="height:34px;width:55%;margin-top:8px;opacity:.25"></div><div class="sk" style="height:52px;margin-top:18px;opacity:.25"></div></div><div class="sk" style="height:22px;width:40%;margin-top:24px"></div>${card.repeat(4)}</div>`;
+}
+const EMO_TIPO = [[/burg|hambur/i, "🍔"], [/pizz/i, "🍕"], [/empan/i, "🥟"], [/helad|caf/i, "🍦"], [/cerve|bar/i, "🍺"], [/sushi/i, "🍣"], [/comida|rotis|casa/i, "🍲"]];
+const emoTipo = (t) => (EMO_TIPO.find(([r]) => r.test(t)) || [0, "🍽️"])[1];
+
 // ---------------- datos y carrito ----------------
 let APP = null;
 async function cargarApp(force) {
@@ -424,7 +496,14 @@ function pintarBarra() {
   const bar = $("#bar"), r = ruta();
   const ver = r.v === "local-pub" && cart.slug === r.slug && cart.items.length;
   bar.classList.toggle("hidden", !ver);
-  if (!ver) return;
+  if (!ver) { bar.innerHTML = ""; pintarBarra.n = undefined; return; }
+  const n = cartCant(), sube = n > (pintarBarra.n ?? n); pintarBarra.n = n;
+  const b = $("#vercart");
+  if (b) { // ya visible: actualiza sin volver a animar la entrada
+    $(".n", b).textContent = n; b.lastElementChild.textContent = cartAConfirmar() ? "A confirmar" : $m(cartSub());
+    if (sube) { b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); }
+    return;
+  }
   bar.innerHTML = `<button class="btn" id="vercart"><span class="row"><span class="n">${cartCant()}</span> Ver mi pedido</span><span>${cartAConfirmar() ? "A confirmar" : $m(cartSub())}</span></button>`;
   $("#vercart").onclick = abrirCarrito;
 }
@@ -462,6 +541,8 @@ async function render() {
   closeModal(); setTop("");
   const r = ruta();
   pintarBarra();
+  const sk = setTimeout(() => { if (["home", "local-pub", "pedido"].includes(r.v)) app.innerHTML = esqueleto(); }, 120);
+  if (!app.firstChild) app.innerHTML = ["home", "local-pub", "pedido"].includes(r.v) ? esqueleto() : "";
   try {
     if (r.v === "home") await vHome();
     else if (r.v === "local-pub") await vLocal(r.slug);
@@ -472,7 +553,11 @@ async function render() {
     else if (r.v === "admin") await vAdmin();
     else if (r.v === "ingresar") vIngresar();
     else v404();
+    clearTimeout(sk);
+    if (!quieto) { app.classList.remove("enter"); void app.offsetWidth; app.classList.add("enter"); }
+    if (["home", "local-pub", "pedido", "inscripcion", "ingresar", "404"].includes(r.v)) animar();
   } catch (err) {
+    clearTimeout(sk);
     app.innerHTML = `<div class="wrap"><div class="empty"><img src="${CAT}" alt=""><h2>No pudimos cargar</h2><p>${E(err.message)}</p><button class="btn" onclick="render()">Reintentar</button></div></div>`;
   }
   pintarBarra();
@@ -505,16 +590,24 @@ async function vHome() {
   const tipos = [...new Set(locales.map((l) => l.tipo).filter(Boolean))];
   const envMin = Math.min(...aj.zonas.map((z) => z.envio));
   const curso = pedidosEnCurso()[0];
+  // Destacados: productos con foto de los locales abiertos, en un orden que cambia cada día.
+  const dia = Math.floor(Date.now() / 864e5);
+  const cand = [];
+  for (const l of ordenLocales(locales)) for (const c of l.categorias) for (const x of c.items) if (x.foto && (x.precio > 0 || x.opciones?.some((o) => o.p > 0))) cand.push([l, x]);
+  const dest = cand.map((v, i) => [((i + 1) * 2654435761 + dia * 97) % 1000, v]).sort((a, b) => a[0] - b[0]).map((v) => v[1])
+    .sort((a, b) => b[0].abierto - a[0].abierto).slice(0, 10);
   app.innerHTML = `<div class="wrap">
     <div class="heroband">
       ${curso ? `<a class="curso" href="/pedido/${E(curso.id)}?k=${E(curso.k)}" data-link><img src="${CAT}" width="40" alt=""><span class="grow"><b>Tenés un pedido en ${E(curso.local)}</b>Tocá para ver cómo va</span>${IC.chev}</a>` : ""}
     <section class="hero">
-      <h1>Pedí a los locales de <em>${E(aj.ciudad)}</em></h1>
+      <h1>Pedí <span class="rot" id="rot">hamburguesas</span><br>en ${E(aj.ciudad)}</h1>
       <p>Elegí, pedí y recibí en tu casa${isFinite(envMin) ? ` · envíos desde ${$m(envMin)}` : ""}. O retiralo vos.</p>
       <div class="search">${IC.search}<input id="q" type="search" placeholder="Buscar local o comida" autocomplete="off" aria-label="Buscar"></div>
-      ${tipos.length > 1 ? `<div class="chips" id="tipos"><button class="chip on" data-t="">Todos</button>${tipos.map((t) => `<button class="chip" data-t="${E(t)}">${E(t)}</button>`).join("")}</div>` : ""}
+      ${tipos.length > 1 ? `<div class="chips" id="tipos"><button class="chip on" data-t="">Todos</button>${tipos.map((t) => `<button class="chip" data-t="${E(t)}">${emoTipo(t)} ${E(t)}</button>`).join("")}</div>` : ""}
     </section></div>
-    <div class="sec"><h2>Locales</h2><span class="muted small">${locales.filter((l) => l.abierto).length} abiertos ahora</span></div>
+    ${dest.length ? `<div class="sec"><h2>Para tentarte</h2><span class="muted small">Deslizá →</span></div><div class="dest" id="dest">${dest.map(([l, x]) => `
+      <a class="dcard" href="/r/${E(l.slug)}?i=${E(x.id)}" data-link><div class="dimg">${fotoHtml(x)}</div><div class="tx"><b>${E(x.nombre)}</b><span>${E(l.nombre)}</span><div class="p">${precioItem(x)}</div></div></a>`).join("")}</div>` : ""}
+    <div class="sec"><h2>Locales</h2><span class="muted small"><span class="live"></span>${locales.filter((l) => l.abierto).length} abiertos ahora</span></div>
     <div id="lista">${listaLocales(ordenLocales(locales))}</div>
     <div class="cta">
       <a class="dark" href="/repartidores" data-link><b>Repartí con Seven</b><span>Ganá plata con tu moto, bici o auto.</span></a>
@@ -528,8 +621,29 @@ async function vHome() {
     const n = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
     const r = locales.filter((l) => (!tipo || l.tipo === tipo) && (!q || n(l.nombre + " " + l.tipo + " " + l.descripcion).includes(q) ||
       l.categorias.some((c) => c.items.some((x) => n(x.nombre).includes(q)))));
-    $("#lista").innerHTML = listaLocales(ordenLocales(r));
+    $("#lista").innerHTML = listaLocales(ordenLocales(r)); animar($("#lista"));
   };
+  // palabra que va cambiando en la portada
+  const pal = ["hamburguesas", "pizzas", "empanadas", "helados", "sándwiches", "lo que quieras"];
+  let ip = 0;
+  const tRot = setInterval(() => {
+    const el = $("#rot"); if (!el || quieto || document.hidden) return;
+    el.className = "rot r-out";
+    setTimeout(() => { ip = (ip + 1) % pal.length; el.textContent = pal[ip]; el.className = "rot r-in"; }, 260);
+  }, 2400);
+  alSalir(() => clearInterval(tRot));
+  // el carrusel avanza solo hasta que la persona lo toca
+  const dc = $("#dest");
+  if (dc && !quieto) {
+    let quieta = false; const parar = () => { quieta = true; };
+    ["touchstart", "pointerdown", "wheel"].forEach((ev) => dc.addEventListener(ev, parar, { passive: true }));
+    const tDest = setInterval(() => {
+      if (quieta || document.hidden) return;
+      const fin = dc.scrollLeft + dc.clientWidth >= dc.scrollWidth - 4;
+      dc.scrollTo({ left: fin ? 0 : dc.scrollLeft + 180, behavior: "smooth" });
+    }, 3200);
+    alSalir(() => clearInterval(tDest));
+  }
   $("#q").addEventListener("input", filtrar);
   $("#tipos")?.addEventListener("click", (e) => {
     const b = e.target.closest(".chip"); if (!b) return;
@@ -589,6 +703,12 @@ async function vLocal(slug) {
   }, { rootMargin: "-130px 0px -65% 0px" });
   $$(".cat").forEach((s) => io.observe(s));
   alSalir(() => io.disconnect());
+  const pedir = new URLSearchParams(location.search).get("i");
+  if (pedir) {
+    history.replaceState(null, "", location.pathname);
+    const x = itemDe(l, pedir);
+    if (x) setTimeout(() => { $(`.it[data-id="${CSS.escape(x.id)}"]`)?.scrollIntoView({ block: "center" }); abrirItem(l, x); }, 250);
+  }
 }
 function itemCard(l, x) {
   const q = cart.slug === l.slug ? cart.items.filter((c) => c.id === x.id).reduce((a, c) => a + c.q, 0) : 0;
