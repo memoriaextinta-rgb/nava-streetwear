@@ -590,12 +590,6 @@ async function vHome() {
   const tipos = [...new Set(locales.map((l) => l.tipo).filter(Boolean))];
   const envMin = Math.min(...aj.zonas.map((z) => z.envio));
   const curso = pedidosEnCurso()[0];
-  // Destacados: productos con foto de los locales abiertos, en un orden que cambia cada día.
-  const dia = Math.floor(Date.now() / 864e5);
-  const cand = [];
-  for (const l of ordenLocales(locales)) for (const c of l.categorias) for (const x of c.items) if (x.foto && (x.precio > 0 || x.opciones?.some((o) => o.p > 0))) cand.push([l, x]);
-  const dest = cand.map((v, i) => [((i + 1) * 2654435761 + dia * 97) % 1000, v]).sort((a, b) => a[0] - b[0]).map((v) => v[1])
-    .sort((a, b) => b[0].abierto - a[0].abierto).slice(0, 10);
   app.innerHTML = `<div class="wrap">
     <div class="heroband">
       ${curso ? `<a class="curso" href="/pedido/${E(curso.id)}?k=${E(curso.k)}" data-link><img src="${CAT}" width="40" alt=""><span class="grow"><b>Tenés un pedido en ${E(curso.local)}</b>Tocá para ver cómo va</span>${IC.chev}</a>` : ""}
@@ -605,8 +599,6 @@ async function vHome() {
       <div class="search">${IC.search}<input id="q" type="search" placeholder="Buscar local o comida" autocomplete="off" aria-label="Buscar"></div>
       ${tipos.length > 1 ? `<div class="chips" id="tipos"><button class="chip on" data-t="">Todos</button>${tipos.map((t) => `<button class="chip" data-t="${E(t)}">${emoTipo(t)} ${E(t)}</button>`).join("")}</div>` : ""}
     </section></div>
-    ${dest.length ? `<div class="sec"><h2>Para tentarte</h2><span class="muted small">Deslizá →</span></div><div class="dest" id="dest">${dest.map(([l, x]) => `
-      <a class="dcard" href="/r/${E(l.slug)}?i=${E(x.id)}" data-link><div class="dimg">${fotoHtml(x)}</div><div class="tx"><b>${E(x.nombre)}</b><span>${E(l.nombre)}</span><div class="p">${precioItem(x)}</div></div></a>`).join("")}</div>` : ""}
     <div class="sec"><h2>Locales</h2><span class="muted small"><span class="live"></span>${locales.filter((l) => l.abierto).length} abiertos ahora</span></div>
     <div id="lista">${listaLocales(ordenLocales(locales))}</div>
     <div class="cta">
@@ -632,18 +624,6 @@ async function vHome() {
     setTimeout(() => { ip = (ip + 1) % pal.length; el.textContent = pal[ip]; el.className = "rot r-in"; }, 260);
   }, 2400);
   alSalir(() => clearInterval(tRot));
-  // el carrusel avanza solo hasta que la persona lo toca
-  const dc = $("#dest");
-  if (dc && !quieto) {
-    let quieta = false; const parar = () => { quieta = true; };
-    ["touchstart", "pointerdown", "wheel"].forEach((ev) => dc.addEventListener(ev, parar, { passive: true }));
-    const tDest = setInterval(() => {
-      if (quieta || document.hidden) return;
-      const fin = dc.scrollLeft + dc.clientWidth >= dc.scrollWidth - 4;
-      dc.scrollTo({ left: fin ? 0 : dc.scrollLeft + 180, behavior: "smooth" });
-    }, 3200);
-    alSalir(() => clearInterval(tDest));
-  }
   $("#q").addEventListener("input", filtrar);
   $("#tipos")?.addEventListener("click", (e) => {
     const b = e.target.closest(".chip"); if (!b) return;
