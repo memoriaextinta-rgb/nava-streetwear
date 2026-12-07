@@ -3,7 +3,7 @@ export const SEMILLA = {
  "ajustes": {
   "nombre": "Seven",
   "ciudad": "Curuzú Cuatiá",
-  "whatsapp": "",
+  "whatsapp": "5493795315189",
   "cupo": 25,
   "zonas": [
    {
