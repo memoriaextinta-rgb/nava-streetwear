@@ -107,6 +107,13 @@ img{display:block;max-width:100%}
 .chev{color:#b9b0a2;flex:none}
 .empty{text-align:center;padding:36px 16px;color:var(--muted)}
 .empty img{width:76px;margin:0 auto 10px;opacity:.9}
+.empty img.duerme{width:150px;opacity:1}.empty img.saluda{width:110px;opacity:1}
+.hero .search{position:relative}
+.hero .gatito{position:absolute;right:12px;bottom:calc(100% - 10px);width:92px;pointer-events:none;z-index:0}
+.hero .gatito,.hero .gatito-rep{filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)}
+.hero .search input{position:relative;z-index:1}.hero .search svg{z-index:2}
+.hero p:has(+ .search){padding-right:100px}
+.hero .gatito-rep{float:right;width:100px;margin:6px 2px 0 10px}
 .cta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:26px 0 6px}
 .cta a{background:var(--card);border-radius:var(--r);padding:16px;text-decoration:none;box-shadow:var(--sh)}
 .cta a.dark{background:var(--ink);color:#fff}
@@ -224,7 +231,7 @@ textarea.in{min-height:76px;resize:vertical}
 .st b{display:block}
 .st small{color:var(--muted)}
 .big-state{display:flex;gap:14px;align-items:center}
-.big-state img{width:64px}
+.big-state img{width:68px}
 .big-state h1{font-size:26px;font-weight:800}
 
 /* paneles */
@@ -260,7 +267,7 @@ textarea.in{min-height:76px;resize:vertical}
 .sound.on{background:var(--okbg);border-color:#bfe5cf;color:var(--ok)}
 .login{max-width:420px;margin:30px auto 0}
 .login .box{padding:22px}
-.login img.cat{width:84px;margin:0 auto 6px}
+.login img.cat{width:84px;margin:0 auto 6px}.login img.cat.cuerpo{width:96px}
 .login h1{text-align:center;font-size:26px;font-weight:800}
 .login p.s{text-align:center;color:var(--muted);margin:6px 0 4px}
 .ed{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:14px;margin-top:12px}
@@ -356,7 +363,7 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const app = $("#app");
 const E = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $m = (n) => "$" + Math.round(Number(n) || 0).toLocaleString("es-AR");
-const CAT = "/img/seven.svg";
+const CAT = "/img/seven.svg", CAT_SALUDA = "/img/seven-saluda.svg", CAT_DUERME = "/img/seven-duerme.svg";
 const DIAS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 const ls = {
   get(k, d = null) { try { const v = localStorage.getItem("seven-" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
@@ -595,18 +602,18 @@ async function render() {
     if (["home", "local-pub", "pedido", "inscripcion", "ingresar", "404"].includes(r.v)) animar();
   } catch (err) {
     clearTimeout(sk);
-    app.innerHTML = `<div class="wrap"><div class="empty"><img src="${CAT}" alt=""><h2>No pudimos cargar</h2><p>${E(err.message)}</p><button class="btn" onclick="render()">Reintentar</button></div></div>`;
+    app.innerHTML = `<div class="wrap"><div class="empty"><img class="duerme" src="${CAT_DUERME}" alt=""><h2>No pudimos cargar</h2><p>${E(err.message)}</p><button class="btn" onclick="render()">Reintentar</button></div></div>`;
   }
   pintarBarra();
 }
 function v404() {
   document.title = "Seven";
-  app.innerHTML = `<div class="wrap"><div class="empty"><img src="${CAT}" alt=""><h2>Esta página no existe</h2><p>Puede que el link esté mal escrito.</p><a class="btn" href="/" data-link>Ver los locales</a></div></div>`;
+  app.innerHTML = `<div class="wrap"><div class="empty"><img class="saluda" src="${CAT_SALUDA}" alt=""><h2>Esta página no existe</h2><p>Puede que el link esté mal escrito.</p><a class="btn" href="/" data-link>Ver los locales</a></div></div>`;
 }
 
 // ---------------- inicio ----------------
 function listaLocales(locs) {
-  if (!locs.length) return `<div class="empty"><img src="${CAT}" alt=""><p>No encontramos locales con esa búsqueda.</p></div>`;
+  if (!locs.length) return `<div class="empty"><img class="duerme" src="${CAT_DUERME}" alt=""><p>No encontramos locales con esa búsqueda.</p></div>`;
   return `<div class="locs">${locs.map((l) => `
     <a class="loc ${l.abierto ? "" : "off"}" href="/r/${E(l.slug)}" data-link>
       ${logoHtml(l)}
@@ -633,7 +640,7 @@ async function vHome() {
     <section class="hero">
       <h1>Pedí <span class="rot" id="rot">hamburguesas</span><br>en ${E(aj.ciudad)}</h1>
       <p>Elegí, pedí y recibí en tu casa${isFinite(envMin) ? ` · envíos desde ${$m(envMin)}` : ""}. O retiralo vos.</p>
-      <div class="search">${IC.search}<input id="q" type="search" placeholder="Buscar local o comida" autocomplete="off" aria-label="Buscar"></div>
+      <div class="search"><img class="gatito" src="${CAT_SALUDA}" alt="">${IC.search}<input id="q" type="search" placeholder="Buscar local o comida" autocomplete="off" aria-label="Buscar"></div>
       ${tipos.length > 1 ? `<div class="chips" id="tipos"><button class="chip on" data-t="">Todos</button>${tipos.map((t) => `<button class="chip" data-t="${E(t)}">${emoTipo(t)} ${E(t)}</button>`).join("")}</div>` : ""}
     </section></div>
     <div id="favsec" class="favsec"></div>
@@ -901,7 +908,7 @@ async function vPedido(id, k) {
     const titulo = p.estado === "cancelado" ? "Pedido cancelado" : p.estado === "pago_pendiente" ? "Falta el pago" : p.estadoTxt;
     const envio = p.entrega === "envio" ? p.envio : 0;
     app.innerHTML = `<div class="wrap" style="padding-top:18px;padding-bottom:60px">
-      <div class="box"><div class="big-state"><img src="${CAT}" alt=""><div><div class="muted small">Pedido #${corto(p.id)} · ${E(p.local.nombre)}</div><h1>${E(titulo)}</h1></div></div>
+      <div class="box"><div class="big-state"><img src="${CAT_SALUDA}" alt=""><div><div class="muted small">Pedido #${corto(p.id)} · ${E(p.local.nombre)}</div><h1>${E(titulo)}</h1></div></div>
       ${p.estado === "pago_pendiente" ? `<div class="notice warn">Tu pedido se envía al local cuando se aprueba el pago con Mercado Pago. Si ya pagaste, esperá unos segundos.</div><button class="btn acc block" id="pagar" style="margin-top:12px">Pagar ${$m(p.subtotal)} con Mercado Pago</button>` : ""}
       ${p.estado === "cancelado" ? `<div class="notice bad">El local canceló este pedido. ${p.pagado ? "Si pagaste con Mercado Pago, escribile al local por la devolución." : ""}</div>` : ""}
       ${p.estado === "buscando" ? `<div class="notice info">Ya está casi listo: estamos buscando un repartidor.</div>` : ""}
@@ -944,7 +951,7 @@ async function vInscripcion() {
   const f = { vehiculo: "", nombre: "", wa: "", zonas: "", horarios: "", carnet: false, seguro: false, mayor: false, acepta: false };
   const pintar = (err = {}, msg = "") => {
     app.innerHTML = `<div class="wrap" style="padding-bottom:60px">
-      <div class="heroband"><section class="hero"><h1>Repartí con <em>Seven</em></h1>
+      <div class="heroband"><section class="hero"><img class="gatito-rep" src="${CAT_SALUDA}" alt=""><h1>Repartí con <em>Seven</em></h1>
         <p>Llevá pedidos de los locales de ${E(aj.ciudad)} cuando quieras. Ganás ${zs.length ? `entre ${$m(Math.min(...zs))} y ${$m(Math.max(...zs))}` : "el envío"} por viaje: lo paga el cliente al recibir, en efectivo o por transferencia.</p></section></div>
       <div class="box" style="margin-top:14px"><div class="lines small">
         <div class="line">🛵 <div class="grow"><b>Moto, bici o auto</b><small>En bici también podés, ideal para el centro.</small></div></div>
@@ -989,7 +996,7 @@ async function vInscripcion() {
         f.zonas ? `Zonas: ${f.zonas}` : null, f.horarios ? `Días y horarios: ${f.horarios}` : null,
         f.vehiculo !== "Bici" ? `Carnet vigente: ${f.carnet ? "sí" : "no"} · Seguro: ${f.seguro ? "sí" : "no"}` : null,
         `Mayor de 18: sí`].filter((x) => x !== null).join("\n");
-      app.innerHTML = `<div class="wrap"><div class="login"><div class="box" style="text-align:center"><img class="cat" src="${CAT}" alt="">
+      app.innerHTML = `<div class="wrap"><div class="login"><div class="box" style="text-align:center"><img class="cat cuerpo" src="${CAT_SALUDA}" alt="">
         <h1>${nro ? "Último paso" : `¡Listo, ${E(f.nombre.split(" ")[0])}!`}</h1>
         ${nro ? `<p class="s">Mandanos tu solicitud por WhatsApp para completar la inscripción. Se abre con tus datos ya escritos: solo tocá enviar.</p>
         <a class="btn wa block" id="i-wa-env" target="_blank" rel="noopener" href="${wa(nro, txt)}" style="margin-top:14px">${IC.wa} Enviar solicitud por WhatsApp</a>
@@ -1005,7 +1012,7 @@ async function vInscripcion() {
 function vIngresar() {
   document.title = "Ingresar · Seven";
   setTop(`<a class="iconbtn" href="/" data-link>Locales</a>`);
-  app.innerHTML = `<div class="wrap"><div class="login"><div class="box"><img class="cat" src="${CAT}" alt=""><h1>Ingresar</h1><p class="s">¿Cómo usás Seven?</p>
+  app.innerHTML = `<div class="wrap"><div class="login"><div class="box"><img class="cat cuerpo" src="${CAT_SALUDA}" alt=""><h1>Ingresar</h1><p class="s">¿Cómo usás Seven?</p>
     <div class="stack" style="margin-top:16px">
       <a class="btn block" href="/local" data-link>Tengo un local</a>
       <a class="btn block ghost" href="/reparto" data-link>Soy repartidor</a>
@@ -1013,7 +1020,7 @@ function vIngresar() {
     </div></div></div></div>`;
 }
 function pantallaLogin({ titulo, sub, campos, boton, onSubmit, pie = "" }) {
-  app.innerHTML = `<div class="wrap"><form class="login" id="lf" autocomplete="on"><div class="box"><img class="cat" src="${CAT}" alt=""><h1>${titulo}</h1><p class="s">${sub}</p>
+  app.innerHTML = `<div class="wrap"><form class="login" id="lf" autocomplete="on"><div class="box"><img class="cat cuerpo" src="${CAT_SALUDA}" alt=""><h1>${titulo}</h1><p class="s">${sub}</p>
     ${campos}<div id="lerr"></div><button class="btn block" style="margin-top:16px">${boton}</button>${pie}</div></form></div>`;
   $("#lf").onsubmit = async (e) => {
     e.preventDefault(); const b = $("#lf button.btn"); b.disabled = true; $("#lerr").innerHTML = "";
@@ -1069,7 +1076,7 @@ async function vReparto() {
         <div class="kv"><div><span>Retirás en</span><b>${E(p.local.direccion || p.local.nombre)}</b></div><div><span>Zona</span><b>${E(p.zona)}</b></div><div><span>Productos</span><b>${p.cantidad}</b></div></div>
         <div class="notice ok" style="margin-top:10px">Ganás <b>${$m(p.envio)}</b> · lo cobrás al cliente al entregar</div>
         <div class="btns"><button class="btn acc" data-a="tomar" data-id="${p.id}">Tomar pedido</button></div></div>`).join("")
-      : `<div class="empty"><img src="${CAT}" alt=""><p>No hay pedidos esperando repartidor ahora.<br>Dejá esta pantalla abierta: suena cuando aparece uno.</p></div>`}
+      : `<div class="empty"><img class="duerme" src="${CAT_DUERME}" alt=""><p>No hay pedidos esperando repartidor ahora.<br>Dejá esta pantalla abierta: suena cuando aparece uno.</p></div>`}
     </div>`;
     bindSonido();
   };
@@ -1247,7 +1254,7 @@ async function vPanelLocal() {
           <span class="muted small">Hoy: ${hoy.length} entregados</span></div>
         ${l.pausado ? `<div class="notice warn">Tu local aparece como pausado: nadie puede hacer pedidos.</div>` : ""}
         ${!audioCtx || audioCtx.state !== "running" ? `<div class="notice info">Tocá <b>Activar sonido</b> para que suene cuando entra un pedido. Dejá esta pantalla abierta.</div>` : ""}
-        ${act.length ? act.map(cardPedidoLocal).join("") : `<div class="empty"><img src="${CAT}" alt=""><p>No hay pedidos en curso.<br>Cuando entre uno, aparece acá y suena.</p></div>`}`;
+        ${act.length ? act.map(cardPedidoLocal).join("") : `<div class="empty"><img class="duerme" src="${CAT_DUERME}" alt=""><p>No hay pedidos en curso.<br>Cuando entre uno, aparece acá y suena.</p></div>`}`;
       $("#pausa").onchange = async (e) => {
         try { await api("local/carta", { method: "PUT", token: tok, body: { pausado: e.target.checked } }); toast(e.target.checked ? "Pedidos pausados" : "Volviste a recibir pedidos"); await cargar(); }
         catch (err) { toast(err.message, 4000); }
@@ -1432,7 +1439,7 @@ async function vAdmin() {
         <div class="btns">${k === "espera" ? `<button class="btn ok sm" data-r="aprobar" data-id="${r.id}">Aprobar</button><button class="btn bad sm" data-r="rechazar" data-id="${r.id}">Rechazar</button>` : ""}
           ${k === "activo" ? `<button class="btn ghost sm" data-r="codigo" data-id="${r.id}">Nuevo código</button><button class="btn ghost sm" data-r="espera" data-id="${r.id}">Pasar a espera</button><button class="btn bad sm" data-r="baja" data-id="${r.id}">Dar de baja</button>` : ""}
           ${k === "baja" || k === "rechazado" ? `<button class="btn ghost sm" data-r="aprobar" data-id="${r.id}">Aprobar</button>` : ""}</div></div>`).join("") : ""; }).join("") +
-      (data.repartidores.length ? "" : `<div class="empty"><img src="${CAT}" alt=""><p>Todavía no se anotó nadie. Compartí el link de inscripción.</p></div>`);
+      (data.repartidores.length ? "" : `<div class="empty"><img class="duerme" src="${CAT_DUERME}" alt=""><p>Todavía no se anotó nadie. Compartí el link de inscripción.</p></div>`);
     pb.onclick = async (e) => {
       const b = e.target.closest("[data-r]"); if (!b) return;
       if (["rechazar", "baja"].includes(b.dataset.r) && !confirm("¿Seguro?")) return;
