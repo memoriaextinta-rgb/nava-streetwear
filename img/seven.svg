@@ -28,4 +28,13 @@
   <!-- moñito -->
   <path d="M60 102.5L46.5 96C44.8 95.2 43.5 96.1 43.5 98V109C43.5 110.9 44.8 111.8 46.5 111L60 104.5L73.5 111C75.2 111.8 76.5 110.9 76.5 109V98C76.5 96.1 75.2 95.2 73.5 96Z" fill="#141414"/>
   <rect x="55.6" y="98.6" width="8.8" height="9.8" rx="2.6" fill="#141414" stroke="#fff" stroke-width="1.2"/>
+  <!-- gorro de Navidad -->
+  <g class="gorro">
+    <path d="M31 29C33 15 50 4 70 3.5C86 3 98 9 104.5 20.5C98 16.5 91 16 86 19L90 25Z" fill="#d62828"/>
+    <path d="M70 3.5C86 3 98 9 104.5 20.5C99 17.5 93.5 16.8 89 18C88 12 80 7 70 3.5Z" fill="#a61d1d"/>
+    <path d="M27.5 31C44 22.5 70 18 93.5 23" stroke="#e7e7e7" stroke-width="12" stroke-linecap="round" fill="none"/>
+    <path d="M27.5 29.5C44 21 70 16.5 93.5 21.5" stroke="#fff" stroke-width="9.5" stroke-linecap="round" fill="none"/>
+    <circle cx="105" cy="21" r="7.2" fill="#e7e7e7"/>
+    <circle cx="104.3" cy="20.2" r="6.2" fill="#fff"/>
+  </g>
 </svg>
