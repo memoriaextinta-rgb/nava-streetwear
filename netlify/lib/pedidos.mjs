@@ -83,7 +83,6 @@ export const vistaCliente = (p) => ({
   id: p.id, estado: p.estado, estadoTxt: ESTADOS[p.estado], local: p.local, items: p.items, subtotal: p.subtotal,
   aConfirmar: p.aConfirmar, entrega: p.entrega, envio: p.envio, zona: p.zona?.nombre || "", pago: p.pago, pagado: p.pagado,
   rep: p.rep ? { nombre: p.rep.nombre.split(" ")[0] } : null, creado: p.creado, historial: p.historial,
-  cliente: { nombre: p.cliente?.nombre || "" }, direccion: p.direccion || "", referencia: p.referencia || "", nota: p.nota || "",
 });
 
 /** Lo que ve un repartidor: los datos del cliente solo cuando el pedido es suyo. */
