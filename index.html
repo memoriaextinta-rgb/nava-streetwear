@@ -160,6 +160,9 @@ a.dir{color:inherit;text-decoration:underline;text-decoration-color:#b5b5b5;text
 .navx .aviso{position:absolute;left:58px;right:12px;top:10px;z-index:500;background:#fff;color:var(--ink);border-radius:12px;padding:10px 12px;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .navx .aviso:empty{display:none}
 .yoflecha{width:34px;height:34px;transition:transform .4s}
+.pushbox{display:flex;gap:12px;align-items:center;margin:0 0 12px}.pushbox img{width:64px;flex:none}.pushbox p{margin:2px 0 8px}
+.dev{margin-top:8px;font-size:13px;padding:8px 10px;border-radius:10px;background:#eef8f0;color:#1d6b33;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dev.error{background:#fdeeee;color:#a3261b}
 .big-state img.fest{width:76px}
 .empty img.duerme{width:150px;opacity:1}.empty img.saluda{width:110px;opacity:1}
 .hero .search{position:relative}
@@ -1202,7 +1205,9 @@ async function vPedido(id, k) {
     app.innerHTML = `<div class="wrap" style="padding-top:18px;padding-bottom:60px">
       <div class="box"><div class="big-state"><img class="${p.estado === "entregado" ? "fest" : ""}" src="${p.estado === "entregado" ? CAT_FESTEJA : CAT_SALUDA}" alt=""><div><div class="muted small">Pedido #${corto(p.id)} · ${E(p.local.nombre)}</div><h1>${E(titulo)}</h1></div></div>
       ${p.estado === "pago_pendiente" ? `<div class="notice warn">Tu pedido se envía al local cuando se aprueba el pago con Mercado Pago. Si ya pagaste, esperá unos segundos.</div><button class="btn acc block" id="pagar" style="margin-top:12px">Pagar ${$m(p.subtotal)} con Mercado Pago</button>` : ""}
-      ${p.estado === "cancelado" ? `<div class="notice bad">El local canceló este pedido. ${p.pagado ? "Si pagaste con Mercado Pago, escribile al local por la devolución." : ""}</div>` : ""}
+      ${p.estado === "cancelado" ? `<div class="notice bad">El local canceló este pedido.</div>
+        ${p.pagado ? p.devolucion?.estado === "ok" ? `<div class="notice ok" style="margin-top:8px">↩️ Te devolvimos <b>${$m(p.devolucion.monto)}</b> por Mercado Pago. Si pagaste con dinero en cuenta lo ves al instante; con tarjeta puede tardar unos días según tu banco.</div>`
+          : `<div class="notice warn" style="margin-top:8px">Estamos gestionando la devolución de tu pago. Si en 48 horas no la ves, escribile al local.</div>` : ""}` : ""}
       ${p.estado === "buscando" ? `<div class="notice info">Ya está casi listo: estamos buscando un repartidor.</div>` : ""}
       ${p.estado === "asignado" && p.rep ? `<div class="notice info">${E(p.rep.nombre)} va a buscar tu pedido.</div>` : ""}
       ${p.estado === "en_camino" && p.rep ? `<div class="notice ok">${E(p.rep.nombre)} está en camino.</div>` : ""}
@@ -1212,9 +1217,9 @@ async function vPedido(id, k) {
       <div class="box"><h3>Detalle</h3>
         <div class="lines">${p.items.map((x) => `<div class="line"><b>${x.q}×</b><div class="grow">${E(x.nombre)}${x.nota ? `<small>“${E(x.nota)}”</small>` : ""}</div><span>${x.precio > 0 ? $m(x.precio * x.q) : ""}</span></div>`).join("")}</div>
         <div class="tot">
-          <div><span>Comida ${p.pagado ? "· pagada ✓" : ""}</span><b>${p.aConfirmar ? "A confirmar" : $m(p.subtotal)}</b></div>
+          <div><span>Comida ${p.devolucion?.estado === "ok" ? "· devuelta ↩️" : p.pagado ? "· pagada ✓" : ""}</span><b>${p.aConfirmar ? "A confirmar" : $m(p.subtotal)}</b></div>
           ${p.entrega === "envio" ? `<div><span>Envío · ${E(p.zona)}</span><b>${$m(envio)}</b></div>` : `<div><span>Retiro en el local</span><b>Gratis</b></div>`}
-          <div class="big"><span>${p.pagado ? "Pagás al recibir" : "Total"}</span><span>${p.aConfirmar ? "A confirmar" : $m((p.pagado ? 0 : p.subtotal) + envio)}</span></div>
+          ${p.estado === "cancelado" ? "" : `<div class="big"><span>${p.pagado ? "Pagás al recibir" : "Total"}</span><span>${p.aConfirmar ? "A confirmar" : $m((p.pagado ? 0 : p.subtotal) + envio)}</span></div>`}
         </div>
         ${p.entrega === "envio" ? `<div class="hint" style="margin-top:8px">${E(APP?.ajustes?.pagoEnvio || "El envío se paga al repartidor al recibir.")}</div>` : ""}
       </div>
@@ -1513,6 +1518,37 @@ function editorCarta(cats, token) {
   return { el, valor: () => ED.map(({ _open, ...c }) => c) };
 }
 
+// Notificaciones al celular del local (con botones Aceptar / Cancelar).
+const esIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+const pushPosible = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+async function pushSub() {
+  if (!pushPosible() || Notification.permission !== "granted") return null;
+  const reg = await navigator.serviceWorker.getRegistration("/sw.js");
+  return reg ? reg.pushManager.getSubscription() : null;
+}
+async function activarPush(tok) {
+  if (!pushPosible()) throw new Error(esIOS && !navigator.standalone
+    ? "En iPhone: tocá Compartir → «Agregar a inicio», abrí Seven desde ese ícono y activá las notificaciones ahí."
+    : "Este navegador no permite notificaciones. Probá con Chrome.");
+  const perm = await Notification.requestPermission();
+  if (perm !== "granted") throw new Error("Bloqueaste las notificaciones. Habilitalas en el candado de la barra del navegador → Notificaciones → Permitir.");
+  const reg = await navigator.serviceWorker.register("/sw.js");
+  await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) {
+    const { clave } = await api("push/clave");
+    const raw = atob(clave.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (clave.length % 4)) % 4));
+    sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(raw, (c) => c.charCodeAt(0)) });
+  }
+  await api("local/push", { method: "POST", token: tok, body: { sub: sub.toJSON() } });
+}
+async function desactivarPush(tok) {
+  const sub = await pushSub(); if (!sub) return;
+  await api("local/push/quitar", { method: "POST", token: tok, body: { endpoint: sub.endpoint } }).catch(() => {});
+  await sub.unsubscribe().catch(() => {});
+}
+const textoDevolucion = (dv) => !dv ? "" : dv.estado === "ok" ? `Devuelto ${$m(dv.monto)} al cliente` : `No se pudo devolver: ${dv.motivo || "probá de nuevo"}`;
+
 // ---------------- panel del local ----------------
 const ACTIVOS = ["pago_pendiente", "nuevo", "preparando", "buscando", "asignado", "listo", "en_camino"];
 function cardPedidoLocal(p) {
@@ -1562,7 +1598,11 @@ async function vPanelLocal() {
     if (t) setTimeout(() => toast(t, 4500), 300);
     history.replaceState(null, "", "/local");
   }
-  let tab = q.get("mp") ? "cobros" : "pedidos", data = null, vistos = null, carta = null;
+  let tab = q.get("mp") ? "cobros" : "pedidos", data = null, vistos = null, carta = null, pushOn = null;
+  pushSub().then((s) => { pushOn = Boolean(s); if (s) api("local/push", { method: "POST", token: tok, body: { sub: s.toJSON() } }).catch(() => {}); if (tab === "pedidos" && data) pintar(); }).catch(() => { pushOn = false; });
+  const alMensaje = (e) => { if (e.data === "seven:recargar") cargar().catch(() => {}); };
+  navigator.serviceWorker?.addEventListener("message", alMensaje);
+  alSalir(() => navigator.serviceWorker?.removeEventListener("message", alMensaje));
   const cargar = async () => {
     try { data = await api("local", { token: tok }); }
     catch (e) { if (e.status === 401) { ls.del("local"); toast(e.message, 4000); return render(); } throw e; }
@@ -1593,15 +1633,25 @@ async function vPanelLocal() {
           <label class="chk" style="margin:0"><input type="checkbox" id="pausa" ${l.pausado ? "checked" : ""}> Pausar pedidos</label>
           <span class="muted small">Hoy: ${hoy.length} entregados</span></div>
         ${l.pausado ? `<div class="notice warn">Tu local aparece como pausado: nadie puede hacer pedidos.</div>` : ""}
-        ${!audioCtx || audioCtx.state !== "running" ? `<div class="notice info">Tocá <b>Activar sonido</b> para que suene cuando entra un pedido. Dejá esta pantalla abierta.</div>` : ""}
+        ${pushOn === null ? "" : pushOn ? `<div class="notice ok row between" style="gap:8px"><span>🔔 Notificaciones activadas en este celular.</span><span class="row" style="gap:6px;flex:none"><button class="btn sm" id="pprobar">Probar</button><button class="btn ghost sm" id="poff">Quitar</button></span></div>`
+          : `<div class="box pushbox"><img src="${CAT_ANOTA}" alt=""><div><b>Recibí los pedidos como notificación</b><p class="small muted">Te avisa aunque tengas el celular bloqueado, y podés aceptar o cancelar desde la notificación.</p><button class="btn acc sm" id="pon">🔔 Activar notificaciones</button></div></div>`}
+        ${!pushOn && (!audioCtx || audioCtx.state !== "running") ? `<div class="notice info">Tocá <b>Activar sonido</b> para que suene cuando entra un pedido. Dejá esta pantalla abierta.</div>` : ""}
         ${act.length ? act.map(cardPedidoLocal).join("") : `<div class="empty"><img class="duerme" src="${CAT_DUERME}" alt=""><p>No hay pedidos en curso.<br>Cuando entre uno, aparece acá y suena.</p></div>`}`;
+      $("#pon")?.addEventListener("click", async (e) => {
+        e.target.disabled = true;
+        try { await activarPush(tok); pushOn = true; toast("¡Listo! Te vamos a avisar de cada pedido."); await api("local/push/probar", { method: "POST", token: tok }).catch(() => {}); pintar(); }
+        catch (err) { toast(err.message, 6000); e.target.disabled = false; }
+      });
+      $("#pprobar")?.addEventListener("click", async () => { try { await api("local/push/probar", { method: "POST", token: tok }); toast("Te mandamos un aviso de prueba"); } catch (err) { toast(err.message, 5000); } });
+      $("#poff")?.addEventListener("click", async () => { if (!confirm("¿Dejar de recibir notificaciones en este celular?")) return; await desactivarPush(tok); pushOn = false; pintar(); });
       $("#pausa").onchange = async (e) => {
         try { await api("local/carta", { method: "PUT", token: tok, body: { pausado: e.target.checked } }); toast(e.target.checked ? "Pedidos pausados" : "Volviste a recibir pedidos"); await cargar(); }
         catch (err) { toast(err.message, 4000); }
       };
     } else if (tab === "historial") {
       pb.innerHTML = hist.length ? `<div style="margin-top:12px">${hist.map((p) => `<div class="ord"><div class="row between"><b>#${corto(p.id)} · ${E(p.cliente.nombre)}</b><span class="pill ${p.estado}">${E(p.estadoTxt)}</span></div>
-        <div class="muted small">${new Date(p.creado).toLocaleString("es-AR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} · ${p.items.reduce((a, x) => a + x.q, 0)} productos · ${p.aConfirmar ? "a confirmar" : $m(p.subtotal)}${p.pagado ? " · MP" : ""}</div></div>`).join("")}</div>`
+        <div class="muted small">${new Date(p.creado).toLocaleString("es-AR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} · ${p.items.reduce((a, x) => a + x.q, 0)} productos · ${p.aConfirmar ? "a confirmar" : $m(p.subtotal)}${p.pagado ? " · MP" : ""}</div>
+        ${p.devolucion ? `<div class="dev ${p.devolucion.estado}">${p.devolucion.estado === "ok" ? "↩️" : "⚠️"} ${E(textoDevolucion(p.devolucion))}${p.devolucion.estado !== "ok" ? ` <button class="btn sm" data-a="devolver" data-id="${p.id}">Reintentar devolución</button>` : ""}</div>` : ""}</div>`).join("")}</div>`
         : `<div class="empty"><p>Todavía no hay pedidos terminados.</p></div>`;
     } else if (tab === "carta") {
       carta = editorCarta(l.categorias, tok);
@@ -1633,11 +1683,13 @@ async function vPanelLocal() {
   app.onclick = async (e) => {
     const b = e.target.closest("[data-a]"); if (!b) return;
     const a = b.dataset.a;
-    if (a === "cancelar" && !confirm("¿Cancelar este pedido? Avisale al cliente por WhatsApp.")) return;
+    const ped = data?.pedidos.find((x) => x.id === b.dataset.id);
+    if (a === "cancelar" && !confirm(ped?.pagado ? `¿Cancelar este pedido? Le devolvemos ${$m(ped.subtotal)} al cliente por Mercado Pago automáticamente.` : "¿Cancelar este pedido? Avisale al cliente por WhatsApp.")) return;
     b.disabled = true;
     try {
-      await api("local/pedido", { method: "POST", token: tok, body: { id: b.dataset.id, accion: a } });
-      toast({ aceptar: "Pedido aceptado", buscar: "Avisamos a los repartidores", propio: "Marcado en camino con tu cadete", listo: "Le avisamos al cliente", entregado: "¡Entregado!", cancelar: "Pedido cancelado" }[a] || "Listo");
+      const r = await api(a === "devolver" ? "local/devolver" : "local/pedido", { method: "POST", token: tok, body: { id: b.dataset.id, accion: a } });
+      toast(r.devolucion ? (r.devolucion.estado === "ok" ? `Pedido cancelado. Le devolvimos ${$m(r.devolucion.monto)} al cliente.` : `Pedido cancelado, pero no se pudo devolver el pago: ${r.devolucion.motivo} Reintentá desde Historial.`)
+        : ({ aceptar: "Pedido aceptado", buscar: "Avisamos a los repartidores", propio: "Marcado en camino con tu cadete", listo: "Le avisamos al cliente", entregado: "¡Entregado!", cancelar: "Pedido cancelado" }[a] || "Listo"), r.devolucion ? 6000 : 2500);
     } catch (err) { toast(err.message, 4000); }
     await cargar().catch(() => {});
   };
@@ -1693,7 +1745,13 @@ async function vAdmin() {
       ${lista.length ? lista.map((p) => `<div class="ord s-${p.estado}" style="margin-top:10px"><div class="row between"><h3>${E(nombreLocal(p.slug))} · #${corto(p.id)}</h3><span class="pill ${p.estado}">${E(p.estadoTxt)}</span></div>
         <div class="muted small">${hora(p.creado)} · ${hace(p.creado)} · ${E(p.cliente.nombre)} · ${p.entrega === "envio" ? "Envío " + E(p.zona) : "Retiro"}</div>
         <div class="kv"><div><span>Comida</span><b>${p.aConfirmar ? "a confirmar" : $m(p.subtotal)} ${p.pagado ? `<span class="pill ok">MP · comisión ${$m(p.mpFee || 0)}</span>` : ""}</b></div>
-        ${p.rep ? `<div><span>Repartidor</span><b>${E(p.rep.nombre)}</b></div>` : ""}</div></div>`).join("") : `<div class="empty"><p>No hay pedidos acá.</p></div>`}`;
+        ${p.rep ? `<div><span>Repartidor</span><b>${E(p.rep.nombre)}</b></div>` : ""}</div>
+        ${p.devolucion ? `<div class="dev ${p.devolucion.estado}">${p.devolucion.estado === "ok" ? "↩️" : "⚠️"} ${E(textoDevolucion(p.devolucion))}${p.devolucion.estado !== "ok" ? ` <button class="btn sm" data-dev="${p.id}">Reintentar devolución</button>` : ""}</div>` : ""}</div>`).join("") : `<div class="empty"><p>No hay pedidos acá.</p></div>`}`;
+    $$("[data-dev]", pb).forEach((b) => b.onclick = async () => {
+      b.disabled = true;
+      try { const r = await api("admin/devolver", { method: "POST", token: tok, body: { id: b.dataset.dev } }); toast(r.devolucion?.estado === "ok" ? `Devuelto ${$m(r.devolucion.monto)}` : `No se pudo: ${r.devolucion?.motivo || ""}`, 4000); await cargar(); pintar(); }
+      catch (err) { toast(err.message, 4000); b.disabled = false; }
+    });
     $("#fil").onclick = (e) => { const b = e.target.closest(".chip"); if (b) { filtro = b.dataset.f; pintar(); } };
   }
   function tLocales(pb) {

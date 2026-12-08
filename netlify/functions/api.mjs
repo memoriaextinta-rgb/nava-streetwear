@@ -6,7 +6,8 @@ import {
 } from "../lib/base.mjs";
 import { abierto, ajustes, guardarLocales, limpiarAjustes, limpiarLocal, locales, publico } from "../lib/datos.mjs";
 import { callback, comisionPct, cuenta, desconectar, linkConectar, oauthListo, preferencia } from "../lib/mp.mjs";
-import { accion, conFee, crear, leer, listar, verificarPago, vistaCliente, vistaRep } from "../lib/pedidos.mjs";
+import { accion, conFee, crear, devolverPago, leer, listar, verificarPago, vistaCliente, vistaRep } from "../lib/pedidos.mjs";
+import * as avisos from "../lib/avisos.mjs";
 import { delMes } from "../lib/estadisticas.mjs";
 import * as quejas from "../lib/quejas.mjs";
 import * as reps from "../lib/repartidores.mjs";
@@ -74,6 +75,16 @@ async function rutas(req, partes) {
   if (a === "mp" && b === "callback" && m === "GET") {
     const est = await callback(new URL(req.url).searchParams, `${origen(req)}/api/mp/callback`);
     return new Response(null, { status: 302, headers: { location: `${origen(req)}/local?mp=${est}`, "cache-control": "no-store" } });
+  }
+  if (a === "push" && b === "clave" && m === "GET") return json({ clave: await avisos.clavePublica() });
+  // Botones de la notificación: el pase firmado dice qué pedido y de qué local.
+  if (a === "notif" && m === "POST") {
+    const t = readToken(req); if (!t || t.r !== "notif") fail(401, "El aviso venció. Abrí el panel para ver el pedido.");
+    const acc = str((await body(req)).accion, 20);
+    if (!["aceptar", "cancelar"].includes(acc)) fail(400, "Acción desconocida.");
+    if (!(await locales()).some((l) => l.slug === t.v)) fail(404, "Ese local ya no está en la app.");
+    const p = await accion(t.id, "local", acc, t.v);
+    return json({ ok: true, estado: p.estado, devolucion: vistaCliente(p).devolucion });
   }
   if (a === "repartidores" && m === "POST") return json(await reps.inscribir(await body(req)));
   if (a === "quejas" && m === "POST") return json(await quejas.crear(await body(req)));
@@ -161,6 +172,10 @@ async function rutas(req, partes) {
     if (b === "repartidor" && m === "POST") {
       const d = await body(req); return json(await reps.cambiar(str(d.id, 20), str(d.accion, 20)));
     }
+    if (b === "devolver" && m === "POST") {
+      const p = await devolverPago(str((await body(req)).id, 20));
+      return json({ ok: true, devolucion: vistaCliente(p).devolucion });
+    }
     fail(404, "No encontrado.");
   }
 
@@ -184,7 +199,20 @@ async function rutas(req, partes) {
     if (b === "pedido" && m === "POST") {
       const d = await body(req); const p = await accion(str(d.id, 20), "local", str(d.accion, 20), l.slug);
       if (p.estado === "entregado" && p.rep) await reps.sumarEntrega(p.rep.id);
-      return json({ ok: true, estado: p.estado });
+      return json({ ok: true, estado: p.estado, devolucion: vistaCliente(p).devolucion });
+    }
+    if (b === "devolver" && m === "POST") {
+      const id = str((await body(req)).id, 20), r = await leer(id);
+      if (!r || r.data.slug !== l.slug) fail(404, "No encontramos ese pedido.");
+      const p = await devolverPago(id);
+      return json({ ok: true, devolucion: vistaCliente(p).devolucion });
+    }
+    if (b === "push" && !c && m === "POST") { await avisos.suscribir(l.slug, (await body(req)).sub); return json({ ok: true }); }
+    if (b === "push" && c === "quitar" && m === "POST") { await avisos.desuscribir(l.slug, (await body(req)).endpoint); return json({ ok: true }); }
+    if (b === "push" && c === "probar" && m === "POST") {
+      const n = await avisos.probar(l.slug);
+      if (!n) fail(409, "No hay ningún celular con avisos activados. Tocá «Activar notificaciones».");
+      return json({ ok: true, enviados: n });
     }
     if (b === "carta" && m === "PUT") {
       const d = await body(req), ls = await locales(), i = ls.findIndex((x) => x.slug === l.slug);

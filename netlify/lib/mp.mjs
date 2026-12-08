@@ -86,6 +86,24 @@ export async function preferencia(p, c, origin) {
   return { url: d.init_point || d.sandbox_init_point || "", fee: pref.marketplace_fee || 0 };
 }
 
+/**
+ * Devuelve el pago completo del pedido al cliente (con la cuenta del local; la comisión vuelve junto con el pago).
+ * La clave de idempotencia evita devolver dos veces si se reintenta. null si Mercado Pago no la aceptó.
+ */
+export async function devolver(p, c) {
+  const h = { authorization: `Bearer ${c.access_token}` };
+  const url = `${MP_API}/v1/payments/${encodeURIComponent(p.pagoId)}`;
+  const r = await fetch(`${url}/refunds`, {
+    method: "POST", headers: { ...h, "content-type": "application/json", "x-idempotency-key": `seven-devolucion-${p.id}` }, body: "{}",
+  });
+  if (r.ok) { const d = await r.json(); return { id: String(d.id || ""), monto: Number(d.amount) || p.subtotal }; }
+  console.error("Mercado Pago devolución", r.status, (await r.text()).slice(0, 300));
+  // Si ya estaba devuelto (por ejemplo, desde la app de Mercado Pago), cuenta como hecho.
+  const g = await fetch(url, { headers: h });
+  if (g.ok) { const x = await g.json(); if (x.status === "refunded") return { id: "", monto: Number(x.transaction_amount_refunded) || p.subtotal }; }
+  return null;
+}
+
 /** ¿El pedido tiene un pago aprobado? Busca en la cuenta del local por la referencia del pedido. */
 export async function pagoAprobado(p, c) {
   const r = await fetch(`${MP_API}/v1/payments/search?external_reference=${encodeURIComponent(p.id)}&sort=date_created&criteria=desc`, {

@@ -1,7 +1,8 @@
 // Pedidos: creación con precios del servidor, vistas según quién mira (cliente, local, repartidor) y cambios de estado.
 import { db, fail, randomId, str, timeId } from "./base.mjs";
 import { abierto, ajustes, linea, locales, ubicacion } from "./datos.mjs";
-import { cuenta, pagoAprobado } from "./mp.mjs";
+import { avisarPedido } from "./avisos.mjs";
+import { cuenta, devolver, pagoAprobado } from "./mp.mjs";
 
 const key = (id) => `pedidos/${id}`;
 export const ESTADOS = {
@@ -60,6 +61,7 @@ export async function crear(b) {
     historial: [{ e: mp ? "pago_pendiente" : "nuevo", t: Date.now() }],
   };
   await guardar(p, null);
+  if (p.estado === "nuevo") await avisarPedido(p);
   return { p, mp };
 }
 
@@ -69,13 +71,36 @@ export const conFee = async (p, fee) => { const r = await leer(p.id); r.data.mpF
 export async function verificarPago(id) {
   const r = await leer(id); if (!r) return null;
   let p = r.data;
-  if (p.estado !== "pago_pendiente") return p;
+  // Pagó después de que el local canceló: se le devuelve solo.
+  const tarde = p.estado === "cancelado" && p.pago === "mp" && !p.pagado && Date.now() - new Date(p.creado) < 6 * 3600e3;
+  if (p.estado !== "pago_pendiente" && !tarde) return p;
   const c = await cuenta(p.slug); if (!c) return p;
   const pago = await pagoAprobado(p, c);
   if (!pago) return p;
-  p = { ...p, pagado: true, pagoId: String(pago.id), estado: "nuevo", historial: [...p.historial, { e: "nuevo", t: Date.now() }] };
+  p = tarde ? { ...p, pagado: true, pagoId: String(pago.id) }
+    : { ...p, pagado: true, pagoId: String(pago.id), estado: "nuevo", historial: [...p.historial, { e: "nuevo", t: Date.now() }] };
   try { await guardar(p, r.etag); } catch { return (await leer(id)).data; }
+  if (tarde) return devolverPago(id);
+  await avisarPedido(p);
   return p;
+}
+
+/**
+ * Devuelve el pago de un pedido cancelado y deja anotado el resultado en `devolucion`
+ * ({estado: "ok" | "error", monto, motivo}). Si ya se devolvió, no hace nada.
+ */
+export async function devolverPago(id) {
+  for (let i = 0; i < 3; i++) {
+    const r = await leer(id); if (!r) fail(404, "No encontramos ese pedido.");
+    const p = r.data;
+    if (p.estado !== "cancelado" || !p.pagado || !p.pagoId || p.devolucion?.estado === "ok") return p;
+    const c = await cuenta(p.slug);
+    const d = c ? await devolver(p, c) : null;
+    p.devolucion = d ? { estado: "ok", monto: d.monto, id: d.id, t: Date.now() }
+      : { estado: "error", t: Date.now(), motivo: c ? "Mercado Pago no aceptó la devolución." : "El local desconectó Mercado Pago." };
+    try { await guardar(p, r.etag); return p; } catch (err) { if (err.status !== 409) throw err; }
+  }
+  return (await leer(id)).data;
 }
 
 /** Lo que ve el cliente en el seguimiento. */
@@ -83,6 +108,7 @@ export const vistaCliente = (p) => ({
   id: p.id, estado: p.estado, estadoTxt: ESTADOS[p.estado], local: p.local, items: p.items, subtotal: p.subtotal,
   aConfirmar: p.aConfirmar, entrega: p.entrega, envio: p.envio, zona: p.zona?.nombre || "", pago: p.pago, pagado: p.pagado,
   rep: p.rep ? { nombre: p.rep.nombre.split(" ")[0] } : null, creado: p.creado, historial: p.historial,
+  devolucion: p.devolucion ? { estado: p.devolucion.estado, monto: p.devolucion.monto || 0, motivo: p.devolucion.motivo || "" } : null,
 });
 
 /** Lo que ve un repartidor: los datos del cliente solo cuando el pedido es suyo. */
@@ -139,6 +165,6 @@ export async function accion(id, quien, acc, actor) {
   if (quien === "rep" && acc === "soltar") p.rep = null;
   p.historial.push({ e: p.estado, t: Date.now() });
   await guardar(p, r.etag);
-  return p;
+  return p.estado === "cancelado" && p.pagado ? devolverPago(p.id) : p;
 }
 
