@@ -56,7 +56,7 @@ export async function crear(b) {
     entrega: retiro ? "retiro" : "envio", zona, envio: zona ? zona.envio : 0,
     cliente: { nombre, wa }, direccion, ubic: retiro ? null : ubicacion(b.ubic), referencia: str(b.referencia, 140), nota: str(b.nota, 300),
     // Si el local cobra con Mercado Pago, la comida se paga siempre online (así sale la comisión).
-    pago: mp ? "mp" : "recibir", pagado: false, mpFee: 0,
+    pago: mp ? "mp" : "recibir", pagado: false, mpFee: 0, tarifa: mp ? aj.tarifa : 0,
     estado: mp ? "pago_pendiente" : "nuevo", reparto: null, rep: null,
     historial: [{ e: mp ? "pago_pendiente" : "nuevo", t: Date.now() }],
   };
@@ -106,7 +106,7 @@ export async function devolverPago(id) {
 /** Lo que ve el cliente en el seguimiento. */
 export const vistaCliente = (p) => ({
   id: p.id, estado: p.estado, estadoTxt: ESTADOS[p.estado], local: p.local, items: p.items, subtotal: p.subtotal,
-  aConfirmar: p.aConfirmar, entrega: p.entrega, envio: p.envio, zona: p.zona?.nombre || "", pago: p.pago, pagado: p.pagado,
+  aConfirmar: p.aConfirmar, entrega: p.entrega, envio: p.envio, zona: p.zona?.nombre || "", pago: p.pago, pagado: p.pagado, tarifa: p.tarifa || 0,
   rep: p.rep ? { nombre: p.rep.nombre.split(" ")[0] } : null, creado: p.creado, historial: p.historial,
   devolucion: p.devolucion ? { estado: p.devolucion.estado, monto: p.devolucion.monto || 0, motivo: p.devolucion.motivo || "" } : null,
 });

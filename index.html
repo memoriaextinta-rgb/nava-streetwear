@@ -1086,7 +1086,7 @@ function abrirCarrito() {
     const zona = aj.zonas.find((z) => z.id === f.zona);
     const envio = f.entrega === "envio" && zona ? zona.envio : 0;
     const aConf = cartAConfirmar(), sub = cartSub();
-    const pagaMp = l.mp && !aConf;
+    const pagaMp = l.mp && !aConf, tarifa = pagaMp ? aj.tarifa || 0 : 0;
     const minimoFalta = !aConf && l.pedidoMinimo && sub < l.pedidoMinimo;
     $("#cbody", m.el).innerHTML = `
       <div class="box" style="margin-top:14px"><div class="lines">${cart.items.map((x, i) => `
@@ -1111,11 +1111,12 @@ function abrirCarrito() {
       <div class="box" style="margin-top:18px">
         <div class="tot" style="margin:0;padding:0;border:0">
           <div><span>Comida</span><b>${aConf ? "A confirmar" : $m(sub)}</b></div>
+          ${tarifa ? `<div><span>Tarifa de servicio</span><b>${$m(tarifa)}</b></div>` : ""}
           ${f.entrega === "envio" ? `<div><span>Envío ${zona ? "· " + E(zona.nombre) : ""}</span><b>${zona ? $m(envio) : "Elegí tu zona"}</b></div>` : `<div><span>Retiro</span><b>Gratis</b></div>`}
-          <div class="big"><span>Total</span><span>${aConf ? "A confirmar" : $m(sub + envio)}</span></div>
+          <div class="big"><span>Total</span><span>${aConf ? "A confirmar" : $m(sub + tarifa + envio)}</span></div>
         </div>
         <div class="notice ${pagaMp ? "info" : ""}" style="margin-top:12px;font-size:13.5px">
-          ${pagaMp ? `<b>La comida (${$m(sub)}) se paga ahora con Mercado Pago.</b><br>` : `<b>Pagás la comida al recibir</b>${aConf ? ": el local te confirma el total por WhatsApp" : ""}.<br>`}
+          ${pagaMp ? `<b>${tarifa ? `La comida y la tarifa (${$m(sub + tarifa)})` : `La comida (${$m(sub)})`} se pagan ahora con Mercado Pago.</b><br>` : `<b>Pagás la comida al recibir</b>${aConf ? ": el local te confirma el total por WhatsApp" : ""}.<br>`}
           ${f.entrega === "envio" ? E(aj.pagoEnvio) : ""}
         </div>
       </div>
@@ -1204,7 +1205,7 @@ async function vPedido(id, k) {
     const envio = p.entrega === "envio" ? p.envio : 0;
     app.innerHTML = `<div class="wrap" style="padding-top:18px;padding-bottom:60px">
       <div class="box"><div class="big-state"><img class="${p.estado === "entregado" ? "fest" : ""}" src="${p.estado === "entregado" ? CAT_FESTEJA : CAT_SALUDA}" alt=""><div><div class="muted small">Pedido #${corto(p.id)} · ${E(p.local.nombre)}</div><h1>${E(titulo)}</h1></div></div>
-      ${p.estado === "pago_pendiente" ? `<div class="notice warn">Tu pedido se envía al local cuando se aprueba el pago con Mercado Pago. Si ya pagaste, esperá unos segundos.</div><button class="btn acc block" id="pagar" style="margin-top:12px">Pagar ${$m(p.subtotal)} con Mercado Pago</button>` : ""}
+      ${p.estado === "pago_pendiente" ? `<div class="notice warn">Tu pedido se envía al local cuando se aprueba el pago con Mercado Pago. Si ya pagaste, esperá unos segundos.</div><button class="btn acc block" id="pagar" style="margin-top:12px">Pagar ${$m(p.subtotal + (p.tarifa || 0))} con Mercado Pago</button>` : ""}
       ${p.estado === "cancelado" ? `<div class="notice bad">El local canceló este pedido.</div>
         ${p.pagado ? p.devolucion?.estado === "ok" ? `<div class="notice ok" style="margin-top:8px">↩️ Te devolvimos <b>${$m(p.devolucion.monto)}</b> por Mercado Pago. Si pagaste con dinero en cuenta lo ves al instante; con tarjeta puede tardar unos días según tu banco.</div>`
           : `<div class="notice warn" style="margin-top:8px">Estamos gestionando la devolución de tu pago. Si en 48 horas no la ves, escribile al local.</div>` : ""}` : ""}
@@ -1218,8 +1219,9 @@ async function vPedido(id, k) {
         <div class="lines">${p.items.map((x) => `<div class="line"><b>${x.q}×</b><div class="grow">${E(x.nombre)}${x.nota ? `<small>“${E(x.nota)}”</small>` : ""}</div><span>${x.precio > 0 ? $m(x.precio * x.q) : ""}</span></div>`).join("")}</div>
         <div class="tot">
           <div><span>Comida ${p.devolucion?.estado === "ok" ? "· devuelta ↩️" : p.pagado ? "· pagada ✓" : ""}</span><b>${p.aConfirmar ? "A confirmar" : $m(p.subtotal)}</b></div>
+          ${p.tarifa ? `<div><span>Tarifa de servicio</span><b>${$m(p.tarifa)}</b></div>` : ""}
           ${p.entrega === "envio" ? `<div><span>Envío · ${E(p.zona)}</span><b>${$m(envio)}</b></div>` : `<div><span>Retiro en el local</span><b>Gratis</b></div>`}
-          ${p.estado === "cancelado" ? "" : `<div class="big"><span>${p.pagado ? "Pagás al recibir" : "Total"}</span><span>${p.aConfirmar ? "A confirmar" : $m((p.pagado ? 0 : p.subtotal) + envio)}</span></div>`}
+          ${p.estado === "cancelado" ? "" : `<div class="big"><span>${p.pagado ? "Pagás al recibir" : "Total"}</span><span>${p.aConfirmar ? "A confirmar" : $m((p.pagado ? 0 : p.subtotal + (p.tarifa || 0)) + envio)}</span></div>`}
         </div>
         ${p.entrega === "envio" ? `<div class="hint" style="margin-top:8px">${E(APP?.ajustes?.pagoEnvio || "El envío se paga al repartidor al recibir.")}</div>` : ""}
       </div>
@@ -1668,9 +1670,9 @@ async function vPanelLocal() {
     } else if (tab === "cobros") {
       pb.innerHTML = `<div class="box" style="margin-top:12px"><h3>Mercado Pago</h3>
         ${l.mp ? `<div class="notice ok">✓ Tu cuenta está conectada. Los clientes pagan la comida con Mercado Pago y la plata entra directo a tu cuenta.</div>
-            <p class="small muted">Seven descuenta automáticamente una comisión del ${data.comision || 0}% de la comida por cada venta. El envío no pasa por Mercado Pago: lo cobra quien entrega.</p>
+            <p class="small muted">${data.comision ? `Seven descuenta automáticamente una comisión del ${data.comision}% de la comida por cada venta.` : "Recibís el total de la comida: Seven no te cobra comisión (cobra una tarifa de servicio al cliente)."} El envío no pasa por Mercado Pago: lo cobra quien entrega.</p>
             <button class="btn bad sm" id="mpoff" style="margin-top:6px">Desconectar</button>`
-          : `<p class="small">Conectá tu cuenta para cobrar los pedidos online. La plata entra directo a tu Mercado Pago${data.comision ? `; Seven se queda con el ${data.comision}% de la comida` : ""}. No nos pasás ninguna contraseña: autorizás desde Mercado Pago.</p>
+          : `<p class="small">Conectá tu cuenta para cobrar los pedidos online. La plata entra directo a tu Mercado Pago${data.comision ? `; Seven se queda con el ${data.comision}% de la comida` : " y recibís el total de la comida: Seven no te cobra comisión"}. No nos pasás ninguna contraseña: autorizás desde Mercado Pago.</p>
             ${data.oauth ? `<button class="btn acc block" id="mpon" style="margin-top:8px">Conectar Mercado Pago</button>` : `<div class="notice warn">La conexión con Mercado Pago todavía no está habilitada. Mientras tanto, los pedidos se pagan al recibir.</div>`}`}
       </div>
       <div class="box"><h3>Tu link</h3><p class="small muted">Compartilo en Instagram y WhatsApp: abre directo tu carta.</p>
@@ -1684,7 +1686,7 @@ async function vPanelLocal() {
     const b = e.target.closest("[data-a]"); if (!b) return;
     const a = b.dataset.a;
     const ped = data?.pedidos.find((x) => x.id === b.dataset.id);
-    if (a === "cancelar" && !confirm(ped?.pagado ? `¿Cancelar este pedido? Le devolvemos ${$m(ped.subtotal)} al cliente por Mercado Pago automáticamente.` : "¿Cancelar este pedido? Avisale al cliente por WhatsApp.")) return;
+    if (a === "cancelar" && !confirm(ped?.pagado ? `¿Cancelar este pedido? Le devolvemos ${$m(ped.subtotal + (ped.tarifa || 0))} al cliente por Mercado Pago automáticamente.` : "¿Cancelar este pedido? Avisale al cliente por WhatsApp.")) return;
     b.disabled = true;
     try {
       const r = await api(a === "devolver" ? "local/devolver" : "local/pedido", { method: "POST", token: tok, body: { id: b.dataset.id, accion: a } });
@@ -1744,7 +1746,7 @@ async function vAdmin() {
       <div class="chips" id="fil" style="margin-top:6px">${[["activos", "En curso"], ["entregado", "Entregados"], ["cancelado", "Cancelados"], ["todos", "Todos"]].map(([k, t]) => `<button class="chip ${filtro === k ? "on" : ""}" data-f="${k}">${t}</button>`).join("")}</div>
       ${lista.length ? lista.map((p) => `<div class="ord s-${p.estado}" style="margin-top:10px"><div class="row between"><h3>${E(nombreLocal(p.slug))} · #${corto(p.id)}</h3><span class="pill ${p.estado}">${E(p.estadoTxt)}</span></div>
         <div class="muted small">${hora(p.creado)} · ${hace(p.creado)} · ${E(p.cliente.nombre)} · ${p.entrega === "envio" ? "Envío " + E(p.zona) : "Retiro"}</div>
-        <div class="kv"><div><span>Comida</span><b>${p.aConfirmar ? "a confirmar" : $m(p.subtotal)} ${p.pagado ? `<span class="pill ok">MP · comisión ${$m(p.mpFee || 0)}</span>` : ""}</b></div>
+        <div class="kv"><div><span>Comida</span><b>${p.aConfirmar ? "a confirmar" : $m(p.subtotal)} ${p.pagado ? `<span class="pill ok">MP · ganaste ${$m(p.mpFee || 0)}</span>` : ""}</b></div>
         ${p.rep ? `<div><span>Repartidor</span><b>${E(p.rep.nombre)}</b></div>` : ""}</div>
         ${p.devolucion ? `<div class="dev ${p.devolucion.estado}">${p.devolucion.estado === "ok" ? "↩️" : "⚠️"} ${E(textoDevolucion(p.devolucion))}${p.devolucion.estado !== "ok" ? ` <button class="btn sm" data-dev="${p.id}">Reintentar devolución</button>` : ""}</div>` : ""}</div>`).join("") : `<div class="empty"><p>No hay pedidos acá.</p></div>`}`;
     $$("[data-dev]", pb).forEach((b) => b.onclick = async () => {
@@ -1892,8 +1894,8 @@ async function vAdmin() {
     const esHoy = statsMes === hoyMes;
     pb.innerHTML = nav + `
       <div class="stk">
-        <div class="box hero"><div class="lbl">Ganaste este mes (tu ${data.comision || 0}%)</div><div class="val">${$m(t.comision)}</div>
-          <div class="sub">${data.oauth ? `Comisión de ${$m(t.pagadoMp)} pagados con Mercado Pago` : "Todavía no cobrás comisión: falta conectar Mercado Pago en Netlify."}</div></div>
+        <div class="box hero"><div class="lbl">Ganaste este mes</div><div class="val">${$m(t.comision)}</div>
+          <div class="sub">${data.oauth ? `Tarifas de servicio${data.comision ? ` y tu ${data.comision}%` : ""} de los pedidos pagados con Mercado Pago` : "Todavía no cobrás comisión: falta conectar Mercado Pago en Netlify."}</div></div>
         <div class="box"><div class="lbl">Ventas de comida</div><div class="val">${$m(t.ventas)}</div><div class="sub">${pct(t.pagadoMp, t.ventas)}% pagado con MP</div></div>
         <div class="box"><div class="lbl">Pedidos entregados</div><div class="val">${t.entregados}</div><div class="sub">${t.cancelados} cancelados${t.enCurso ? ` · ${t.enCurso} en curso` : ""}</div></div>
         <div class="box"><div class="lbl">Ticket promedio</div><div class="val">${$m(t.ticket)}</div><div class="sub">Solo comida, sin envío</div></div>
@@ -1954,13 +1956,14 @@ async function vAdmin() {
       pb.innerHTML = `<div class="box" style="margin-top:12px"><h3>General</h3>
         <div class="grid2"><label class="f"><span>Nombre de la app</span><input class="in" id="a-nombre" value="${E(aj.nombre)}"></label><label class="f"><span>Ciudad</span><input class="in" id="a-ciudad" value="${E(aj.ciudad)}"></label></div>
         <div class="grid2"><label class="f"><span>Tu WhatsApp <i>(recibe las solicitudes de repartidores)</i></span><input class="in" id="a-wa" inputmode="tel" value="${E(aj.whatsapp)}" placeholder="549…"></label><label class="f"><span>Cupo de repartidores</span><input class="in" id="a-cupo" inputmode="numeric" value="${aj.cupo}"></label></div>
+        <label class="f"><span>Tarifa de servicio <i>(la paga el cliente con Mercado Pago; es tu ganancia. 0 = sin tarifa)</i></span><input class="in" id="a-tarifa" inputmode="numeric" value="${aj.tarifa ?? 1500}"></label>
         <label class="f"><span>Cómo se paga el envío</span><input class="in" id="a-pago" value="${E(aj.pagoEnvio)}"></label>
         <label class="chk"><input type="checkbox" id="a-muestra" ${aj.muestra ? "checked" : ""}> Vista previa (muestra un aviso arriba y no aparece en Google). Sacalo cuando lances.</label></div>
       <div class="box"><h3>Zonas de envío</h3>${aj.zonas.map((z, i) => `<div class="grid3"><label class="f"><span>Zona</span><input class="in" data-z="${i}" data-k="nombre" value="${E(z.nombre)}"></label><label class="f"><span>Envío</span><input class="in" inputmode="numeric" data-z="${i}" data-k="envio" value="${z.envio}"></label><label class="f"><span>&nbsp;</span><button class="btn bad sm block" data-zdel="${i}" style="min-height:48px">Quitar</button></label></div>`).join("")}
         <button class="btn ghost block" id="zadd" style="margin-top:12px">+ Agregar zona</button></div>
       <div class="box"><h3>Mercado Pago</h3><div class="kv small">
         <div>Conexión de locales: <b>${data.oauth ? "habilitada ✓" : "falta cargar MP_CLIENT_ID y MP_CLIENT_SECRET en Netlify"}</b></div>
-        <div>Comisión: <b>${data.comision ? data.comision + "%" : "sin configurar (COMISION_PCT)"}</b></div>
+        <div>Comisión al local: <b>${data.comision ? data.comision + "% (COMISION_PCT en Netlify)" : "ninguna"}</b></div>
         <div style="margin-top:6px">URL de redirección para tu aplicación de Mercado Pago:</div><input class="in" readonly value="${E(location.origin)}/api/mp/callback"></div></div>
       <div class="bar" style="position:sticky;padding:16px 0"><button class="btn acc" id="gaj" style="justify-content:center">Guardar ajustes</button></div>`;
       pb.oninput = (e) => {
@@ -1978,7 +1981,7 @@ async function vAdmin() {
     };
     const leer = () => {
       aj.nombre = $("#a-nombre").value; aj.ciudad = $("#a-ciudad").value; aj.whatsapp = $("#a-wa").value;
-      aj.cupo = Number($("#a-cupo").value) || 25; aj.pagoEnvio = $("#a-pago").value; aj.muestra = $("#a-muestra").checked;
+      aj.cupo = Number($("#a-cupo").value) || 25; aj.pagoEnvio = $("#a-pago").value; aj.tarifa = Number($("#a-tarifa").value.replace(/\D/g, "")) || 0; aj.muestra = $("#a-muestra").checked;
     };
     pint();
   }

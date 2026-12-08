@@ -67,17 +67,25 @@ export async function cuenta(slug) {
 }
 export const desconectar = (slug) => db().delete(key(slug));
 
-/** Crea el link de pago de la comida del pedido. El envío no va acá: se paga al repartidor. */
+/**
+ * Crea el link de pago de la comida más la tarifa de servicio. El envío no va acá: se paga al repartidor.
+ * La tarifa (y la comisión, si hay COMISION_PCT) va como marketplace_fee: el local recibe la comida completa.
+ */
 export async function preferencia(p, c, origin) {
+  const tarifa = p.tarifa || 0;
   const pref = {
-    items: p.items.map((i) => ({ title: i.nombre.slice(0, 250), quantity: i.q, unit_price: i.precio, currency_id: "ARS" })),
+    items: [
+      ...p.items.map((i) => ({ title: i.nombre.slice(0, 250), quantity: i.q, unit_price: i.precio, currency_id: "ARS" })),
+      ...(tarifa ? [{ title: "Tarifa de servicio Seven", quantity: 1, unit_price: tarifa, currency_id: "ARS" }] : []),
+    ],
     external_reference: p.id,
     notification_url: `${origin}/api/mp/webhook?p=${p.id}`,
     back_urls: ["success", "pending", "failure"].reduce((o, k) => ({ ...o, [k]: `${origin}/pedido/${p.id}?k=${p.k}` }), {}),
     auto_return: "approved",
     statement_descriptor: "SEVEN",
   };
-  if (comisionPct()) pref.marketplace_fee = Math.round((p.subtotal * comisionPct()) / 100);
+  const fee = tarifa + Math.round((p.subtotal * comisionPct()) / 100);
+  if (fee) pref.marketplace_fee = fee;
   const r = await fetch(`${MP_API}/checkout/preferences`, {
     method: "POST", headers: { authorization: `Bearer ${c.access_token}`, "content-type": "application/json" }, body: JSON.stringify(pref),
   });
@@ -96,11 +104,11 @@ export async function devolver(p, c) {
   const r = await fetch(`${url}/refunds`, {
     method: "POST", headers: { ...h, "content-type": "application/json", "x-idempotency-key": `seven-devolucion-${p.id}` }, body: "{}",
   });
-  if (r.ok) { const d = await r.json(); return { id: String(d.id || ""), monto: Number(d.amount) || p.subtotal }; }
+  if (r.ok) { const d = await r.json(); return { id: String(d.id || ""), monto: Number(d.amount) || p.subtotal + (p.tarifa || 0) }; }
   console.error("Mercado Pago devolución", r.status, (await r.text()).slice(0, 300));
   // Si ya estaba devuelto (por ejemplo, desde la app de Mercado Pago), cuenta como hecho.
   const g = await fetch(url, { headers: h });
-  if (g.ok) { const x = await g.json(); if (x.status === "refunded") return { id: "", monto: Number(x.transaction_amount_refunded) || p.subtotal }; }
+  if (g.ok) { const x = await g.json(); if (x.status === "refunded") return { id: "", monto: Number(x.transaction_amount_refunded) || p.subtotal + (p.tarifa || 0) }; }
   return null;
 }
 
@@ -111,5 +119,5 @@ export async function pagoAprobado(p, c) {
   });
   if (!r.ok) { console.error("Mercado Pago búsqueda", r.status); return null; }
   const d = await r.json();
-  return (d.results || []).find((x) => x.status === "approved" && Math.round(Number(x.transaction_amount)) >= p.subtotal) || null;
+  return (d.results || []).find((x) => x.status === "approved" && Math.round(Number(x.transaction_amount)) >= p.subtotal + (p.tarifa || 0)) || null;
 }

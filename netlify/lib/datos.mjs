@@ -19,6 +19,8 @@ export function limpiarAjustes(a) {
     // Mientras sea true la app muestra un aviso de vista previa y no se indexa en buscadores.
     muestra: a?.muestra !== false,
     pagoEnvio: str(a?.pagoEnvio, 200) || "El envío se paga al repartidor al recibir: efectivo o transferencia.",
+    // Tarifa de servicio: la paga el cliente junto con la comida (solo con Mercado Pago) y es la ganancia de la app.
+    tarifa: Math.min(20000, Math.max(0, Math.round(a?.tarifa == null ? 1500 : N(a.tarifa)))),
     zonas: (Array.isArray(a?.zonas) ? a.zonas : []).slice(0, 40).map((z, i) => ({
       id: str(z?.id, 30) || `z${i + 1}`, nombre: str(z?.nombre, 60), envio: N(z?.envio),
     })).filter((z) => z.nombre),
