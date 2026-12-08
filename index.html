@@ -163,6 +163,14 @@ a.dir{color:inherit;text-decoration:underline;text-decoration-color:#b5b5b5;text
 .pushbox{display:flex;gap:12px;align-items:center;margin:0 0 12px}.pushbox img{width:64px;flex:none}.pushbox p{margin:2px 0 8px}
 .dev{margin-top:8px;font-size:13px;padding:8px 10px;border-radius:10px;background:#eef8f0;color:#1d6b33;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .dev.error{background:#fdeeee;color:#a3261b}
+.avatar{width:38px;height:38px;border-radius:50%;background:#fff;color:#111;font-weight:800;display:grid;place-items:center;overflow:hidden;flex:none;margin-left:8px;text-decoration:none}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar-g{width:56px;height:56px;border-radius:50%;object-fit:cover}
+.misdatos{display:grid;gap:6px;margin-top:10px;font-size:14px}.misdatos div{display:flex;gap:8px}.misdatos span{color:var(--muted);flex:none;width:86px}
+.beneficios{list-style:none;padding:0;margin:14px 0 18px;text-align:left;display:grid;gap:8px}.beneficios li{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14.5px}
+.gbtn{display:flex;justify-content:center;min-height:44px}
+.cuenta-cta{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--soft);color:inherit;text-decoration:none}
+.cuenta-cta img{width:44px;flex:none}.cuenta-cta b{display:block}.cuenta-cta span{font-size:13.5px;color:var(--muted)}.cuenta-cta b{color:var(--ink);font-size:15px}
 .big-state img.fest{width:76px}
 .empty img.duerme{width:150px;opacity:1}.empty img.saluda{width:110px;opacity:1}
 .hero .search{position:relative}
@@ -623,6 +631,7 @@ function ruta() {
   if (p === "/local") return { v: "panel-local" };
   if (p === "/admin") return { v: "admin" };
   if (p === "/ingresar") return { v: "ingresar" };
+  if (p === "/cuenta") return { v: "cuenta" };
   return { v: "404" };
 }
 let limpiar = [];
@@ -639,7 +648,7 @@ document.addEventListener("click", (e) => {
 addEventListener("popstate", render);
 
 // ---------------- buzón de quejas ----------------
-const RUTAS_FABQ = new Set(["home", "local-pub", "pedido", "inscripcion", "404"]);
+const RUTAS_FABQ = new Set(["home", "local-pub", "pedido", "inscripcion", "404", "cuenta"]);
 const MOTIVOS_Q = ["Mi pedido", "Un local", "Un repartidor", "La app", "Otro"];
 function abrirQuejas() {
   const r = ruta();
@@ -702,6 +711,7 @@ async function render() {
     else if (r.v === "panel-local") await vPanelLocal();
     else if (r.v === "admin") await vAdmin();
     else if (r.v === "ingresar") vIngresar();
+    else if (r.v === "cuenta") await vCuenta();
     else v404();
     clearTimeout(sk);
     if (!quieto) { app.classList.remove("enter"); void app.offsetWidth; app.classList.add("enter"); }
@@ -736,7 +746,7 @@ async function vHome() {
   await cargarApp(true);
   const { ajustes: aj, locales } = APP;
   document.title = "Seven · Pedí comida en " + aj.ciudad;
-  setTop(`<a class="iconbtn" href="/ingresar" data-link>Ingresar</a>`);
+  setTop(btnCuenta() || `<a class="iconbtn" href="/ingresar" data-link>Ingresar</a>`);
   const tipos = [...new Set(locales.map((l) => l.tipo).filter(Boolean))];
   const envMin = Math.min(...aj.zonas.map((z) => z.envio));
   const curso = pedidosEnCurso()[0];
@@ -756,6 +766,7 @@ async function vHome() {
       <a class="dark" href="/repartidores" data-link><b>Repartí con Seven</b><span>Ganá plata con tu moto, bici o auto.</span></a>
       <a href="/ingresar" data-link><b>¿Tenés un local?</b><span>Sumate gratis y recibí pedidos.</span></a>
     </div>
+    ${cuentaOn() && !cli() ? `<a class="cuenta-cta" href="/cuenta" data-link><img src="${CAT_ANOTA}" alt=""><span class="grow"><b>Guardá tus pedidos</b>Entrá con Google y repetí tus pedidos con un toque.</span>${IC.chev}</a>` : ""}
     <div class="foot">Seven · ${E(aj.ciudad)}<br><a href="/repartidores" data-link>Repartidores</a>·<a href="/ingresar" data-link>Ingresar</a></div>
   </div>`;
   let tipo = "";
@@ -794,7 +805,7 @@ async function vLocal(slug) {
   const l = localDe(slug);
   if (!l) return v404();
   document.title = `${l.nombre} · Seven`;
-  setTop(`<a class="iconbtn" href="/" data-link aria-label="Volver">${IC.back}<span>Locales</span></a>`);
+  setTop(`<a class="iconbtn" href="/" data-link aria-label="Volver">${IC.back}<span>Locales</span></a>${cli() ? btnCuenta() : ""}`);
   const otros = ordenLocales(APP.locales.filter((x) => x.slug !== slug));
   const zonas = APP.ajustes.zonas.map((z) => z.envio);
   const conPrecio = l.categorias.some((c) => c.items.some((x) => x.precio > 0 || x.opciones?.some((o) => o.p > 0)));
@@ -841,6 +852,7 @@ async function vLocal(slug) {
   }, { rootMargin: "-130px 0px -65% 0px" });
   $$(".cat").forEach((s) => io.observe(s));
   alSalir(() => io.disconnect());
+  if (abrirAlEntrar) { abrirAlEntrar = false; if (cart.slug === l.slug && cart.items.length) setTimeout(abrirCarrito, 200); }
   const pedir = new URLSearchParams(location.search).get("i");
   if (pedir) {
     history.replaceState(null, "", location.pathname);
@@ -1168,7 +1180,7 @@ function abrirCarrito() {
     ls.set("cliente", { entrega: f.entrega, zona: f.zona, direccion: f.direccion, referencia: f.referencia, nombre: f.nombre, wa: f.wa, ubic: f.ubic });
     const b = $("#enviar", m.el); b.disabled = true; b.textContent = "Enviando…";
     try {
-      const d = await api("pedidos", { method: "POST", body: {
+      const d = await api("pedidos", { method: "POST", token: cli() || undefined, body: {
         slug: l.slug, items: cart.items.map(({ id, op, q, nota }) => ({ id, op, q, nota })), entrega: f.entrega,
         zona: f.zona, direccion: f.direccion, ubic: f.entrega === "envio" ? f.ubic : null, referencia: f.referencia, nota: f.nota, cliente: { nombre: f.nombre, wa: f.wa },
       } });
@@ -1520,6 +1532,109 @@ function editorCarta(cats, token) {
   });
   pint();
   return { el, valor: () => ED.map(({ _open, ...c }) => c) };
+}
+
+// ---------------- cuenta del cliente (Google, opcional) ----------------
+const cuentaOn = () => Boolean(APP?.ajustes?.googleClientId);
+const cli = () => ls.get("cli");
+function salirCuenta() { ls.del("cli"); ls.del("cliPerfil"); }
+function btnCuenta() {
+  if (!cuentaOn()) return "";
+  const pf = cli() && ls.get("cliPerfil");
+  return pf ? `<a class="avatar" href="/cuenta" data-link aria-label="Mi cuenta" title="Mi cuenta">${pf.foto ? `<img src="${E(pf.foto)}" alt="" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode(this.dataset.l))" data-l="${E((pf.nombre || "?")[0])}">` : E((pf.nombre || "?")[0])}</a>`
+    : `<a class="iconbtn" href="/cuenta" data-link>Entrar</a>`;
+}
+let gsi = null;
+const cargarGoogle = () => gsi || (gsi = new Promise((ok, mal) => {
+  const sc = document.createElement("script"); sc.src = "https://accounts.google.com/gsi/client"; sc.async = true;
+  sc.onload = () => ok(window.google); sc.onerror = () => { gsi = null; mal(new Error("No se pudo cargar Google. Revisá tu internet.")); };
+  document.head.append(sc);
+}));
+/** Dibuja el botón oficial de Google en `el`; al entrar guarda la sesión y llama a `listo`. */
+async function botonGoogle(el, listo) {
+  try {
+    const g = await cargarGoogle();
+    g.accounts.id.initialize({
+      client_id: APP.ajustes.googleClientId, ux_mode: "popup", auto_select: false,
+      callback: async (r) => {
+        try {
+          const d = await api("cliente/google", { method: "POST", body: { credential: r.credential } });
+          ls.set("cli", d.token); ls.set("cliPerfil", { nombre: d.perfil.nombre, foto: d.perfil.foto, email: d.perfil.email });
+          // Los datos de la cuenta completan los del celular (sin pisar lo que ya había acá).
+          const loc = ls.get("cliente", {}), dd = d.perfil.datos || {};
+          ls.set("cliente", Object.fromEntries(Object.entries({ ...dd, ...loc }).map(([k, v]) => [k, v || dd[k] || ""])));
+          toast(`¡Hola, ${(d.perfil.nombre || "").split(" ")[0]}!`);
+          listo?.();
+        } catch (e) { toast(e.message, 4500); }
+      },
+    });
+    el.innerHTML = "";
+    g.accounts.id.renderButton(el, { theme: "outline", size: "large", shape: "pill", text: "continue_with", locale: "es", width: Math.min(320, el.clientWidth || 300) });
+  } catch (e) { el.innerHTML = `<div class="notice bad">${E(e.message)}</div>`; }
+}
+let abrirAlEntrar = false;
+/** Arma el carrito con un pedido anterior (precios de hoy) y abre el local con el carrito listo. */
+async function repetir(p) {
+  await cargarApp(true);
+  const l = localDe(p.slug);
+  if (!l) return toast("Ese local ya no está en la app.", 4000);
+  if (!l.abierto) toast(`${l.nombre} está cerrado ahora: te dejamos el pedido armado para cuando abra.`, 4500);
+  const items = [];
+  for (const x of p.items) {
+    const it = l.categorias.flatMap((c) => c.items).find((y) => y.id === x.id);
+    if (!it) continue;
+    const op = it.opciones.length ? Math.min(it.opciones.length - 1, x.op || 0) : 0;
+    items.push({ id: it.id, op, q: x.q, nota: x.nota || "", nombre: it.opciones.length ? `${it.nombre} · ${it.opciones[op].n}` : it.nombre, precio: it.opciones.length ? it.opciones[op].p : it.precio });
+  }
+  if (!items.length) return toast("Esos productos ya no están en la carta.", 4000);
+  if (cart.items.length && cart.slug && !confirm("Tenés otro pedido armado. ¿Lo reemplazamos por este?")) return;
+  cart = { slug: l.slug, items }; guardarCart();
+  if (items.length < p.items.length) toast(`${p.items.length - items.length} producto${p.items.length - items.length > 1 ? "s ya no están" : " ya no está"} en la carta.`, 4500);
+  abrirAlEntrar = true; ir(`/r/${l.slug}`);
+}
+async function vCuenta() {
+  await cargarApp(true);
+  document.title = "Mi cuenta · Seven";
+  setTop(`<a class="iconbtn" href="/" data-link>Locales</a>`);
+  if (!cuentaOn()) {
+    app.innerHTML = `<div class="wrap"><div class="empty"><img class="duerme" src="${CAT_DUERME}" alt=""><h2>Muy pronto</h2><p>Todavía no se puede crear una cuenta. Igual podés pedir sin registrarte.</p><a class="btn" href="/" data-link>Ver los locales</a></div></div>`;
+    return;
+  }
+  if (!cli()) {
+    app.innerHTML = `<div class="wrap"><div class="login"><div class="box" style="text-align:center"><img class="cat cuerpo" src="${CAT_SALUDA}" alt="">
+      <h1>Tu cuenta</h1><p class="s">Es opcional: podés pedir sin cuenta. Con tu cuenta de Google:</p>
+      <ul class="beneficios"><li>📋 Ves todos tus pedidos, desde cualquier celular</li><li>🔁 Repetís un pedido con un toque</li><li>📍 Tus datos y tu dirección se completan solos</li></ul>
+      <div id="gbtn" class="gbtn"></div>
+      <p class="hint" style="text-align:center;margin-top:14px">Solo usamos tu nombre, tu mail y tu foto de Google. Nunca vemos tu contraseña.</p></div></div></div>`;
+    return botonGoogle($("#gbtn"), () => render());
+  }
+  let d;
+  try { d = await api("cliente", { token: cli() }); }
+  catch (e) { if (e.status === 401) { salirCuenta(); return render(); } throw e; }
+  ls.set("cliPerfil", { nombre: d.perfil.nombre, foto: d.perfil.foto, email: d.perfil.email });
+  setTop(btnCuenta());
+  const dt = d.perfil.datos || {}, zona = APP.ajustes.zonas.find((z) => z.id === dt.zona);
+  app.innerHTML = `<div class="wrap" style="padding-bottom:60px">
+    <div class="ptop row" style="gap:14px">${d.perfil.foto ? `<img class="avatar-g" src="${E(d.perfil.foto)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}<div><h1>Hola, ${E((d.perfil.nombre || "").split(" ")[0])}</h1><div class="muted small">${E(d.perfil.email)}</div></div></div>
+    <div class="sec" style="margin-top:6px"><h2>Mis pedidos</h2></div>
+    ${d.pedidos.length ? d.pedidos.map((p, i) => `<div class="ord s-${p.estado}" style="margin-top:10px">
+      <div class="row between"><h3>${E(p.local.nombre)}</h3><span class="pill ${p.estado}">${E(p.estadoTxt)}</span></div>
+      <div class="muted small">${new Date(p.creado).toLocaleString("es-AR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} · ${p.aConfirmar ? "a confirmar" : $m(p.subtotal + (p.tarifa || 0) + (p.entrega === "envio" ? p.envio : 0))}</div>
+      <div class="small" style="margin-top:6px">${p.items.map((x) => `${x.q}× ${E(x.nombre)}`).join(" · ")}</div>
+      <div class="btns"><a class="btn ghost sm" href="/pedido/${p.id}?k=${p.k}" data-link>Ver</a><button class="btn acc sm" data-rep="${i}">🔁 Repetir pedido</button></div></div>`).join("")
+      : `<div class="empty"><img class="duerme" src="${CAT_DUERME}" alt=""><p>Todavía no hiciste pedidos con tu cuenta.<br>Los que hagas desde ahora aparecen acá.</p><a class="btn" href="/" data-link>Ver los locales</a></div>`}
+    <div class="box" style="margin-top:18px"><h3>Mis datos</h3>
+      <div class="misdatos"><div><span>Nombre</span><b>${E(dt.nombre || "—")}</b></div><div><span>WhatsApp</span><b>${E(dt.wa || "—")}</b></div>
+      <div><span>Entrega</span><b>${dt.direccion ? `${E(dt.direccion)}${zona ? ` · ${E(zona.nombre)}` : ""}${dt.ubic ? " · 📍 en el mapa" : ""}` : "—"}</b></div></div>
+      <p class="hint">Se actualizan solos con tu último pedido y se completan en el carrito.</p></div>
+    <div class="btns" style="margin-top:14px"><button class="btn ghost" id="csalir">Cerrar sesión</button><button class="btn bad sm" id="cborrar">Borrar mi cuenta</button></div>
+  </div>`;
+  $$("[data-rep]").forEach((b) => b.onclick = () => repetir(d.pedidos[+b.dataset.rep]));
+  $("#csalir").onclick = () => { salirCuenta(); try { window.google?.accounts.id.disableAutoSelect(); } catch {} toast("Cerraste sesión"); ir("/"); };
+  $("#cborrar").onclick = async () => {
+    if (!confirm("¿Borrar tu cuenta? Se borran tus datos guardados y la lista de pedidos de la cuenta. Tus pedidos en curso siguen igual.")) return;
+    try { await api("cliente/borrar", { method: "POST", token: cli() }); salirCuenta(); toast("Borramos tu cuenta"); ir("/"); } catch (e) { toast(e.message, 4000); }
+  };
 }
 
 // Misma cuenta que el servidor (datos.mjs → tarifaDe): solo para mostrar; el servidor decide el monto.
@@ -1966,6 +2081,7 @@ async function vAdmin() {
       pb.innerHTML = `<div class="box" style="margin-top:12px"><h3>General</h3>
         <div class="grid2"><label class="f"><span>Nombre de la app</span><input class="in" id="a-nombre" value="${E(aj.nombre)}"></label><label class="f"><span>Ciudad</span><input class="in" id="a-ciudad" value="${E(aj.ciudad)}"></label></div>
         <div class="grid2"><label class="f"><span>Tu WhatsApp <i>(recibe las solicitudes de repartidores)</i></span><input class="in" id="a-wa" inputmode="tel" value="${E(aj.whatsapp)}" placeholder="549…"></label><label class="f"><span>Cupo de repartidores</span><input class="in" id="a-cupo" inputmode="numeric" value="${aj.cupo}"></label></div>
+        <label class="f"><span>ID de cliente de Google <i>(para «Entrar con Google»; vacío = apagado)</i></span><input class="in" id="a-gid" value="${E(aj.googleClientId || "")}" placeholder="123456-abc.apps.googleusercontent.com"></label>
         <div class="f" style="margin-bottom:0"><span>Tarifa de servicio <i>(la paga el cliente con Mercado Pago; es tu ganancia)</i></span></div>
         <div class="grid3"><label class="f"><span>% de la comida</span><input class="in" id="a-tpct" inputmode="decimal" value="${aj.tarifaPct}"></label>
           <label class="f"><span>Mínimo $</span><input class="in" id="a-tmin" inputmode="numeric" value="${aj.tarifaMin}"></label>
@@ -2001,7 +2117,7 @@ async function vAdmin() {
     };
     const leer = () => {
       aj.nombre = $("#a-nombre").value; aj.ciudad = $("#a-ciudad").value; aj.whatsapp = $("#a-wa").value;
-      aj.cupo = Number($("#a-cupo").value) || 25; aj.pagoEnvio = $("#a-pago").value; aj.tarifaPct = Number($("#a-tpct").value.replace(",", ".")) || 0; aj.tarifaMin = Number($("#a-tmin").value.replace(/\D/g, "")) || 0; aj.tarifaMax = Number($("#a-tmax").value.replace(/\D/g, "")) || 0; aj.muestra = $("#a-muestra").checked;
+      aj.cupo = Number($("#a-cupo").value) || 25; aj.pagoEnvio = $("#a-pago").value; aj.googleClientId = $("#a-gid").value.trim(); aj.tarifaPct = Number($("#a-tpct").value.replace(",", ".")) || 0; aj.tarifaMin = Number($("#a-tmin").value.replace(/\D/g, "")) || 0; aj.tarifaMax = Number($("#a-tmax").value.replace(/\D/g, "")) || 0; aj.muestra = $("#a-muestra").checked;
     };
     pint();
   }

@@ -29,6 +29,8 @@ export function limpiarAjustes(a) {
     pagoEnvio: str(a?.pagoEnvio, 200) || "El envío se paga al repartidor al recibir: efectivo o transferencia.",
     // Tarifa de servicio: la paga el cliente junto con la comida (solo con Mercado Pago) y es la ganancia de la app.
     // Porcentaje de la comida, con mínimo y máximo. Porcentaje 0 = tarifa fija igual al mínimo.
+    // ID de cliente OAuth de Google (público): habilita «Entrar con Google» para los clientes. Vacío = apagado.
+    googleClientId: /^[0-9a-z-]+\.apps\.googleusercontent\.com$/.test(str(a?.googleClientId, 200)) ? str(a.googleClientId, 200) : "",
     tarifaPct: Math.min(30, Math.max(0, Math.round((a?.tarifaPct == null ? 6 : Number(a.tarifaPct) || 0) * 10) / 10)),
     tarifaMin: Math.min(20000, a?.tarifaMin == null ? 800 : N(a.tarifaMin)),
     tarifaMax: Math.min(50000, a?.tarifaMax == null ? 3000 : N(a.tarifaMax)),

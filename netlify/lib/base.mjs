@@ -40,8 +40,8 @@ const sign = (payload) => crypto.createHmac("sha256", adminPassword()).update(pa
  * Sesión firmada: { r: "admin" | "local" | "rep", id, v }. `v` es la versión de la clave de ese usuario:
  * al cambiar su contraseña o código, las sesiones anteriores dejan de valer.
  */
-export function makeToken(r, id = "", v = "") {
-  const p = b64({ r, id, v, exp: Date.now() + SESSION_HOURS * 3600 * 1000 });
+export function makeToken(r, id = "", v = "", horas = SESSION_HOURS) {
+  const p = b64({ r, id, v, exp: Date.now() + horas * 3600 * 1000 });
   return `${p}.${sign(p)}`;
 }
 

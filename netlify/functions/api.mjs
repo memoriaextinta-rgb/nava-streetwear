@@ -8,6 +8,7 @@ import { abierto, ajustes, guardarLocales, limpiarAjustes, limpiarLocal, locales
 import { callback, comisionPct, cuenta, desconectar, linkConectar, oauthListo, preferencia } from "../lib/mp.mjs";
 import { accion, conFee, crear, devolverPago, leer, listar, verificarPago, vistaCliente, vistaRep } from "../lib/pedidos.mjs";
 import * as avisos from "../lib/avisos.mjs";
+import * as clientes from "../lib/clientes.mjs";
 import { delMes } from "../lib/estadisticas.mjs";
 import * as quejas from "../lib/quejas.mjs";
 import * as reps from "../lib/repartidores.mjs";
@@ -45,7 +46,11 @@ async function rutas(req, partes) {
     return json({ ajustes: aj, locales: vis.map((l, i) => ({ ...publico(l, mps[i]), abierto: abierto(l) })) });
   }
   if (a === "pedidos" && !b && m === "POST") {
-    const { p, mp } = await crear(await body(req));
+    const d = await body(req);
+    const { p, mp } = await crear(d);
+    // Con la cuenta de Google abierta, el pedido queda en «Mis pedidos». Sin sesión válida, se pide igual.
+    const tc = readToken(req);
+    if (tc?.r === "cli") await clientes.anotarPedido(tc.id, p, { ...d.cliente, entrega: d.entrega, zona: d.zona, direccion: d.direccion, referencia: d.referencia, ubic: d.ubic });
     if (!mp) return json({ id: p.id, k: p.k });
     const pref = await preferencia(p, mp, origen(req));
     if (!pref?.url) return json({ id: p.id, k: p.k, error: "Mercado Pago no respondió. Probá pagar de nuevo desde el seguimiento." }, 502);
@@ -75,6 +80,22 @@ async function rutas(req, partes) {
   if (a === "mp" && b === "callback" && m === "GET") {
     const est = await callback(new URL(req.url).searchParams, `${origen(req)}/api/mp/callback`);
     return new Response(null, { status: 302, headers: { location: `${origen(req)}/local?mp=${est}`, "cache-control": "no-store" } });
+  }
+  // ---------- cuenta del cliente (Google) ----------
+  if (a === "cliente" && b === "google" && m === "POST") return json(await clientes.entrar((await body(req)).credential, (await ajustes()).googleClientId));
+  if (a === "cliente") {
+    const t = readToken(req); if (!t || t.r !== "cli") fail(401, "Tu sesión venció. Volvé a entrar con Google.");
+    if (!b && m === "GET") {
+      const c = await clientes.leer(t.id);
+      const ps = (await Promise.all(c.pedidos.slice(0, 30).map((x) => leer(x.id)))).filter(Boolean).map((r) => r.data);
+      return json({
+        perfil: clientes.perfil(c),
+        pedidos: ps.map((p) => ({ ...vistaCliente(p), k: p.k, slug: p.slug, items: p.items.map(({ id, op, q, nota, nombre, precio }) => ({ id, op, q, nota, nombre, precio })) })),
+      });
+    }
+    if (b === "datos" && m === "PUT") return json({ perfil: await clientes.guardarDatos(t.id, (await body(req)).datos) });
+    if (b === "borrar" && m === "POST") { await clientes.borrar(t.id); return json({ ok: true }); }
+    fail(404, "No encontrado.");
   }
   if (a === "push" && b === "clave" && m === "GET") return json({ clave: await avisos.clavePublica() });
   // Botones de la notificación: el pase firmado dice qué pedido y de qué local.
