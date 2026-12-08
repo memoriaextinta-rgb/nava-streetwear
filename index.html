@@ -144,6 +144,22 @@ img{display:block;max-width:100%}
 .yo{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 6px rgba(26,115,232,.25)}
 .btn.nav{background:#fff;color:var(--ink);border:1px solid var(--line)}
 a.dir{color:inherit;text-decoration:underline;text-decoration-color:#b5b5b5;text-underline-offset:3px}
+.navx{position:fixed;inset:0;z-index:80;background:#111;display:flex;flex-direction:column;color:#fff}
+.navx .nt{display:flex;gap:14px;align-items:center;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;background:#111}
+.navx .ni{width:64px;height:64px;flex:none;display:grid;place-items:center;background:#262626;border-radius:16px}
+.navx .ni svg{width:48px;height:48px}
+.navx .nd{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.navx .ntx{font-size:17px;font-weight:600;margin-top:2px;line-height:1.25}
+.navx .nsig{background:#1f1f1f;color:#cfcfcf;font-size:13.5px;padding:8px 16px;border-top:1px solid #2a2a2a}
+.navx .nsig:empty{display:none}
+.navx .nm{flex:1;position:relative;background:#dcdcdc}
+.navx .nb{background:#fff;color:var(--ink);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;border-radius:18px 18px 0 0;margin-top:-14px;position:relative;z-index:500;box-shadow:0 -6px 20px rgba(0,0,0,.2)}
+.navx .nb .r{font-size:18px;font-weight:800;white-space:nowrap}.navx .nb .dst{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+.navx .cen{position:absolute;right:12px;bottom:26px;z-index:500;width:46px;height:46px;border-radius:50%;background:#fff;border:0;box-shadow:0 4px 14px rgba(0,0,0,.3);font-size:20px;cursor:pointer;display:none}
+.navx .cen.on{display:block}
+.navx .aviso{position:absolute;left:58px;right:12px;top:10px;z-index:500;background:#fff;color:var(--ink);border-radius:12px;padding:10px 12px;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.navx .aviso:empty{display:none}
+.yoflecha{width:34px;height:34px;transition:transform .4s}
 .big-state img.fest{width:76px}
 .empty img.duerme{width:150px;opacity:1}.empty img.saluda{width:110px;opacity:1}
 .hero .search{position:relative}
@@ -920,6 +936,135 @@ async function mapaElegir(el, ubic, onCambio) {
 const navUrl = (dest) => `https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=${encodeURIComponent(dest.lat != null ? `${dest.lat},${dest.lng}` : `${dest}, ${APP?.ajustes?.ciudad || "Curuzú Cuatiá"}, Corrientes`)}`;
 const buscarUrl = (dir) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${dir}, ${APP?.ajustes?.ciudad || "Curuzú Cuatiá"}, Corrientes`)}`;
 
+// ---------------- navegación paso a paso (rutas de OpenStreetMap) ----------------
+const RUTEO = { Bici: "routed-bike", Moto: "routed-car", Auto: "routed-car" };
+const RAD = Math.PI / 180;
+const metros = (a, b) => Math.hypot((b.lng - a.lng) * RAD * Math.cos(((a.lat + b.lat) / 2) * RAD), (b.lat - a.lat) * RAD) * 6371000;
+const rumbo = (a, b) => (Math.atan2((b.lng - a.lng) * Math.cos(a.lat * RAD), b.lat - a.lat) / RAD + 360) % 360;
+/** Metros desde p hasta el segmento ab (aproximación plana: alcanza para una ciudad). */
+function aSegmento(p, a, b) {
+  const k = Math.cos(p.lat * RAD), ax = (a.lng - p.lng) * k, ay = a.lat - p.lat, dx = (b.lng - a.lng) * k, dy = b.lat - a.lat;
+  const l = dx * dx + dy * dy, t = l ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / l)) : 0;
+  return Math.hypot(ax + t * dx, ay + t * dy) * 111320;
+}
+const fmtDist = (m) => (m >= 1000 ? `${(m / 1000).toFixed(1).replace(".", ",")} km` : `${Math.max(10, Math.round(m / 10) * 10)} m`);
+const VERBO = { uturn: "Pegá la vuelta", "sharp right": "Doblá cerrado a la derecha", right: "Doblá a la derecha", "slight right": "Mantenete a la derecha", straight: "Seguí derecho", "slight left": "Mantenete a la izquierda", left: "Doblá a la izquierda", "sharp left": "Doblá cerrado a la izquierda" };
+function textoPaso(st) {
+  const m = st.maneuver, mod = m.modifier || "straight", calle = st.name || st.ref || "", por = calle ? ` por ${calle}` : "";
+  if (m.type === "arrive") return mod.includes("right") ? "Llegás: el destino queda a tu derecha" : mod.includes("left") ? "Llegás: el destino queda a tu izquierda" : "Llegás a destino";
+  if (m.type === "depart") return calle ? `Salí por ${calle}` : "Arrancá por la calle marcada";
+  if (m.type === "roundabout" || m.type === "rotary" || m.type === "roundabout turn") return `En la rotonda, tomá la ${m.exit || 1}ª salida${por}`;
+  return (VERBO[mod] || "Seguí") + por;
+}
+const FLECHA = {
+  straight: '<path d="M24 44V10"/><path class="h" d="M24 3L35 16H13Z"/>',
+  "slight right": '<path d="M18 44V28L33 13"/><path class="h" d="M39 7L37 22L24 9Z"/>',
+  right: '<path d="M14 44V25Q14 17 22 17H33"/><path class="h" d="M43 17L31 6V28Z"/>',
+  "sharp right": '<path d="M14 44V14Q14 7 21 10L33 28"/><path class="h" d="M38 36L24 33L35 23Z"/>',
+  uturn: '<path d="M14 44V18Q14 8 24 8Q34 8 34 18V30"/><path class="h" d="M34 41L24 29H44Z"/>',
+};
+function flechaSvg(st) {
+  const m = st.maneuver, mod = m.modifier || "straight";
+  const g = (inner, flip) => `<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><g${flip ? ' transform="matrix(-1 0 0 1 48 0)"' : ""}>${inner.replace(/class="h"/g, 'fill="#fff" stroke="none"')}</g></svg>`;
+  if (m.type === "arrive") return g('<path d="M14 44V6"/><path class="h" d="M16 6L38 13L16 21Z"/>');
+  if (m.type === "roundabout" || m.type === "rotary" || m.type === "roundabout turn") return g('<circle cx="24" cy="24" r="9"/><path d="M24 44V33"/><path d="M24 15V9"/><path class="h" d="M24 2L32 12H16Z"/>');
+  const izq = mod.includes("left");
+  return g(FLECHA[mod.replace("left", "right")] || FLECHA.straight, izq);
+}
+function hablar(txt) {
+  try { if (!window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = "es-AR"; u.rate = 1.02; speechSynthesis.speak(u); } catch {}
+}
+/** Pantalla completa de navegación: sigue la ubicación del repartidor y lo guía hasta `destino`. */
+async function navegar({ destino, nombre, emoji, vehiculo, gmaps }) {
+  let L; try { L = await cargarLeaflet(); } catch { location.href = gmaps; return; }
+  const ov = document.createElement("div"); ov.className = "navx"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Navegación");
+  ov.innerHTML = `<div class="nt"><div class="ni" id="nv-ic">${flechaSvg({ maneuver: { type: "depart" } })}</div><div class="grow"><div class="nd" id="nv-d">…</div><div class="ntx" id="nv-t">Buscando tu ubicación…</div></div></div>
+    <div class="nsig" id="nv-sig"></div>
+    <div class="nm"><div id="nv-map" style="position:absolute;inset:0"></div><div class="aviso" id="nv-av"></div><button class="cen" id="nv-cen" aria-label="Centrar en mí">◎</button></div>
+    <div class="nb"><div class="grow"><div class="r"><span id="nv-rest">—</span> · <span id="nv-eta">—</span></div><div class="dst">${emoji} ${E(nombre)}</div></div>
+      <button class="iconbtn" id="nv-voz" aria-label="Voz">🔊</button><a class="iconbtn" href="${gmaps}" target="_blank" rel="noopener">Google Maps</a><button class="btn sm" id="nv-x">Salir</button></div>`;
+  document.body.append(ov); document.body.style.overflow = "hidden";
+  const $n = (id) => ov.querySelector(id);
+  const map = baseMapa(L, $n("#nv-map"), destino, 16);
+  L.marker([destino.lat, destino.lng], { icon: pinIcon(L, emoji) }).addTo(map);
+  const yoIc = L.divIcon({ className: "", html: '<svg class="yoflecha" viewBox="0 0 34 34"><circle cx="17" cy="17" r="15" fill="#1a73e8" stroke="#fff" stroke-width="3"/><path d="M17 7L24 24L17 20L10 24Z" fill="#fff"/></svg>', iconSize: [34, 34], iconAnchor: [17, 17] });
+  const yo = L.marker([destino.lat, destino.lng], { icon: yoIc, interactive: false, zIndexOffset: 1000 });
+  let pos = null, prev = null, giro = 0, pasos = [], ruta = null, i = 0, capa = null, seguir = true, calc = false, ultimoCalc = 0, fuera = 0, watch = null, wake = null, llegado = false;
+  let voz = ls.get("navVoz", true), avisoGps = false; const dicho = new Set();
+  const pintarVoz = () => { $n("#nv-voz").textContent = voz ? "🔊" : "🔇"; };
+  pintarVoz();
+  $n("#nv-voz").onclick = () => { voz = !voz; ls.set("navVoz", voz); pintarVoz(); if (!voz) speechSynthesis?.cancel(); };
+  map.on("dragstart", () => { seguir = false; $n("#nv-cen").classList.add("on"); });
+  $n("#nv-cen").onclick = () => { seguir = true; $n("#nv-cen").classList.remove("on"); if (pos) map.setView([pos.lat, pos.lng], 17); };
+  const aviso = (t) => { $n("#nv-av").textContent = t; };
+  const decir = (k, t) => { if (voz && !dicho.has(k)) { dicho.add(k); hablar(t); } };
+  async function calcular(desde) {
+    calc = true; ultimoCalc = Date.now();
+    try {
+      const r = await fetch(`https://routing.openstreetmap.de/${RUTEO[vehiculo] || "routed-car"}/route/v1/driving/${desde.lng},${desde.lat};${destino.lng},${destino.lat}?overview=full&geometries=geojson&steps=true`);
+      const d = await r.json(); if (d.code !== "Ok" || !d.routes?.length) throw new Error();
+      const rt = d.routes[0];
+      ruta = { pts: rt.geometry.coordinates.map(([lng, lat]) => ({ lat, lng })), dist: rt.distance, dur: rt.duration };
+      pasos = rt.legs[0].steps; i = pasos.length > 1 ? 1 : 0; dicho.clear(); aviso("");
+      capa?.remove();
+      const ll = ruta.pts.map((q) => [q.lat, q.lng]);
+      capa = L.layerGroup([L.polyline(ll, { color: "#fff", weight: 11, opacity: 1 }), L.polyline(ll, { color: "#1a73e8", weight: 6, opacity: 1 })]).addTo(map);
+      yo.setZIndexOffset(1000);
+      if (!seguir) map.fitBounds(ll, { padding: [40, 40] });
+    } catch { aviso("No pudimos calcular la ruta. Tocá «Google Maps» para que te guíe."); }
+    calc = false; actualizar();
+  }
+  function actualizar() {
+    if (!pos || !pasos.length) return;
+    while (i < pasos.length - 1 && metros(pos, { lat: pasos[i].maneuver.location[1], lng: pasos[i].maneuver.location[0] }) < 22) i++;
+    const st = pasos[i], d = metros(pos, { lat: st.maneuver.location[1], lng: st.maneuver.location[0] });
+    const txt = textoPaso(st), fin = st.maneuver.type === "arrive";
+    llegado = fin && d < 30;
+    $n("#nv-ic").innerHTML = flechaSvg(st);
+    $n("#nv-d").textContent = llegado ? "¡Llegaste!" : fmtDist(d);
+    $n("#nv-t").textContent = llegado ? `${emoji} ${nombre}` : txt;
+    const sig = pasos[i + 1];
+    $n("#nv-sig").textContent = sig && !llegado ? `Después: ${textoPaso(sig)}` : "";
+    const rest = d + pasos.slice(i + 1).reduce((a, x) => a + x.distance, 0) + (fin ? 0 : 0);
+    $n("#nv-rest").textContent = fmtDist(rest);
+    $n("#nv-eta").textContent = `${Math.max(1, Math.round(((rest / Math.max(1, ruta.dist)) * ruta.dur) / 60))} min`;
+    if (llegado) decir("fin", "Llegaste a destino");
+    else if (d <= 45) decir(`${i}c`, txt);
+    else if (d <= 220) decir(`${i}l`, `En ${fmtDist(d)}, ${txt}`);
+  }
+  function enPos(gp) {
+    const np = { lat: gp.coords.latitude, lng: gp.coords.longitude };
+    if (gp.coords.heading != null && !Number.isNaN(gp.coords.heading) && (gp.coords.speed || 0) > 1) giro = gp.coords.heading;
+    else if (prev && metros(prev, np) > 4) giro = rumbo(prev, np);
+    if (!prev || metros(prev, np) > 4) prev = np;
+    pos = np;
+    yo.setLatLng([np.lat, np.lng]); if (!yo._map) yo.addTo(map);
+    const el = yo.getElement()?.querySelector(".yoflecha"); if (el) el.style.transform = `rotate(${giro}deg)`;
+    if (seguir) map.setView([np.lat, np.lng], Math.max(map.getZoom(), 17), { animate: true });
+    if (!ruta && !calc) { aviso(""); calcular(np); return; }
+    if (ruta && !calc) {
+      let off = Infinity; for (let k = 1; k < ruta.pts.length; k++) off = Math.min(off, aSegmento(np, ruta.pts[k - 1], ruta.pts[k]));
+      if (off > 45 && !llegado) { if (++fuera >= 2 && Date.now() - ultimoCalc > 8000) { fuera = 0; aviso("Recalculando…"); calcular(np); return; } } else fuera = 0;
+    }
+    actualizar();
+  }
+  if (!navigator.geolocation) aviso("Tu celular no permite usar la ubicación. Usá «Google Maps».");
+  else watch = navigator.geolocation.watchPosition((gp) => { if (avisoGps) { avisoGps = false; aviso(""); } enPos(gp); }, (er) => {
+    // Un corte momentáneo del GPS no se muestra si ya veníamos guiando; un permiso negado, siempre.
+    if (er.code === 1 || !pos) { avisoGps = true; aviso(er.code === 1 ? "Dale permiso de ubicación a Seven (en el candado de la barra del navegador) para que te guíe." : "Buscando señal de GPS… Si tarda, salí a un lugar abierto."); }
+  }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
+  try { wake = await navigator.wakeLock?.request("screen"); } catch {}
+  function cerrar() {
+    if (watch != null) navigator.geolocation.clearWatch(watch);
+    try { speechSynthesis?.cancel(); } catch {}
+    wake?.release?.().catch(() => {}); map.remove(); ov.remove(); document.body.style.overflow = "";
+    removeEventListener("popstate", cerrar);
+  }
+  $n("#nv-x").onclick = cerrar;
+  addEventListener("popstate", cerrar);
+  return cerrar;
+}
+
 // ---------------- carrito y confirmación ----------------
 function abrirCarrito() {
   const l = localDe(cart.slug); if (!l) return;
@@ -1265,8 +1410,10 @@ async function vReparto() {
     </div>
     ${p.ubic ? `<div class="mapa chico" data-mapa="${p.id}"></div>` : `<div class="hint" style="margin-top:8px">El cliente no marcó su casa en el mapa: guiate por la dirección y la referencia.</div>`}
     <div class="btns">
-      <a class="btn nav sm" target="_blank" rel="noopener" href="${navUrl(p.local.ubic || p.local.direccion || p.local.nombre)}">🧭 Ir al local</a>
-      <a class="btn ${p.estado === "en_camino" ? "acc" : "nav"} sm" target="_blank" rel="noopener" href="${navUrl(p.ubic || p.direccion)}">🧭 Ir al cliente</a>
+      ${p.local.ubic ? `<button class="btn ${p.estado === "asignado" ? "acc" : "nav"} sm" data-nav="local" data-id="${p.id}">🧭 Guiarme al local</button>`
+        : `<a class="btn nav sm" target="_blank" rel="noopener" href="${navUrl(p.local.direccion || p.local.nombre)}">🧭 Ir al local</a>`}
+      ${p.ubic ? `<button class="btn ${p.estado === "en_camino" ? "acc" : "nav"} sm" data-nav="cliente" data-id="${p.id}">🧭 Guiarme al cliente</button>`
+        : `<a class="btn nav sm" target="_blank" rel="noopener" href="${navUrl(p.direccion)}">🧭 Ir al cliente</a>`}
     </div>
     <div class="its">${p.items.map((x) => `<div><b>${x.q}×</b><span>${E(x.nombre)}</span></div>`).join("")}${p.nota ? `<small>Nota: ${E(p.nota)}</small>` : ""}</div>
     <div class="notice ${p.pagado ? "ok" : "warn"}" style="margin-top:10px">${p.pagado ? `La comida ya está pagada. Cobrás solo el envío: <b>${$m(p.envio)}</b>.` : `Cobrás todo al entregar: comida ${p.aConfirmar ? "(el local te dice el monto)" : `<b>${$m(p.subtotal)}</b>`} + envío <b>${$m(p.envio)}</b>. La comida se la das al local.`}</div>
@@ -1279,6 +1426,18 @@ async function vReparto() {
       ${p.estado === "en_camino" ? `<button class="btn ok" data-a="entregado" data-id="${p.id}">Entregado</button>` : ""}
     </div></div>`;
   app.onclick = async (e) => {
+    const nb = e.target.closest("[data-nav]");
+    if (nb) {
+      const p = data.pedidos.find((x) => x.id === nb.dataset.id); if (!p) return;
+      const aLocal = nb.dataset.nav === "local";
+      const cerrarNav = await navegar({
+        destino: aLocal ? p.local.ubic : p.ubic, emoji: aLocal ? "🍔" : "🏠", vehiculo: data.yo.vehiculo,
+        nombre: aLocal ? `${p.local.nombre} · ${p.local.direccion || ""}` : `${p.cliente.nombre} · ${p.direccion}`,
+        gmaps: navUrl(aLocal ? p.local.ubic : p.ubic),
+      });
+      if (cerrarNav) alSalir(cerrarNav);
+      return;
+    }
     const b = e.target.closest("[data-a]"); if (!b) return;
     if (b.dataset.a === "soltar" && !confirm("¿Liberar el pedido para que lo tome otro repartidor?")) return;
     b.disabled = true;
@@ -1554,6 +1713,9 @@ async function vAdmin() {
         <div class="grid2"><label class="f"><span>WhatsApp</span><input class="in" inputmode="tel" data-i="${i}" data-f="whatsapp" value="${E(l.whatsapp)}" placeholder="549…"></label>
           <label class="f"><span>Instagram</span><input class="in" data-i="${i}" data-f="instagram" value="${E(l.instagram)}"></label></div>
         <label class="f"><span>Dirección</span><input class="in" data-i="${i}" data-f="direccion" value="${E(l.direccion)}"></label>
+        <div class="f" style="margin-bottom:0"><span>Ubicación en el mapa <i>(para guiar a los repartidores)</i></span></div>
+        <div class="mapa chico" data-lmapa="${i}"></div>
+        <div class="hint" data-lmtxt="${i}">${l.ubic ? "✓ Marcada. Podés mover el pin." : "Tocá el mapa donde está el local."}</div>
         <div class="grid2"><label class="f"><span>Abre <i>(vacío = sin horario)</i></span><input class="in" type="time" data-i="${i}" data-h="abre" value="${E(l.horario?.abre || "")}"></label>
           <label class="f"><span>Cierra</span><input class="in" type="time" data-i="${i}" data-h="cierra" value="${E(l.horario?.cierra || "")}"></label></div>
         <div class="days" style="margin-top:8px">${DIAS.map((d, k) => `<label><input type="checkbox" data-i="${i}" data-d="${k}" ${!l.horario?.dias?.length || l.horario.dias.includes(k) ? "checked" : ""}>${d}</label>`).join("")}</div>
@@ -1568,10 +1730,19 @@ async function vAdmin() {
         <div class="btns" style="margin-top:12px"><button class="btn ghost sm" data-carta="${i}">Editar carta (${l.categorias.reduce((a, c) => a + c.items.length, 0)} productos)</button><a class="btn ghost sm" href="/r/${E(l.slug)}" target="_blank">Ver página</a><button class="btn bad sm" data-del="${i}">Borrar local</button></div>
         <div data-cartabox="${i}"></div></details>`).join("");
       Object.entries(cartas).forEach(([i, c]) => $(`[data-cartabox="${i}"]`)?.append(c.el));
+      Object.values(mapasL).forEach((x) => x?.map.remove()); mapasL = {};
+      LS.forEach((l, i) => { if (l._open) armarMapaLocal(i); });
+    };
+    let mapasL = {};
+    const armarMapaLocal = (i) => {
+      const el = $(`[data-lmapa="${i}"]`); if (!el || mapasL[i] !== undefined) return;
+      mapasL[i] = null;
+      mapaElegir(el, LS[i].ubic || null, (u) => { LS[i].ubic = { lat: u.lat, lng: u.lng }; const t = $(`[data-lmtxt="${i}"]`); if (t) t.textContent = "✓ Marcada. Acordate de guardar."; })
+        .then((x) => { mapasL[i] = x; }).catch(() => { el.textContent = "No se pudo cargar el mapa."; });
     };
     const ll = () => $("#ll");
     pint();
-    ll().addEventListener("toggle", (e) => { const d = e.target; if (d.dataset?.i != null && d.tagName === "DETAILS") LS[+d.dataset.i]._open = d.open; }, true);
+    ll().addEventListener("toggle", (e) => { const d = e.target; if (d.dataset?.i != null && d.tagName === "DETAILS") { LS[+d.dataset.i]._open = d.open; if (d.open) armarMapaLocal(+d.dataset.i); } }, true);
     ll().addEventListener("input", (e) => {
       const t = e.target, i = t.dataset.i; if (i == null || t.closest("[data-cartabox]")) return;
       const l = LS[+i];
