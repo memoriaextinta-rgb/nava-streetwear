@@ -56,6 +56,8 @@ export async function crear(b) {
     entrega: retiro ? "retiro" : "envio", zona, envio: zona ? zona.envio : 0,
     cliente: { nombre, wa }, direccion, ubic: retiro ? null : ubicacion(b.ubic), referencia: str(b.referencia, 140), nota: str(b.nota, 300),
     // Si el local cobra con Mercado Pago, la comida se paga siempre online (así sale la comisión).
+    // Cómo le paga el cliente al repartidor lo que queda al recibir (el envío, y la comida si no pagó online).
+    pagoEnvio: b.pagoEnvio === "transferencia" ? "transferencia" : "efectivo",
     pago: mp ? "mp" : "recibir", pagado: false, mpFee: 0, tarifa: mp ? tarifaDe(aj, subtotal) : 0,
     estado: mp ? "pago_pendiente" : "nuevo", reparto: null, rep: null,
     historial: [{ e: mp ? "pago_pendiente" : "nuevo", t: Date.now() }],
@@ -107,7 +109,10 @@ export async function devolverPago(id) {
 export const vistaCliente = (p) => ({
   id: p.id, estado: p.estado, estadoTxt: ESTADOS[p.estado], local: p.local, items: p.items, subtotal: p.subtotal,
   aConfirmar: p.aConfirmar, entrega: p.entrega, envio: p.envio, zona: p.zona?.nombre || "", pago: p.pago, pagado: p.pagado, tarifa: p.tarifa || 0,
-  rep: p.rep ? { nombre: p.rep.nombre.split(" ")[0] } : null, creado: p.creado, historial: p.historial,
+  pagoEnvio: p.pagoEnvio || "efectivo",
+  // Con transferencia, el cliente ve el alias del repartidor y su nombre completo para confirmar a quién le transfiere.
+  rep: p.rep ? { nombre: p.rep.nombre.split(" ")[0], ...(p.pagoEnvio === "transferencia" && p.rep.alias ? { alias: p.rep.alias, titular: p.rep.nombre } : {}) } : null,
+  creado: p.creado, historial: p.historial,
   devolucion: p.devolucion ? { estado: p.devolucion.estado, monto: p.devolucion.monto || 0, motivo: p.devolucion.motivo || "" } : null,
 });
 
@@ -117,7 +122,7 @@ export function vistaRep(p, repId) {
   return {
     id: p.id, estado: p.estado, estadoTxt: ESTADOS[p.estado], local: p.local, zona: p.zona?.nombre || "", envio: p.envio,
     cantidad: p.items.reduce((a, x) => a + x.q, 0), creado: p.creado, mio,
-    ...(mio ? { cliente: p.cliente, direccion: p.direccion, ubic: p.ubic || null, referencia: p.referencia, nota: p.nota, items: p.items, pago: p.pago, pagado: p.pagado, subtotal: p.subtotal, aConfirmar: p.aConfirmar } : {}),
+    ...(mio ? { cliente: p.cliente, direccion: p.direccion, ubic: p.ubic || null, referencia: p.referencia, nota: p.nota, items: p.items, pago: p.pago, pagado: p.pagado, subtotal: p.subtotal, aConfirmar: p.aConfirmar, pagoEnvio: p.pagoEnvio || "efectivo" } : {}),
   };
 }
 
@@ -161,7 +166,8 @@ export async function accion(id, quien, acc, actor) {
   if (quien === "local" && (acc === "buscar" || acc === "propio") && p.entrega !== "envio") fail(400, "Este pedido es para retirar en el local.");
   if (!t[0].includes(p.estado)) fail(409, `El pedido está «${ESTADOS[p.estado]}». Actualizá la pantalla.`);
   p.estado = t[1]; t[2]?.(p);
-  if (quien === "rep" && acc === "tomar") p.rep = { id: actor.id, nombre: actor.nombre, wa: actor.wa };
+  if (quien === "rep" && acc === "tomar" && !actor.alias) fail(400, "Antes de tomar pedidos cargá tu alias de Mercado Pago (arriba en tu pantalla).");
+  if (quien === "rep" && acc === "tomar") p.rep = { id: actor.id, nombre: actor.nombre, wa: actor.wa, alias: actor.alias };
   if (quien === "rep" && acc === "soltar") p.rep = null;
   p.historial.push({ e: p.estado, t: Date.now() });
   await guardar(p, r.etag);

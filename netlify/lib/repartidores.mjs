@@ -6,6 +6,14 @@ import { ajustes } from "./datos.mjs";
 const key = (id) => `rep/${id}`;
 const VEHICULOS = new Set(["Moto", "Bici", "Auto"]);
 
+/** Alias (6 a 20 letras, números, puntos o guiones) o CVU/CBU de 22 números. "" si no es válido. */
+export function alias(v) {
+  const a = str(v, 40).replace(/\s+/g, "");
+  if (/^\d{22}$/.test(a)) return a;
+  return /^[a-zA-Z0-9.-]{6,20}$/.test(a) ? a.toLowerCase() : "";
+}
+const ALIAS_MAL = "Escribí tu alias de Mercado Pago (6 a 20 letras, números o puntos) o tu CVU de 22 números.";
+
 export async function todos() {
   const { blobs } = await db().list({ prefix: "rep/" });
   const rs = await Promise.all(blobs.map((b) => db().get(b.key, { type: "json" })));
@@ -23,13 +31,14 @@ export async function inscribir(b) {
   if (nombre.length < 3) fail(400, "Escribí tu nombre y apellido.");
   if (wa.length < 8) fail(400, "Escribí tu WhatsApp con característica, sin 0 ni 15.");
   if (!VEHICULOS.has(b.vehiculo)) fail(400, "Elegí en qué vas a repartir.");
+  const al = alias(b.alias); if (!al) fail(400, ALIAS_MAL);
   if (b.mayor !== true) fail(400, "Para repartir tenés que ser mayor de 18 años.");
   if (b.acepta !== true) fail(400, "Tenés que aceptar las condiciones.");
   const lista = await todos();
   if (lista.some((r) => r.wa === wa && r.estado !== "rechazado")) fail(409, "Ese WhatsApp ya está anotado. Te vamos a escribir.");
   const activos = lista.filter((r) => r.estado === "activo").length;
   const r = {
-    id: randomId(8), nombre, wa, vehiculo: b.vehiculo, zonas: str(b.zonas, 120), horarios: str(b.horarios, 160),
+    id: randomId(8), nombre, wa, alias: al, vehiculo: b.vehiculo, zonas: str(b.zonas, 120), horarios: str(b.horarios, 160),
     carnet: b.carnet === true, seguro: b.seguro === true, estado: "espera", creado: new Date().toISOString(),
     entregas: 0, codigo: null,
   };
@@ -58,6 +67,13 @@ export async function cambiar(id, acc) {
 export async function buscarPorWa(wa) {
   const n = String(wa || "").replace(/\D/g, "");
   return (await todos()).find((r) => r.wa === n && r.estado === "activo") || null;
+}
+
+/** El repartidor carga o cambia su alias desde su pantalla. */
+export async function cambiarAlias(id, v) {
+  const al = alias(v); if (!al) fail(400, ALIAS_MAL);
+  const r = await leer(id); if (!r) fail(404, "No encontramos tu inscripción.");
+  r.alias = al; await guardar(r); return vista(r);
 }
 
 export async function sumarEntrega(id) {

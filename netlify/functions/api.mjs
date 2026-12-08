@@ -260,6 +260,7 @@ async function rutas(req, partes) {
       if (p.estado === "entregado") await reps.sumarEntrega(r.id);
       return json({ ok: true, estado: p.estado });
     }
+    if (b === "alias" && m === "POST") return json({ yo: await reps.cambiarAlias(r.id, (await body(req)).alias) });
     fail(404, "No encontrado.");
   }
   fail(404, "No encontrado.");
