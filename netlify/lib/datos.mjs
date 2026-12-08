@@ -44,6 +44,14 @@ function limpiarItem(x, i) {
 }
 
 /** Normaliza un local: recorta textos, fuerza tipos y descarta campos desconocidos. */
+/** Punto del mapa {lat, lng} dentro de la zona de Curuzú Cuatiá, o null. */
+export function ubicacion(u) {
+  const lat = Number(u?.lat), lng = Number(u?.lng);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  if (lat < -30.05 || lat > -29.55 || lng < -58.35 || lng > -57.75) return null;
+  return { lat: Math.round(lat * 1e6) / 1e6, lng: Math.round(lng * 1e6) / 1e6 };
+}
+
 export function limpiarLocal(l) {
   const h = l?.horario || {};
   return {
@@ -51,7 +59,7 @@ export function limpiarLocal(l) {
     nombre: str(l?.nombre, 60), tipo: str(l?.tipo, 40), descripcion: str(l?.descripcion, 200),
     logo: str(l?.logo, 300), color: /^#[0-9a-f]{6}$/i.test(l?.color || "") ? l.color : "#f2542d",
     whatsapp: str(l?.whatsapp, 20).replace(/\D/g, ""), instagram: str(l?.instagram, 40).replace(/^@/, ""),
-    direccion: str(l?.direccion, 120),
+    direccion: str(l?.direccion, 120), ubic: ubicacion(l?.ubic),
     horario: HORA.test(h.abre || "") && HORA.test(h.cierra || "")
       ? { dias: (Array.isArray(h.dias) ? h.dias : []).map(Number).filter((d) => d >= 0 && d <= 6), abre: h.abre, cierra: h.cierra }
       : null,

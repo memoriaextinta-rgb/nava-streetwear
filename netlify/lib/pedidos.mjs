@@ -1,6 +1,6 @@
 // Pedidos: creación con precios del servidor, vistas según quién mira (cliente, local, repartidor) y cambios de estado.
 import { db, fail, randomId, str, timeId } from "./base.mjs";
-import { abierto, ajustes, linea, locales } from "./datos.mjs";
+import { abierto, ajustes, linea, locales, ubicacion } from "./datos.mjs";
 import { cuenta, pagoAprobado } from "./mp.mjs";
 
 const key = (id) => `pedidos/${id}`;
@@ -50,10 +50,10 @@ export async function crear(b) {
   const mp = aConfirmar ? null : await cuenta(l.slug);
   const p = {
     id: timeId(), k: randomId(10), slug: l.slug,
-    local: { nombre: l.nombre, direccion: l.direccion, whatsapp: l.whatsapp },
+    local: { nombre: l.nombre, direccion: l.direccion, whatsapp: l.whatsapp, ubic: l.ubic || null },
     creado: new Date().toISOString(), items, subtotal, aConfirmar,
     entrega: retiro ? "retiro" : "envio", zona, envio: zona ? zona.envio : 0,
-    cliente: { nombre, wa }, direccion, referencia: str(b.referencia, 140), nota: str(b.nota, 300),
+    cliente: { nombre, wa }, direccion, ubic: retiro ? null : ubicacion(b.ubic), referencia: str(b.referencia, 140), nota: str(b.nota, 300),
     // Si el local cobra con Mercado Pago, la comida se paga siempre online (así sale la comisión).
     pago: mp ? "mp" : "recibir", pagado: false, mpFee: 0,
     estado: mp ? "pago_pendiente" : "nuevo", reparto: null, rep: null,
@@ -91,7 +91,7 @@ export function vistaRep(p, repId) {
   return {
     id: p.id, estado: p.estado, estadoTxt: ESTADOS[p.estado], local: p.local, zona: p.zona?.nombre || "", envio: p.envio,
     cantidad: p.items.reduce((a, x) => a + x.q, 0), creado: p.creado, mio,
-    ...(mio ? { cliente: p.cliente, direccion: p.direccion, referencia: p.referencia, nota: p.nota, items: p.items, pago: p.pago, pagado: p.pagado, subtotal: p.subtotal, aConfirmar: p.aConfirmar } : {}),
+    ...(mio ? { cliente: p.cliente, direccion: p.direccion, ubic: p.ubic || null, referencia: p.referencia, nota: p.nota, items: p.items, pago: p.pago, pagado: p.pagado, subtotal: p.subtotal, aConfirmar: p.aConfirmar } : {}),
   };
 }
 

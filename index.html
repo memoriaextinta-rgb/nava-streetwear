@@ -133,6 +133,17 @@ img{display:block;max-width:100%}
 .lrow .t{display:flex;justify-content:space-between;gap:10px;font-size:14px}.lrow .t b{font-weight:700}
 .lrow .trk{height:8px;background:var(--soft);border-radius:4px;margin:6px 0 4px;overflow:hidden}.lrow .trk i{display:block;height:100%;background:#111;border-radius:4px}
 .lrow .m{font-size:12px;color:var(--muted)}
+.mapa{height:210px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#dcdcdc;margin-top:8px;position:relative;z-index:0}
+.mapa.chico{height:180px}
+.mapa .leaflet-control-attribution{font-size:9px}
+.mrow{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+.mrow .hint{margin:0}.mrow .hint.ok{color:#1d7a43;font-weight:600}
+.pin{width:34px;height:34px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:#111;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);display:grid;place-items:center}
+.pin span{transform:rotate(45deg);font-size:15px;line-height:1}
+.pin.loc{background:#fff;border-color:#111}
+.yo{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 6px rgba(26,115,232,.25)}
+.btn.nav{background:#fff;color:var(--ink);border:1px solid var(--line)}
+a.dir{color:inherit;text-decoration:underline;text-decoration-color:#b5b5b5;text-underline-offset:3px}
 .big-state img.fest{width:76px}
 .empty img.duerme{width:150px;opacity:1}.empty img.saluda{width:110px;opacity:1}
 .hero .search{position:relative}
@@ -774,7 +785,7 @@ async function vLocal(slug) {
       <div class="lhead">${logoHtml(l)}
         ${favHtml(l.slug)}
         <h1>${E(l.nombre)}</h1>
-        <div class="meta">${estadoLocal(l)}<span>${E(l.tipo)}</span>${l.direccion ? `<span>📍 ${E(l.direccion)}</span>` : ""}</div>
+        <div class="meta">${estadoLocal(l)}<span>${E(l.tipo)}</span>${l.direccion ? `<span>📍 <a class="dir" target="_blank" rel="noopener" href="${buscarUrl(l.direccion)}">${E(l.direccion)}</a></span>` : ""}</div>
         ${l.descripcion ? `<p class="desc">${E(l.descripcion)}</p>` : ""}
       </div>
       <div class="facts">
@@ -872,6 +883,43 @@ function abrirItem(l, x) {
   };
 }
 
+// ---------------- mapas (Leaflet + OpenStreetMap; la guía paso a paso la da Google Maps) ----------------
+const CENTRO = { lat: -29.7917, lng: -58.0546 };
+const enZona = (u) => u && u.lat > -30.05 && u.lat < -29.55 && u.lng > -58.35 && u.lng < -57.75;
+let leafletP = null;
+function cargarLeaflet() {
+  if (window.L) return Promise.resolve(window.L);
+  const cargar = (tag, attrs) => new Promise((ok, mal) => { const el = Object.assign(document.createElement(tag), attrs); el.onload = ok; el.onerror = mal; document.head.append(el); });
+  return leafletP ||= Promise.all([cargar("link", { rel: "stylesheet", href: "/vendor/leaflet/leaflet.css" }), cargar("script", { src: "/vendor/leaflet/leaflet.js" })])
+    .then(() => window.L, () => { leafletP = null; throw new Error("No se pudo cargar el mapa."); });
+}
+const pinIcon = (L, emoji, cls = "") => L.divIcon({ className: "", html: `<div class="pin ${cls}"><span>${emoji}</span></div>`, iconSize: [34, 34], iconAnchor: [17, 34] });
+function baseMapa(L, el, centro, zoom) {
+  const map = L.map(el, { zoomControl: true, attributionControl: true }).setView([centro.lat, centro.lng], zoom);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(map);
+  // El mapa puede armarse mientras la hoja todavía se está acomodando: recalcula el tamaño.
+  const ajustar = () => { if (map._loaded && map.getContainer().isConnected && map._mapPane) map.invalidateSize(); };
+  requestAnimationFrame(ajustar); setTimeout(ajustar, 350);
+  return map;
+}
+/** Mapa para marcar la casa: tocar el mapa o arrastrar el pin. */
+async function mapaElegir(el, ubic, onCambio) {
+  const L = await cargarLeaflet(); if (!el.isConnected) return null;
+  const map = baseMapa(L, el, ubic || CENTRO, ubic ? 17 : 14);
+  let mk = null;
+  const poner = (u, mover) => {
+    if (!mk) { mk = L.marker([u.lat, u.lng], { icon: pinIcon(L, "🏠"), draggable: true }).addTo(map); mk.on("dragend", () => { const q = mk.getLatLng(); onCambio({ lat: q.lat, lng: q.lng }); }); }
+    else mk.setLatLng([u.lat, u.lng]);
+    if (mover) map.setView([u.lat, u.lng], Math.max(map.getZoom(), 17));
+  };
+  if (ubic) poner(ubic);
+  map.on("click", (e) => { poner({ lat: e.latlng.lat, lng: e.latlng.lng }); onCambio({ lat: e.latlng.lat, lng: e.latlng.lng }); });
+  return { map, poner };
+}
+/** Abre Google Maps con la ruta hasta el destino (en el celular abre la app con la guía por voz). */
+const navUrl = (dest) => `https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=${encodeURIComponent(dest.lat != null ? `${dest.lat},${dest.lng}` : `${dest}, ${APP?.ajustes?.ciudad || "Curuzú Cuatiá"}, Corrientes`)}`;
+const buscarUrl = (dir) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${dir}, ${APP?.ajustes?.ciudad || "Curuzú Cuatiá"}, Corrientes`)}`;
+
 // ---------------- carrito y confirmación ----------------
 function abrirCarrito() {
   const l = localDe(cart.slug); if (!l) return;
@@ -880,7 +928,9 @@ function abrirCarrito() {
   const f = {
     entrega: l.retiro ? (datos.entrega || "envio") : "envio", zona: datos.zona || "", direccion: datos.direccion || "",
     referencia: datos.referencia || "", nombre: datos.nombre || "", wa: datos.wa || "", nota: "",
+    ubic: enZona(datos.ubic) ? datos.ubic : null,
   };
+  let mapaC = null;
   if (!aj.zonas.some((z) => z.id === f.zona)) f.zona = "";
   const m = modal(`<div class="sh-in" style="padding-top:22px"><h2>Tu pedido</h2><p class="muted" style="margin:4px 0 0">${E(l.nombre)}</p><div id="cbody"></div></div><div class="sh-foot" id="cfoot"></div>`);
   const pintar = (errores = {}, msg = "") => {
@@ -900,7 +950,11 @@ function abrirCarrito() {
       ${f.entrega === "envio" ? `
         <label class="f"><span>Zona</span><select class="in ${errores.zona ? "err" : ""}" id="f-zona"><option value="">Elegí tu zona</option>${aj.zonas.map((z) => `<option value="${E(z.id)}" ${z.id === f.zona ? "selected" : ""}>${E(z.nombre)} · envío ${$m(z.envio)}</option>`).join("")}</select></label>
         <label class="f"><span>Dirección</span><input class="in ${errores.direccion ? "err" : ""}" id="f-direccion" maxlength="140" autocomplete="street-address" placeholder="Calle y número" value="${E(f.direccion)}"></label>
-        <label class="f"><span>Referencia <i>(opcional)</i></span><input class="in" id="f-referencia" maxlength="140" placeholder="Ej.: portón negro, entre calles…" value="${E(f.referencia)}"></label>`
+        <label class="f"><span>Referencia <i>(opcional)</i></span><input class="in" id="f-referencia" maxlength="140" placeholder="Ej.: portón negro, entre calles…" value="${E(f.referencia)}"></label>
+        <div class="f" style="margin-bottom:0"><span>Tu casa en el mapa <i>(recomendado)</i></span></div>
+        <div class="mapa" id="f-mapa" aria-label="Mapa para marcar tu casa"></div>
+        <div class="mrow"><button type="button" class="btn ghost sm" id="f-gps">📍 Usar mi ubicación</button><span class="hint ${f.ubic ? "ok" : ""}" id="f-ubtxt">${f.ubic ? "✓ Marcada. Podés mover el pin." : "Tocá el mapa donde está tu casa."}</span></div>
+        <div class="hint">Así el repartidor llega sin perderse.</div>`
         : `<div class="notice" style="margin-top:12px">Lo retirás en <b>${E(l.direccion || l.nombre)}</b>. Te avisamos cuando esté listo.</div>`}
       <div style="margin-top:20px;font-weight:700">Tus datos</div>
       <label class="f"><span>Nombre</span><input class="in ${errores.nombre ? "err" : ""}" id="f-nombre" maxlength="60" autocomplete="name" value="${E(f.nombre)}"></label>
@@ -933,6 +987,23 @@ function abrirCarrito() {
     $$(".seg button", m.el).forEach((b) => b.onclick = () => { leer(); f.entrega = b.dataset.e; pintar(); });
     $("#f-zona", m.el)?.addEventListener("change", () => { leer(); pintar(); });
     $("#enviar", m.el).onclick = enviar;
+    mapaC?.map.remove(); mapaC = null;
+    const el = $("#f-mapa", m.el);
+    if (el) {
+      const marcar = (u) => { f.ubic = { lat: u.lat, lng: u.lng }; const t = $("#f-ubtxt", m.el); if (t) { t.textContent = "✓ Marcada. Podés mover el pin."; t.classList.add("ok"); } };
+      mapaElegir(el, f.ubic, marcar).then((x) => { mapaC = x; }).catch(() => { el.innerHTML = `<div class="notice" style="margin:0;height:100%">No se pudo cargar el mapa. Escribí bien la dirección y la referencia.</div>`; });
+      $("#f-gps", m.el).onclick = (ev) => {
+        const b = ev.currentTarget;
+        if (!navigator.geolocation) return toast("Tu celular no permite usar la ubicación. Tocá el mapa.");
+        b.disabled = true; b.textContent = "Buscando…";
+        navigator.geolocation.getCurrentPosition((pos) => {
+          b.disabled = false; b.textContent = "📍 Usar mi ubicación";
+          const u = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          if (!enZona(u)) return toast("Tu ubicación está fuera de la ciudad. Marcá tu casa tocando el mapa.", 4500);
+          marcar(u); mapaC?.poner(u, true);
+        }, () => { b.disabled = false; b.textContent = "📍 Usar mi ubicación"; toast("No pudimos ver tu ubicación. Tocá el mapa donde está tu casa.", 4500); }, { enableHighAccuracy: true, timeout: 12000 });
+      };
+    }
   };
   const leer = () => {
     for (const k of ["zona", "direccion", "referencia", "nombre", "wa", "nota"]) { const el = $("#f-" + k, m.el); if (el) f[k] = el.value.trim(); }
@@ -945,12 +1016,12 @@ function abrirCarrito() {
     if (f.nombre.length < 2) err.nombre = 1;
     if (f.wa.replace(/\D/g, "").length < 8) err.wa = 1;
     if (Object.keys(err).length) { pintar(err, "Completá los datos marcados en rojo."); $(".err", m.el)?.focus(); return; }
-    ls.set("cliente", { entrega: f.entrega, zona: f.zona, direccion: f.direccion, referencia: f.referencia, nombre: f.nombre, wa: f.wa });
+    ls.set("cliente", { entrega: f.entrega, zona: f.zona, direccion: f.direccion, referencia: f.referencia, nombre: f.nombre, wa: f.wa, ubic: f.ubic });
     const b = $("#enviar", m.el); b.disabled = true; b.textContent = "Enviando…";
     try {
       const d = await api("pedidos", { method: "POST", body: {
         slug: l.slug, items: cart.items.map(({ id, op, q, nota }) => ({ id, op, q, nota })), entrega: f.entrega,
-        zona: f.zona, direccion: f.direccion, referencia: f.referencia, nota: f.nota, cliente: { nombre: f.nombre, wa: f.wa },
+        zona: f.zona, direccion: f.direccion, ubic: f.entrega === "envio" ? f.ubic : null, referencia: f.referencia, nota: f.nota, cliente: { nombre: f.nombre, wa: f.wa },
       } });
       const ps = ls.get("pedidos", []); ps.unshift({ id: d.id, k: d.k, local: l.nombre, creado: new Date().toISOString() }); ls.set("pedidos", ps.slice(0, 20));
       cart = { slug: "", items: [] }; guardarCart();
@@ -1138,8 +1209,35 @@ async function vReparto() {
     const ids = new Set(disp.map((p) => p.id));
     if (vistos && [...ids].some((i) => !vistos.has(i))) { ding(); if (document.hidden) avisarTitulo("🔔 Pedido disponible"); }
     vistos = ids;
+    const firma = JSON.stringify([data.pedidos, data.yo]);
+    if (firma === ultimaFirma) return;
+    ultimaFirma = firma;
     pintar();
   };
+  let ultimaFirma = "", mapasRep = [], yoMk = [], verYo = null;
+  const armarMapas = async () => {
+    mapasRep.forEach((x) => x.remove()); mapasRep = []; yoMk = [];
+    const els = $$("[data-mapa]", app); if (!els.length) return;
+    let L; try { L = await cargarLeaflet(); } catch { return; }
+    for (const el of els) {
+      const p = data.pedidos.find((x) => x.id === el.dataset.mapa); if (!p?.ubic || !el.isConnected) continue;
+      const map = baseMapa(L, el, p.ubic, 16);
+      const pts = [[p.ubic.lat, p.ubic.lng]];
+      L.marker(pts[0], { icon: pinIcon(L, "🏠") }).addTo(map).bindPopup(`${E(p.cliente.nombre)} · ${E(p.direccion)}`);
+      if (p.local.ubic) { const q = [p.local.ubic.lat, p.local.ubic.lng]; pts.push(q); L.marker(q, { icon: pinIcon(L, "🍔", "loc") }).addTo(map).bindPopup(E(p.local.nombre)); }
+      if (pts.length > 1) map.fitBounds(pts, { padding: [36, 36] });
+      mapasRep.push(map); yoMk.push(L.marker([0, 0], { icon: L.divIcon({ className: "", html: '<div class="yo"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), interactive: false }));
+      yoMk[yoMk.length - 1]._map0 = map;
+    }
+    if (navigator.geolocation && verYo === null) {
+      verYo = navigator.geolocation.watchPosition((pos) => {
+        for (const mk of yoMk) { mk.setLatLng([pos.coords.latitude, pos.coords.longitude]); if (!mk._map) mk.addTo(mk._map0); }
+        ultimaPos = pos;
+      }, () => {}, { enableHighAccuracy: true, maximumAge: 10000 });
+      alSalir(() => { navigator.geolocation.clearWatch(verYo); verYo = null; });
+    } else if (ultimaPos) for (const mk of yoMk) mk.setLatLng([ultimaPos.coords.latitude, ultimaPos.coords.longitude]).addTo(mk._map0);
+  };
+  let ultimaPos = null;
   const pintar = () => {
     const disp = data.pedidos.filter((p) => p.estado === "buscando" && !p.mio);
     const mios = data.pedidos.filter((p) => p.mio && ["asignado", "en_camino"].includes(p.estado));
@@ -1155,6 +1253,7 @@ async function vReparto() {
       : `<div class="empty"><img class="duerme" src="${CAT_DUERME}" alt=""><p>No hay pedidos esperando repartidor ahora.<br>Dejá esta pantalla abierta: suena cuando aparece uno.</p></div>`}
     </div>`;
     bindSonido();
+    armarMapas();
   };
   const cardMio = (p) => `<div class="ord s-${p.estado}">
     <div class="row between"><h3>#${corto(p.id)} · ${E(p.local.nombre)}</h3><span class="pill">${E(p.estadoTxt)}</span></div>
@@ -1163,6 +1262,11 @@ async function vReparto() {
       <div><span>Cliente</span><b>${E(p.cliente.nombre)}</b></div>
       <div><span>Entregás en</span><b>${E(p.direccion)}${p.referencia ? ` <span class="muted">(${E(p.referencia)})</span>` : ""}</b></div>
       <div><span>Zona</span><b>${E(p.zona)}</b></div>
+    </div>
+    ${p.ubic ? `<div class="mapa chico" data-mapa="${p.id}"></div>` : `<div class="hint" style="margin-top:8px">El cliente no marcó su casa en el mapa: guiate por la dirección y la referencia.</div>`}
+    <div class="btns">
+      <a class="btn nav sm" target="_blank" rel="noopener" href="${navUrl(p.local.ubic || p.local.direccion || p.local.nombre)}">🧭 Ir al local</a>
+      <a class="btn ${p.estado === "en_camino" ? "acc" : "nav"} sm" target="_blank" rel="noopener" href="${navUrl(p.ubic || p.direccion)}">🧭 Ir al cliente</a>
     </div>
     <div class="its">${p.items.map((x) => `<div><b>${x.q}×</b><span>${E(x.nombre)}</span></div>`).join("")}${p.nota ? `<small>Nota: ${E(p.nota)}</small>` : ""}</div>
     <div class="notice ${p.pagado ? "ok" : "warn"}" style="margin-top:10px">${p.pagado ? `La comida ya está pagada. Cobrás solo el envío: <b>${$m(p.envio)}</b>.` : `Cobrás todo al entregar: comida ${p.aConfirmar ? "(el local te dice el monto)" : `<b>${$m(p.subtotal)}</b>`} + envío <b>${$m(p.envio)}</b>. La comida se la das al local.`}</div>
@@ -1180,9 +1284,10 @@ async function vReparto() {
     b.disabled = true;
     try { await api("rep/pedido", { method: "POST", token: tok, body: { id: b.dataset.id, accion: b.dataset.a } }); if (b.dataset.a === "tomar") toast("¡Es tuyo! Andá a buscarlo."); }
     catch (err) { toast(err.message, 4000); }
+    ultimaFirma = "";
     await cargar().catch(() => {});
   };
-  alSalir(() => { app.onclick = null; });
+  alSalir(() => { app.onclick = null; mapasRep.forEach((x) => x.remove()); });
   await cargar();
   const t = setInterval(() => cargar().catch(() => {}), 10000);
   alSalir(() => clearInterval(t));
