@@ -10,6 +10,14 @@ export async function ajustes() {
   return limpiarAjustes(a);
 }
 
+/** Tarifa de servicio para una comida de `sub` pesos: % redondeado a $50, entre el mínimo y el máximo. */
+export function tarifaDe(aj, sub) {
+  if (!(sub > 0)) return 0;
+  const min = aj.tarifaMin || 0, max = Math.max(min, aj.tarifaMax || 0);
+  if (!aj.tarifaPct) return min;
+  return Math.min(max, Math.max(min, Math.round((sub * aj.tarifaPct) / 100 / 50) * 50));
+}
+
 export function limpiarAjustes(a) {
   return {
     nombre: str(a?.nombre, 60) || "Seven",
@@ -20,7 +28,10 @@ export function limpiarAjustes(a) {
     muestra: a?.muestra !== false,
     pagoEnvio: str(a?.pagoEnvio, 200) || "El envío se paga al repartidor al recibir: efectivo o transferencia.",
     // Tarifa de servicio: la paga el cliente junto con la comida (solo con Mercado Pago) y es la ganancia de la app.
-    tarifa: Math.min(20000, Math.max(0, Math.round(a?.tarifa == null ? 1500 : N(a.tarifa)))),
+    // Porcentaje de la comida, con mínimo y máximo. Porcentaje 0 = tarifa fija igual al mínimo.
+    tarifaPct: Math.min(30, Math.max(0, Math.round((a?.tarifaPct == null ? 6 : Number(a.tarifaPct) || 0) * 10) / 10)),
+    tarifaMin: Math.min(20000, a?.tarifaMin == null ? 800 : N(a.tarifaMin)),
+    tarifaMax: Math.min(50000, a?.tarifaMax == null ? 3000 : N(a.tarifaMax)),
     zonas: (Array.isArray(a?.zonas) ? a.zonas : []).slice(0, 40).map((z, i) => ({
       id: str(z?.id, 30) || `z${i + 1}`, nombre: str(z?.nombre, 60), envio: N(z?.envio),
     })).filter((z) => z.nombre),

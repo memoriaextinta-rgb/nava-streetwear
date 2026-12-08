@@ -1086,7 +1086,7 @@ function abrirCarrito() {
     const zona = aj.zonas.find((z) => z.id === f.zona);
     const envio = f.entrega === "envio" && zona ? zona.envio : 0;
     const aConf = cartAConfirmar(), sub = cartSub();
-    const pagaMp = l.mp && !aConf, tarifa = pagaMp ? aj.tarifa || 0 : 0;
+    const pagaMp = l.mp && !aConf, tarifa = pagaMp ? tarifaDe(aj, sub) : 0;
     const minimoFalta = !aConf && l.pedidoMinimo && sub < l.pedidoMinimo;
     $("#cbody", m.el).innerHTML = `
       <div class="box" style="margin-top:14px"><div class="lines">${cart.items.map((x, i) => `
@@ -1520,6 +1520,14 @@ function editorCarta(cats, token) {
   });
   pint();
   return { el, valor: () => ED.map(({ _open, ...c }) => c) };
+}
+
+// Misma cuenta que el servidor (datos.mjs → tarifaDe): solo para mostrar; el servidor decide el monto.
+function tarifaDe(aj, sub) {
+  if (!(sub > 0)) return 0;
+  const min = aj.tarifaMin || 0, max = Math.max(min, aj.tarifaMax || 0);
+  if (!aj.tarifaPct) return min;
+  return Math.min(max, Math.max(min, Math.round((sub * aj.tarifaPct) / 100 / 50) * 50));
 }
 
 // Notificaciones al celular del local (con botones Aceptar / Cancelar).
@@ -1958,7 +1966,11 @@ async function vAdmin() {
       pb.innerHTML = `<div class="box" style="margin-top:12px"><h3>General</h3>
         <div class="grid2"><label class="f"><span>Nombre de la app</span><input class="in" id="a-nombre" value="${E(aj.nombre)}"></label><label class="f"><span>Ciudad</span><input class="in" id="a-ciudad" value="${E(aj.ciudad)}"></label></div>
         <div class="grid2"><label class="f"><span>Tu WhatsApp <i>(recibe las solicitudes de repartidores)</i></span><input class="in" id="a-wa" inputmode="tel" value="${E(aj.whatsapp)}" placeholder="549…"></label><label class="f"><span>Cupo de repartidores</span><input class="in" id="a-cupo" inputmode="numeric" value="${aj.cupo}"></label></div>
-        <label class="f"><span>Tarifa de servicio <i>(la paga el cliente con Mercado Pago; es tu ganancia. 0 = sin tarifa)</i></span><input class="in" id="a-tarifa" inputmode="numeric" value="${aj.tarifa ?? 1500}"></label>
+        <div class="f" style="margin-bottom:0"><span>Tarifa de servicio <i>(la paga el cliente con Mercado Pago; es tu ganancia)</i></span></div>
+        <div class="grid3"><label class="f"><span>% de la comida</span><input class="in" id="a-tpct" inputmode="decimal" value="${aj.tarifaPct}"></label>
+          <label class="f"><span>Mínimo $</span><input class="in" id="a-tmin" inputmode="numeric" value="${aj.tarifaMin}"></label>
+          <label class="f"><span>Máximo $</span><input class="in" id="a-tmax" inputmode="numeric" value="${aj.tarifaMax}"></label></div>
+        <div class="hint" id="a-tej"></div>
         <label class="f"><span>Cómo se paga el envío</span><input class="in" id="a-pago" value="${E(aj.pagoEnvio)}"></label>
         <label class="chk"><input type="checkbox" id="a-muestra" ${aj.muestra ? "checked" : ""}> Vista previa (muestra un aviso arriba y no aparece en Google). Sacalo cuando lances.</label></div>
       <div class="box"><h3>Zonas de envío</h3>${aj.zonas.map((z, i) => `<div class="grid3"><label class="f"><span>Zona</span><input class="in" data-z="${i}" data-k="nombre" value="${E(z.nombre)}"></label><label class="f"><span>Envío</span><input class="in" inputmode="numeric" data-z="${i}" data-k="envio" value="${z.envio}"></label><label class="f"><span>&nbsp;</span><button class="btn bad sm block" data-zdel="${i}" style="min-height:48px">Quitar</button></label></div>`).join("")}
@@ -1968,8 +1980,14 @@ async function vAdmin() {
         <div>Comisión al local: <b>${data.comision ? data.comision + "% (COMISION_PCT en Netlify)" : "ninguna"}</b></div>
         <div style="margin-top:6px">URL de redirección para tu aplicación de Mercado Pago:</div><input class="in" readonly value="${E(location.origin)}/api/mp/callback"></div></div>
       <div class="bar" style="position:sticky;padding:16px 0"><button class="btn acc" id="gaj" style="justify-content:center">Guardar ajustes</button></div>`;
+      const ejemplos = () => {
+        const t = { tarifaPct: Number($("#a-tpct").value.replace(",", ".")) || 0, tarifaMin: Number($("#a-tmin").value.replace(/\D/g, "")) || 0, tarifaMax: Number($("#a-tmax").value.replace(/\D/g, "")) || 0 };
+        $("#a-tej").innerHTML = "Ejemplos: " + [8000, 15000, 25000, 40000, 60000].map((c) => `comida ${$m(c)} → <b>${$m(tarifaDe(t, c))}</b>`).join(" · ") + (t.tarifaPct ? "" : " (con 0% la tarifa es fija: el mínimo)");
+      };
+      ejemplos();
       pb.oninput = (e) => {
         const t = e.target;
+        if (["a-tpct", "a-tmin", "a-tmax"].includes(t.id)) ejemplos();
         if (t.dataset.z != null) aj.zonas[+t.dataset.z][t.dataset.k] = t.dataset.k === "envio" ? Number(t.value.replace(/\D/g, "")) || 0 : t.value;
       };
       $$("[data-zdel]", pb).forEach((b) => b.onclick = () => { aj.zonas.splice(+b.dataset.zdel, 1); leer(); pint(); });
@@ -1983,7 +2001,7 @@ async function vAdmin() {
     };
     const leer = () => {
       aj.nombre = $("#a-nombre").value; aj.ciudad = $("#a-ciudad").value; aj.whatsapp = $("#a-wa").value;
-      aj.cupo = Number($("#a-cupo").value) || 25; aj.pagoEnvio = $("#a-pago").value; aj.tarifa = Number($("#a-tarifa").value.replace(/\D/g, "")) || 0; aj.muestra = $("#a-muestra").checked;
+      aj.cupo = Number($("#a-cupo").value) || 25; aj.pagoEnvio = $("#a-pago").value; aj.tarifaPct = Number($("#a-tpct").value.replace(",", ".")) || 0; aj.tarifaMin = Number($("#a-tmin").value.replace(/\D/g, "")) || 0; aj.tarifaMax = Number($("#a-tmax").value.replace(/\D/g, "")) || 0; aj.muestra = $("#a-muestra").checked;
     };
     pint();
   }

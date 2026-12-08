@@ -1,6 +1,6 @@
 // Pedidos: creación con precios del servidor, vistas según quién mira (cliente, local, repartidor) y cambios de estado.
 import { db, fail, randomId, str, timeId } from "./base.mjs";
-import { abierto, ajustes, linea, locales, ubicacion } from "./datos.mjs";
+import { abierto, ajustes, linea, locales, tarifaDe, ubicacion } from "./datos.mjs";
 import { avisarPedido } from "./avisos.mjs";
 import { cuenta, devolver, pagoAprobado } from "./mp.mjs";
 
@@ -56,7 +56,7 @@ export async function crear(b) {
     entrega: retiro ? "retiro" : "envio", zona, envio: zona ? zona.envio : 0,
     cliente: { nombre, wa }, direccion, ubic: retiro ? null : ubicacion(b.ubic), referencia: str(b.referencia, 140), nota: str(b.nota, 300),
     // Si el local cobra con Mercado Pago, la comida se paga siempre online (así sale la comisión).
-    pago: mp ? "mp" : "recibir", pagado: false, mpFee: 0, tarifa: mp ? aj.tarifa : 0,
+    pago: mp ? "mp" : "recibir", pagado: false, mpFee: 0, tarifa: mp ? tarifaDe(aj, subtotal) : 0,
     estado: mp ? "pago_pendiente" : "nuevo", reparto: null, rep: null,
     historial: [{ e: mp ? "pago_pendiente" : "nuevo", t: Date.now() }],
   };
