@@ -1221,7 +1221,9 @@ async function vPedido(id, k) {
           <div><span>Comida ${p.devolucion?.estado === "ok" ? "· devuelta ↩️" : p.pagado ? "· pagada ✓" : ""}</span><b>${p.aConfirmar ? "A confirmar" : $m(p.subtotal)}</b></div>
           ${p.tarifa ? `<div><span>Tarifa de servicio</span><b>${$m(p.tarifa)}</b></div>` : ""}
           ${p.entrega === "envio" ? `<div><span>Envío · ${E(p.zona)}</span><b>${$m(envio)}</b></div>` : `<div><span>Retiro en el local</span><b>Gratis</b></div>`}
-          ${p.estado === "cancelado" ? "" : `<div class="big"><span>${p.pagado ? "Pagás al recibir" : "Total"}</span><span>${p.aConfirmar ? "A confirmar" : $m((p.pagado ? 0 : p.subtotal + (p.tarifa || 0)) + envio)}</span></div>`}
+          ${p.estado === "cancelado" ? "" : p.pagado
+            ? `<div class="big"><span>${envio ? "Le pagás al repartidor (envío)" : "Ya está todo pago"}</span><span>${envio ? $m(envio) : "✓"}</span></div>`
+            : `<div class="big"><span>Total</span><span>${p.aConfirmar ? "A confirmar" : $m(p.subtotal + (p.tarifa || 0) + envio)}</span></div>`}
         </div>
         ${p.entrega === "envio" ? `<div class="hint" style="margin-top:8px">${E(APP?.ajustes?.pagoEnvio || "El envío se paga al repartidor al recibir.")}</div>` : ""}
       </div>
