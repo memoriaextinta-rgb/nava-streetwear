@@ -174,6 +174,13 @@ a.dir{color:inherit;text-decoration:underline;text-decoration-color:#b5b5b5;text
 .transf{margin-top:10px;padding:12px 14px;border-radius:14px;background:#eef4ff;border:1px solid #cfe0ff}
 .transf code.alias{font-size:17px;font-weight:800;letter-spacing:.01em;word-break:break-all;font-family:var(--fh, inherit)}
 .aliasbox{border:1.5px solid #e0a800;background:#fff8e1}.aliasbox p{margin:4px 0 10px}
+.etapas{display:grid;gap:8px;margin-top:12px}
+.etapa{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--soft)}
+.etapa .ic{width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none;font-size:16px}
+.etapa b{display:block;font-size:15px}.etapa small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.etapa.ok{background:#eef8f0}.etapa.ok .ic{color:#1d6b33;font-weight:800}
+.etapa.now{background:#fff4e0}
+.mins{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}.mins .btn{padding-left:0;padding-right:0;justify-content:center}
 .big-state img.fest{width:76px}
 .empty img.duerme{width:150px;opacity:1}.empty img.saluda{width:110px;opacity:1}
 .hero .search{position:relative}
@@ -1210,6 +1217,29 @@ const PASOS = {
   retiro: [["nuevo", "Pedido recibido", "El local ya lo tiene"], ["preparando", "En preparación", "Lo están cocinando"], ["listo", "Listo para retirar", "Pasá a buscarlo"], ["entregado", "Retirado", "¡Que lo disfrutes!"]],
 };
 const PASO_DE = { pago_pendiente: -1, nuevo: 0, preparando: 1, buscando: 1, asignado: 1, en_camino: 2, listo: 2, entregado: 3 };
+/** Mensajes de cada etapa del pedido para el cliente (con la demora que estimó el repartidor). */
+function etapaCliente(p) {
+  const envio = p.entrega === "envio";
+  const llega = () => {
+    if (p.etaFalta == null) return "";
+    // Minutos calculados por el servidor: no depende de que el celular tenga bien la hora.
+    const min = p.etaFalta;
+    return min > 1 ? ` · llega en ~${min} minutos (a las ${hora(new Date(Date.now() + min * 60e3).toISOString())})` : " · está por llegar";
+  };
+  const fila = (ic, t, sub = "", cls = "") => `<div class="etapa ${cls}"><span class="ic">${ic}</span><div><b>${t}</b>${sub ? `<small>${sub}</small>` : ""}</div></div>`;
+  const filas = [];
+  if (p.pagado && ["nuevo", "preparando", "buscando", "asignado", "en_camino", "listo"].includes(p.estado)) filas.push(fila("✓", "Pago aprobado con Mercado Pago", "", "ok"));
+  if (p.estado === "nuevo") filas.push(fila("🔔", "El local está por aceptar tu pedido", "Te avisamos acá apenas lo confirme."));
+  if (p.estado === "preparando") {
+    filas.push(fila("👨‍🍳", "Están cocinando tu pedido", "", "now"));
+    if (envio && p.reparto !== "propio") filas.push(fila("🛵", "Se asignará tu pedido a un repartidor libre", "Cuando esté listo para salir."));
+  }
+  if (p.estado === "buscando") filas.push(fila("🛵", "Se asignará tu pedido a un repartidor libre", "Ya casi está: estamos avisando a los repartidores.", "now"));
+  if (p.estado === "asignado" && p.rep) filas.push(fila("✅", `Tu envío fue aceptado por el repartidor ${E(p.rep.nombre)}`, `Va a buscar tu pedido${llega()}.`, "ok"));
+  if (p.estado === "en_camino") filas.push(fila("🛵", p.rep ? `${E(p.rep.nombre)} está en camino` : "Tu pedido está en camino", p.rep ? `Ya salió con tu pedido${llega()}.` : "", "ok"));
+  if (p.estado === "listo") filas.push(fila("🛍️", "¡Tu pedido está listo!", "Ya podés pasar a retirarlo.", "ok"));
+  return filas.length ? `<div class="etapas">${filas.join("")}</div>` : "";
+}
 async function vPedido(id, k) {
   setTop(`<a class="iconbtn" href="/" data-link>Locales</a>`);
   document.title = "Tu pedido · Seven";
@@ -1226,12 +1256,13 @@ async function vPedido(id, k) {
     app.innerHTML = `<div class="wrap" style="padding-top:18px;padding-bottom:60px">
       <div class="box"><div class="big-state"><img class="${p.estado === "entregado" ? "fest" : ""}" src="${p.estado === "entregado" ? CAT_FESTEJA : CAT_SALUDA}" alt=""><div><div class="muted small">Pedido #${corto(p.id)} · ${E(p.local.nombre)}</div><h1>${E(titulo)}</h1></div></div>
       ${p.estado === "pago_pendiente" ? `<div class="notice warn">Tu pedido se envía al local cuando se aprueba el pago con Mercado Pago. Si ya pagaste, esperá unos segundos.</div><button class="btn acc block" id="pagar" style="margin-top:12px">Pagar ${$m(p.subtotal + (p.tarifa || 0))} con Mercado Pago</button>` : ""}
-      ${p.estado === "cancelado" ? `<div class="notice bad">El local canceló este pedido.</div>
+      ${["pago_pendiente", "nuevo"].includes(p.estado) ? `<button class="btn bad sm block" id="ccancelar" style="margin-top:12px">Cancelar pedido</button>
+        <div class="hint" style="text-align:center">Podés cancelar mientras el local no lo acepte.${p.pagado ? " Te devolvemos el pago automáticamente." : ""}</div>` : ""}
+      ${p.estado === "cancelado" ? `<div class="notice bad">${p.canceladoPor === "cliente" ? "Cancelaste este pedido." : p.canceladoPor === "admin" ? "Seven canceló este pedido." : "El local canceló este pedido."}</div>
         ${p.pagado ? p.devolucion?.estado === "ok" ? `<div class="notice ok" style="margin-top:8px">↩️ Te devolvimos <b>${$m(p.devolucion.monto)}</b> por Mercado Pago. Si pagaste con dinero en cuenta lo ves al instante; con tarjeta puede tardar unos días según tu banco.</div>`
           : `<div class="notice warn" style="margin-top:8px">Estamos gestionando la devolución de tu pago. Si en 48 horas no la ves, escribile al local.</div>` : ""}` : ""}
-      ${p.estado === "buscando" ? `<div class="notice info">Ya está casi listo: estamos buscando un repartidor.</div>` : ""}
-      ${p.estado === "asignado" && p.rep ? `<div class="notice info">${E(p.rep.nombre)} va a buscar tu pedido.</div>` : ""}
-      ${p.estado === "en_camino" && p.rep ? `<div class="notice ok">${E(p.rep.nombre)} está en camino.</div>` : ""}
+      ${etapaCliente(p)}
+
       ${p.entrega === "envio" && p.pagoEnvio === "transferencia" && ["asignado", "en_camino", "entregado"].includes(p.estado) ? (() => {
         const monto = (p.pagado || p.aConfirmar ? 0 : p.subtotal + (p.tarifa || 0)) + p.envio;
         return p.rep?.alias ? `<div class="transf"><div class="small muted">Transferile ${p.aConfirmar ? "el envío (" + $m(p.envio) + ") y la comida cuando te confirmen el total" : `<b>${$m(monto)}</b>`} a ${E(p.rep.titular)}</div>
@@ -1258,6 +1289,14 @@ async function vPedido(id, k) {
       <a class="btn ghost block" style="margin-top:10px" href="/" data-link>Volver a los locales</a>
       <p class="hint" style="text-align:center;margin-top:14px">Guardá este link para ver tu pedido. Se actualiza solo.</p>
     </div>`;
+    $("#ccancelar")?.addEventListener("click", async (e) => {
+      if (!confirm(p.pagado ? `¿Cancelar tu pedido? Te devolvemos ${$m(p.subtotal + (p.tarifa || 0))} por Mercado Pago.` : "¿Cancelar tu pedido?")) return;
+      e.target.disabled = true;
+      try {
+        p = await api(`pedidos/${id}/cancelar`, { method: "POST", body: { k } }); pintar();
+        toast(p.devolucion?.estado === "ok" ? `Pedido cancelado. Te devolvimos ${$m(p.devolucion.monto)}.` : "Pedido cancelado", 5000);
+      } catch (err) { toast(err.message, 5000); await cargar().catch(() => {}); }
+    });
     $("#pagar")?.addEventListener("click", async (e) => {
       e.target.disabled = true;
       try { const d = await api(`pedidos/${id}/pagar`, { method: "POST", body: { k } }); location.href = d.url; }
@@ -1393,7 +1432,7 @@ async function vReparto() {
     try { data = await api("rep", { token: tok }); }
     catch (e) { if (e.status === 401) { ls.del("rep"); toast(e.message, 4000); return render(); } throw e; }
     const disp = data.pedidos.filter((p) => p.estado === "buscando");
-    const ids = new Set(disp.map((p) => p.id));
+    const ids = new Set([...disp.map((p) => p.id), ...data.pedidos.filter((p) => p.mio && p.estado === "cancelado").map((p) => "c" + p.id)]);
     if (vistos && [...ids].some((i) => !vistos.has(i))) { ding(); if (document.hidden) avisarTitulo("🔔 Pedido disponible"); }
     vistos = ids;
     const firma = JSON.stringify([data.pedidos, data.yo]);
@@ -1428,18 +1467,23 @@ async function vReparto() {
   const pintar = () => {
     const disp = data.pedidos.filter((p) => p.estado === "buscando" && !p.mio);
     const mios = data.pedidos.filter((p) => p.mio && ["asignado", "en_camino"].includes(p.estado));
+    const vistosCanc = ls.get("repCancVistos", []);
+    const canc = data.pedidos.filter((p) => p.mio && p.estado === "cancelado" && !vistosCanc.includes(p.id));
     const yo = data.yo;
     app.innerHTML = `<div class="wrap" style="padding-bottom:60px">
       <div class="ptop row between"><div><div class="muted small">${E(yo.vehiculo)} · ${yo.entregas || 0} entregas</div><h1>Hola, ${E(yo.nombre.split(" ")[0])}</h1></div>${sonidoBtn()}</div>
       ${yo.alias ? `<div class="muted small" style="margin-top:-4px">Tu alias de Mercado Pago: <b>${E(yo.alias)}</b> · <button class="link small" id="alias-cambiar">Cambiar</button></div>`
         : `<div class="box aliasbox"><b>Cargá tu alias de Mercado Pago</b><p class="small muted">Es obligatorio para tomar pedidos: los clientes que pagan por transferencia te mandan el envío ahí.</p>
           <div class="row" style="gap:8px"><input class="in grow" id="alias-in" placeholder="ej.: juan.perez.mp" autocapitalize="off" spellcheck="false"><button class="btn acc sm" id="alias-ok">Guardar</button></div></div>`}
+      ${canc.map((p) => `<div class="notice bad canc"><b>❌ Pedido #${corto(p.id)} de ${E(p.local.nombre)} cancelado</b><br>${p.canceladoPor === "cliente" ? "Lo canceló el cliente." : p.canceladoPor === "admin" ? "Lo canceló Seven." : "Lo canceló el local."} No lo lleves${p.estado === "cancelado" ? "; si ya lo retiraste, devolvelo al local" : ""}.
+        <div class="btns" style="margin-top:8px"><button class="btn sm" data-canc="${p.id}">Entendido</button></div></div>`).join("")}
       ${mios.length ? `<div class="sec"><h2>Mis pedidos</h2></div>${mios.map(cardMio).join("")}` : ""}
       <div class="sec"><h2>Disponibles</h2><span class="muted small">Se actualiza solo</span></div>
       ${disp.length ? disp.map((p) => `<div class="ord s-buscando"><div class="row between"><h3>${E(p.local.nombre)}</h3><span class="pill buscando">${hace(p.creado)}</span></div>
         <div class="kv"><div><span>Retirás en</span><b>${E(p.local.direccion || p.local.nombre)}</b></div><div><span>Zona</span><b>${E(p.zona)}</b></div><div><span>Productos</span><b>${p.cantidad}</b></div></div>
         <div class="notice ok" style="margin-top:10px">Ganás <b>${$m(p.envio)}</b> · lo cobrás al cliente al entregar</div>
-        <div class="btns"><button class="btn acc" data-a="tomar" data-id="${p.id}">Tomar pedido</button></div></div>`).join("")
+        <div class="small" style="margin-top:12px;font-weight:700">Tomalo: ¿en cuánto lo entregás?</div>
+        <div class="mins">${[15, 20, 30, 45].map((n) => `<button class="btn ${n === 20 ? "acc" : ""} sm" data-a="tomar" data-min="${n}" data-id="${p.id}">${n} min</button>`).join("")}</div></div>`).join("")
       : `<div class="empty"><img class="duerme" src="${CAT_DUERME}" alt=""><p>No hay pedidos esperando repartidor ahora.<br>Dejá esta pantalla abierta: suena cuando aparece uno.</p></div>`}
     </div>`;
     bindSonido();
@@ -1478,6 +1522,7 @@ async function vReparto() {
   };
   app.onclick = async (e) => {
     if (e.target.id === "alias-ok") return guardarAlias($("#alias-in").value.trim());
+    if (e.target.dataset.canc) { ls.set("repCancVistos", [e.target.dataset.canc, ...ls.get("repCancVistos", [])].slice(0, 50)); pintar(); return; }
     if (e.target.id === "alias-cambiar") { const v = prompt("Tu nuevo alias o CVU de Mercado Pago:", data.yo.alias || ""); if (v) guardarAlias(v.trim()); return; }
     const nb = e.target.closest("[data-nav]");
     if (nb) {
@@ -1494,7 +1539,7 @@ async function vReparto() {
     const b = e.target.closest("[data-a]"); if (!b) return;
     if (b.dataset.a === "soltar" && !confirm("¿Liberar el pedido para que lo tome otro repartidor?")) return;
     b.disabled = true;
-    try { await api("rep/pedido", { method: "POST", token: tok, body: { id: b.dataset.id, accion: b.dataset.a } }); if (b.dataset.a === "tomar") toast("¡Es tuyo! Andá a buscarlo."); }
+    try { await api("rep/pedido", { method: "POST", token: tok, body: { id: b.dataset.id, accion: b.dataset.a, min: Number(b.dataset.min) || undefined } }); if (b.dataset.a === "tomar") toast(`¡Es tuyo! Le avisamos al cliente que llega en ~${b.dataset.min} min.`, 3500); }
     catch (err) { toast(err.message, 4000); }
     ultimaFirma = "";
     await cargar().catch(() => {});
@@ -1719,7 +1764,7 @@ function cardPedidoLocal(p) {
     ? `<button class="btn" data-a="propio" data-id="${p.id}">🛵 Lo llevo con mi cadete</button><button class="btn acc" data-a="buscar" data-id="${p.id}">Pedir repartidor</button><button class="btn bad sm" data-a="cancelar" data-id="${p.id}">Cancelar</button>`
     : `<button class="btn ok" data-a="listo" data-id="${p.id}">Listo para retirar</button><button class="btn bad sm" data-a="cancelar" data-id="${p.id}">Cancelar</button>`;
   else if (p.estado === "buscando") acc = `<button class="btn ghost" data-a="propio" data-id="${p.id}">Lo llevo yo igual</button><button class="btn bad sm" data-a="cancelar" data-id="${p.id}">Cancelar</button>`;
-  else if (["asignado", "en_camino", "listo"].includes(p.estado)) acc = `<button class="btn ok" data-a="entregado" data-id="${p.id}">${p.estado === "listo" ? "Ya lo retiró" : "Entregado"}</button>`;
+  else if (["asignado", "en_camino", "listo"].includes(p.estado)) acc = `<button class="btn ok" data-a="entregado" data-id="${p.id}">${p.estado === "listo" ? "Ya lo retiró" : "Entregado"}</button><button class="btn bad sm" data-a="cancelar" data-id="${p.id}">Cancelar</button>`;
   else if (p.estado === "pago_pendiente") acc = `<button class="btn bad sm" data-a="cancelar" data-id="${p.id}">Cancelar</button>`;
   return `<div class="ord s-${p.estado}">
     <div class="row between"><h3>#${corto(p.id)} · ${E(p.cliente.nombre)}</h3><span class="pill ${p.estado}">${E(p.estadoTxt)}</span></div>
@@ -1810,6 +1855,7 @@ async function vPanelLocal() {
     } else if (tab === "historial") {
       pb.innerHTML = hist.length ? `<div style="margin-top:12px">${hist.map((p) => `<div class="ord"><div class="row between"><b>#${corto(p.id)} · ${E(p.cliente.nombre)}</b><span class="pill ${p.estado}">${E(p.estadoTxt)}</span></div>
         <div class="muted small">${new Date(p.creado).toLocaleString("es-AR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} · ${p.items.reduce((a, x) => a + x.q, 0)} productos · ${p.aConfirmar ? "a confirmar" : $m(p.subtotal)}${p.pagado ? " · MP" : ""}</div>
+        ${p.estado === "cancelado" && p.canceladoPor && p.canceladoPor !== "local" ? `<div class="muted small">Lo canceló ${p.canceladoPor === "cliente" ? "el cliente" : "Seven"}</div>` : ""}
         ${p.devolucion ? `<div class="dev ${p.devolucion.estado}">${p.devolucion.estado === "ok" ? "↩️" : "⚠️"} ${E(textoDevolucion(p.devolucion))}${p.devolucion.estado !== "ok" ? ` <button class="btn sm" data-a="devolver" data-id="${p.id}">Reintentar devolución</button>` : ""}</div>` : ""}</div>`).join("")}</div>`
         : `<div class="empty"><p>Todavía no hay pedidos terminados.</p></div>`;
     } else if (tab === "carta") {
@@ -1843,7 +1889,8 @@ async function vPanelLocal() {
     const b = e.target.closest("[data-a]"); if (!b) return;
     const a = b.dataset.a;
     const ped = data?.pedidos.find((x) => x.id === b.dataset.id);
-    if (a === "cancelar" && !confirm(ped?.pagado ? `¿Cancelar este pedido? Le devolvemos ${$m(ped.subtotal + (ped.tarifa || 0))} al cliente por Mercado Pago automáticamente.` : "¿Cancelar este pedido? Avisale al cliente por WhatsApp.")) return;
+    if (a === "cancelar" && !confirm((ped?.pagado ? `¿Cancelar este pedido? Le devolvemos ${$m(ped.subtotal + (ped.tarifa || 0))} al cliente por Mercado Pago automáticamente.` : "¿Cancelar este pedido? Avisale al cliente por WhatsApp.")
+      + (ped?.rep ? `\n\n${ped.rep.nombre} ya lo tomó: le avisamos en su pantalla, pero escribile también.` : ""))) return;
     b.disabled = true;
     try {
       const r = await api(a === "devolver" ? "local/devolver" : "local/pedido", { method: "POST", token: tok, body: { id: b.dataset.id, accion: a } });
@@ -1904,8 +1951,17 @@ async function vAdmin() {
       ${lista.length ? lista.map((p) => `<div class="ord s-${p.estado}" style="margin-top:10px"><div class="row between"><h3>${E(nombreLocal(p.slug))} · #${corto(p.id)}</h3><span class="pill ${p.estado}">${E(p.estadoTxt)}</span></div>
         <div class="muted small">${hora(p.creado)} · ${hace(p.creado)} · ${E(p.cliente.nombre)} · ${p.entrega === "envio" ? "Envío " + E(p.zona) : "Retiro"}</div>
         <div class="kv"><div><span>Comida</span><b>${p.aConfirmar ? "a confirmar" : $m(p.subtotal)} ${p.pagado ? `<span class="pill ok">MP · ganaste ${$m(p.mpFee || 0)}</span>` : ""}</b></div>
-        ${p.rep ? `<div><span>Repartidor</span><b>${E(p.rep.nombre)}</b></div>` : ""}</div>
+        ${p.rep ? `<div><span>Repartidor</span><b>${E(p.rep.nombre)}</b></div>` : ""}
+        ${p.estado === "cancelado" && p.canceladoPor ? `<div><span>Canceló</span><b>${{ cliente: "El cliente", local: "El local", admin: "Vos" }[p.canceladoPor] || ""}</b></div>` : ""}</div>
+        ${ACTIVOS.includes(p.estado) ? `<div class="btns"><button class="btn bad sm" data-acanc="${p.id}">Cancelar pedido</button></div>` : ""}
         ${p.devolucion ? `<div class="dev ${p.devolucion.estado}">${p.devolucion.estado === "ok" ? "↩️" : "⚠️"} ${E(textoDevolucion(p.devolucion))}${p.devolucion.estado !== "ok" ? ` <button class="btn sm" data-dev="${p.id}">Reintentar devolución</button>` : ""}</div>` : ""}</div>`).join("") : `<div class="empty"><p>No hay pedidos acá.</p></div>`}`;
+    $$("[data-acanc]", pb).forEach((b) => b.onclick = async () => {
+      const p = pedidos.find((x) => x.id === b.dataset.acanc);
+      if (!confirm(`¿Cancelar el pedido #${corto(p.id)} de ${nombreLocal(p.slug)}?${p.pagado ? ` Se le devuelven ${$m(p.subtotal + (p.tarifa || 0))} al cliente.` : ""}${p.rep ? ` Avisale a ${p.rep.nombre}.` : ""}`)) return;
+      b.disabled = true;
+      try { const r = await api("admin/cancelar", { method: "POST", token: tok, body: { id: p.id } }); toast(r.devolucion?.estado === "ok" ? `Cancelado. Devuelto ${$m(r.devolucion.monto)}` : r.devolucion ? "Cancelado, pero no se pudo devolver: reintentá" : "Pedido cancelado", 4500); await cargar(); pintar(); }
+      catch (err) { toast(err.message, 4000); b.disabled = false; }
+    });
     $$("[data-dev]", pb).forEach((b) => b.onclick = async () => {
       b.disabled = true;
       try { const r = await api("admin/devolver", { method: "POST", token: tok, body: { id: b.dataset.dev } }); toast(r.devolucion?.estado === "ok" ? `Devuelto ${$m(r.devolucion.monto)}` : `No se pudo: ${r.devolucion?.motivo || ""}`, 4000); await cargar(); pintar(); }

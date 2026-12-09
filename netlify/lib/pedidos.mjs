@@ -109,7 +109,7 @@ export async function devolverPago(id) {
 export const vistaCliente = (p) => ({
   id: p.id, estado: p.estado, estadoTxt: ESTADOS[p.estado], local: p.local, items: p.items, subtotal: p.subtotal,
   aConfirmar: p.aConfirmar, entrega: p.entrega, envio: p.envio, zona: p.zona?.nombre || "", pago: p.pago, pagado: p.pagado, tarifa: p.tarifa || 0,
-  pagoEnvio: p.pagoEnvio || "efectivo",
+  pagoEnvio: p.pagoEnvio || "efectivo", canceladoPor: p.canceladoPor || "", eta: p.eta || null, etaFalta: p.eta ? Math.round((p.eta - Date.now()) / 60000) : null, etaMin: p.etaMin || null, reparto: p.reparto || null,
   // Con transferencia, el cliente ve el alias del repartidor y su nombre completo para confirmar a quién le transfiere.
   rep: p.rep ? { nombre: p.rep.nombre.split(" ")[0], ...(p.pagoEnvio === "transferencia" && p.rep.alias ? { alias: p.rep.alias, titular: p.rep.nombre } : {}) } : null,
   creado: p.creado, historial: p.historial,
@@ -120,7 +120,7 @@ export const vistaCliente = (p) => ({
 export function vistaRep(p, repId) {
   const mio = p.rep?.id === repId;
   return {
-    id: p.id, estado: p.estado, estadoTxt: ESTADOS[p.estado], local: p.local, zona: p.zona?.nombre || "", envio: p.envio,
+    id: p.id, estado: p.estado, estadoTxt: ESTADOS[p.estado], local: p.local, zona: p.zona?.nombre || "", envio: p.envio, canceladoPor: p.canceladoPor || "",
     cantidad: p.items.reduce((a, x) => a + x.q, 0), creado: p.creado, mio,
     ...(mio ? { cliente: p.cliente, direccion: p.direccion, ubic: p.ubic || null, referencia: p.referencia, nota: p.nota, items: p.items, pago: p.pago, pagado: p.pagado, subtotal: p.subtotal, aConfirmar: p.aConfirmar, pagoEnvio: p.pagoEnvio || "efectivo" } : {}),
   };
@@ -145,29 +145,47 @@ const LOCAL = {
   buscar: [["nuevo", "preparando"], "buscando", (p) => { p.reparto = "app"; }],
   listo: [["nuevo", "preparando"], "listo"],
   entregado: [["en_camino", "listo", "asignado"], "entregado"],
-  cancelar: [["pago_pendiente", "nuevo", "preparando", "buscando"], "cancelado"],
+  // El local puede cancelar hasta la entrega, también con el repartidor asignado o en camino.
+  cancelar: [["pago_pendiente", "nuevo", "preparando", "buscando", "asignado", "en_camino", "listo"], "cancelado"],
 };
+// El cliente solo mientras el local no lo aceptó (después ya lo están cocinando). El admin, siempre antes de la entrega.
+const CLIENTE = { cancelar: [["pago_pendiente", "nuevo"], "cancelado"] };
+const ADMIN = { cancelar: [["pago_pendiente", "nuevo", "preparando", "buscando", "asignado", "en_camino", "listo"], "cancelado"] };
 const REP = {
   tomar: [["buscando"], "asignado"],
   en_camino: [["asignado"], "en_camino"],
   entregado: [["en_camino", "asignado"], "entregado"],
   soltar: [["asignado"], "buscando"],
 };
+const TABLAS = { local: LOCAL, rep: REP, cliente: CLIENTE, admin: ADMIN };
 
-/** Aplica una acción del local (`actor` = slug) o del repartidor (`actor` = repartidor), validando estado y dueño. */
-export async function accion(id, quien, acc, actor) {
+const MINUTOS = new Set([15, 20, 30, 45]);
+
+/**
+ * Aplica una acción validando estado y dueño. `extra.min`: al tomar un pedido, en cuántos minutos
+ * el repartidor estima entregarlo (se le muestra al cliente).
+ */
+export async function accion(id, quien, acc, actor, extra = {}) {
   const r = await leer(id); if (!r) fail(404, "No encontramos ese pedido.");
   const p = structuredClone(r.data);
-  const tabla = quien === "rep" ? REP : LOCAL;
+  const tabla = TABLAS[quien];
   const t = tabla[acc]; if (!t) fail(400, "Acción desconocida.");
   if (quien === "local" && p.slug !== actor) fail(403, "Ese pedido es de otro local.");
   if (quien === "rep" && acc !== "tomar" && p.rep?.id !== actor.id) fail(403, "Ese pedido lo tiene otro repartidor.");
   if (quien === "local" && acc === "listo" && p.entrega !== "retiro") fail(400, "Este pedido es con envío.");
   if (quien === "local" && (acc === "buscar" || acc === "propio") && p.entrega !== "envio") fail(400, "Este pedido es para retirar en el local.");
-  if (!t[0].includes(p.estado)) fail(409, `El pedido está «${ESTADOS[p.estado]}». Actualizá la pantalla.`);
+  if (!t[0].includes(p.estado)) fail(409, quien === "cliente" && acc === "cancelar"
+    ? "El local ya aceptó tu pedido y lo está preparando: para cancelarlo, escribile por WhatsApp."
+    : `El pedido está «${ESTADOS[p.estado]}». Actualizá la pantalla.`);
   p.estado = t[1]; t[2]?.(p);
+  if (p.estado === "cancelado") p.canceladoPor = quien;
   if (quien === "rep" && acc === "tomar" && !actor.alias) fail(400, "Antes de tomar pedidos cargá tu alias de Mercado Pago (arriba en tu pantalla).");
-  if (quien === "rep" && acc === "tomar") p.rep = { id: actor.id, nombre: actor.nombre, wa: actor.wa, alias: actor.alias };
+  if (quien === "rep" && acc === "tomar") {
+    p.rep = { id: actor.id, nombre: actor.nombre, wa: actor.wa, alias: actor.alias };
+    const min = MINUTOS.has(Number(extra.min)) ? Number(extra.min) : 20;
+    p.eta = Date.now() + min * 60e3; p.etaMin = min;
+  }
+  if (quien === "rep" && acc === "soltar") { p.eta = null; p.etaMin = null; }
   if (quien === "rep" && acc === "soltar") p.rep = null;
   p.historial.push({ e: p.estado, t: Date.now() });
   await guardar(p, r.etag);

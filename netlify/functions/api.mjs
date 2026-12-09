@@ -63,6 +63,13 @@ async function rutas(req, partes) {
     const p = await verificarPago(b);
     return json(vistaCliente(p));
   }
+  if (a === "pedidos" && b && c === "cancelar" && m === "POST") {
+    const r = await leer(b); const k = (await body(req)).k || "";
+    if (!r || !safeEqual(k, r.data.k)) fail(404, "No encontramos ese pedido.");
+    const p = await accion(b, "cliente", "cancelar");
+    await avisos.avisarCancelado(p);
+    return json(vistaCliente(p));
+  }
   if (a === "pedidos" && b && c === "pagar" && m === "POST") {
     const r = await leer(b); const k = (await body(req)).k || "";
     if (!r || !safeEqual(k, r.data.k)) fail(404, "No encontramos ese pedido.");
@@ -193,6 +200,10 @@ async function rutas(req, partes) {
     if (b === "repartidor" && m === "POST") {
       const d = await body(req); return json(await reps.cambiar(str(d.id, 20), str(d.accion, 20)));
     }
+    if (b === "cancelar" && m === "POST") {
+      const p = await accion(str((await body(req)).id, 20), "admin", "cancelar");
+      return json({ ok: true, estado: p.estado, devolucion: vistaCliente(p).devolucion });
+    }
     if (b === "devolver" && m === "POST") {
       const p = await devolverPago(str((await body(req)).id, 20));
       return json({ ok: true, devolucion: vistaCliente(p).devolucion });
@@ -252,11 +263,12 @@ async function rutas(req, partes) {
   if (a === "rep") {
     const r = await sesion(req, "rep");
     if (!b && m === "GET") {
-      const ps = await listar((p) => p.estado === "buscando" || (p.rep?.id === r.id && ACTIVOS.has(p.estado)), 60);
+      const ps = await listar((p) => p.estado === "buscando" || (p.rep?.id === r.id && (ACTIVOS.has(p.estado)
+        || (p.estado === "cancelado" && Date.now() - (p.historial.at(-1)?.t || 0) < 3600e3))), 60);
       return json({ yo: reps.vista(r), pedidos: ps.map((p) => vistaRep(p, r.id)) });
     }
     if (b === "pedido" && m === "POST") {
-      const d = await body(req); const p = await accion(str(d.id, 20), "rep", str(d.accion, 20), r);
+      const d = await body(req); const p = await accion(str(d.id, 20), "rep", str(d.accion, 20), r, { min: d.min });
       if (p.estado === "entregado") await reps.sumarEntrega(r.id);
       return json({ ok: true, estado: p.estado });
     }

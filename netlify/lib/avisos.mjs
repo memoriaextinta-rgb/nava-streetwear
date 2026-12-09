@@ -61,5 +61,15 @@ export async function avisarPedido(p) {
   } catch (err) { console.error("aviso de pedido", err); }
 }
 
+/** Avisa al local que el cliente canceló (sin botones). */
+export async function avisarCancelado(p) {
+  try {
+    await enviar(p.slug, {
+      title: `❌ Pedido #${p.id.slice(-4).toUpperCase()} cancelado`,
+      body: `${p.cliente.nombre} canceló su pedido.${p.devolucion?.estado === "ok" ? ` Le devolvimos ${$m(p.devolucion.monto)} por Mercado Pago.` : ""} No lo prepares.`,
+    });
+  } catch (err) { console.error("aviso de cancelación", err); }
+}
+
 /** Aviso de prueba para que el dueño vea que le llegan. */
 export const probar = (slug) => enviar(slug, { title: "Seven · aviso de prueba", body: "¡Listo! Así te van a llegar los pedidos nuevos." });
