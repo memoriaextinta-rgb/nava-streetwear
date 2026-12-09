@@ -316,6 +316,11 @@ textarea.in{min-height:76px;resize:vertical}
 .ptabs::-webkit-scrollbar{display:none}
 .ptabs .tab{background:var(--card);border:1px solid var(--line)}
 .ptabs .tab.on{background:var(--ink);border-color:var(--ink)}
+.dirs{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.dirs button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.dirs button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.dirrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.dirrow:first-of-type{border-top:0}
+.dirrow b{display:block}
 .tab .cnt{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:99px;background:#7a7a7a;color:#fff;font-size:12px;margin-left:6px;padding:0 5px}
 .ord{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:14px;border-left:5px solid var(--line)}
 .ord+.ord{margin-top:12px}
@@ -579,6 +584,7 @@ function cambiarFav(slug) {
   const on = !favs.has(slug);
   on ? favs.add(slug) : favs.delete(slug);
   ls.set("favs", [...favs]);
+  if (cli()) api("cliente/favs", { method: "PUT", token: cli(), body: { favs: [...favs] } }).catch(() => {});
   $$(`[data-fav="${CSS.escape(slug)}"]`).forEach((el) => {
     el.classList.toggle("on", on); el.setAttribute("aria-pressed", on);
     el.setAttribute("aria-label", on ? "Quitar de favoritos" : "Agregar a favoritos");
@@ -1101,6 +1107,7 @@ function abrirCarrito() {
     ubic: enZona(datos.ubic) ? datos.ubic : null,
   };
   let mapaC = null;
+  const dirs = cliDirs();
   if (!aj.zonas.some((z) => z.id === f.zona)) f.zona = "";
   const m = modal(`<div class="sh-in" style="padding-top:22px"><h2>Tu pedido</h2><p class="muted" style="margin:4px 0 0">${E(l.nombre)}</p><div id="cbody"></div></div><div class="sh-foot" id="cfoot"></div>`);
   const pintar = (errores = {}, msg = "") => {
@@ -1118,6 +1125,7 @@ function abrirCarrito() {
       <div style="margin-top:18px;font-weight:700">¿Cómo lo recibís?</div>
       ${l.retiro ? `<div class="seg" style="margin-top:8px"><button data-e="envio" class="${f.entrega === "envio" ? "on" : ""}">🛵 Envío</button><button data-e="retiro" class="${f.entrega === "retiro" ? "on" : ""}">🏪 Retiro</button></div>` : ""}
       ${f.entrega === "envio" ? `
+        ${dirs.length ? `<div class="dirs">${dirs.map((x, i) => `<button type="button" data-dir="${i}" class="${x.direccion === f.direccion ? "on" : ""}">📍 ${E(x.nombre)}</button>`).join("")}</div>` : ""}
         <label class="f"><span>Zona</span><select class="in ${errores.zona ? "err" : ""}" id="f-zona"><option value="">Elegí tu zona</option>${aj.zonas.map((z) => `<option value="${E(z.id)}" ${z.id === f.zona ? "selected" : ""}>${E(z.nombre)} · envío ${$m(z.envio)}</option>`).join("")}</select></label>
         <label class="f"><span>Dirección</span><input class="in ${errores.direccion ? "err" : ""}" id="f-direccion" maxlength="140" autocomplete="street-address" placeholder="Calle y número" value="${E(f.direccion)}"></label>
         <label class="f"><span>Referencia <i>(opcional)</i></span><input class="in" id="f-referencia" maxlength="140" placeholder="Ej.: portón negro, entre calles…" value="${E(f.referencia)}"></label>
@@ -1160,6 +1168,11 @@ function abrirCarrito() {
     $("#seguir", m.el).onclick = () => { leer(); m.close(); refrescarItems(l); };
     $$(".seg button[data-e]", m.el).forEach((b) => b.onclick = () => { leer(); f.entrega = b.dataset.e; pintar(); });
     $$("[data-pe]", m.el).forEach((b) => b.onclick = () => { leer(); f.pagoEnvio = b.dataset.pe; pintar(); });
+    $$("[data-dir]", m.el).forEach((b) => b.onclick = () => {
+      leer(); const x = dirs[+b.dataset.dir];
+      Object.assign(f, { zona: aj.zonas.some((z) => z.id === x.zona) ? x.zona : "", direccion: x.direccion, referencia: x.referencia, ubic: enZona(x.ubic) ? x.ubic : null });
+      pintar();
+    });
     $("#f-zona", m.el)?.addEventListener("change", () => { leer(); pintar(); });
     $("#enviar", m.el).onclick = enviar;
     mapaC?.map.remove(); mapaC = null;
@@ -1614,7 +1627,15 @@ function editorCarta(cats, token) {
 // ---------------- cuenta del cliente (Google, opcional) ----------------
 const cuentaOn = () => Boolean(APP?.ajustes?.googleClientId);
 const cli = () => ls.get("cli");
-function salirCuenta() { ls.del("cli"); ls.del("cliPerfil"); }
+function salirCuenta() { ls.del("cli"); ls.del("cliPerfil"); ls.del("cliDirs"); }
+const cliDirs = () => (cli() ? ls.get("cliDirs", []) : []);
+/** Trae a este celular las direcciones de la cuenta y junta los favoritos de los dos lados. */
+function syncCuenta(perfil) {
+  ls.set("cliDirs", perfil.direcciones || []);
+  const deCuenta = perfil.favs || [], todos = new Set([...deCuenta, ...favs]);
+  favs = todos; ls.set("favs", [...todos]);
+  if (todos.size !== deCuenta.length) api("cliente/favs", { method: "PUT", token: cli(), body: { favs: [...todos] } }).catch(() => {});
+}
 function btnCuenta() {
   if (!cuentaOn()) return "";
   const pf = cli() && ls.get("cliPerfil");
@@ -1637,6 +1658,7 @@ async function botonGoogle(el, listo) {
         try {
           const d = await api("cliente/google", { method: "POST", body: { credential: r.credential } });
           ls.set("cli", d.token); ls.set("cliPerfil", { nombre: d.perfil.nombre, foto: d.perfil.foto, email: d.perfil.email });
+          syncCuenta(d.perfil);
           // Los datos de la cuenta completan los del celular (sin pisar lo que ya había acá).
           const loc = ls.get("cliente", {}), dd = d.perfil.datos || {};
           ls.set("cliente", Object.fromEntries(Object.entries({ ...dd, ...loc }).map(([k, v]) => [k, v || dd[k] || ""])));
@@ -1680,7 +1702,7 @@ async function vCuenta() {
   if (!cli()) {
     app.innerHTML = `<div class="wrap"><div class="login"><div class="box" style="text-align:center"><img class="cat cuerpo" src="${CAT_SALUDA}" alt="">
       <h1>Tu cuenta</h1><p class="s">Es opcional: podés pedir sin cuenta. Con tu cuenta de Google:</p>
-      <ul class="beneficios"><li>📋 Ves todos tus pedidos, desde cualquier celular</li><li>🔁 Repetís un pedido con un toque</li><li>📍 Tus datos y tu dirección se completan solos</li></ul>
+      <ul class="beneficios"><li>📋 Ves todos tus pedidos, desde cualquier celular</li><li>🔁 Repetís un pedido con un toque</li><li>📍 Guardás tus direcciones y tus datos se completan solos</li><li>❤️ Tus locales favoritos, en cualquier celular</li></ul>
       <div id="gbtn" class="gbtn"></div>
       <p class="hint" style="text-align:center;margin-top:14px">Solo usamos tu nombre, tu mail y tu foto de Google. Nunca vemos tu contraseña.</p></div></div></div>`;
     return botonGoogle($("#gbtn"), () => render());
@@ -1689,29 +1711,118 @@ async function vCuenta() {
   try { d = await api("cliente", { token: cli() }); }
   catch (e) { if (e.status === 401) { salirCuenta(); return render(); } throw e; }
   ls.set("cliPerfil", { nombre: d.perfil.nombre, foto: d.perfil.foto, email: d.perfil.email });
+  syncCuenta(d.perfil);
   setTop(btnCuenta());
-  const dt = d.perfil.datos || {}, zona = APP.ajustes.zonas.find((z) => z.id === dt.zona);
-  app.innerHTML = `<div class="wrap" style="padding-bottom:60px">
-    <div class="ptop row" style="gap:14px">${d.perfil.foto ? `<img class="avatar-g" src="${E(d.perfil.foto)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}<div><h1>Hola, ${E((d.perfil.nombre || "").split(" ")[0])}</h1><div class="muted small">${E(d.perfil.email)}</div></div></div>
-    <div class="sec" style="margin-top:6px"><h2>Mis pedidos</h2></div>
-    ${d.pedidos.length ? d.pedidos.map((p, i) => `<div class="ord s-${p.estado}" style="margin-top:10px">
+  const dt = d.perfil.datos || {}, dirs = d.perfil.direcciones || [];
+  const zonaDe = (id) => APP.ajustes.zonas.find((z) => z.id === id)?.nombre || "";
+  const favLocs = ordenLocales([...favs].map(localDe).filter(Boolean));
+  const TABS = [["pedidos", "Pedidos"], ["favoritos", "Favoritos"], ["direcciones", "Direcciones"], ["datos", "Datos"]];
+  let tab = TABS.some(([k]) => k === ls.get("cuentaTab")) ? ls.get("cuentaTab") : "pedidos";
+  const secciones = {
+    pedidos: () => d.pedidos.length ? d.pedidos.map((p, i) => `<div class="ord s-${p.estado}" style="margin-top:10px">
       <div class="row between"><h3>${E(p.local.nombre)}</h3><span class="pill ${p.estado}">${E(p.estadoTxt)}</span></div>
       <div class="muted small">${new Date(p.creado).toLocaleString("es-AR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} · ${p.aConfirmar ? "a confirmar" : $m(p.subtotal + (p.tarifa || 0) + (p.entrega === "envio" ? p.envio : 0))}</div>
       <div class="small" style="margin-top:6px">${p.items.map((x) => `${x.q}× ${E(x.nombre)}`).join(" · ")}</div>
       <div class="btns"><a class="btn ghost sm" href="/pedido/${p.id}?k=${p.k}" data-link>Ver</a><button class="btn acc sm" data-rep="${i}">🔁 Repetir pedido</button></div></div>`).join("")
-      : `<div class="empty"><img class="duerme" src="${CAT_DUERME}" alt=""><p>Todavía no hiciste pedidos con tu cuenta.<br>Los que hagas desde ahora aparecen acá.</p><a class="btn" href="/" data-link>Ver los locales</a></div>`}
-    <div class="box" style="margin-top:18px"><h3>Mis datos</h3>
-      <div class="misdatos"><div><span>Nombre</span><b>${E(dt.nombre || "—")}</b></div><div><span>WhatsApp</span><b>${E(dt.wa || "—")}</b></div>
-      <div><span>Entrega</span><b>${dt.direccion ? `${E(dt.direccion)}${zona ? ` · ${E(zona.nombre)}` : ""}${dt.ubic ? " · 📍 en el mapa" : ""}` : "—"}</b></div></div>
-      <p class="hint">Se actualizan solos con tu último pedido y se completan en el carrito.</p></div>
-    <div class="btns" style="margin-top:14px"><button class="btn ghost" id="csalir">Cerrar sesión</button><button class="btn bad sm" id="cborrar">Borrar mi cuenta</button></div>
-  </div>`;
-  $$("[data-rep]").forEach((b) => b.onclick = () => repetir(d.pedidos[+b.dataset.rep]));
-  $("#csalir").onclick = () => { salirCuenta(); try { window.google?.accounts.id.disableAutoSelect(); } catch {} toast("Cerraste sesión"); ir("/"); };
-  $("#cborrar").onclick = async () => {
-    if (!confirm("¿Borrar tu cuenta? Se borran tus datos guardados y la lista de pedidos de la cuenta. Tus pedidos en curso siguen igual.")) return;
-    try { await api("cliente/borrar", { method: "POST", token: cli() }); salirCuenta(); toast("Borramos tu cuenta"); ir("/"); } catch (e) { toast(e.message, 4000); }
+      : `<div class="empty"><img class="duerme" src="${CAT_DUERME}" alt=""><p>Todavía no hiciste pedidos con tu cuenta.<br>Los que hagas desde ahora aparecen acá.</p><a class="btn" href="/" data-link>Ver los locales</a></div>`,
+    favoritos: () => favLocs.length ? `<div style="margin-top:10px">${listaLocales(favLocs)}</div>`
+      : `<div class="empty"><p>Tocá el ❤️ de un local para tenerlo siempre a mano.<br>Tus favoritos quedan guardados en tu cuenta.</p><a class="btn" href="/" data-link>Ver los locales</a></div>`,
+    direcciones: () => `<div class="box" style="margin-top:12px">
+      ${dirs.map((x, i) => `<div class="dirrow"><span style="font-size:22px">📍</span><div class="grow"><b>${E(x.nombre)}</b><div class="muted small">${E(x.direccion)}${zonaDe(x.zona) ? ` · ${E(zonaDe(x.zona))}` : ""}${x.ubic ? " · marcada en el mapa" : ""}</div></div><button class="btn ghost sm" data-edir="${i}">Editar</button></div>`).join("")
+        || `<p class="muted" style="margin:0">Todavía no guardaste direcciones.</p>`}
+      ${dirs.length < 5 ? `<button class="btn ghost block" id="adir" style="margin-top:12px">+ Agregar dirección</button>` : ""}
+      <p class="hint">Hasta 5 (casa, trabajo…). Al pedir, la elegís con un toque.</p></div>`,
+    datos: () => `<div class="box" style="margin-top:12px">
+      <div class="misdatos"><div><span>Nombre</span><b>${E(dt.nombre || "—")}</b></div><div><span>WhatsApp</span><b>${E(dt.wa || "—")}</b></div><div><span>Mail</span><b>${E(d.perfil.email)}</b></div></div>
+      <button class="btn ghost block" id="edatos" style="margin-top:12px">Editar mis datos</button>
+      <p class="hint">Se completan solos en el carrito. El mail es el de tu cuenta de Google.</p></div>
+      <div class="btns" style="margin-top:14px"><button class="btn ghost" id="csalir">Cerrar sesión</button><button class="btn bad sm" id="cborrar">Borrar mi cuenta</button></div>`,
   };
+  app.innerHTML = `<div class="wrap" style="padding-bottom:60px">
+    <div class="ptop row" style="gap:14px">${d.perfil.foto ? `<img class="avatar-g" src="${E(d.perfil.foto)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}<div><h1>Hola, ${E((d.perfil.nombre || "").split(" ")[0])}</h1><div class="muted small">${E(d.perfil.email)}</div></div></div>
+    <nav class="ptabs" id="ctabs">${TABS.map(([k, t]) => `<button class="tab" data-tab="${k}">${t}</button>`).join("")}</nav>
+    <div id="csec"></div>
+  </div>`;
+  const pintarTab = () => {
+    $$("#ctabs .tab").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
+    $("#csec").innerHTML = secciones[tab]();
+    $$("[data-rep]").forEach((b) => b.onclick = () => repetir(d.pedidos[+b.dataset.rep]));
+    $$("[data-edir]").forEach((b) => b.onclick = () => editarDireccion(dirs, +b.dataset.edir, render));
+    $("#adir")?.addEventListener("click", () => editarDireccion(dirs, null, render));
+    $("#edatos")?.addEventListener("click", () => editarDatos(dt, render));
+    if ($("#csalir")) conectarSalir();
+  };
+  $$("#ctabs .tab").forEach((b) => b.onclick = () => { tab = b.dataset.tab; ls.set("cuentaTab", tab); pintarTab(); });
+  alCambiarFav = () => { if (tab === "favoritos") { favLocs.splice(0, favLocs.length, ...ordenLocales([...favs].map(localDe).filter(Boolean))); pintarTab(); } };
+  alSalir(() => { alCambiarFav = null; });
+  const conectarSalir = () => {
+    $("#csalir").onclick = () => { salirCuenta(); try { window.google?.accounts.id.disableAutoSelect(); } catch {} toast("Cerraste sesión"); ir("/"); };
+    $("#cborrar").onclick = async () => {
+      if (!confirm("¿Borrar tu cuenta? Se borran tus datos guardados y la lista de pedidos de la cuenta. Tus pedidos en curso siguen igual.")) return;
+      try { await api("cliente/borrar", { method: "POST", token: cli() }); salirCuenta(); toast("Borramos tu cuenta"); ir("/"); } catch (e) { toast(e.message, 4000); }
+    };
+  };
+  pintarTab();
+}
+
+/** Hoja para editar nombre y WhatsApp de la cuenta. */
+function editarDatos(dt, listo) {
+  const m = modal(`<div class="sh-in" style="padding-top:22px"><h2>Mis datos</h2>
+    <label class="f"><span>Nombre</span><input class="in" id="d-nombre" maxlength="60" autocomplete="name" value="${E(dt.nombre || "")}"></label>
+    <label class="f"><span>WhatsApp <i>(opcional)</i></span><input class="in" id="d-wa" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="3774 123456" value="${E(dt.wa || "")}"><div class="hint">Con característica, sin 0 ni 15.</div></label>
+    <div id="d-msg"></div></div><div class="sh-foot"><button class="btn block acc" id="d-ok">Guardar</button></div>`);
+  m.el.addEventListener("input", (e) => e.target.classList.remove("err"));
+  $("#d-ok", m.el).onclick = async () => {
+    const nombre = $("#d-nombre", m.el).value.trim(), wa = $("#d-wa", m.el).value.trim();
+    $("#d-nombre", m.el).classList.toggle("err", nombre.length < 2);
+    $("#d-wa", m.el).classList.toggle("err", Boolean(wa) && wa.replace(/\D/g, "").length < 8);
+    const mal = nombre.length < 2 ? "Escribí tu nombre." : wa && wa.replace(/\D/g, "").length < 8 ? "Revisá el WhatsApp: con característica, sin 0 ni 15." : "";
+    if (mal) { $("#d-msg", m.el).innerHTML = `<div class="err-msg">${mal}</div>`; return; }
+    const b = $("#d-ok", m.el); b.disabled = true; b.textContent = "Guardando…";
+    try {
+      await api("cliente/datos", { method: "PUT", token: cli(), body: { datos: { ...dt, nombre, wa } } });
+      ls.set("cliente", { ...ls.get("cliente", {}), nombre, wa });
+      m.close(); toast("Guardamos tus datos"); listo();
+    } catch (e) { b.disabled = false; b.textContent = "Guardar"; $("#d-msg", m.el).innerHTML = `<div class="err-msg">${E(e.message)}</div>`; }
+  };
+}
+
+/** Hoja para agregar (i = null), editar o borrar una dirección guardada. */
+function editarDireccion(dirs, i, listo) {
+  const x = i == null ? { nombre: dirs.length ? "" : "Mi casa", zona: "", direccion: "", referencia: "", ubic: null } : { ...dirs[i] };
+  let mp = null;
+  const m = modal(`<div class="sh-in" style="padding-top:22px"><h2>${i == null ? "Nueva dirección" : "Editar dirección"}</h2>
+    <label class="f"><span>Nombre</span><input class="in" id="a-nombre" maxlength="30" placeholder="Casa, Trabajo, Lo de mamá…" value="${E(x.nombre)}"></label>
+    <label class="f"><span>Zona</span><select class="in" id="a-zona"><option value="">Elegí la zona</option>${APP.ajustes.zonas.map((z) => `<option value="${E(z.id)}" ${z.id === x.zona ? "selected" : ""}>${E(z.nombre)} · envío ${$m(z.envio)}</option>`).join("")}</select></label>
+    <label class="f"><span>Dirección</span><input class="in" id="a-direccion" maxlength="140" autocomplete="street-address" placeholder="Calle y número" value="${E(x.direccion)}"></label>
+    <label class="f"><span>Referencia <i>(opcional)</i></span><input class="in" id="a-referencia" maxlength="140" placeholder="Ej.: portón negro, entre calles…" value="${E(x.referencia)}"></label>
+    <div class="f" style="margin-bottom:0"><span>En el mapa <i>(recomendado)</i></span></div>
+    <div class="mapa" id="a-mapa" aria-label="Mapa para marcar la dirección"></div>
+    <div class="hint ${x.ubic ? "ok" : ""}" id="a-ubtxt">${x.ubic ? "✓ Marcada. Podés mover el pin." : "Tocá el mapa donde queda: así el repartidor llega sin perderse."}</div>
+    <div id="a-msg"></div></div>
+    <div class="sh-foot"><div class="row" style="gap:10px">${i != null ? `<button class="btn bad" id="a-del">Borrar</button>` : ""}<button class="btn acc" id="a-ok" style="flex:1;justify-content:center">Guardar</button></div></div>`, { onClose: () => mp?.map.remove() });
+  mapaElegir($("#a-mapa", m.el), enZona(x.ubic) ? x.ubic : null, (u) => {
+    x.ubic = { lat: u.lat, lng: u.lng }; const t = $("#a-ubtxt", m.el); if (t) { t.textContent = "✓ Marcada. Podés mover el pin."; t.classList.add("ok"); }
+  }).then((r) => { mp = r; }).catch(() => { $("#a-mapa", m.el).innerHTML = `<div class="notice" style="margin:0;height:100%">No se pudo cargar el mapa.</div>`; });
+  m.el.addEventListener("input", (e) => e.target.classList.remove("err"));
+  const guardar = async (lista, msg) => {
+    try {
+      const r = await api("cliente/direcciones", { method: "PUT", token: cli(), body: { direcciones: lista } });
+      ls.set("cliDirs", r.perfil.direcciones); m.close(); toast(msg); listo();
+    } catch (e) { $("#a-msg", m.el).innerHTML = `<div class="err-msg">${E(e.message)}</div>`; }
+  };
+  $("#a-ok", m.el).onclick = () => {
+    for (const k of ["nombre", "zona", "direccion", "referencia"]) x[k] = $("#a-" + k, m.el).value.trim();
+    const err = { nombre: !x.nombre, zona: !x.zona, direccion: x.direccion.length < 4 };
+    for (const k in err) $("#a-" + k, m.el).classList.toggle("err", err[k]);
+    if (Object.values(err).some(Boolean)) { $("#a-msg", m.el).innerHTML = `<div class="err-msg">Completá los datos marcados en rojo.</div>`; return; }
+    const lista = [...dirs]; i == null ? lista.push(x) : (lista[i] = x);
+    $("#a-ok", m.el).disabled = true; guardar(lista, "Guardamos la dirección").finally(() => { const b = $("#a-ok", m.el); if (b) b.disabled = false; });
+  };
+  $("#a-del", m.el)?.addEventListener("click", () => {
+    if (!confirm(`¿Borrar «${x.nombre}»?`)) return;
+    guardar(dirs.filter((_, k) => k !== i), "Borramos la dirección");
+  });
 }
 
 // Misma cuenta que el servidor (datos.mjs → tarifaDe): solo para mostrar; el servidor decide el monto.

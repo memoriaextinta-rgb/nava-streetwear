@@ -8,6 +8,8 @@ const JWKS = process.env.GOOGLE_JWKS_URL || "https://www.googleapis.com/oauth2/v
 const EMISORES = new Set(["accounts.google.com", "https://accounts.google.com"]);
 const DIAS_SESION = 60;
 const MAX_PEDIDOS = 50;
+const MAX_DIRS = 5;
+const MAX_FAVS = 60;
 const key = (sub) => `cli/${sub}`;
 
 let claves = { t: 0, keys: [] };
@@ -34,7 +36,7 @@ async function verificar(credential, clientId) {
   return d;
 }
 
-const perfil = (c) => ({ nombre: c.nombre, email: c.email, foto: c.foto, datos: c.datos || {} });
+const perfil = (c) => ({ nombre: c.nombre, email: c.email, foto: c.foto, datos: c.datos || {}, direcciones: c.direcciones || [], favs: c.favs || [] });
 
 /** Entra (o crea la cuenta) con Google. Devuelve la sesión y el perfil. */
 export async function entrar(credential, clientId) {
@@ -44,6 +46,7 @@ export async function entrar(credential, clientId) {
   const c = {
     sub: String(g.sub), email: str(g.email, 120), nombre: str(g.name || g.given_name, 80), foto: /^https:\/\//.test(g.picture || "") ? str(g.picture, 500) : "",
     creado: prev?.creado || new Date().toISOString(), datos: prev?.datos || { nombre: str(g.name, 60) }, pedidos: prev?.pedidos || [],
+    direcciones: prev?.direcciones || [], favs: prev?.favs || [],
   };
   await db().setJSON(key(c.sub), c);
   return { token: makeToken("cli", c.sub, "", DIAS_SESION * 24), perfil: perfil(c) };
@@ -69,12 +72,34 @@ export async function anotarPedido(sub, p, datos) {
     const c = await db().get(key(sub), { type: "json" }); if (!c) return;
     c.pedidos = [{ id: p.id, k: p.k }, ...(c.pedidos || []).filter((x) => x.id !== p.id)].slice(0, MAX_PEDIDOS);
     c.datos = limpiarDatos(datos);
+    // La primera dirección de envío queda guardada sola como «Mi casa».
+    const d = limpiarDireccion({ ...datos, nombre: "Mi casa" });
+    if (datos?.entrega !== "retiro" && d && !(c.direcciones || []).length) c.direcciones = [d];
     await db().setJSON(key(sub), c);
   } catch (err) { console.error("cuenta del cliente", err); }
 }
 
 export async function guardarDatos(sub, datos) {
   const c = await leer(sub); c.datos = limpiarDatos(datos); await db().setJSON(key(sub), c); return perfil(c);
+}
+/** Una dirección guardada (Casa, Trabajo…). Sin calle no vale. */
+export function limpiarDireccion(d) {
+  const direccion = str(d?.direccion, 140);
+  if (!direccion) return null;
+  return {
+    id: /^[a-z0-9]{1,12}$/.test(d?.id || "") ? d.id : Math.random().toString(36).slice(2, 10),
+    nombre: str(d?.nombre, 30) || "Dirección", zona: str(d?.zona, 30), direccion, referencia: str(d?.referencia, 140), ubic: ubicacion(d?.ubic),
+  };
+}
+export async function guardarDirecciones(sub, lista) {
+  const c = await leer(sub);
+  c.direcciones = (Array.isArray(lista) ? lista : []).map(limpiarDireccion).filter(Boolean).slice(0, MAX_DIRS);
+  await db().setJSON(key(sub), c); return perfil(c);
+}
+export async function guardarFavs(sub, lista) {
+  const c = await leer(sub);
+  c.favs = [...new Set((Array.isArray(lista) ? lista : []).map((s) => str(s, 40).toLowerCase()).filter((s) => /^[a-z0-9-]+$/.test(s)))].slice(0, MAX_FAVS);
+  await db().setJSON(key(sub), c); return perfil(c);
 }
 export const borrar = (sub) => db().delete(key(sub));
 export { perfil };

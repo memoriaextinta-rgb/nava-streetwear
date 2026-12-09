@@ -101,6 +101,8 @@ async function rutas(req, partes) {
       });
     }
     if (b === "datos" && m === "PUT") return json({ perfil: await clientes.guardarDatos(t.id, (await body(req)).datos) });
+    if (b === "direcciones" && m === "PUT") return json({ perfil: await clientes.guardarDirecciones(t.id, (await body(req)).direcciones) });
+    if (b === "favs" && m === "PUT") return json({ perfil: await clientes.guardarFavs(t.id, (await body(req)).favs) });
     if (b === "borrar" && m === "POST") { await clientes.borrar(t.id); return json({ ok: true }); }
     fail(404, "No encontrado.");
   }
