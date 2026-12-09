@@ -51,7 +51,7 @@ export async function crear(b) {
   const mp = aConfirmar ? null : await cuenta(l.slug);
   const p = {
     id: timeId(), k: randomId(10), slug: l.slug,
-    local: { nombre: l.nombre, direccion: l.direccion, whatsapp: l.whatsapp, ubic: l.ubic || null },
+    local: { nombre: l.nombre, direccion: l.direccion, whatsapp: l.whatsapp, ubic: l.ubic || null, kiosco: l.kiosco === true },
     creado: new Date().toISOString(), items, subtotal, aConfirmar,
     entrega: retiro ? "retiro" : "envio", zona, envio: zona ? zona.envio : 0,
     cliente: { nombre, wa }, direccion, ubic: retiro ? null : ubicacion(b.ubic), referencia: str(b.referencia, 140), nota: str(b.nota, 300),
@@ -148,7 +148,7 @@ const LOCAL = {
   // El local puede cancelar hasta la entrega, también con el repartidor asignado o en camino.
   cancelar: [["pago_pendiente", "nuevo", "preparando", "buscando", "asignado", "en_camino", "listo"], "cancelado"],
 };
-// El cliente solo mientras el local no lo aceptó (después ya lo están cocinando). El admin, siempre antes de la entrega.
+// El cliente solo mientras el local no lo aceptó (después ya lo están preparando). El admin, siempre antes de la entrega.
 const CLIENTE = { cancelar: [["pago_pendiente", "nuevo"], "cancelado"] };
 const ADMIN = { cancelar: [["pago_pendiente", "nuevo", "preparando", "buscando", "asignado", "en_camino", "listo"], "cancelado"] };
 const REP = {

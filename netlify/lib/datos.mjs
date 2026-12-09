@@ -84,6 +84,8 @@ export function limpiarLocal(l) {
       .map((t) => ({ dias: (Array.isArray(t.dias) ? t.dias : []).map(Number).filter((d) => d >= 0 && d <= 6), abre: t.abre, cierra: t.cierra })),
     horarioTexto: str(l?.horarioTexto, 80),
     pausado: l?.pausado === true, oculto: l?.oculto === true, retiro: l?.retiro !== false,
+    // Kiosco o almacén: no cocina, así que al cliente se le dice «están preparando» en vez de «cocinando».
+    kiosco: l?.kiosco === true,
     pedidoMinimo: N(l?.pedidoMinimo),
     categorias: (Array.isArray(l?.categorias) ? l.categorias : []).slice(0, 40).map((c, i) => ({
       id: str(c?.id, 40) || `c${i}`, nombre: str(c?.nombre, 60),

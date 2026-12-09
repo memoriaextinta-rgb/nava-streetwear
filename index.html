@@ -1135,7 +1135,7 @@ function abrirCarrito() {
       <label class="f"><span>Nota para el local <i>(opcional)</i></span><textarea class="in" id="f-nota" maxlength="300" placeholder="Algo que debamos saber">${E(f.nota)}</textarea></label>
       <div class="box" style="margin-top:18px">
         <div class="tot" style="margin:0;padding:0;border:0">
-          <div><span>Comida</span><b>${aConf ? "A confirmar" : $m(sub)}</b></div>
+          <div><span>${l.kiosco ? "Productos" : "Comida"}</span><b>${aConf ? "A confirmar" : $m(sub)}</b></div>
           ${tarifa ? `<div><span>Tarifa de servicio</span><b>${$m(tarifa)}</b></div>` : ""}
           ${f.entrega === "envio" ? `<div><span>Envío ${zona ? "· " + E(zona.nombre) : ""}</span><b>${zona ? $m(envio) : "Elegí tu zona"}</b></div>` : `<div><span>Retiro</span><b>Gratis</b></div>`}
           <div class="big"><span>Total</span><span>${aConf ? "A confirmar" : $m(sub + tarifa + envio)}</span></div>
@@ -1213,8 +1213,8 @@ function abrirCarrito() {
 
 // ---------------- seguimiento del pedido ----------------
 const PASOS = {
-  envio: [["nuevo", "Pedido recibido", "El local ya lo tiene"], ["preparando", "En preparación", "Lo están cocinando"], ["en_camino", "En camino", "Ya sale para tu casa"], ["entregado", "Entregado", "¡Que lo disfrutes!"]],
-  retiro: [["nuevo", "Pedido recibido", "El local ya lo tiene"], ["preparando", "En preparación", "Lo están cocinando"], ["listo", "Listo para retirar", "Pasá a buscarlo"], ["entregado", "Retirado", "¡Que lo disfrutes!"]],
+  envio: [["nuevo", "Pedido recibido", "El local ya lo tiene"], ["preparando", "En preparación", ""], ["en_camino", "En camino", "Ya sale para tu casa"], ["entregado", "Entregado", "¡Que lo disfrutes!"]],
+  retiro: [["nuevo", "Pedido recibido", "El local ya lo tiene"], ["preparando", "En preparación", ""], ["listo", "Listo para retirar", "Pasá a buscarlo"], ["entregado", "Retirado", "¡Que lo disfrutes!"]],
 };
 const PASO_DE = { pago_pendiente: -1, nuevo: 0, preparando: 1, buscando: 1, asignado: 1, en_camino: 2, listo: 2, entregado: 3 };
 /** Mensajes de cada etapa del pedido para el cliente (con la demora que estimó el repartidor). */
@@ -1231,7 +1231,7 @@ function etapaCliente(p) {
   if (p.pagado && ["nuevo", "preparando", "buscando", "asignado", "en_camino", "listo"].includes(p.estado)) filas.push(fila("✓", "Pago aprobado con Mercado Pago", "", "ok"));
   if (p.estado === "nuevo") filas.push(fila("🔔", "El local está por aceptar tu pedido", "Te avisamos acá apenas lo confirme."));
   if (p.estado === "preparando") {
-    filas.push(fila("👨‍🍳", "Están cocinando tu pedido", "", "now"));
+    filas.push(p.local?.kiosco ? fila("🛍️", "Están preparando tu pedido", "", "now") : fila("👨‍🍳", "Están cocinando tu pedido", "", "now"));
     if (envio && p.reparto !== "propio") filas.push(fila("🛵", "Se asignará tu pedido a un repartidor libre", "Cuando esté listo para salir."));
   }
   if (p.estado === "buscando") filas.push(fila("🛵", "Se asignará tu pedido a un repartidor libre", "Ya casi está: estamos avisando a los repartidores.", "now"));
@@ -1271,12 +1271,12 @@ async function vPedido(id, k) {
           : `<div class="notice" style="margin-top:8px">Pagás por transferencia: pedile el alias a quien te entrega${p.rep ? "" : " cuando salga tu pedido"}.</div>`;
       })() : ""}
       ${paso >= 0 && p.estado !== "cancelado" ? `<div class="steps" style="margin-top:18px">${pasos.map(([e, t, s], i) => `
-        <div class="st ${i < paso || (i === paso && e === "entregado") ? "done" : i === paso ? "now" : ""}"><span class="dot">${i < paso || p.estado === "entregado" ? "✓" : ""}</span><div><b>${t}</b><small>${i === paso ? s : ""}</small></div></div>`).join("")}</div>` : ""}
+        <div class="st ${i < paso || (i === paso && e === "entregado") ? "done" : i === paso ? "now" : ""}"><span class="dot">${i < paso || p.estado === "entregado" ? "✓" : ""}</span><div><b>${t}</b><small>${i !== paso ? "" : e === "preparando" ? (p.local?.kiosco ? "Lo están preparando" : "Lo están cocinando") : s}</small></div></div>`).join("")}</div>` : ""}
       </div>
       <div class="box"><h3>Detalle</h3>
         <div class="lines">${p.items.map((x) => `<div class="line"><b>${x.q}×</b><div class="grow">${E(x.nombre)}${x.nota ? `<small>“${E(x.nota)}”</small>` : ""}</div><span>${x.precio > 0 ? $m(x.precio * x.q) : ""}</span></div>`).join("")}</div>
         <div class="tot">
-          <div><span>Comida ${p.devolucion?.estado === "ok" ? "· devuelta ↩️" : p.pagado ? "· pagada ✓" : ""}</span><b>${p.aConfirmar ? "A confirmar" : $m(p.subtotal)}</b></div>
+          <div><span>${p.local?.kiosco ? "Productos" : "Comida"} ${p.devolucion?.estado === "ok" ? "· devuelta ↩️" : p.pagado ? "· pagada ✓" : ""}</span><b>${p.aConfirmar ? "A confirmar" : $m(p.subtotal)}</b></div>
           ${p.tarifa ? `<div><span>Tarifa de servicio</span><b>${$m(p.tarifa)}</b></div>` : ""}
           ${p.entrega === "envio" ? `<div><span>Envío · ${E(p.zona)}</span><b>${$m(envio)}</b></div>` : `<div><span>Retiro en el local</span><b>Gratis</b></div>`}
           ${p.estado === "cancelado" ? "" : p.pagado
@@ -1995,6 +1995,7 @@ async function vAdmin() {
         <label class="f"><span>Texto del horario <i>(opcional)</i></span><input class="in" data-i="${i}" data-f="horarioTexto" value="${E(l.horarioTexto)}" placeholder="Ej.: Jueves a domingo de 20:30 a 23:30"></label>
         <label class="f"><span>Pedido mínimo <i>(0 = sin mínimo)</i></span><input class="in" inputmode="numeric" data-i="${i}" data-f="pedidoMinimo" value="${l.pedidoMinimo || ""}"></label>
         <label class="chk"><input type="checkbox" data-i="${i}" data-b="retiro" ${l.retiro ? "checked" : ""}> Acepta retiro en el local</label>
+        <label class="chk"><input type="checkbox" data-i="${i}" data-b="kiosco" ${l.kiosco ? "checked" : ""}> <span>Es kiosco o almacén<br><span class="muted small">No cocina: al cliente le dice «Están preparando tu pedido».</span></span></label>
         <label class="chk"><input type="checkbox" data-i="${i}" data-b="pausado" ${l.pausado ? "checked" : ""}> Pausado (no toma pedidos)</label>
         <label class="chk"><input type="checkbox" data-i="${i}" data-b="oculto" ${l.oculto ? "checked" : ""}> Oculto (no aparece en la app)</label>
         <div class="box" style="margin-top:14px;background:var(--soft);box-shadow:none"><b>Contraseña del panel del local</b>
