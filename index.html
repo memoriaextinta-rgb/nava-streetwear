@@ -783,7 +783,7 @@ async function vHome() {
       <a href="/ingresar" data-link><b>¿Tenés un local?</b><span>Sumate gratis y recibí pedidos.</span></a>
     </div>
     ${cuentaOn() && !cli() ? `<a class="cuenta-cta" href="/cuenta" data-link><img src="${CAT_ANOTA}" alt=""><span class="grow"><b>Guardá tus pedidos</b>Entrá con Google y repetí tus pedidos con un toque.</span>${IC.chev}</a>` : ""}
-    <div class="foot">Seven · ${E(aj.ciudad)}<br><a href="/repartidores" data-link>Repartidores</a>·<a href="/ingresar" data-link>Ingresar</a></div>
+    <div class="foot">Seven · ${E(aj.ciudad)}<br><a href="/repartidores" data-link>Repartidores</a>·<a href="/ingresar" data-link>Ingresar</a><br><a href="/terminos">Términos</a>·<a href="/privacidad">Privacidad</a></div>
   </div>`;
   let tipo = "";
   const filtrar = () => {
@@ -1704,7 +1704,7 @@ async function vCuenta() {
       <h1>Tu cuenta</h1><p class="s">Es opcional: podés pedir sin cuenta. Con tu cuenta de Google:</p>
       <ul class="beneficios"><li>📋 Ves todos tus pedidos, desde cualquier celular</li><li>🔁 Repetís un pedido con un toque</li><li>📍 Guardás tus direcciones y tus datos se completan solos</li><li>❤️ Tus locales favoritos, en cualquier celular</li></ul>
       <div id="gbtn" class="gbtn"></div>
-      <p class="hint" style="text-align:center;margin-top:14px">Solo usamos tu nombre, tu mail y tu foto de Google. Nunca vemos tu contraseña.</p></div></div></div>`;
+      <p class="hint" style="text-align:center;margin-top:14px">Solo usamos tu nombre, tu mail y tu foto de Google. Nunca vemos tu contraseña.<br>Al entrar aceptás los <a href="/terminos">términos</a> y la <a href="/privacidad">política de privacidad</a>.</p></div></div></div>`;
     return botonGoogle($("#gbtn"), () => render());
   }
   let d;
