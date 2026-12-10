@@ -44,7 +44,7 @@ export async function entrar(credential, clientId) {
   const g = await verificar(credential, clientId);
   const prev = await db().get(key(g.sub), { type: "json" });
   const c = {
-    sub: String(g.sub), email: str(g.email, 120), nombre: str(g.name || g.given_name, 80), foto: /^https:\/\//.test(g.picture || "") ? str(g.picture, 500) : "",
+    sub: String(g.sub), email: str(g.email, 120), emailOk: g.email_verified === true || g.email_verified === "true", nombre: str(g.name || g.given_name, 80), foto: /^https:\/\//.test(g.picture || "") ? str(g.picture, 500) : "",
     creado: prev?.creado || new Date().toISOString(), datos: prev?.datos || { nombre: str(g.name, 60) }, pedidos: prev?.pedidos || [],
     direcciones: prev?.direcciones || [], favs: prev?.favs || [],
   };

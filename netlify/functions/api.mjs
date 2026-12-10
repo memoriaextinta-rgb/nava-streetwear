@@ -9,6 +9,7 @@ import { callback, comisionPct, cuenta, desconectar, linkConectar, oauthListo, p
 import { accion, conFee, crear, devolverPago, leer, listar, verificarPago, vistaCliente, vistaRep } from "../lib/pedidos.mjs";
 import * as avisos from "../lib/avisos.mjs";
 import * as clientes from "../lib/clientes.mjs";
+import { esAdmin, guardarAdmins, leerAdmins } from "../lib/admins.mjs";
 import { delMes } from "../lib/estadisticas.mjs";
 import * as quejas from "../lib/quejas.mjs";
 import * as reps from "../lib/repartidores.mjs";
@@ -96,11 +97,16 @@ async function rutas(req, partes) {
       const c = await clientes.leer(t.id);
       const ps = (await Promise.all(c.pedidos.slice(0, 30).map((x) => leer(x.id)))).filter(Boolean).map((r) => r.data);
       return json({
-        perfil: clientes.perfil(c),
+        perfil: { ...clientes.perfil(c), admin: await esAdmin(c) },
         pedidos: ps.map((p) => ({ ...vistaCliente(p), k: p.k, slug: p.slug, items: p.items.map(({ id, op, q, nota, nombre, precio }) => ({ id, op, q, nota, nombre, precio })) })),
       });
     }
     if (b === "datos" && m === "PUT") return json({ perfil: await clientes.guardarDatos(t.id, (await body(req)).datos) });
+    // Una cuenta de Google de la lista de administradores entra al panel sin contraseña.
+    if (b === "admin" && m === "POST") {
+      if (!(await esAdmin(await clientes.leer(t.id)))) fail(403, "Esta cuenta no es de administrador.");
+      return json({ token: makeToken("admin") });
+    }
     if (b === "direcciones" && m === "PUT") return json({ perfil: await clientes.guardarDirecciones(t.id, (await body(req)).direcciones) });
     if (b === "favs" && m === "PUT") return json({ perfil: await clientes.guardarFavs(t.id, (await body(req)).favs) });
     if (b === "borrar" && m === "POST") { await clientes.borrar(t.id); return json({ ok: true }); }
@@ -192,6 +198,8 @@ async function rutas(req, partes) {
       l.pw = hashPw(pw); await guardarLocales(ls); return json({ ok: true });
     }
     if (b === "quejas" && m === "GET") return json({ quejas: await quejas.todas() });
+    if (b === "admins" && m === "GET") return json({ admins: await leerAdmins() });
+    if (b === "admins" && m === "PUT") return json({ admins: await guardarAdmins((await body(req)).admins) });
     if (b === "estadisticas" && m === "GET") {
       const nombres = Object.fromEntries((await locales()).map((l) => [l.slug, l.nombre]));
       return json(await delMes(new URL(req.url).searchParams.get("mes"), nombres));

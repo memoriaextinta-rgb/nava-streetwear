@@ -316,6 +316,13 @@ textarea.in{min-height:76px;resize:vertical}
 .ptabs::-webkit-scrollbar{display:none}
 .ptabs .tab{background:var(--card);border:1px solid var(--line)}
 .ptabs .tab.on{background:var(--ink);border-color:var(--ink)}
+.pill.adminpill{margin-top:6px;background:#111;color:#fff}
+.admgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.admcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.admcard span{display:block;font-size:12.5px;color:var(--muted)}
+.admcard b{font-size:22px}
+.admalert{padding:8px 0;border-bottom:1px solid var(--line)}
+.admalert:last-child{border-bottom:0}
 .dirs{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .dirs button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .dirs button.on{background:var(--ink);border-color:var(--ink);color:#fff}
@@ -1733,9 +1740,11 @@ async function vCuenta() {
   const dt = d.perfil.datos || {}, dirs = d.perfil.direcciones || [];
   const zonaDe = (id) => APP.ajustes.zonas.find((z) => z.id === id)?.nombre || "";
   const favLocs = ordenLocales([...favs].map(localDe).filter(Boolean));
-  const TABS = [["pedidos", "Pedidos"], ["favoritos", "Favoritos"], ["direcciones", "Direcciones"], ["datos", "Datos"]];
-  let tab = TABS.some(([k]) => k === ls.get("cuentaTab")) ? ls.get("cuentaTab") : "pedidos";
+  const esAdm = d.perfil.admin === true;
+  const TABS = [...(esAdm ? [["admin", "👑 Admin"]] : []), ["pedidos", "Pedidos"], ["favoritos", "Favoritos"], ["direcciones", "Direcciones"], ["datos", "Datos"]];
+  let tab = TABS.some(([k]) => k === ls.get("cuentaTab")) ? ls.get("cuentaTab") : esAdm ? "admin" : "pedidos";
   const secciones = {
+    admin: () => `<div id="adm" style="margin-top:12px"><div class="muted small">Cargando el resumen…</div></div>`,
     pedidos: () => d.pedidos.length ? d.pedidos.map((p, i) => `<div class="ord s-${p.estado}" style="margin-top:10px">
       <div class="row between"><h3>${E(p.local.nombre)}</h3><span class="pill ${p.estado}">${E(p.estadoTxt)}</span></div>
       <div class="muted small">${new Date(p.creado).toLocaleString("es-AR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} · ${p.aConfirmar ? "a confirmar" : $m(p.subtotal + (p.tarifa || 0) + (p.entrega === "envio" ? p.envio : 0))}</div>
@@ -1756,7 +1765,7 @@ async function vCuenta() {
       <div class="btns" style="margin-top:14px"><button class="btn ghost" id="csalir">Cerrar sesión</button><button class="btn bad sm" id="cborrar">Borrar mi cuenta</button></div>`,
   };
   app.innerHTML = `<div class="wrap" style="padding-bottom:60px">
-    <div class="ptop row" style="gap:14px">${d.perfil.foto ? `<img class="avatar-g" src="${E(d.perfil.foto)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}<div><h1>Hola, ${E((d.perfil.nombre || "").split(" ")[0])}</h1><div class="muted small">${E(d.perfil.email)}</div></div></div>
+    <div class="ptop row" style="gap:14px">${d.perfil.foto ? `<img class="avatar-g" src="${E(d.perfil.foto)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}<div><h1>Hola, ${E((d.perfil.nombre || "").split(" ")[0])}</h1><div class="muted small">${E(d.perfil.email)}</div>${esAdm ? `<span class="pill adminpill">👑 Administrador</span>` : ""}</div></div>
     <nav class="ptabs" id="ctabs">${TABS.map(([k, t]) => `<button class="tab" data-tab="${k}">${t}</button>`).join("")}</nav>
     <div id="csec"></div>
   </div>`;
@@ -1768,18 +1777,63 @@ async function vCuenta() {
     $("#adir")?.addEventListener("click", () => editarDireccion(dirs, null, render));
     $("#edatos")?.addEventListener("click", () => editarDatos(dt, render));
     if ($("#csalir")) conectarSalir();
+    if (tab === "admin") resumenAdmin($("#adm"));
   };
   $$("#ctabs .tab").forEach((b) => b.onclick = () => { tab = b.dataset.tab; ls.set("cuentaTab", tab); pintarTab(); });
   alCambiarFav = () => { if (tab === "favoritos") { favLocs.splice(0, favLocs.length, ...ordenLocales([...favs].map(localDe).filter(Boolean))); pintarTab(); } };
   alSalir(() => { alCambiarFav = null; });
   const conectarSalir = () => {
-    $("#csalir").onclick = () => { salirCuenta(); try { window.google?.accounts.id.disableAutoSelect(); } catch {} toast("Cerraste sesión"); ir("/"); };
+    $("#csalir").onclick = () => { salirCuenta(); if (esAdm) ls.del("admin"); try { window.google?.accounts.id.disableAutoSelect(); } catch {} toast("Cerraste sesión"); ir("/"); };
     $("#cborrar").onclick = async () => {
       if (!confirm("¿Borrar tu cuenta? Se borran tus datos guardados y la lista de pedidos de la cuenta. Tus pedidos en curso siguen igual.")) return;
       try { await api("cliente/borrar", { method: "POST", token: cli() }); salirCuenta(); toast("Borramos tu cuenta"); ir("/"); } catch (e) { toast(e.message, 4000); }
     };
   };
   pintarTab();
+}
+
+/** Resumen exclusivo para las cuentas de Google que son administradoras. */
+async function resumenAdmin(el) {
+  let tok = ls.get("admin");
+  const A = async (path) => {
+    if (!tok) { tok = (await api("cliente/admin", { method: "POST", token: cli() })).token; ls.set("admin", tok); }
+    return api(path, { token: tok }).catch(async (e) => {
+      if (e.status !== 401) throw e;
+      tok = (await api("cliente/admin", { method: "POST", token: cli() })).token; ls.set("admin", tok);
+      return api(path, { token: tok });
+    });
+  };
+  let data, pedidos, quejas, stats;
+  try {
+    [data, { pedidos }, { quejas }, stats] = await Promise.all([A("admin"), A("admin/pedidos"), A("admin/quejas"), A("admin/estadisticas")]);
+  } catch (e) { if (el.isConnected) el.innerHTML = `<div class="notice bad">${E(e.message)}</div>`; return; }
+  if (!el.isConnected) return;
+  const hoy = new Date().toLocaleDateString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" });
+  const deHoy = pedidos.filter((p) => p.estado !== "pago_pendiente" && new Date(p.creado).toLocaleDateString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" }) === hoy);
+  const ganHoy = deHoy.filter((p) => p.pagado && p.estado !== "cancelado").reduce((s, p) => s + (p.tarifa || 0), 0);
+  const enCurso = pedidos.filter((p) => ACTIVOS.includes(p.estado) && p.estado !== "pago_pendiente");
+  const esp = data.repartidores.filter((r) => r.estado === "espera");
+  const qn = quejas.filter((q) => q.estado === "nueva");
+  const sinMp = data.locales.filter((l) => !l.oculto && !l.mp);
+  const devErr = pedidos.filter((p) => p.devolucion && p.devolucion.estado !== "ok");
+  const alertas = [
+    esp.length && `🛵 <b>${esp.length}</b> repartidor${esp.length > 1 ? "es esperan" : " espera"} tu aprobación`,
+    qn.length && `📣 <b>${qn.length}</b> queja${qn.length > 1 ? "s nuevas" : " nueva"}`,
+    devErr.length && `↩️ <b>${devErr.length}</b> devolución${devErr.length > 1 ? "es" : ""} sin terminar`,
+    sinMp.length && `💳 Sin Mercado Pago: ${sinMp.map((l) => E(l.nombre)).join(", ")}`,
+  ].filter(Boolean);
+  const T = stats.totales;
+  el.innerHTML = `<div class="admgrid">
+      <div class="admcard"><span>Ganaste hoy</span><b>${$m(ganHoy)}</b></div>
+      <div class="admcard"><span>Pedidos hoy</span><b>${deHoy.length}</b></div>
+      <div class="admcard"><span>En curso ahora</span><b>${enCurso.length}</b></div>
+      <div class="admcard"><span>Ganaste este mes</span><b>${$m(T.tarifas || 0)}</b></div>
+    </div>
+    <div class="muted small" style="margin:8px 2px 0">Este mes: ${T.entregados} entregados · ${T.cancelados} cancelados · ventas de los locales ${$m(T.ventas)}</div>
+    <div class="box" style="margin-top:12px"><h3>Para revisar</h3>${alertas.length ? alertas.map((a) => `<div class="admalert">${a}</div>`).join("") : `<p class="muted" style="margin:0">Todo en orden ✓</p>`}</div>
+    <div class="box"><h3>Pedidos en curso</h3>${enCurso.length ? enCurso.slice(0, 8).map((p) => `<div class="dirrow"><div class="grow"><b>#${corto(p.id)} · ${E(p.local.nombre)}</b><div class="muted small">${E(p.estadoTxt)} · ${p.entrega === "envio" ? "envío" : "retira"} · ${new Date(p.creado).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })}</div></div></div>`).join("") : `<p class="muted" style="margin:0">No hay pedidos en curso.</p>`}</div>
+    <a class="btn acc block" href="/admin" data-link style="justify-content:center;margin-top:4px">Abrir panel completo</a>
+    <p class="hint" style="text-align:center">Solo vos ves esta pestaña: tu cuenta de Google está en la lista de administradores.</p>`;
 }
 
 /** Hoja para editar nombre y WhatsApp de la cuenta. */
@@ -2293,13 +2347,16 @@ async function vAdmin() {
       catch (err) { toast(err.message, 4500); b.disabled = false; }
     };
   }
-  function tAjustes(pb) {
+  async function tAjustes(pb) {
     const aj = structuredClone(data.ajustes);
+    let admins = [];
+    try { admins = (await A("admin/admins")).admins; } catch {}
     const pint = () => {
       pb.innerHTML = `<div class="box" style="margin-top:12px"><h3>General</h3>
         <div class="grid2"><label class="f"><span>Nombre de la app</span><input class="in" id="a-nombre" value="${E(aj.nombre)}"></label><label class="f"><span>Ciudad</span><input class="in" id="a-ciudad" value="${E(aj.ciudad)}"></label></div>
         <div class="grid2"><label class="f"><span>Tu WhatsApp <i>(recibe las solicitudes de repartidores)</i></span><input class="in" id="a-wa" inputmode="tel" value="${E(aj.whatsapp)}" placeholder="549…"></label><label class="f"><span>Cupo de repartidores</span><input class="in" id="a-cupo" inputmode="numeric" value="${aj.cupo}"></label></div>
         <label class="f"><span>ID de cliente de Google <i>(para «Entrar con Google»; vacío = apagado)</i></span><input class="in" id="a-gid" value="${E(aj.googleClientId || "")}" placeholder="123456-abc.apps.googleusercontent.com"></label>
+        <label class="f"><span>Cuentas de Google administradoras <i>(una por línea, hasta 5; ven la pestaña 👑 Admin en su perfil)</i></span><textarea class="in" id="a-admins" rows="2" autocapitalize="off" spellcheck="false">${E(admins.join("\n"))}</textarea><div class="hint">Es privado: no se muestra en la app.</div></label>
         <div class="f" style="margin-bottom:0"><span>Tarifa de servicio <i>(la paga el cliente con Mercado Pago; es tu ganancia)</i></span></div>
         <div class="grid3"><label class="f"><span>% de la comida</span><input class="in" id="a-tpct" inputmode="decimal" value="${aj.tarifaPct}"></label>
           <label class="f"><span>Mínimo $</span><input class="in" id="a-tmin" inputmode="numeric" value="${aj.tarifaMin}"></label>
@@ -2328,13 +2385,13 @@ async function vAdmin() {
       $("#zadd").onclick = () => { leer(); aj.zonas.push({ id: "z" + Math.random().toString(36).slice(2, 7), nombre: "", envio: 0 }); pint(); };
       $("#gaj").onclick = async (e) => {
         leer(); e.target.disabled = true;
-        try { await A("admin/ajustes", { method: "PUT", body: aj }); toast("Ajustes guardados"); await cargar(); await cargarApp(true); }
+        try { admins = (await A("admin/admins", { method: "PUT", body: { admins } })).admins; await A("admin/ajustes", { method: "PUT", body: aj }); toast("Ajustes guardados"); await cargar(); await cargarApp(true); }
         catch (err) { toast(err.message, 4500); }
         e.target.disabled = false;
       };
     };
     const leer = () => {
-      aj.nombre = $("#a-nombre").value; aj.ciudad = $("#a-ciudad").value; aj.whatsapp = $("#a-wa").value;
+      admins = $("#a-admins").value.split(/[\s,;]+/).filter(Boolean); aj.nombre = $("#a-nombre").value; aj.ciudad = $("#a-ciudad").value; aj.whatsapp = $("#a-wa").value;
       aj.cupo = Number($("#a-cupo").value) || 25; aj.pagoEnvio = $("#a-pago").value; aj.googleClientId = $("#a-gid").value.trim(); aj.tarifaPct = Number($("#a-tpct").value.replace(",", ".")) || 0; aj.tarifaMin = Number($("#a-tmin").value.replace(/\D/g, "")) || 0; aj.tarifaMax = Number($("#a-tmax").value.replace(/\D/g, "")) || 0; aj.muestra = $("#a-muestra").checked;
     };
     pint();
