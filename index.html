@@ -1673,16 +1673,12 @@ async function botonGoogle(el, listo) {
   } catch (e) { el.innerHTML = `<div class="notice bad">${E(e.message)}</div>`; }
 }
 let abrirAlEntrar = false;
-// Invitación a crear la cuenta al abrir la app. Es opcional: con la cruz se cierra y no vuelve por 7 días.
-const DIAS_INVITACION = 7;
+// Invitación a crear la cuenta cada vez que se abre la app sin sesión. Es opcional: se cierra con la cruz.
 let invitoEnEsta = false;
 function invitarCuenta() {
   if (invitoEnEsta || !cuentaOn() || cli() || $("#modal").firstChild) return;
-  if (Date.now() - (ls.get("invitoCuenta", 0) || 0) < DIAS_INVITACION * 864e5) return;
   invitoEnEsta = true;
-  setTimeout(() => {
-    if (cli() || $("#modal").firstChild || !["home", "local-pub"].includes(ruta().v)) return;
-    ls.set("invitoCuenta", Date.now());
+  {
     const m = modal(`<div class="sh-in" style="padding-top:26px;text-align:center" id="invita"><img src="${CAT_SALUDA}" alt="" style="width:110px;display:block;margin:0 auto">
       <h2>Creá tu cuenta en Seven</h2><p class="muted" style="margin:6px 0 0">Es opcional: podés pedir sin cuenta. Con tu cuenta de Google:</p>
       <ul class="beneficios"><li>📋 Ves todos tus pedidos, desde cualquier celular</li><li>🔁 Repetís un pedido con un toque</li><li>📍 Guardás tus direcciones y tus datos se completan solos</li><li>❤️ Tus locales favoritos, en cualquier celular</li></ul>
@@ -1691,7 +1687,7 @@ function invitarCuenta() {
       <p class="hint" style="text-align:center;margin-top:12px">Al entrar aceptás los <a href="/terminos">términos</a> y la <a href="/privacidad">política de privacidad</a>.</p></div>`);
     $("#inv-no", m.el).onclick = m.close;
     botonGoogle($("#gbtn-inv", m.el), () => { m.close(); render(); });
-  }, 1200);
+  }
 }
 /** Arma el carrito con un pedido anterior (precios de hoy) y abre el local con el carrito listo. */
 async function repetir(p) {
