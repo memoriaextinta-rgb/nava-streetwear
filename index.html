@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" class="oscuro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -449,6 +449,27 @@ textarea.in{min-height:76px;resize:vertical}
   .heroband .search input:focus{box-shadow:0 0 0 4px rgba(255,255,255,.18);transform:translateY(-1px)}
 }
 @media (max-width:380px){.th{width:92px;height:92px}.cta{grid-template-columns:1fr}}
+
+/* ---------- modo oscuro ---------- */
+html.oscuro{color-scheme:dark;--ink:#f1f1f1;--ink2:#d0d0d0;--bg:#0d0d0d;--card:#191919;--soft:#232323;--line:#323232;--muted:#a3a3a3;--g2:#2a2a2a;--g3:#8a8a8a;
+  --okbg:#12301f;--badbg:#3a1717;--infobg:#172440;--sh:0 1px 0 rgba(255,255,255,.03),0 6px 20px rgba(0,0,0,.35)}
+html.oscuro .tab.on,html.oscuro .chip.on,html.oscuro .ptabs .tab.on,html.oscuro .dirs button.on,html.oscuro .toast,html.oscuro .th .q,html.oscuro .brand .tag,html.oscuro .pill.nuevo,html.oscuro .pill.adminpill{background:#f1f1f1;color:#111;border-color:#f1f1f1}
+html.oscuro .st.done .dot,html.oscuro .st.done::before{background:#f1f1f1;border-color:#f1f1f1;color:#111}
+html.oscuro .btn.acc{background:#f1f1f1;color:#111}
+html.oscuro .bar .n{background:#111;color:#fff}
+html.oscuro .btn.nav,html.oscuro .curso,html.oscuro .navx .nb,html.oscuro .navx .aviso,html.oscuro .etapa .ic,html.oscuro .qbtn,html.oscuro .navx .cen{background:var(--card)}
+html.oscuro .cta.arriba a:not(.dark),html.oscuro .heroband .search input{color:#111}
+html.oscuro .heroband{background:linear-gradient(180deg,#161616 0%,#1f1f1f 100%)}
+html.oscuro .bars .b i{background:#d9d9d9}
+html.oscuro .notice.warn,html.oscuro .pill.pago_pendiente{background:#3a2f10;color:#f3d27a}
+html.oscuro .notice.bad,html.oscuro .err-msg{color:#f2a7a7}
+html.oscuro .notice.ok{color:#8fd9ad}
+html.oscuro .notice.info{color:#a9c1f5}
+html.oscuro .in.err{background:#2a1515}
+html.oscuro .x{background:rgba(40,40,40,.92);color:#f1f1f1}
+html.oscuro .ord.s-nuevo{border-left-color:#f1f1f1}
+html.oscuro .btn.bad{border-color:#5a2a2a}
+html.oscuro img.duerme,html.oscuro img.saluda,html.oscuro .login img.cat,html.oscuro .cuenta-cta img,html.oscuro .empty img{filter:drop-shadow(0 0 1px rgba(255,255,255,.85)) drop-shadow(0 0 .5px #fff)}
 </style>
 </head>
 <body>
