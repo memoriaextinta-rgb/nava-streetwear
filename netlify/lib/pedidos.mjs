@@ -5,6 +5,8 @@ import { avisarPedido } from "./avisos.mjs";
 import { cuenta, devolver, pagoAprobado } from "./mp.mjs";
 
 const key = (id) => `pedidos/${id}`;
+/** Pedidos que esperan repartidor; los revisa vigia.mjs cada minuto. */
+export const VIGIA_REP = "vigiarep/";
 export const ESTADOS = {
   pago_pendiente: "Esperando el pago", nuevo: "Pedido recibido", preparando: "En preparación",
   buscando: "Buscando repartidor", asignado: "Repartidor asignado", listo: "Listo para retirar",
@@ -17,7 +19,7 @@ export const leer = (id) => (/^[0-9a-z]{15}$/.test(id) ? db().getWithMetadata(ke
  * Guarda solo si nadie lo cambió desde que se leyó (dos repartidores no pueden tomar el mismo pedido).
  * `etag` null = pedido nuevo. Sin etag de lectura (el emulador local no lo da) se guarda sin condición.
  */
-async function guardar(p, etag) {
+export async function guardar(p, etag) {
   const r = await db().setJSON(key(p.id), p, etag === null ? { onlyIfNew: true } : etag ? { onlyIfMatch: etag } : {});
   if (r && r.modified === false) fail(409, "El pedido cambió recién. Actualizá y volvé a intentar.");
 }
@@ -121,7 +123,7 @@ export function vistaRep(p, repId) {
   const mio = p.rep?.id === repId;
   return {
     id: p.id, estado: p.estado, estadoTxt: ESTADOS[p.estado], local: p.local, zona: p.zona?.nombre || "", envio: p.envio, canceladoPor: p.canceladoPor || "",
-    cantidad: p.items.reduce((a, x) => a + x.q, 0), creado: p.creado, mio,
+    cantidad: p.items.reduce((a, x) => a + x.q, 0), creado: p.creado, mio, ofrecido: p.oferta === repId,
     ...(mio ? { cliente: p.cliente, direccion: p.direccion, ubic: p.ubic || null, referencia: p.referencia, nota: p.nota, items: p.items, pago: p.pago, pagado: p.pagado, subtotal: p.subtotal, aConfirmar: p.aConfirmar, pagoEnvio: p.pagoEnvio || "efectivo" } : {}),
   };
 }
@@ -157,7 +159,8 @@ const REP = {
   entregado: [["en_camino", "asignado"], "entregado"],
   soltar: [["asignado"], "buscando"],
 };
-const TABLAS = { local: LOCAL, rep: REP, cliente: CLIENTE, admin: ADMIN };
+// «auto»: el revisor de cada minuto (vigia.mjs), con los mismos permisos que el admin.
+const TABLAS = { local: LOCAL, rep: REP, cliente: CLIENTE, admin: ADMIN, auto: ADMIN };
 
 const MINUTOS = new Set([15, 20, 30, 45]);
 
@@ -187,8 +190,11 @@ export async function accion(id, quien, acc, actor, extra = {}) {
   }
   if (quien === "rep" && acc === "soltar") { p.eta = null; p.etaMin = null; }
   if (quien === "rep" && acc === "soltar") p.rep = null;
+  if (p.estado !== "buscando") p.oferta = null;
   p.historial.push({ e: p.estado, t: Date.now() });
   await guardar(p, r.etag);
+  // Pedido esperando repartidor: lo anota para que el revisor se lo ofrezca a alguien si nadie lo toma.
+  if (p.estado === "buscando") await db().setJSON(VIGIA_REP + p.id, { t: Date.now(), ofrecidos: [] });
   return p.estado === "cancelado" && p.pagado ? devolverPago(p.id) : p;
 }
 

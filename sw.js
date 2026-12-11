@@ -43,7 +43,7 @@ self.addEventListener("notificationclick", (e) => {
   n.close();
   if ((e.action === "aceptar" || e.action === "cancelar") && d.token) return e.waitUntil(responder(e.action, d));
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((cs) => {
-    const destino = d.url === "/admin" ? "/admin" : "/local";
+    const destino = ["/admin", "/reparto"].includes(d.url) ? d.url : "/local";
     const c = cs.find((x) => new URL(x.url).pathname === destino);
     return c ? c.focus() : self.clients.openWindow(destino);
   }));

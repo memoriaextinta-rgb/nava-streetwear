@@ -70,14 +70,29 @@ export async function avisarPedido(p, recordatorio = false) {
   } catch (err) { console.error("aviso de pedido", err); }
 }
 
-/** Avisa al local que el cliente canceló (sin botones). */
-export async function avisarCancelado(p) {
+/** Avisa al local que se canceló un pedido (sin botones): lo canceló el cliente o, con `auto`, se canceló solo. */
+export async function avisarCancelado(p, auto = false) {
   try {
+    const dev = p.devolucion?.estado === "ok" ? ` Le devolvimos ${$m(p.devolucion.monto)} por Mercado Pago.` : "";
     await enviar(p.slug, {
       title: `❌ Pedido #${p.id.slice(-4).toUpperCase()} cancelado`,
-      body: `${p.cliente.nombre} canceló su pedido.${p.devolucion?.estado === "ok" ? ` Le devolvimos ${$m(p.devolucion.monto)} por Mercado Pago.` : ""} No lo prepares.`,
+      body: auto ? `Se canceló solo porque no lo aceptaste en 15 minutos.${dev} No lo prepares.` : `${p.cliente.nombre} canceló su pedido.${dev} No lo prepares.`,
     });
   } catch (err) { console.error("aviso de cancelación", err); }
+}
+
+/** Celulares de un repartidor: se guardan como un «local» propio. */
+export const repPush = (id) => "_rep_" + id;
+
+/** Le ofrece a un repartidor un pedido que nadie tomó. */
+export async function ofrecerPedido(p, repId) {
+  try {
+    return await enviar(repPush(repId), {
+      title: `🛵 Te ofrecemos un pedido de ${p.local?.nombre || "un local"}`,
+      body: `Zona ${p.zona?.nombre || "—"} · ganás ${$m(p.envio || 0)}. Nadie lo tomó todavía: abrí Seven y tomalo.`,
+      tag: "oferta-" + p.id, url: "/reparto", fijo: true,
+    });
+  } catch (err) { console.error("oferta a repartidor", err); return 0; }
 }
 
 /** Avisa al admin que un local lleva `min` minutos sin aceptar un pedido. */
@@ -91,7 +106,20 @@ export async function avisarDemora(p, min) {
   } catch (err) { console.error("aviso de demora", err); }
 }
 
+/** Avisa al admin que un pedido se canceló solo. */
+export async function avisarAutoCancel(p) {
+  try {
+    await enviar(ADMIN_PUSH, {
+      title: `❌ Se canceló solo un pedido de ${p.local?.nombre || p.slug}`,
+      body: `El pedido #${p.id.slice(-4).toUpperCase()} no fue aceptado en 15 minutos.${p.devolucion?.estado === "ok" ? " La plata se devolvió sola." : p.pagado ? " Revisá la devolución en el panel." : ""}`,
+      tag: "auto-" + p.id, url: "/admin",
+    });
+  } catch (err) { console.error("aviso de cancelación automática", err); }
+}
+
 /** Aviso de prueba para que el dueño vea que le llegan. */
-export const probar = (slug) => enviar(slug, slug === ADMIN_PUSH
+export const probar = (slug) => enviar(slug, slug.startsWith("_rep_")
+  ? { title: "Seven · aviso de prueba", body: "¡Listo! Te vamos a avisar cuando te ofrezcamos un pedido.", url: "/reparto" }
+  : slug === ADMIN_PUSH
   ? { title: "Seven · aviso de prueba", body: "¡Listo! Te vamos a avisar si un local tarda más de 5 minutos en aceptar un pedido.", url: "/admin" }
   : { title: "Seven · aviso de prueba", body: "¡Listo! Así te van a llegar los pedidos nuevos." });

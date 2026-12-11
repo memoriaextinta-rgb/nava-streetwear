@@ -332,6 +332,8 @@ textarea.in{min-height:76px;resize:vertical}
 .ptabs .tab{background:var(--card);border:1px solid var(--line)}
 .ptabs .tab.on{background:var(--ink);border-color:var(--ink)}
 .pill.adminpill{margin-top:6px;background:#111;color:#fff}
+.ord.s-buscando.ofrecido{border-left-color:#f6c343;box-shadow:0 0 0 2px #f6c343,var(--sh)}
+.oferta{font-weight:700;font-size:13.5px;color:#f6c343;margin-bottom:6px}
 .pill.rangopill{margin-top:6px;margin-left:4px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);background:linear-gradient(90deg,#1e9e4a 0 33%,#e8b923 33% 66%,#d23b2b 66%)}
 .emblema{display:flex;justify-content:center;margin:6px 0 2px}
 .emblema svg{transform-origin:50% 100%;animation:mece 4s ease-in-out infinite alternate}
@@ -1319,7 +1321,7 @@ async function vPedido(id, k) {
       ${p.estado === "pago_pendiente" ? `<div class="notice warn">Tu pedido se envía al local cuando se aprueba el pago con Mercado Pago. Si ya pagaste, esperá unos segundos.</div><button class="btn acc block" id="pagar" style="margin-top:12px">Pagar ${$m(p.subtotal + (p.tarifa || 0))} con Mercado Pago</button>` : ""}
       ${["pago_pendiente", "nuevo"].includes(p.estado) ? `<button class="btn bad sm block" id="ccancelar" style="margin-top:12px">Cancelar pedido</button>
         <div class="hint" style="text-align:center">Podés cancelar mientras el local no lo acepte.${p.pagado ? " Te devolvemos el pago automáticamente." : ""}</div>` : ""}
-      ${p.estado === "cancelado" ? `<div class="notice bad">${p.canceladoPor === "cliente" ? "Cancelaste este pedido." : p.canceladoPor === "admin" ? "Seven canceló este pedido." : "El local canceló este pedido."}</div>
+      ${p.estado === "cancelado" ? `<div class="notice bad">${p.canceladoPor === "cliente" ? "Cancelaste este pedido." : p.canceladoPor === "admin" ? "Seven canceló este pedido." : p.canceladoPor === "auto" ? "El local no respondió a tiempo, así que cancelamos el pedido." : "El local canceló este pedido."}</div>
         ${p.pagado ? p.devolucion?.estado === "ok" ? `<div class="notice ok" style="margin-top:8px">↩️ Te devolvimos <b>${$m(p.devolucion.monto)}</b> por Mercado Pago. Si pagaste con dinero en cuenta lo ves al instante; con tarjeta puede tardar unos días según tu banco.</div>`
           : `<div class="notice warn" style="margin-top:8px">Estamos gestionando la devolución de tu pago. Si en 48 horas no la ves, escribile al local.</div>` : ""}` : ""}
       ${etapaCliente(p)}
@@ -1525,7 +1527,7 @@ async function vReparto() {
   };
   let ultimaPos = null;
   const pintar = () => {
-    const disp = data.pedidos.filter((p) => p.estado === "buscando" && !p.mio);
+    const disp = data.pedidos.filter((p) => p.estado === "buscando" && !p.mio).sort((a, b) => b.ofrecido - a.ofrecido);
     const mios = data.pedidos.filter((p) => p.mio && ["asignado", "en_camino"].includes(p.estado));
     const vistosCanc = ls.get("repCancVistos", []);
     const canc = data.pedidos.filter((p) => p.mio && p.estado === "cancelado" && !vistosCanc.includes(p.id));
@@ -1535,11 +1537,12 @@ async function vReparto() {
       ${yo.alias ? `<div class="muted small" style="margin-top:-4px">Tu alias de Mercado Pago: <b>${E(yo.alias)}</b> · <button class="link small" id="alias-cambiar">Cambiar</button></div>`
         : `<div class="box aliasbox"><b>Cargá tu alias de Mercado Pago</b><p class="small muted">Es obligatorio para tomar pedidos: los clientes que pagan por transferencia te mandan el envío ahí.</p>
           <div class="row" style="gap:8px"><input class="in grow" id="alias-in" placeholder="ej.: juan.perez.mp" autocapitalize="off" spellcheck="false"><button class="btn acc sm" id="alias-ok">Guardar</button></div></div>`}
-      ${canc.map((p) => `<div class="notice bad canc"><b>❌ Pedido #${corto(p.id)} de ${E(p.local.nombre)} cancelado</b><br>${p.canceladoPor === "cliente" ? "Lo canceló el cliente." : p.canceladoPor === "admin" ? "Lo canceló Seven." : "Lo canceló el local."} No lo lleves${p.estado === "cancelado" ? "; si ya lo retiraste, devolvelo al local" : ""}.
+      ${canc.map((p) => `<div class="notice bad canc"><b>❌ Pedido #${corto(p.id)} de ${E(p.local.nombre)} cancelado</b><br>${p.canceladoPor === "cliente" ? "Lo canceló el cliente." : p.canceladoPor === "admin" ? "Lo canceló Seven." : p.canceladoPor === "auto" ? "El local no lo aceptó a tiempo." : "Lo canceló el local."} No lo lleves${p.estado === "cancelado" ? "; si ya lo retiraste, devolvelo al local" : ""}.
         <div class="btns" style="margin-top:8px"><button class="btn sm" data-canc="${p.id}">Entendido</button></div></div>`).join("")}
       ${mios.length ? `<div class="sec"><h2>Mis pedidos</h2></div>${mios.map(cardMio).join("")}` : ""}
+      <div id="reppush"></div>
       <div class="sec"><h2>Disponibles</h2><span class="muted small">Se actualiza solo</span></div>
-      ${disp.length ? disp.map((p) => `<div class="ord s-buscando"><div class="row between"><h3>${E(p.local.nombre)}</h3><span class="pill buscando">${hace(p.creado)}</span></div>
+      ${disp.length ? disp.map((p) => `<div class="ord s-buscando ${p.ofrecido ? "ofrecido" : ""}">${p.ofrecido ? `<div class="oferta">⭐ Te lo ofrecemos a vos: nadie lo tomó todavía</div>` : ""}<div class="row between"><h3>${E(p.local.nombre)}</h3><span class="pill buscando">${hace(p.creado)}</span></div>
         <div class="kv"><div><span>Retirás en</span><b>${E(p.local.direccion || p.local.nombre)}</b></div><div><span>Zona</span><b>${E(p.zona)}</b></div><div><span>Productos</span><b>${p.cantidad}</b></div></div>
         <div class="notice ok" style="margin-top:10px">Ganás <b>${$m(p.envio)}</b> · lo cobrás al cliente al entregar</div>
         <div class="small" style="margin-top:12px;font-weight:700">Tomalo: ¿en cuánto lo entregás?</div>
@@ -1548,7 +1551,20 @@ async function vReparto() {
     </div>`;
     bindSonido();
     armarMapas();
+    pintarPush();
   };
+  // Notificaciones: le avisan cuando le ofrecemos un pedido que nadie tomó.
+  let pushOn = null;
+  const pintarPush = () => {
+    const box = $("#reppush"); if (!box || pushOn === null) return;
+    box.innerHTML = pushOn ? "" : `<div class="box" style="margin-top:12px"><b>🔔 Activá las notificaciones</b><p class="small muted" style="margin:4px 0 10px">Si un pedido no lo toma nadie, se lo ofrecemos al repartidor con menos viajes del día. Con esto te llega aunque tengas el celular bloqueado.</p><button class="btn acc block" id="rp-on" style="justify-content:center">Activar notificaciones</button></div>`;
+    $("#rp-on")?.addEventListener("click", async (e) => {
+      e.target.disabled = true;
+      try { await activarPush(tok, "rep/push"); pushOn = true; await api("rep/push/probar", { method: "POST", token: tok }).catch(() => {}); toast("¡Listo! Te mandamos un aviso de prueba."); pintarPush(); }
+      catch (err) { toast(err.message, 6000); e.target.disabled = false; }
+    });
+  };
+  pushSub().then((sb) => { pushOn = Boolean(sb); if (sb) api("rep/push", { method: "POST", token: tok, body: { sub: sb.toJSON() } }).catch(() => {}); pintarPush(); }).catch(() => { pushOn = false; pintarPush(); });
   const cardMio = (p) => `<div class="ord s-${p.estado}">
     <div class="row between"><h3>#${corto(p.id)} · ${E(p.local.nombre)}</h3><span class="pill">${E(p.estadoTxt)}</span></div>
     <div class="kv">
@@ -1893,7 +1909,7 @@ async function resumenAdmin(el) {
     <div class="muted small" style="margin:8px 2px 0">Este mes: ${T.entregados} entregados · ${T.cancelados} cancelados · ventas de los locales ${$m(T.ventas)}</div>
     <div class="box" style="margin-top:12px"><h3>Para revisar</h3>${alertas.length ? alertas.map((a) => `<div class="admalert">${a}</div>`).join("") : `<p class="muted" style="margin:0">Todo en orden ✓</p>`}</div>
     <div class="box"><h3>Pedidos en curso</h3>${enCurso.length ? enCurso.slice(0, 8).map((p) => `<div class="dirrow"><div class="grow"><b>#${corto(p.id)} · ${E(p.local.nombre)}</b><div class="muted small">${E(p.estadoTxt)} · ${p.entrega === "envio" ? "envío" : "retira"} · ${new Date(p.creado).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })}</div></div></div>`).join("") : `<p class="muted" style="margin:0">No hay pedidos en curso.</p>`}</div>
-    <div class="box"><h3>Avisos de demora</h3><p class="small" style="margin:0 0 10px">Si un local tarda más de 5 minutos en aceptar un pedido, te llega una notificación a este celular (aunque tengas la app cerrada). Al local le repetimos el aviso cada 2 minutos hasta que lo acepte.</p><div id="admpush"></div></div>
+    <div class="box"><h3>Avisos de demora</h3><p class="small" style="margin:0 0 10px">Si un local tarda más de 5 minutos en aceptar un pedido, te llega una notificación a este celular (aunque tengas la app cerrada). Al local le repetimos el aviso cada 2 minutos, y si a los 15 no lo aceptó se cancela solo (con devolución si estaba pagado). Si nadie toma un envío en 3 minutos, se lo ofrecemos al repartidor con menos viajes del día.</p><div id="admpush"></div></div>
     <a class="btn acc block" href="/admin" data-link style="justify-content:center;margin-top:4px">Abrir panel completo</a>
     <p class="hint" style="text-align:center">Solo vos ves esta pestaña: tu cuenta de Google está en la lista de administradores.</p>`;
   const botonesPush = (on) => {
@@ -2116,7 +2132,7 @@ async function vPanelLocal() {
     } else if (tab === "historial") {
       pb.innerHTML = hist.length ? `<div style="margin-top:12px">${hist.map((p) => `<div class="ord"><div class="row between"><b>#${corto(p.id)} · ${E(p.cliente.nombre)}</b><span class="pill ${p.estado}">${E(p.estadoTxt)}</span></div>
         <div class="muted small">${new Date(p.creado).toLocaleString("es-AR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} · ${p.items.reduce((a, x) => a + x.q, 0)} productos · ${p.aConfirmar ? "a confirmar" : $m(p.subtotal)}${p.pagado ? " · MP" : ""}</div>
-        ${p.estado === "cancelado" && p.canceladoPor && p.canceladoPor !== "local" ? `<div class="muted small">Lo canceló ${p.canceladoPor === "cliente" ? "el cliente" : "Seven"}</div>` : ""}
+        ${p.estado === "cancelado" && p.canceladoPor && p.canceladoPor !== "local" ? `<div class="muted small">${p.canceladoPor === "auto" ? "Se canceló solo: no lo aceptaste en 15 minutos" : `Lo canceló ${p.canceladoPor === "cliente" ? "el cliente" : "Seven"}`}</div>` : ""}
         ${p.devolucion ? `<div class="dev ${p.devolucion.estado}">${p.devolucion.estado === "ok" ? "↩️" : "⚠️"} ${E(textoDevolucion(p.devolucion))}${p.devolucion.estado !== "ok" ? ` <button class="btn sm" data-a="devolver" data-id="${p.id}">Reintentar devolución</button>` : ""}</div>` : ""}</div>`).join("")}</div>`
         : `<div class="empty"><p>Todavía no hay pedidos terminados.</p></div>`;
     } else if (tab === "carta") {
@@ -2215,7 +2231,7 @@ async function vAdmin() {
         <div class="muted small">${hora(p.creado)} · ${hace(p.creado)} · ${E(p.cliente.nombre)} · ${p.entrega === "envio" ? "Envío " + E(p.zona) : "Retiro"}</div>
         <div class="kv"><div><span>Comida</span><b>${p.aConfirmar ? "a confirmar" : $m(p.subtotal)} ${p.pagado ? `<span class="pill ok">MP · ganaste ${$m(p.mpFee || 0)}</span>` : ""}</b></div>
         ${p.rep ? `<div><span>Repartidor</span><b>${E(p.rep.nombre)}</b></div>` : ""}
-        ${p.estado === "cancelado" && p.canceladoPor ? `<div><span>Canceló</span><b>${{ cliente: "El cliente", local: "El local", admin: "Vos" }[p.canceladoPor] || ""}</b></div>` : ""}</div>
+        ${p.estado === "cancelado" && p.canceladoPor ? `<div><span>Canceló</span><b>${{ cliente: "El cliente", local: "El local", admin: "Vos", auto: "Solo (el local no respondió en 15 min)" }[p.canceladoPor] || ""}</b></div>` : ""}</div>
         ${ACTIVOS.includes(p.estado) ? `<div class="btns"><button class="btn bad sm" data-acanc="${p.id}">Cancelar pedido</button></div>` : ""}
         ${p.devolucion ? `<div class="dev ${p.devolucion.estado}">${p.devolucion.estado === "ok" ? "↩️" : "⚠️"} ${E(textoDevolucion(p.devolucion))}${p.devolucion.estado !== "ok" ? ` <button class="btn sm" data-dev="${p.id}">Reintentar devolución</button>` : ""}</div>` : ""}</div>`).join("") : `<div class="empty"><p>No hay pedidos acá.</p></div>`}`;
     $$("[data-acanc]", pb).forEach((b) => b.onclick = async () => {

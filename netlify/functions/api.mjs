@@ -291,6 +291,12 @@ async function rutas(req, partes) {
       return json({ ok: true, estado: p.estado });
     }
     if (b === "alias" && m === "POST") return json({ yo: await reps.cambiarAlias(r.id, (await body(req)).alias) });
+    if (b === "push" && !c && m === "POST") { await avisos.suscribir(avisos.repPush(r.id), (await body(req)).sub); return json({ ok: true }); }
+    if (b === "push" && c === "quitar" && m === "POST") { await avisos.desuscribir(avisos.repPush(r.id), (await body(req)).endpoint); return json({ ok: true }); }
+    if (b === "push" && c === "probar" && m === "POST") {
+      if (!(await avisos.probar(avisos.repPush(r.id)))) fail(409, "No hay ningún celular con avisos activados.");
+      return json({ ok: true });
+    }
     fail(404, "No encontrado.");
   }
   fail(404, "No encontrado.");
