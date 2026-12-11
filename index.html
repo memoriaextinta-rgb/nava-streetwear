@@ -199,6 +199,12 @@ a.dir{color:inherit;text-decoration:underline;text-decoration-color:#b5b5b5;text
 .hero p:has(+ .search){padding-right:100px}
 .hero .gatito-rep{float:right;width:100px;margin:6px 2px 0 10px}
 .cta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:26px 0 6px}
+.cta.arriba{margin:12px 0 4px;text-align:left}
+.cta.arriba a{padding:12px 14px;box-shadow:none}
+.cta.arriba a:not(.dark){color:var(--ink)}
+.cta.arriba a.dark{background:#2c2c2c;border:1px solid #3d3d3d}
+.cta.arriba b{font-size:15px}
+.cta.arriba span{font-size:12.5px;line-height:1.35;display:block}
 .cta a{background:var(--card);border-radius:var(--r);padding:16px;text-decoration:none;box-shadow:var(--sh)}
 .cta a.dark{background:var(--ink);color:#fff}
 .cta a:not(.dark){background:#fff}
@@ -790,15 +796,15 @@ async function vHome() {
       <h1>Pedí <span class="rot" id="rot">hamburguesas</span><br>en ${E(aj.ciudad)}</h1>
       <p>Elegí, pedí y recibí en tu casa${isFinite(envMin) ? ` · envíos desde ${$m(envMin)}` : ""}. O retiralo vos.</p>
       <div class="search"><img class="gatito" src="${CAT_SALUDA}" alt="">${IC.search}<input id="q" type="search" placeholder="Buscar local o comida" autocomplete="off" aria-label="Buscar"></div>
+      <div class="cta arriba">
+        <a class="dark" href="/repartidores" data-link><b>Repartí con Seven</b><span>Ganá plata con tu moto, bici o auto.</span></a>
+        <a href="/ingresar" data-link><b>¿Tenés un local?</b><span>Sumate gratis y recibí pedidos.</span></a>
+      </div>
       ${tipos.length > 1 ? `<div class="chips" id="tipos"><button class="chip on" data-t="">Todos</button>${tipos.map((t) => `<button class="chip" data-t="${E(t)}">${emoTipo(t)} ${E(t)}</button>`).join("")}</div>` : ""}
     </section></div>
     <div id="favsec" class="favsec"></div>
     <div class="sec"><h2>Locales</h2><span class="muted small"><span class="live"></span>${locales.filter((l) => l.abierto).length} abiertos ahora</span></div>
     <div id="lista"></div>
-    <div class="cta">
-      <a class="dark" href="/repartidores" data-link><b>Repartí con Seven</b><span>Ganá plata con tu moto, bici o auto.</span></a>
-      <a href="/ingresar" data-link><b>¿Tenés un local?</b><span>Sumate gratis y recibí pedidos.</span></a>
-    </div>
     ${cuentaOn() && !cli() ? `<a class="cuenta-cta" href="/cuenta" data-link><img src="${CAT_ANOTA}" alt=""><span class="grow"><b>Guardá tus pedidos</b>Entrá con Google y repetí tus pedidos con un toque.</span>${IC.chev}</a>` : ""}
     <div class="foot">Seven · ${E(aj.ciudad)}<br><a href="/repartidores" data-link>Repartidores</a>·<a href="/ingresar" data-link>Ingresar</a><br><a href="/terminos">Términos</a>·<a href="/privacidad">Privacidad</a></div>
   </div>`;
