@@ -1841,8 +1841,26 @@ async function resumenAdmin(el) {
     <div class="muted small" style="margin:8px 2px 0">Este mes: ${T.entregados} entregados · ${T.cancelados} cancelados · ventas de los locales ${$m(T.ventas)}</div>
     <div class="box" style="margin-top:12px"><h3>Para revisar</h3>${alertas.length ? alertas.map((a) => `<div class="admalert">${a}</div>`).join("") : `<p class="muted" style="margin:0">Todo en orden ✓</p>`}</div>
     <div class="box"><h3>Pedidos en curso</h3>${enCurso.length ? enCurso.slice(0, 8).map((p) => `<div class="dirrow"><div class="grow"><b>#${corto(p.id)} · ${E(p.local.nombre)}</b><div class="muted small">${E(p.estadoTxt)} · ${p.entrega === "envio" ? "envío" : "retira"} · ${new Date(p.creado).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })}</div></div></div>`).join("") : `<p class="muted" style="margin:0">No hay pedidos en curso.</p>`}</div>
+    <div class="box"><h3>Avisos de demora</h3><p class="small" style="margin:0 0 10px">Si un local tarda más de 5 minutos en aceptar un pedido, te llega una notificación a este celular (aunque tengas la app cerrada). Al local le repetimos el aviso cada 2 minutos hasta que lo acepte.</p><div id="admpush"></div></div>
     <a class="btn acc block" href="/admin" data-link style="justify-content:center;margin-top:4px">Abrir panel completo</a>
     <p class="hint" style="text-align:center">Solo vos ves esta pestaña: tu cuenta de Google está en la lista de administradores.</p>`;
+  const botonesPush = (on) => {
+    const box = $("#admpush"); if (!box) return;
+    box.innerHTML = on ? `<div class="notice ok" style="margin:0 0 10px">✓ Activados en este celular</div><div class="row" style="gap:8px"><button class="btn ghost sm" id="adp-probar">Mandar aviso de prueba</button><button class="btn ghost sm" id="adp-off">Desactivar</button></div>`
+      : `<button class="btn acc block" id="adp-on" style="justify-content:center">🔔 Activar avisos en este celular</button>`;
+    $("#adp-on")?.addEventListener("click", async (e) => {
+      e.target.disabled = true;
+      try { await activarPush(tok, "admin/push"); const sb = await pushSub(); if (sb) ls.set("admPush", sb.endpoint); await api("admin/push/probar", { method: "POST", token: tok }).catch(() => {}); toast("¡Listo! Te mandamos un aviso de prueba."); botonesPush(true); }
+      catch (err) { toast(err.message, 6000); e.target.disabled = false; }
+    });
+    $("#adp-probar")?.addEventListener("click", async () => { try { await api("admin/push/probar", { method: "POST", token: tok }); toast("Te mandamos un aviso de prueba"); } catch (err) { toast(err.message, 5000); } });
+    $("#adp-off")?.addEventListener("click", async () => {
+      const sub = await pushSub().catch(() => null);
+      if (sub) await api("admin/push/quitar", { method: "POST", token: tok, body: { endpoint: sub.endpoint } }).catch(() => {});
+      ls.del("admPush"); toast("Desactivaste los avisos de demora"); botonesPush(false);
+    });
+  };
+  pushSub().then((sb) => { botonesPush(Boolean(sb) && ls.get("admPush") === sb.endpoint); }).catch(() => botonesPush(false));
 }
 
 /** Hoja para editar nombre y WhatsApp de la cuenta. */
@@ -1921,7 +1939,7 @@ async function pushSub() {
   const reg = await navigator.serviceWorker.getRegistration("/sw.js");
   return reg ? reg.pushManager.getSubscription() : null;
 }
-async function activarPush(tok) {
+async function activarPush(tok, ruta = "local/push") {
   if (!pushPosible()) throw new Error(esIOS && !navigator.standalone
     ? "En iPhone: tocá Compartir → «Agregar a inicio», abrí Seven desde ese ícono y activá las notificaciones ahí."
     : "Este navegador no permite notificaciones. Probá con Chrome.");
@@ -1935,7 +1953,7 @@ async function activarPush(tok) {
     const raw = atob(clave.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (clave.length % 4)) % 4));
     sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(raw, (c) => c.charCodeAt(0)) });
   }
-  await api("local/push", { method: "POST", token: tok, body: { sub: sub.toJSON() } });
+  await api(ruta, { method: "POST", token: tok, body: { sub: sub.toJSON() } });
 }
 async function desactivarPush(tok) {
   const sub = await pushSub(); if (!sub) return;

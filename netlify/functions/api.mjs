@@ -198,6 +198,13 @@ async function rutas(req, partes) {
       l.pw = hashPw(pw); await guardarLocales(ls); return json({ ok: true });
     }
     if (b === "quejas" && m === "GET") return json({ quejas: await quejas.todas() });
+    if (b === "push" && !c && m === "POST") { await avisos.suscribir(avisos.ADMIN_PUSH, (await body(req)).sub); return json({ ok: true }); }
+    if (b === "push" && c === "quitar" && m === "POST") { await avisos.desuscribir(avisos.ADMIN_PUSH, (await body(req)).endpoint); return json({ ok: true }); }
+    if (b === "push" && c === "probar" && m === "POST") {
+      const n = await avisos.probar(avisos.ADMIN_PUSH);
+      if (!n) fail(409, "No hay ningún celular con avisos activados.");
+      return json({ ok: true, enviados: n });
+    }
     if (b === "admins" && m === "GET") return json({ admins: await leerAdmins() });
     if (b === "admins" && m === "PUT") return json({ admins: await guardarAdmins((await body(req)).admins) });
     if (b === "estadisticas" && m === "GET") {

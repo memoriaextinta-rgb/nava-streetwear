@@ -10,8 +10,8 @@ self.addEventListener("push", (e) => {
   let d = {};
   try { d = e.data.json(); } catch { d = { title: "Seven", body: e.data ? e.data.text() : "" }; }
   e.waitUntil(self.registration.showNotification(d.title || "Seven", {
-    body: d.body || "", icon: ICONO, badge: ICONO, tag: d.id || "seven", renotify: true,
-    requireInteraction: Boolean(d.id), vibrate: [300, 120, 300, 120, 300], data: d,
+    body: d.body || "", icon: ICONO, badge: ICONO, tag: d.id || d.tag || "seven", renotify: true,
+    requireInteraction: Boolean(d.id || d.fijo), vibrate: [300, 120, 300, 120, 300], data: d,
     actions: d.id ? [{ action: "aceptar", title: "✅ Aceptar" }, { action: "cancelar", title: d.pagado ? "❌ Cancelar y devolver" : "❌ Cancelar" }] : [],
   }));
 });
@@ -43,7 +43,8 @@ self.addEventListener("notificationclick", (e) => {
   n.close();
   if ((e.action === "aceptar" || e.action === "cancelar") && d.token) return e.waitUntil(responder(e.action, d));
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((cs) => {
-    const c = cs.find((x) => new URL(x.url).pathname === "/local");
-    return c ? c.focus() : self.clients.openWindow("/local");
+    const destino = d.url === "/admin" ? "/admin" : "/local";
+    const c = cs.find((x) => new URL(x.url).pathname === destino);
+    return c ? c.focus() : self.clients.openWindow(destino);
   }));
 });
