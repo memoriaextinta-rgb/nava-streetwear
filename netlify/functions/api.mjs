@@ -10,6 +10,7 @@ import { accion, conFee, crear, devolverPago, leer, listar, verificarPago, vista
 import * as avisos from "../lib/avisos.mjs";
 import * as clientes from "../lib/clientes.mjs";
 import { esAdmin, guardarAdmins, leerAdmins } from "../lib/admins.mjs";
+import { rangoDe } from "../lib/rangos.mjs";
 import { delMes } from "../lib/estadisticas.mjs";
 import * as quejas from "../lib/quejas.mjs";
 import * as reps from "../lib/repartidores.mjs";
@@ -97,7 +98,7 @@ async function rutas(req, partes) {
       const c = await clientes.leer(t.id);
       const ps = (await Promise.all(c.pedidos.slice(0, 30).map((x) => leer(x.id)))).filter(Boolean).map((r) => r.data);
       return json({
-        perfil: { ...clientes.perfil(c), admin: await esAdmin(c) },
+        perfil: { ...clientes.perfil(c), admin: await esAdmin(c), rango: await rangoDe(c) },
         pedidos: ps.map((p) => ({ ...vistaCliente(p), k: p.k, slug: p.slug, items: p.items.map(({ id, op, q, nota, nombre, precio }) => ({ id, op, q, nota, nombre, precio })) })),
       });
     }

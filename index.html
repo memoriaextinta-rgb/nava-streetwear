@@ -332,6 +332,10 @@ textarea.in{min-height:76px;resize:vertical}
 .ptabs .tab{background:var(--card);border:1px solid var(--line)}
 .ptabs .tab.on{background:var(--ink);border-color:var(--ink)}
 .pill.adminpill{margin-top:6px;background:#111;color:#fff}
+.pill.rangopill{margin-top:6px;margin-left:4px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);background:linear-gradient(90deg,#1e9e4a 0 33%,#e8b923 33% 66%,#d23b2b 66%)}
+.emblema{display:flex;justify-content:center;margin:6px 0 2px}
+.emblema svg{transform-origin:50% 100%;animation:mece 4s ease-in-out infinite alternate}
+@keyframes mece{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
 .admgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .admcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
 .admcard span{display:block;font-size:12.5px;color:var(--muted)}
@@ -1779,7 +1783,8 @@ async function vCuenta() {
       <div class="btns" style="margin-top:14px"><button class="btn ghost" id="csalir">Cerrar sesión</button><button class="btn bad sm" id="cborrar">Borrar mi cuenta</button></div>`,
   };
   app.innerHTML = `<div class="wrap" style="padding-bottom:60px">
-    <div class="ptop row" style="gap:14px">${d.perfil.foto ? `<img class="avatar-g" src="${E(d.perfil.foto)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}<div><h1>Hola, ${E((d.perfil.nombre || "").split(" ")[0])}</h1><div class="muted small">${E(d.perfil.email)}</div>${esAdm ? `<span class="pill adminpill">👑 Administrador</span>` : ""}</div></div>
+    <div class="ptop row" style="gap:14px">${d.perfil.foto ? `<img class="avatar-g" src="${E(d.perfil.foto)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}<div><h1>Hola, ${E((d.perfil.nombre || "").split(" ")[0])}</h1><div class="muted small">${E(d.perfil.email)}</div>${esAdm ? `<span class="pill adminpill">👑 Administrador</span>` : ""}${d.perfil.rango ? `<span class="pill rangopill">${E(d.perfil.rango.texto)}</span>` : ""}</div></div>
+    ${d.perfil.rango?.emblema === "hoja" ? `<div class="emblema">${hojaSVG()}</div>` : ""}
     <nav class="ptabs" id="ctabs">${TABS.map(([k, t]) => `<button class="tab" data-tab="${k}">${t}</button>`).join("")}</nav>
     <div id="csec"></div>
   </div>`;
@@ -1804,6 +1809,27 @@ async function vCuenta() {
     };
   };
   pintarTab();
+}
+
+/**
+ * Hoja de 7 folíolos dibujada con matemática: cada folíolo es una lanceolada con el borde aserrado,
+ * rotada alrededor de la base. Se arma como SVG en el momento.
+ */
+function hojaSVG() {
+  const cx = 100, cy = 150;
+  const foliolo = (ang, L) => {
+    const largo = 118 * L, ancho = largo * 0.15, n = Math.round(10 + 12 * L), izq = [], der = [];
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, w = ancho * Math.sin(Math.PI * Math.pow(t, 0.75)) * (i % 2 ? 1 : 0.7), y = -t * largo;
+      izq.push([-w, y]); der.unshift([w, y]);
+    }
+    const pts = [...izq, ...der].map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" L");
+    return `<g transform="translate(${cx} ${cy}) rotate(${ang})"><path d="M${pts}Z" fill="url(#hverde)"/><path d="M0,0 L0,${(-largo * 0.96).toFixed(1)}" stroke="#a5e3a1" stroke-width="1.2" opacity=".7"/></g>`;
+  };
+  const F = [[-112, 0.38], [112, 0.38], [-76, 0.64], [76, 0.64], [-38, 0.85], [38, 0.85], [0, 1]];
+  return `<svg viewBox="0 0 200 190" width="150" height="142" aria-hidden="true"><defs><linearGradient id="hverde" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#1f6b2e"/><stop offset="1" stop-color="#46b357"/></linearGradient></defs>
+    <path d="M${cx},${cy} C${cx - 2},${cy + 14} ${cx + 3},${cy + 26} ${cx},${cy + 38}" stroke="#2a7a37" stroke-width="4" fill="none" stroke-linecap="round"/>
+    ${F.map(([a, l]) => foliolo(a, l)).join("")}</svg>`;
 }
 
 /** Resumen exclusivo para las cuentas de Google que son administradoras. */
