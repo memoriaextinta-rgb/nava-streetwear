@@ -1419,7 +1419,6 @@ function vIngresar() {
     <div class="stack" style="margin-top:16px">
       <a class="btn block" href="/local" data-link>Tengo un local</a>
       <a class="btn block ghost" href="/reparto" data-link>Soy repartidor</a>
-      <a class="btn block ghost" href="/admin" data-link>Administración</a>
     </div></div></div></div>`;
 }
 function pantallaLogin({ titulo, sub, campos, boton, onSubmit, pie = "" }) {
@@ -2117,7 +2116,9 @@ async function vPanelLocal() {
 // ---------------- panel general ----------------
 async function vAdmin() {
   document.title = "Admin · Seven";
-  const tok = ls.get("admin");
+  let tok = ls.get("admin");
+  // Con la cuenta de Google de un administrador se entra directo, sin contraseña.
+  if (!tok && cli()) { try { tok = (await api("cliente/admin", { method: "POST", token: cli() })).token; ls.set("admin", tok); } catch {} }
   if (!tok) {
     setTop(`<a class="iconbtn" href="/" data-link>Locales</a>`);
     return pantallaLogin({
