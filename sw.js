@@ -4,6 +4,17 @@ self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 
 const ICONO = "/img/icon-192.png";
+
+// Las páginas siempre salen de la red (no se guarda nada); sin conexión se muestra un aviso simple.
+// Tener este manejador también hace que Android ofrezca «Instalar app».
+const SIN_RED = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Seven</title>
+<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0d0d0d;color:#f1f1f1;font:16px system-ui;text-align:center;padding:24px">
+<div><img src="/img/icon-192.png" width="72" style="border-radius:18px"><h2>Sin conexión</h2><p>Revisá tu internet y volvé a intentar.</p>
+<button onclick="location.reload()" style="font:600 16px system-ui;padding:12px 20px;border-radius:12px;border:0">Reintentar</button></div>`;
+self.addEventListener("fetch", (e) => {
+  if (e.request.mode !== "navigate") return;
+  e.respondWith(fetch(e.request).catch(() => new Response(SIN_RED, { headers: { "content-type": "text/html; charset=utf-8" } })));
+});
 const $m = (n) => "$" + Math.round(n).toLocaleString("es-AR");
 
 self.addEventListener("push", (e) => {

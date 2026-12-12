@@ -332,6 +332,12 @@ textarea.in{min-height:76px;resize:vertical}
 .ptabs .tab{background:var(--card);border:1px solid var(--line)}
 .ptabs .tab.on{background:var(--ink);border-color:var(--ink)}
 .pill.adminpill{margin-top:6px;background:#111;color:#fff}
+.instalar{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 8px 12px 12px;margin-top:16px}
+.instalar img{width:44px;height:44px;border-radius:12px;flex:none}
+.instalar b{display:block;font-size:15px}.instalar span{font-size:13px;color:var(--muted)}
+.inst-x{background:none;border:0;color:var(--muted);font-size:22px;width:32px;height:32px;cursor:pointer;flex:none}
+.ipaso{display:flex;gap:12px;align-items:flex-start;text-align:left;background:var(--card);border-radius:14px;padding:12px 14px;margin-top:10px}
+.ipaso .n{flex:none;width:26px;height:26px;border-radius:50%;background:#f1f1f1;color:#111;font-weight:800;display:grid;place-items:center;font-size:14px}
 .ord.s-buscando.ofrecido{border-left-color:#f6c343;box-shadow:0 0 0 2px #f6c343,var(--sh)}
 .oferta{font-weight:700;font-size:13.5px;color:#f6c343;margin-bottom:6px}
 .pill.rangopill{margin-top:6px;margin-left:4px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);background:linear-gradient(90deg,#1e9e4a 0 33%,#e8b923 33% 66%,#d23b2b 66%)}
@@ -829,11 +835,12 @@ async function vHome() {
       </div>
       ${tipos.length > 1 ? `<div class="chips" id="tipos"><button class="chip on" data-t="">Todos</button>${tipos.map((t) => `<button class="chip" data-t="${E(t)}">${emoTipo(t)} ${E(t)}</button>`).join("")}</div>` : ""}
     </section></div>
+    ${bannerInstalar()}
     <div id="favsec" class="favsec"></div>
     <div class="sec"><h2>Locales</h2><span class="muted small"><span class="live"></span>${locales.filter((l) => l.abierto).length} abiertos ahora</span></div>
     <div id="lista"></div>
     ${cuentaOn() && !cli() ? `<a class="cuenta-cta" href="/cuenta" data-link><img src="${CAT_ANOTA}" alt=""><span class="grow"><b>Guardá tus pedidos</b>Entrá con Google y repetí tus pedidos con un toque.</span>${IC.chev}</a>` : ""}
-    <div class="foot">Seven · ${E(aj.ciudad)}<br><a href="/repartidores" data-link>Repartidores</a>·<a href="/ingresar" data-link>Ingresar</a><br><a href="/terminos">Términos</a>·<a href="/privacidad">Privacidad</a></div>
+    <div class="foot">Seven · ${E(aj.ciudad)}<br><a href="/repartidores" data-link>Repartidores</a>·<a href="/ingresar" data-link>Ingresar</a><br><a href="/terminos">Términos</a>·<a href="/privacidad">Privacidad</a>${enApp() ? "" : `<br><a href="#" data-instalar>📲 Instalar la app</a>`}</div>
   </div>`;
   let tipo = "";
   const filtrar = () => {
@@ -2001,6 +2008,47 @@ function tarifaDe(aj, sub) {
 
 // Notificaciones al celular del local (con botones Aceptar / Cancelar).
 const esIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+
+// ---------- Instalar la app en el inicio del celular ----------
+// Android/Samsung: el navegador ofrece instalar con un toque (beforeinstallprompt). iPhone no lo permite
+// desde una página: se muestran los pasos de Compartir → «Agregar a inicio».
+let instalarEvt = null;
+const enApp = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const enAppInterna = () => /Instagram|FBAN|FBAV|FB_IAB|Line\/|TikTok|musical_ly|Snapchat/i.test(navigator.userAgent);
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); instalarEvt = e; });
+window.addEventListener("appinstalled", () => { instalarEvt = null; $$(".instalar").forEach((x) => x.remove()); toast("¡Listo! Seven quedó en tu inicio 🎉", 4000); });
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+const IC_COMPARTIR = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-5px"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>`;
+const IC_MAS = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="vertical-align:-5px"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>`;
+const mostrarInstalar = () => !enApp() && Date.now() > (ls.get("instalarNo") || 0);
+const bannerInstalar = () => mostrarInstalar() ? `<div class="instalar"><img src="/img/icon-192.png" alt=""><div class="grow"><b>Instalá Seven en tu celular</b><span>Queda en tu inicio como una app</span></div><button class="btn acc sm" data-instalar>Instalar</button><button class="inst-x" data-instalar-no aria-label="Ahora no">×</button></div>` : "";
+async function instalarApp() {
+  if (instalarEvt) {
+    const ev = instalarEvt; instalarEvt = null;
+    ev.prompt();
+    const { outcome } = await ev.userChoice.catch(() => ({}));
+    if (outcome === "accepted") { $$(".instalar").forEach((x) => x.remove()); toast("¡Listo! Seven quedó en tu inicio 🎉", 4000); }
+    return;
+  }
+  const paso = (n, html) => `<div class="ipaso"><span class="n">${n}</span><div>${html}</div></div>`;
+  let cuerpo;
+  if (enAppInterna()) cuerpo = `<p class="s">Estás viendo Seven dentro de otra app (Instagram, Facebook…). Primero abrila en el navegador:</p>
+    ${paso(1, `Tocá los <b>tres puntitos</b> (⋯ o ⋮) arriba a la derecha`)}${paso(2, `Elegí <b>«Abrir en ${esIOS ? "Safari" : "Chrome"}»</b> (o «Abrir en el navegador»)`)}${paso(3, `Ahí tocá de nuevo <b>«Instalar»</b>`)}`;
+  else if (esIOS) cuerpo = `<p class="s">En iPhone es así de fácil:</p>
+    ${paso(1, `Tocá <b>Compartir</b> ${IC_COMPARTIR} ${/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent) ? "arriba a la derecha, al lado de la dirección" : "abajo en el medio de la pantalla (o arriba, en iPad)"}`)}
+    ${paso(2, `Bajá un poco y tocá <b>«Agregar a inicio»</b> ${IC_MAS}`)}${paso(3, `Tocá <b>«Agregar»</b> arriba a la derecha. ¡Listo!`)}
+    <div class="hint" style="text-align:center">¿No ves «Agregar a inicio»? Abrí Seven en <b>Safari</b> y probá de nuevo.</div>`;
+  else cuerpo = `<p class="s">${/SamsungBrowser/.test(navigator.userAgent) ? "En el navegador de Samsung:" : "Desde Chrome:"}</p>
+    ${/SamsungBrowser/.test(navigator.userAgent)
+      ? `${paso(1, `Tocá el <b>menú</b> ☰ abajo a la derecha`)}${paso(2, `Elegí <b>«Agregar página a»</b> → <b>«Pantalla de inicio»</b>`)}`
+      : `${paso(1, `Tocá los <b>tres puntitos</b> ⋮ arriba a la derecha`)}${paso(2, `Elegí <b>«Instalar app»</b> o <b>«Agregar a la pantalla principal»</b>`)}`}
+    ${paso(3, `Confirmá con <b>«Instalar»</b> o <b>«Agregar»</b>. ¡Listo!`)}`;
+  modal(`<div class="sh-in" style="padding-top:22px;text-align:center"><img src="/img/icon-192.png" alt="" style="width:64px;border-radius:16px;margin:0 auto 10px"><h2>Instalá Seven</h2>${cuerpo}</div>`);
+}
+document.addEventListener("click", (e) => {
+  if (e.target.closest("[data-instalar]")) { e.preventDefault(); instalarApp(); }
+  else if (e.target.closest("[data-instalar-no]")) { ls.set("instalarNo", Date.now() + 7 * 864e5); e.target.closest(".instalar")?.remove(); }
+});
 const pushPosible = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 async function pushSub() {
   if (!pushPosible() || Notification.permission !== "granted") return null;
