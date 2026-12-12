@@ -298,7 +298,9 @@ async function rutas(req, partes) {
     if (!b && m === "GET") {
       const ps = await listar((p) => p.estado === "buscando" || (p.rep?.id === r.id && (ACTIVOS.has(p.estado)
         || (p.estado === "cancelado" && Date.now() - (p.historial.at(-1)?.t || 0) < 3600e3))), 60);
-      return json({ yo: reps.vista(r), pedidos: ps.map((p) => vistaRep(p, r.id)) });
+      // Sesión que se renueva sola: si ya pasó un día desde la última, le damos una nueva de 30 días.
+      const t = readToken(req), renovar = t.exp - Date.now() < (REP_DIAS - 1) * 864e5 ? makeToken("rep", r.id, r.v, REP_DIAS * 24) : undefined;
+      return json({ yo: reps.vista(r), pedidos: ps.map((p) => vistaRep(p, r.id)), renovar });
     }
     if (b === "pedido" && m === "POST") {
       const d = await body(req); const p = await accion(str(d.id, 20), "rep", str(d.accion, 20), r, { min: d.min });

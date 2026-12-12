@@ -1491,7 +1491,7 @@ async function vReparto() {
     try { ls.set("rep", (await api("login", { method: "POST", body: { tipo: "replink", token: entrar } })).token); toast("¡Hola! Ya entraste 🛵", 3000); }
     catch (e) { toast(e.message, 6000); }
   }
-  const tok = ls.get("rep");
+  let tok = ls.get("rep");
   if (!tok) {
     setTop(`<a class="iconbtn" href="/" data-link>Locales</a>`);
     return pantallaLogin({
@@ -1505,7 +1505,7 @@ async function vReparto() {
   salirBtn("rep");
   let vistos = null, data = null;
   const cargar = async () => {
-    try { data = await api("rep", { token: tok }); }
+    try { data = await api("rep", { token: tok }); if (data.renovar) { tok = data.renovar; ls.set("rep", tok); } }
     catch (e) { if (e.status === 401) { ls.del("rep"); toast(e.message, 4000); return render(); } throw e; }
     const disp = data.pedidos.filter((p) => p.estado === "buscando");
     const ids = new Set([...disp.map((p) => p.id), ...data.pedidos.filter((p) => p.mio && p.estado === "cancelado").map((p) => "c" + p.id)]);
