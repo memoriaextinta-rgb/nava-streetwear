@@ -1,6 +1,6 @@
 // Pedidos: creación con precios del servidor, vistas según quién mira (cliente, local, repartidor) y cambios de estado.
 import { db, fail, randomId, str, timeId } from "./base.mjs";
-import { abierto, ajustes, linea, locales, tarifaDe, ubicacion } from "./datos.mjs";
+import { abierto, ajustes, linea, locales, tarifaDe, ubicacion, visible } from "./datos.mjs";
 import { avisarPedido } from "./avisos.mjs";
 import { cuenta, devolver, pagoAprobado } from "./mp.mjs";
 
@@ -27,7 +27,7 @@ export async function guardar(p, etag) {
 /** Arma el pedido con la carta guardada: el navegador solo manda qué productos, cuántos y la opción. */
 export async function crear(b) {
   const [locs, aj] = await Promise.all([locales(), ajustes()]);
-  const l = locs.find((x) => x.slug === str(b.slug, 40) && !x.oculto);
+  const l = locs.find((x) => x.slug === str(b.slug, 40) && visible(x));
   if (!l) fail(404, "Ese local ya no está en la app.");
   if (!abierto(l)) fail(409, l.pausado ? `${l.nombre} no está tomando pedidos en este momento.` : `${l.nombre} está cerrado ahora.`);
   const lines = Array.isArray(b.items) ? b.items.slice(0, 40) : [];

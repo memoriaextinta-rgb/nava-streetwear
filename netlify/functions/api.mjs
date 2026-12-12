@@ -4,7 +4,8 @@ import crypto from "node:crypto";
 import {
   HttpError, adminPassword, body, checkPw, db, fail, fotos, hashPw, json, makeToken, pause, readToken, safeEqual, str, verToken,
 } from "../lib/base.mjs";
-import { abierto, ajustes, guardarLocales, limpiarAjustes, limpiarLocal, locales, publico } from "../lib/datos.mjs";
+import { abierto, ajustes, guardarLocales, limpiarAjustes, limpiarLocal, locales, publico, visible } from "../lib/datos.mjs";
+import * as altas from "../lib/altas.mjs";
 import { callback, comisionPct, cuenta, desconectar, linkConectar, oauthListo, preferencia } from "../lib/mp.mjs";
 import { accion, conFee, crear, devolverPago, leer, listar, verificarPago, vistaCliente, vistaRep } from "../lib/pedidos.mjs";
 import * as avisos from "../lib/avisos.mjs";
@@ -46,7 +47,7 @@ async function rutas(req, partes) {
   // ---------- público ----------
   if (a === "app" && m === "GET") {
     const [aj, ls] = await Promise.all([ajustes(), locales()]);
-    const vis = ls.filter((l) => !l.oculto);
+    const vis = ls.filter(visible);
     const mps = await Promise.all(vis.map((l) => mpEstado(l.slug)));
     return json({ ajustes: aj, locales: vis.map((l, i) => ({ ...publico(l, mps[i]), abierto: abierto(l) })) });
   }
@@ -106,6 +107,14 @@ async function rutas(req, partes) {
       });
     }
     if (b === "datos" && m === "PUT") return json({ perfil: await clientes.guardarDatos(t.id, (await body(req)).datos) });
+    // Dueños de locales: suman su local y entran a su panel con la misma cuenta de Google.
+    if (b === "locales" && m === "GET") return json({ locales: await altas.deCuenta(t.id) });
+    if (b === "local" && !c && m === "POST") {
+      const r = await altas.sumar(t.id, await body(req));
+      await avisos.avisarNuevoLocal(r.local);
+      return json({ token: r.token, slug: r.slug });
+    }
+    if (b === "local" && c === "entrar" && m === "POST") return json(await altas.entrar(t.id, (await body(req)).slug));
     // Una cuenta de Google de la lista de administradores entra al panel sin contraseña.
     if (b === "admin" && m === "POST") {
       if (!(await esAdmin(await clientes.leer(t.id)))) fail(403, "Esta cuenta no es de administrador.");
@@ -195,7 +204,11 @@ async function rutas(req, partes) {
     }
     if (b === "locales" && m === "PUT") {
       const prev = await locales();
-      const nuevos = ((await body(req)).locales || []).slice(0, 200).map((l) => limpiarLocal({ ...l, pw: prev.find((x) => x.slug === l.slug)?.pw || null }));
+      // La clave y el dueño nunca vienen del navegador: se conservan los guardados.
+      const nuevos = ((await body(req)).locales || []).slice(0, 200).map((l) => {
+        const v = prev.find((x) => x.slug === l.slug);
+        return limpiarLocal({ ...l, pw: v?.pw || null, dueno: v?.dueno || "" });
+      });
       const slugs = nuevos.map((l) => l.slug);
       if (nuevos.some((l) => !l.slug || !l.nombre)) fail(400, "Cada local necesita nombre y dirección web (slug).");
       if (new Set(slugs).size !== slugs.length) fail(400, "Hay dos locales con la misma dirección web.");

@@ -557,6 +557,7 @@ function horarioTxt(l) {
 }
 const abreTxt = (l) => (l.horario && !l.turnos?.length ? l.horario.abre : "");
 function estadoLocal(l) {
+  if (l.pendiente) return `<span class="badge pa">En revisión</span>`;
   if (l.abierto) return `<span class="badge on">Abierto</span>`;
   if (l.pausado) return `<span class="badge pa">Pausado</span>`;
   return `<span class="badge off">Cerrado${abreTxt(l) ? ` · abre ${E(abreTxt(l))}` : ""}</span>`;
@@ -702,6 +703,7 @@ function ruta() {
   if (p === "/local") return { v: "panel-local" };
   if (p === "/admin") return { v: "admin" };
   if (p === "/ingresar") return { v: "ingresar" };
+  if (p === "/sumar-local") return { v: "sumar-local" };
   if (p === "/cuenta") return { v: "cuenta" };
   return { v: "404" };
 }
@@ -783,11 +785,12 @@ async function render() {
     else if (r.v === "panel-local") await vPanelLocal();
     else if (r.v === "admin") await vAdmin();
     else if (r.v === "ingresar") vIngresar();
+    else if (r.v === "sumar-local") await vSumarLocal();
     else if (r.v === "cuenta") await vCuenta();
     else v404();
     clearTimeout(sk);
     if (!quieto) { app.classList.remove("enter"); void app.offsetWidth; app.classList.add("enter"); }
-    if (["home", "local-pub", "pedido", "inscripcion", "ingresar", "404"].includes(r.v)) animar();
+    if (["home", "local-pub", "pedido", "inscripcion", "ingresar", "sumar-local", "404"].includes(r.v)) animar();
   } catch (err) {
     clearTimeout(sk);
     app.innerHTML = `<div class="wrap"><div class="empty"><img class="duerme" src="${CAT_DUERME}" alt=""><h2>No pudimos cargar</h2><p>${E(err.message)}</p><button class="btn" onclick="render()">Reintentar</button></div></div>`;
@@ -831,7 +834,7 @@ async function vHome() {
       <div class="search"><img class="gatito" src="${CAT_SALUDA}" alt="">${IC.search}<input id="q" type="search" placeholder="Buscar local o comida" autocomplete="off" aria-label="Buscar"></div>
       <div class="cta arriba">
         <a class="dark" href="/repartidores" data-link><b>Repartí con Seven</b><span>Ganá plata con tu moto, bici o auto.</span></a>
-        <a href="/ingresar" data-link><b>¿Tenés un local?</b><span>Sumate gratis y recibí pedidos.</span></a>
+        <a href="/sumar-local" data-link><b>¿Tenés un local?</b><span>Sumate gratis y recibí pedidos.</span></a>
       </div>
       ${tipos.length > 1 ? `<div class="chips" id="tipos"><button class="chip on" data-t="">Todos</button>${tipos.map((t) => `<button class="chip" data-t="${E(t)}">${emoTipo(t)} ${E(t)}</button>`).join("")}</div>` : ""}
     </section></div>
@@ -840,7 +843,7 @@ async function vHome() {
     <div class="sec"><h2>Locales</h2><span class="muted small"><span class="live"></span>${locales.filter((l) => l.abierto).length} abiertos ahora</span></div>
     <div id="lista"></div>
     ${cuentaOn() && !cli() ? `<a class="cuenta-cta" href="/cuenta" data-link><img src="${CAT_ANOTA}" alt=""><span class="grow"><b>Guardá tus pedidos</b>Entrá con Google y repetí tus pedidos con un toque.</span>${IC.chev}</a>` : ""}
-    <div class="foot">Seven · ${E(aj.ciudad)}<br><a href="/repartidores" data-link>Repartidores</a>·<a href="/ingresar" data-link>Ingresar</a><br><a href="/terminos">Términos</a>·<a href="/privacidad">Privacidad</a>${enApp() ? "" : `<br><a href="#" data-instalar>📲 Instalar la app</a>`}</div>
+    <div class="foot">Seven · ${E(aj.ciudad)}<br><a href="/repartidores" data-link>Repartidores</a>·<a href="/sumar-local" data-link>Sumá tu local</a>·<a href="/ingresar" data-link>Ingresar</a><br><a href="/terminos">Términos</a>·<a href="/privacidad">Privacidad</a>${enApp() ? "" : `<br><a href="#" data-instalar>📲 Instalar la app</a>`}</div>
   </div>`;
   let tipo = "";
   const filtrar = () => {
@@ -1446,6 +1449,84 @@ async function vInscripcion() {
         <p class="hint" style="margin-top:10px">${d.cupoLleno ? "Por ahora el cupo está completo: quedás en lista de espera y te avisamos cuando se libere un lugar." : "Cuando te aprobemos te mandamos por WhatsApp el código para entrar."}</p>`
         : `<p class="s">${d.cupoLleno ? "Por ahora el cupo de repartidores está completo: quedaste en la lista de espera. Te escribimos por WhatsApp cuando se libere un lugar." : "Recibimos tu inscripción. Cuando te aprobemos te mandamos por WhatsApp el código para entrar."}</p>`}
         <a class="btn ${nro ? "ghost" : ""} block" href="/" data-link style="margin-top:14px">Volver al inicio</a></div></div></div>`;
+    } catch (e) { pintar({}, e.message); }
+  }
+  pintar();
+}
+
+// ---------------- alta de locales (con Google, sin contraseña) ----------------
+const TIPOS_LOCAL = ["Pizzería", "Hamburguesería", "Empanadas", "Rotisería", "Parrilla", "Comida casera", "Lomitería", "Sushi", "Heladería", "Cafetería", "Panadería", "Kiosco / almacén", "Otro"];
+/** Lista de locales de la cuenta, con un botón para entrar al panel de cada uno. */
+const misLocalesHtml = (mis) => mis.map((l) => `<div class="line">${logoHtml(l, 40)}<div class="grow"><b>${E(l.nombre)}</b><small>${l.pendiente ? "⏳ En revisión" : l.oculto ? "Oculto" : "✅ Publicado"}</small></div><button class="btn sm" data-entrar="${E(l.slug)}">Entrar</button></div>`).join("");
+async function entrarMiLocal(slug, btn) {
+  if (btn) btn.disabled = true;
+  try { const d = await api("cliente/local/entrar", { method: "POST", token: cli(), body: { slug } }); ls.set("local", d.token); ir("/local"); }
+  catch (e) { toast(e.message, 4500); if (btn) btn.disabled = false; }
+}
+async function vSumarLocal() {
+  await cargarApp();
+  const aj = APP.ajustes;
+  document.title = "Sumá tu local · Seven";
+  setTop(`<a class="iconbtn" href="/local" data-link>Ya tengo local</a>`);
+  const hero = `<div class="heroband"><section class="hero"><img class="gatito-rep" src="${CAT_SALUDA}" alt=""><h1>Sumá tu <em>local</em></h1>
+    <p>Recibí pedidos de ${E(aj.ciudad)} desde Seven. Para el local es gratis: te llevás el 100% de lo que vendés.</p></section></div>
+    <div class="box" style="margin-top:14px"><div class="lines small">
+      <div class="line">📝 <div class="grow"><b>1. Cargás los datos</b><small>Un minuto, sin crear contraseña.</small></div></div>
+      <div class="line">📋 <div class="grow"><b>2. Armás tu carta</b><small>Desde tu panel, con precios y fotos.</small></div></div>
+      <div class="line">🚀 <div class="grow"><b>3. Te publicamos</b><small>Lo revisamos y empezás a recibir pedidos.</small></div></div>
+    </div></div>`;
+  if (!cuentaOn()) {
+    app.innerHTML = `<div class="wrap" style="padding-bottom:60px">${hero}<div class="box" style="margin-top:12px;text-align:center"><p>Escribinos y te sumamos.</p>
+      ${aj.whatsapp ? `<a class="btn wa block" target="_blank" rel="noopener" href="${wa(aj.whatsapp, "Hola Seven! Quiero sumar mi local 🏪")}">${IC.wa} Escribir por WhatsApp</a>` : ""}</div></div>`;
+    return;
+  }
+  if (!cli()) {
+    app.innerHTML = `<div class="wrap" style="padding-bottom:60px">${hero}<div class="box" style="margin-top:12px;text-align:center"><h3>Entrá con Google para empezar</h3>
+      <p class="small muted">Un toque y listo, sin contraseña. Con la misma cuenta después entrás a tu panel desde cualquier celular.</p><div id="gbtn" class="gbtn"></div></div>
+      <p class="muted small" style="text-align:center;margin-top:16px">¿Ya tenés tu local en Seven? <a href="/local" data-link>Entrá a tu panel</a></p></div>`;
+    return botonGoogle($("#gbtn"), () => render());
+  }
+  let mis;
+  try { mis = (await api("cliente/locales", { token: cli() })).locales; }
+  catch (e) { if (e.status === 401) { salirCuenta(); return render(); } throw e; }
+  const f = { nombre: "", tipo: "", direccion: "", whatsapp: "", horarioTexto: "", descripcion: "", acepta: false, ...ls.get("altaBorrador", {}) };
+  const pintar = (err = {}, msg = "") => {
+    app.innerHTML = `<div class="wrap" style="padding-bottom:60px">${hero}
+      ${mis.length ? `<div class="box" style="margin-top:12px"><h3>Tus locales</h3><div class="lines">${misLocalesHtml(mis)}</div></div>` : ""}
+      <div class="box" style="margin-top:12px"><h3>${mis.length ? "Sumar otro local" : "Datos del local"}</h3>
+        <label class="f"><span>Nombre del local</span><input class="in ${err.nombre ? "err" : ""}" id="s-nombre" maxlength="60" value="${E(f.nombre)}" placeholder="Ej.: Pizzería Don Pepe"></label>
+        <label class="f"><span>¿Qué vendés?</span><select class="in ${err.tipo ? "err" : ""}" id="s-tipo"><option value="">Elegí una opción</option>${TIPOS_LOCAL.map((t) => `<option ${f.tipo === t ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+        <label class="f"><span>Dirección del local</span><input class="in ${err.direccion ? "err" : ""}" id="s-direccion" maxlength="120" value="${E(f.direccion)}" placeholder="Ej.: Belgrano 850"></label>
+        <label class="f"><span>WhatsApp del local</span><input class="in ${err.whatsapp ? "err" : ""}" id="s-whatsapp" inputmode="tel" maxlength="20" value="${E(f.whatsapp)}" placeholder="3774 123456"><div class="hint">Con característica, sin 0 ni 15. Por acá te escribimos y te contactan los clientes.</div></label>
+        <label class="f"><span>Horario <i>(opcional)</i></span><input class="in" id="s-horarioTexto" maxlength="80" value="${E(f.horarioTexto)}" placeholder="Ej.: Todos los días de 20 a 00"></label>
+        <label class="f"><span>Una frase sobre tu local <i>(opcional)</i></span><input class="in" id="s-descripcion" maxlength="200" value="${E(f.descripcion)}" placeholder="Ej.: Pizzas a la piedra desde 1998"></label>
+        <label class="chk"><input type="checkbox" id="s-acepta" ${f.acepta ? "checked" : ""}> <span>Soy el dueño o encargado del local y acepto los <a href="/terminos" target="_blank">términos</a>.</span></label>
+        <p class="hint">En Seven no se venden bebidas alcohólicas.</p>
+        ${msg ? `<div class="err-msg">${E(msg)}</div>` : ""}
+        <button class="btn acc block" id="s-enviar" style="margin-top:16px">Sumar mi local</button>
+      </div></div>`;
+    $$("[data-entrar]").forEach((b) => b.onclick = () => entrarMiLocal(b.dataset.entrar, b));
+    $("#s-enviar").onclick = enviar;
+    $$("#app .in").forEach((el) => el.addEventListener("change", () => { leer(); ls.set("altaBorrador", { ...f, acepta: false }); }));
+  };
+  const leer = () => {
+    for (const k of ["nombre", "tipo", "direccion", "whatsapp", "horarioTexto", "descripcion"]) f[k] = $("#s-" + k).value.trim();
+    f.acepta = $("#s-acepta").checked;
+  };
+  async function enviar() {
+    leer();
+    const err = {};
+    if (f.nombre.length < 3) err.nombre = 1;
+    if (!f.tipo) err.tipo = 1;
+    if (f.direccion.length < 4) err.direccion = 1;
+    if (f.whatsapp.replace(/\D/g, "").length < 8) err.whatsapp = 1;
+    if (Object.keys(err).length) return pintar(err, "Completá los datos marcados.");
+    if (!f.acepta) return pintar({}, "Tenés que confirmar que sos el dueño o encargado del local.");
+    $("#s-enviar").disabled = true;
+    try {
+      const d = await api("cliente/local", { method: "POST", token: cli(), body: { ...f, kiosco: f.tipo === "Kiosco / almacén" } });
+      ls.set("local", d.token); ls.del("altaBorrador");
+      ir("/local?nuevo=1");
     } catch (e) { pintar({}, e.message); }
   }
   pintar();
@@ -2119,13 +2200,29 @@ async function vPanelLocal() {
   if (!tok) {
     setTop(`<a class="iconbtn" href="/" data-link>Locales</a>`);
     await cargarApp();
-    return pantallaLogin({
-      titulo: "Mi local", sub: "Entrá para ver tus pedidos y editar tu carta.", boton: "Entrar",
+    pantallaLogin({
+      titulo: "Mi local", sub: "Entrá para ver tus pedidos y editar tu carta.", boton: "Entrar con contraseña",
       campos: `<label class="f"><span>Local</span><select class="in" id="l-slug" required>${ordenLocales(APP.locales).sort((a, b) => a.nombre.localeCompare(b.nombre)).map((l) => `<option value="${E(l.slug)}">${E(l.nombre)}</option>`).join("")}</select></label>
         <label class="f"><span>Contraseña</span><input class="in" type="password" id="l-pw" autocomplete="current-password" required></label>`,
-      pie: `<p class="hint" style="text-align:center;margin-top:14px">La contraseña te la da el administrador de Seven.</p>`,
+      pie: `<p class="hint" style="text-align:center;margin-top:14px">La contraseña te la da el administrador de Seven.</p>
+        ${cuentaOn() ? `<div class="box" id="lgoog" style="margin-top:16px;background:var(--soft);box-shadow:none;text-align:center"></div>` : ""}
+        <p class="muted small" style="text-align:center;margin-top:16px">¿Todavía no estás en Seven? <a href="/sumar-local" data-link>Sumá tu local gratis</a></p>`,
       onSubmit: async () => { const d = await api("login", { method: "POST", body: { tipo: "local", slug: $("#l-slug").value, password: $("#l-pw").value } }); ls.set("local", d.token); render(); },
     });
+    // Los locales que se sumaron desde la app entran con su cuenta de Google, sin contraseña.
+    const g = $("#lgoog"); if (!g) return;
+    if (!cli()) {
+      g.innerHTML = `<b>¿Sumaste tu local desde la app?</b><p class="small muted" style="margin:6px 0 10px">Entrá con la misma cuenta de Google, sin contraseña.</p><div id="gbtn" class="gbtn"></div>`;
+      return botonGoogle($("#gbtn"), () => render());
+    }
+    try {
+      const mis = (await api("cliente/locales", { token: cli() })).locales;
+      if (mis.length === 1) return entrarMiLocal(mis[0].slug);
+      g.innerHTML = mis.length ? `<b>Tus locales</b><div class="lines" style="text-align:left;margin-top:8px">${misLocalesHtml(mis)}</div>`
+        : `<p class="small muted" style="margin:0">Tu cuenta de Google no tiene locales. <a href="/sumar-local" data-link>Sumá el tuyo</a>.</p>`;
+      $$("[data-entrar]", g).forEach((b) => b.onclick = () => entrarMiLocal(b.dataset.entrar, b));
+    } catch (e) { if (e.status === 401) salirCuenta(); g.remove(); }
+    return;
   }
   salirBtn("local");
   const q = new URLSearchParams(location.search);
@@ -2134,6 +2231,7 @@ async function vPanelLocal() {
     if (t) setTimeout(() => toast(t, 4500), 300);
     history.replaceState(null, "", "/local");
   }
+  if (q.get("nuevo")) { setTimeout(() => toast("¡Listo! Tu local quedó creado. Ahora armá tu carta.", 5000), 300); history.replaceState(null, "", "/local"); }
   let tab = q.get("mp") ? "cobros" : "pedidos", data = null, vistos = null, carta = null, pushOn = null;
   pushSub().then((s) => { pushOn = Boolean(s); if (s) api("local/push", { method: "POST", token: tok, body: { sub: s.toJSON() } }).catch(() => {}); if (tab === "pedidos" && data) pintar(); }).catch(() => { pushOn = false; });
   const alMensaje = (e) => { if (e.data === "seven:recargar") cargar().catch(() => {}); };
@@ -2168,6 +2266,7 @@ async function vPanelLocal() {
       pb.innerHTML = `<div class="row between" style="margin:12px 0">
           <label class="chk" style="margin:0"><input type="checkbox" id="pausa" ${l.pausado ? "checked" : ""}> Pausar pedidos</label>
           <span class="muted small">Hoy: ${hoy.length} entregados</span></div>
+        ${l.pendiente ? `<div class="notice info"><b>⏳ Tu local está en revisión.</b> Todavía no aparece en Seven. Mientras tanto armá tu carta: cuando la tengas lista te publicamos y te avisamos por WhatsApp.<div style="margin-top:8px"><button class="btn acc sm" id="ircarta">📋 Armar mi carta</button></div></div>` : ""}
         ${l.pausado ? `<div class="notice warn">Tu local aparece como pausado: nadie puede hacer pedidos.</div>` : ""}
         ${pushOn === null ? "" : pushOn ? `<div class="notice ok row between" style="gap:8px"><span>🔔 Notificaciones activadas en este celular.</span><span class="row" style="gap:6px;flex:none"><button class="btn sm" id="pprobar">Probar</button><button class="btn ghost sm" id="poff">Quitar</button></span></div>`
           : `<div class="box pushbox"><img src="${CAT_ANOTA}" alt=""><div><b>Recibí los pedidos como notificación</b><p class="small muted">Te avisa aunque tengas el celular bloqueado, y podés aceptar o cancelar desde la notificación.</p><button class="btn acc sm" id="pon">🔔 Activar notificaciones</button></div></div>`}
@@ -2180,6 +2279,7 @@ async function vPanelLocal() {
       });
       $("#pprobar")?.addEventListener("click", async () => { try { await api("local/push/probar", { method: "POST", token: tok }); toast("Te mandamos un aviso de prueba"); } catch (err) { toast(err.message, 5000); } });
       $("#poff")?.addEventListener("click", async () => { if (!confirm("¿Dejar de recibir notificaciones en este celular?")) return; await desactivarPush(tok); pushOn = false; pintar(); });
+      $("#ircarta")?.addEventListener("click", () => { tab = "carta"; carta = null; pintar(); });
       $("#pausa").onchange = async (e) => {
         try { await api("local/carta", { method: "PUT", token: tok, body: { pausado: e.target.checked } }); toast(e.target.checked ? "Pedidos pausados" : "Volviste a recibir pedidos"); await cargar(); }
         catch (err) { toast(err.message, 4000); }
@@ -2306,11 +2406,14 @@ async function vAdmin() {
   function tLocales(pb) {
     const LS = structuredClone(data.locales);
     const cartas = {};
-    pb.innerHTML = `<p class="muted small" style="margin:12px 0 0">Cada local tiene su link <b>${E(location.origin)}/r/&lt;dirección&gt;</b>. Ocultá los que todavía no aceptaron.</p><div id="ll"></div>
+    const pend = LS.filter((l) => l.pendiente).length;
+    pb.innerHTML = `${pend ? `<div class="notice warn" style="margin-top:12px">🏪 ${pend === 1 ? "Hay 1 local nuevo" : `Hay ${pend} locales nuevos`} esperando tu aprobación.</div>` : ""}<p class="muted small" style="margin:12px 0 0">Cada local tiene su link <b>${E(location.origin)}/r/&lt;dirección&gt;</b>. Ocultá los que todavía no aceptaron.</p><div id="ll"></div>
       <button class="btn ghost block" id="nuevo" style="margin-top:12px">+ Agregar local</button>
       <div class="bar" style="position:sticky;padding:16px 0"><button class="btn acc" id="glocales" style="justify-content:center">Guardar locales</button></div>`;
     const pint = () => {
-      $("#ll").innerHTML = LS.map((l, i) => `<details class="ed" data-i="${i}" ${l._open ? "open" : ""}><summary>${logoHtml(l, 40)}<span class="grow">${E(l.nombre || "Nuevo local")}<br><span class="muted small">${l.oculto ? "Oculto" : l.pausado ? "Pausado" : "Visible"} · ${l.mp ? "MP conectado" : "sin MP"} · ${l.tieneClave ? "con clave" : "sin clave"}</span></span></summary>
+      $("#ll").innerHTML = LS.map((l, i) => `<details class="ed" data-i="${i}" ${l._open ? "open" : ""}><summary>${logoHtml(l, 40)}<span class="grow">${E(l.nombre || "Nuevo local")}<br><span class="muted small">${l.pendiente ? "<b>⏳ Para aprobar</b>" : l.oculto ? "Oculto" : l.pausado ? "Pausado" : "Visible"} · ${l.mp ? "MP conectado" : "sin MP"} · ${l.dueno ? "entra con Google" : l.tieneClave ? "con clave" : "sin clave"}</span></span></summary>
+        ${l.pendiente ? `<div class="notice info" style="margin-top:12px"><b>Se sumó desde la app.</b> Revisá los datos y la carta (${l.categorias.reduce((a, c) => a + c.items.length, 0)} productos). Al aprobarlo aparece para todos.
+          <div class="btns" style="margin-top:8px"><button class="btn acc sm" data-aprobar="${i}">✅ Aprobar y publicar</button>${l.whatsapp ? `<a class="btn wa sm" target="_blank" rel="noopener" href="${wa(l.whatsapp, `¡Hola! Te escribimos de Seven por ${l.nombre}.`)}">${IC.wa} WhatsApp</a>` : ""}</div></div>` : ""}
         <div class="grid2"><label class="f"><span>Nombre</span><input class="in" data-i="${i}" data-f="nombre" value="${E(l.nombre)}"></label>
           <label class="f"><span>Dirección web</span><input class="in" data-i="${i}" data-f="slug" value="${E(l.slug)}" placeholder="el-rebajon"></label></div>
         <div class="grid2"><label class="f"><span>Tipo</span><input class="in" data-i="${i}" data-f="tipo" value="${E(l.tipo)}" placeholder="Hamburguesería"></label>
@@ -2371,6 +2474,7 @@ async function vAdmin() {
     ll().addEventListener("click", async (e) => {
       const b = e.target.closest("button"); if (!b) return;
       if (b.dataset.carta != null) { e.preventDefault(); const i = b.dataset.carta; if (cartas[i]) { cartas[i].el.remove(); delete cartas[i]; } else { cartas[i] = editorCarta(LS[+i].categorias, tok); $(`[data-cartabox="${i}"]`).append(cartas[i].el); } }
+      if (b.dataset.aprobar != null) { e.preventDefault(); LS[+b.dataset.aprobar].pendiente = false; LS[+b.dataset.aprobar].oculto = false; $("#glocales").click(); }
       if (b.dataset.del != null) { e.preventDefault(); if (confirm(`¿Borrar ${LS[+b.dataset.del].nombre}? Se pierde su carta.`)) { LS.splice(+b.dataset.del, 1); Object.keys(cartas).forEach((k) => delete cartas[k]); pint(); } }
       if (b.dataset.setpw != null) {
         e.preventDefault(); const i = +b.dataset.setpw, pw = $(`[data-pw="${i}"]`).value.trim();

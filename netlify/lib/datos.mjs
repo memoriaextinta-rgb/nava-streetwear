@@ -92,12 +92,17 @@ export function limpiarLocal(l) {
       items: (Array.isArray(c?.items) ? c.items : []).slice(0, 120).map(limpiarItem).filter((x) => x.nombre),
     })).filter((c) => c.nombre),
     pw: l?.pw?.salt && l?.pw?.hash ? { salt: l.pw.salt, hash: l.pw.hash } : null,
+    // Alta desde la app: cuenta de Google del dueño y si todavía espera que el admin lo apruebe.
+    dueno: str(l?.dueno, 40), pendiente: l?.pendiente === true,
   };
 }
 
+/** ¿Lo ven los clientes? Los ocultos y los que esperan aprobación, no. */
+export const visible = (l) => !l.oculto && !l.pendiente;
+
 /** Versión pública de un local: sin contraseña ni productos ocultos. */
 export function publico(l, mp = false) {
-  const { pw, ...rest } = l;
+  const { pw, dueno, ...rest } = l;
   return {
     ...rest, mp,
     categorias: l.categorias.map((c) => ({ ...c, items: c.items.filter((x) => !x.oculto) })).filter((c) => c.items.length),

@@ -106,6 +106,17 @@ export async function avisarDemora(p, min) {
   } catch (err) { console.error("aviso de demora", err); }
 }
 
+/** Avisa al admin que un local se sumó desde la app y espera aprobación. */
+export async function avisarNuevoLocal(l) {
+  try {
+    await enviar(ADMIN_PUSH, {
+      title: `🏪 Nuevo local: ${l.nombre}`,
+      body: `${l.tipo} · ${l.direccion}. Revisalo y aprobalo desde el panel (Locales).`,
+      tag: "alta-" + l.slug, url: "/admin",
+    });
+  } catch (err) { console.error("aviso de alta", err); }
+}
+
 /** Avisa al admin que un pedido se canceló solo. */
 export async function avisarAutoCancel(p) {
   try {
