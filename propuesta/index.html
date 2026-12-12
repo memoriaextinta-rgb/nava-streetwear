@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sumá tu local a Seven</title>
+<meta name="description" content="La app de pedidos de Curuzú Cuatiá. Gratis para tu local: Seven no te cobra comisión y los pagos entran directo a tu Mercado Pago.">
+<meta property="og:title" content="Sumá tu local a Seven 🐱">
+<meta property="og:description" content="Gratis para tu local: sin comisión, los pagos directo a tu Mercado Pago y con repartidores. Te sumás en 1 minuto.">
+<meta property="og:image" content="https://seven-curuzu.netlify.app/img/og.jpg">
+<meta property="og:url" content="https://seven-curuzu.netlify.app/propuesta">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0d0d0d">
+<link rel="icon" href="/img/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0d0d;--card:#191919;--soft:#232323;--line:#323232;--ink:#f3f3f3;--muted:#a3a3a3;--ok:#3ccf7d;--okbg:#12291c;--bad:#ff6b6b;--mp:#00b1ea;--acc:#fff;
+  --fh:"Bricolage Grotesque",system-ui,sans-serif;--fb:"DM Sans",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--fb);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+h1,h2,h3{font-family:var(--fh);margin:0;letter-spacing:-.02em;line-height:1.08}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;max-width:640px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--fh);font-weight:800;font-size:24px;letter-spacing:-.03em}
+.brand img{width:38px;height:38px;border-radius:10px}
+.pill{font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px;background:var(--soft);text-decoration:none;white-space:nowrap}
+
+.hero{position:relative;background:linear-gradient(160deg,#1f1f1f,#121212);border:1px solid var(--line);border-radius:28px;padding:28px 22px 24px;overflow:hidden;margin-top:4px}
+.hero .gato{position:absolute;right:-6px;top:12px;width:120px;opacity:.95}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ok);background:var(--okbg);padding:5px 10px;border-radius:999px}
+.hero h1{font-size:clamp(34px,9vw,50px);font-weight:800;margin:14px 0 10px;max-width:11ch}
+.hero h1 em{font-style:normal;background:linear-gradient(transparent 62%,rgba(255,255,255,.22) 0)}
+.hero p{color:#cfcfcf;margin:0;max-width:34ch}
+.cifras{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:22px}
+.cifra{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:16px;padding:12px 10px;text-align:center}
+.cifra b{display:block;font-family:var(--fh);font-size:24px;font-weight:800;letter-spacing:-.02em}
+.cifra span{font-size:12px;color:var(--muted);line-height:1.25;display:block}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;font:700 17px var(--fb);padding:16px 18px;border-radius:16px;border:0;text-decoration:none;cursor:pointer}
+.btn.pri{background:#fff;color:#111}
+.btn.wa{background:#1fae54;color:#fff}
+.btn.sec{background:var(--soft);color:var(--ink)}
+.ctas{display:grid;gap:10px;margin-top:18px}
+
+section{margin-top:40px}
+section>h2{font-size:28px;font-weight:800;margin-bottom:6px}
+section>.sub{color:var(--muted);margin:0 0 16px}
+
+.bens{display:grid;gap:10px}
+.ben{display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+.ben .ic{flex:none;width:44px;height:44px;border-radius:14px;background:var(--soft);display:grid;place-items:center;font-size:22px}
+.ben h3{font-size:18px;font-weight:800;margin-bottom:3px}
+.ben p{margin:0;color:#c8c8c8;font-size:15px}
+
+table{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;font-size:15px}
+th,td{padding:13px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700;background:#151515}
+th.s,td.s{background:rgba(60,207,125,.07)}
+td.s{font-weight:700;color:#fff}
+.si{color:var(--ok)}.no{color:var(--bad)}
+.nota{font-size:13px;color:var(--muted);margin-top:10px}
+
+.plata{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.fila{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.fila:last-of-type{border-bottom:0}
+.fila span{color:#cfcfcf}
+.fila b{white-space:nowrap}
+.fila.tuyo b{color:var(--ok)}
+.quien{font-size:13px;color:var(--muted);display:block}
+
+.pasos{counter-reset:p;display:grid;gap:10px}
+.paso{position:relative;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 16px 16px 64px}
+.paso::before{counter-increment:p;content:counter(p);position:absolute;left:16px;top:16px;width:34px;height:34px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;font:800 17px var(--fh)}
+.paso h3{font-size:17px;font-weight:800;margin-bottom:2px}
+.paso p{margin:0;color:#c8c8c8;font-size:15px}
+.obl{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:#f2542d;color:#fff;border-radius:999px;padding:2px 7px;vertical-align:2px;margin-left:4px}
+
+.locales{display:flex;flex-wrap:wrap;gap:10px}
+.loc{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 6px;font-weight:700;font-size:14px}
+.loc img,.loc i{width:30px;height:30px;border-radius:50%;object-fit:cover;background:#fff;flex:none}
+.loc i{display:grid;place-items:center;font-style:normal;color:#111;font-size:13px}
+
+details{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:0 16px;margin-bottom:8px}
+summary{cursor:pointer;list-style:none;padding:15px 24px 15px 0;font-weight:700;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:0;top:12px;font-size:22px;color:var(--muted)}
+details[open] summary::after{content:"–"}
+details p{margin:0 0 16px;color:#c8c8c8;font-size:15px}
+
+.final{margin:44px 0 0;background:linear-gradient(160deg,#1f1f1f,#121212);border:1px solid var(--line);border-radius:28px;padding:26px 20px;text-align:center}
+.final img{width:110px}
+.final h2{font-size:30px;font-weight:800;margin:8px 0 6px}
+.final p{color:#cfcfcf;margin:0}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:28px 16px 40px}
+footer a{color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/"><img src="/img/icon-192.png" alt="">seven</a>
+  <a class="pill" href="/" target="_blank">Ver la app →</a>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <img class="gato" src="/img/seven-saluda.svg" alt="">
+    <span class="tag">Para locales de comida</span>
+    <h1>Vendé más con <em>Seven</em></h1>
+    <p>La app de pedidos de <b id="ciudad">Curuzú Cuatiá</b>. Tus clientes piden desde el celular, pagan con Mercado Pago y un repartidor se lo lleva.</p>
+    <div class="cifras">
+      <div class="cifra"><b>$0</b><span>Para sumarte y por mes</span></div>
+      <div class="cifra"><b>0%</b><span>De comisión de Seven</span></div>
+      <div class="cifra"><b>1 min</b><span>Para sumar tu local</span></div>
+    </div>
+    <div class="ctas">
+      <a class="btn pri" href="/sumar-local">Sumar mi local gratis</a>
+    </div>
+  </div>
+
+  <section>
+    <h2>Por qué Seven</h2>
+    <p class="sub">Todo lo que necesitás para vender por delivery, sin pagar nada.</p>
+    <div class="bens">
+      <div class="ben"><div class="ic">💸</div><div><h3>Seven no te cobra comisión</h3><p>El precio de tu comida es tuyo. No pagás alta, ni mensualidad, ni un porcentaje de cada venta.</p></div></div>
+      <div class="ben"><div class="ic">💳</div><div><h3>Cobrás directo en tu Mercado Pago</h3><p>El cliente paga al hacer el pedido y la plata se deposita automáticamente en tu cuenta. Se acabaron los pedidos falsos y el «después te pago».</p></div></div>
+      <div class="ben"><div class="ic">🛵</div><div><h3>Ya tenemos repartidores</h3><p>Cuando el pedido está listo, la app llama a un repartidor. No necesitás cadete. Y si tenés el tuyo, también lo podés usar.</p></div></div>
+      <div class="ben"><div class="ic">🔔</div><div><h3>Te avisa al celular</h3><p>Cada pedido te llega como notificación, aunque tengas el celular bloqueado. Lo aceptás con un toque.</p></div></div>
+      <div class="ben"><div class="ic">📋</div><div><h3>Tu carta online, con tu link</h3><p>Cargás tus productos con fotos y precios y los cambiás cuando quieras. Tenés tu propio link para compartir en Instagram y WhatsApp.</p></div></div>
+      <div class="ben"><div class="ic">⏸️</div><div><h3>Vos tenés el control</h3><p>Ponés tus horarios y pausás los pedidos cuando estás a full. Sin contrato ni permanencia.</p></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Seven vs. otras apps</h2>
+    <p class="sub">Lo que pagás vos como local.</p>
+    <table>
+      <tr><th></th><th class="s">Seven</th><th>Apps grandes de delivery</th></tr>
+      <tr><td>Comisión por cada venta</td><td class="s"><span class="si">✓</span> $0</td><td><span class="no">✗</span> Un porcentaje de cada pedido</td></tr>
+      <tr><td>Costo para sumarte</td><td class="s"><span class="si">✓</span> Gratis</td><td>Depende de la app</td></tr>
+      <tr><td>La plata llega a</td><td class="s"><span class="si">✓</span> Tu Mercado Pago, en cada venta</td><td>Te liquidan cada tanto</td></tr>
+      <tr><td>Hecha para</td><td class="s"><span class="si">✓</span> <span id="ciudad2">Curuzú Cuatiá</span></td><td>Todo el país</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Quién paga qué</h2>
+    <p class="sub">Ejemplo de un pedido de $20.000 con envío al centro.</p>
+    <div class="plata">
+      <div class="fila tuyo"><span>Tu comida<span class="quien">Va completa a tu Mercado Pago</span></span><b>$20.000</b></div>
+      <div class="fila"><span>Tarifa de servicio<span class="quien">La paga el cliente. Es lo que cobra Seven.</span></span><b id="ej-tarifa">$1.500</b></div>
+      <div class="fila"><span>Envío<span class="quien">Lo paga el cliente y es todo para el repartidor</span></span><b id="ej-envio">$2.000</b></div>
+    </div>
+    <p class="nota">Mercado Pago descuenta su costo habitual por cobrar online, igual que en cualquier venta con Mercado Pago. Cuánto y cuándo se acredita depende de tu cuenta de Mercado Pago.</p>
+  </section>
+
+  <section>
+    <h2>Cómo te sumás</h2>
+    <p class="sub">Lo hacés solo desde el celular. No creás ninguna contraseña.</p>
+    <div class="pasos">
+      <div class="paso"><h3>Entrás con Google</h3><p>Con un toque, en <b>seven-curuzu.netlify.app/sumar-local</b>.</p></div>
+      <div class="paso"><h3>Cargás los datos de tu local</h3><p>Nombre, dirección, WhatsApp y horario.</p></div>
+      <div class="paso"><h3>Conectás tu Mercado Pago <span class="obl">Obligatorio</span></h3><p>Ahí se depositan automáticamente los pagos de tus pedidos. Autorizás desde Mercado Pago: no nos pasás ninguna contraseña.</p></div>
+      <div class="paso"><h3>Armás tu carta</h3><p>Productos, precios y fotos, desde tu panel.</p></div>
+      <div class="paso"><h3>Te publicamos</h3><p>Revisamos tu local, te avisamos por WhatsApp y empezás a recibir pedidos.</p></div>
+    </div>
+    <p class="nota">Necesitás: un celular, una cuenta de Mercado Pago a nombre del local o del dueño, y tu carta con precios.</p>
+  </section>
+
+  <section id="yaestan" hidden>
+    <h2>Ya están en Seven</h2>
+    <p class="sub">Sumate junto a ellos.</p>
+    <div class="locales" id="locales"></div>
+  </section>
+
+  <section>
+    <h2>Preguntas frecuentes</h2>
+    <details><summary>¿Cuánto me cuesta?</summary><p>Nada. Seven no te cobra alta, mensualidad ni comisión. Seven gana con una tarifa de servicio chica que paga el cliente en cada pedido.</p></details>
+    <details><summary>¿Cuándo me llega la plata?</summary><p>El cliente paga al hacer el pedido y la plata entra directo a tu cuenta de Mercado Pago. Los plazos para tenerla disponible son los de tu cuenta de Mercado Pago.</p></details>
+    <details><summary>¿Y si cancelo un pedido?</summary><p>Si no podés hacer un pedido, lo cancelás desde la app y al cliente se le devuelve la plata automáticamente. Si no aceptás un pedido en 15 minutos, se cancela solo y también se le devuelve.</p></details>
+    <details><summary>¿Puedo usar mi propio cadete?</summary><p>Sí. En cada pedido elegís si lo lleva un repartidor de Seven o tu cadete.</p></details>
+    <details><summary>¿Tengo que firmar algo o quedarme un tiempo mínimo?</summary><p>No. No hay contrato ni permanencia. Podés pausar los pedidos cuando quieras o dejar de usar Seven.</p></details>
+    <details><summary>¿Qué puedo vender?</summary><p>Comida, postres, helados, bebidas sin alcohol y productos de kiosco o almacén. En Seven no se venden bebidas alcohólicas.</p></details>
+    <details><summary>¿Es difícil de usar?</summary><p>No. Si usás WhatsApp, usás Seven. Y si necesitás ayuda para cargar tu carta, te ayudamos.</p></details>
+  </section>
+
+  <div class="final">
+    <img src="/img/seven-festeja.svg" alt="">
+    <h2>¿Arrancamos?</h2>
+    <p>Sumá tu local en 1 minuto. Es gratis.</p>
+    <div class="ctas">
+      <a class="btn pri" href="/sumar-local">Sumar mi local gratis</a>
+      <a class="btn wa" id="wa" href="#" target="_blank" rel="noopener" hidden>Tengo una duda, escribir por WhatsApp</a>
+    </div>
+  </div>
+</main>
+
+<footer>Seven · <span id="ciudad3">Curuzú Cuatiá</span>, Corrientes<br><a href="/terminos">Términos</a> · <a href="/privacidad">Privacidad</a></footer>
+
+<script>
+// Completa la página con los datos reales de la app (tarifa, envío, locales y WhatsApp). Sin datos, queda el texto de arriba.
+(async () => {
+  try {
+    const d = await (await fetch("/api/app")).json(), a = d.ajustes || {};
+    const $m = (n) => "$" + Math.round(n).toLocaleString("es-AR");
+    if (a.ciudad) for (const id of ["ciudad", "ciudad2", "ciudad3"]) document.getElementById(id).textContent = a.ciudad;
+    if (a.tarifaPct) document.getElementById("ej-tarifa").textContent = $m(Math.min(a.tarifaMax || Infinity, Math.max(a.tarifaMin || 0, 20000 * a.tarifaPct / 100)));
+    const z = (a.zonas || [])[0]; if (z) document.getElementById("ej-envio").textContent = $m(z.envio);
+    if (a.whatsapp) {
+      const w = document.getElementById("wa");
+      w.href = "https://wa.me/" + a.whatsapp + "?text=" + encodeURIComponent("Hola Seven! Tengo un local y quiero saber más 🏪");
+      w.hidden = false;
+    }
+    const ls = d.locales || [];
+    if (ls.length) {
+      const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+      document.getElementById("locales").innerHTML = ls.map((l) => `<a class="loc" href="/r/${esc(l.slug)}" target="_blank" style="text-decoration:none">${l.logo ? `<img src="${esc(l.logo)}" alt="">` : `<i>${esc(l.nombre[0])}</i>`}${esc(l.nombre)}</a>`).join("");
+      document.getElementById("yaestan").hidden = false;
+    }
+  } catch {}
+})();
+</script>
+</body>
+</html>
