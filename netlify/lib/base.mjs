@@ -45,9 +45,11 @@ export function makeToken(r, id = "", v = "", horas = SESSION_HOURS) {
   return `${p}.${sign(p)}`;
 }
 
-export function readToken(req) {
-  const raw = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
-  const [p, s] = raw.split(".");
+export const readToken = (req) => verToken((req.headers.get("authorization") || "").replace(/^Bearer\s+/i, ""));
+
+/** Datos de un token firmado y vigente, o null. */
+export function verToken(raw) {
+  const [p, s] = String(raw || "").split(".");
   if (!p || !s || !safeEqual(s, sign(p))) return null;
   try {
     const t = JSON.parse(Buffer.from(p, "base64url").toString());

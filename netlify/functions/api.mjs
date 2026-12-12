@@ -2,7 +2,7 @@
 // panel general (admin), panel de cada local y pantalla de repartidores.
 import crypto from "node:crypto";
 import {
-  HttpError, adminPassword, body, checkPw, db, fail, fotos, hashPw, json, makeToken, pause, readToken, safeEqual, str,
+  HttpError, adminPassword, body, checkPw, db, fail, fotos, hashPw, json, makeToken, pause, readToken, safeEqual, str, verToken,
 } from "../lib/base.mjs";
 import { abierto, ajustes, guardarLocales, limpiarAjustes, limpiarLocal, locales, publico } from "../lib/datos.mjs";
 import { callback, comisionPct, cuenta, desconectar, linkConectar, oauthListo, preferencia } from "../lib/mp.mjs";
@@ -18,6 +18,9 @@ import * as reps from "../lib/repartidores.mjs";
 const origen = (req) => process.env.URL || new URL(req.url).origin;
 const FOTO_TIPOS = new Set(["image/jpeg", "image/png", "image/webp"]);
 const ACTIVOS = new Set(["pago_pendiente", "nuevo", "preparando", "buscando", "asignado", "listo", "en_camino"]);
+
+/** Los repartidores quedan con la sesión abierta 30 días (se corta al darles un código nuevo o la baja). */
+const REP_DIAS = 30;
 
 async function sesion(req, rol) {
   const t = readToken(req);
@@ -146,7 +149,13 @@ async function rutas(req, partes) {
     if (d.tipo === "rep") {
       const r = await reps.buscarPorWa(d.wa);
       if (!r?.codigo || !checkPw(str(d.codigo), r.codigo)) { await pause(); fail(401, "WhatsApp o código incorrectos. Si no tenés código, pedíselo al administrador."); }
-      return json({ token: makeToken("rep", r.id, r.v) });
+      return json({ token: makeToken("rep", r.id, r.v, REP_DIAS * 24) });
+    }
+    // Link de acceso directo que manda el admin: vale 7 días y deja de valer si se le genera un código nuevo.
+    if (d.tipo === "replink") {
+      const t = verToken(str(d.token, 600)), r = t?.r === "replink" ? await reps.leer(t.id) : null;
+      if (!r || r.estado !== "activo" || r.v !== t.v) { await pause(); fail(401, "Este link venció o ya no sirve. Pedile uno nuevo al administrador."); }
+      return json({ token: makeToken("rep", r.id, r.v, REP_DIAS * 24) });
     }
     fail(400, "Elegí cómo entrar.");
   }
@@ -216,7 +225,13 @@ async function rutas(req, partes) {
       const d = await body(req); return json(await quejas.cambiar(str(d.id, 20), str(d.accion, 20)));
     }
     if (b === "repartidor" && m === "POST") {
-      const d = await body(req); return json(await reps.cambiar(str(d.id, 20), str(d.accion, 20)));
+      const d = await body(req);
+      if (d.accion === "link") {
+        const r = await reps.leer(str(d.id, 20));
+        if (!r || r.estado !== "activo") fail(400, "Primero aprobalo.");
+        return json({ rep: reps.vista(r), link: `${new URL(req.url).origin}/reparto?entrar=${makeToken("replink", r.id, r.v, 7 * 24)}` });
+      }
+      return json(await reps.cambiar(str(d.id, 20), str(d.accion, 20)));
     }
     if (b === "cancelar" && m === "POST") {
       const p = await accion(str((await body(req)).id, 20), "admin", "cancelar");

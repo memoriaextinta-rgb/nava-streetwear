@@ -1484,6 +1484,13 @@ function bindSonido() {
 // ---------------- panel del repartidor ----------------
 async function vReparto() {
   document.title = "Reparto · Seven";
+  // Link de acceso directo (?entrar=…): lo cambia por una sesión y limpia la dirección.
+  const entrar = new URLSearchParams(location.search).get("entrar");
+  if (entrar) {
+    history.replaceState(null, "", "/reparto");
+    try { ls.set("rep", (await api("login", { method: "POST", body: { tipo: "replink", token: entrar } })).token); toast("¡Hola! Ya entraste 🛵", 3000); }
+    catch (e) { toast(e.message, 6000); }
+  }
   const tok = ls.get("rep");
   if (!tok) {
     setTop(`<a class="iconbtn" href="/" data-link>Locales</a>`);
@@ -2392,7 +2399,7 @@ async function vAdmin() {
           ${r.vehiculo !== "Bici" ? `<div><span>Papeles</span><b>${r.carnet ? "Carnet ✓" : "Sin carnet"} · ${r.seguro ? "Seguro ✓" : "Sin seguro"}</b></div>` : ""}
           <div><span>Entregas</span><b>${r.entregas || 0}</b></div><div><span>Anotado</span><b>${new Date(r.creado).toLocaleDateString("es-AR")}</b></div></div>
         <div class="btns">${k === "espera" ? `<button class="btn ok sm" data-r="aprobar" data-id="${r.id}">Aprobar</button><button class="btn bad sm" data-r="rechazar" data-id="${r.id}">Rechazar</button>` : ""}
-          ${k === "activo" ? `<button class="btn ghost sm" data-r="codigo" data-id="${r.id}">Nuevo código</button><button class="btn ghost sm" data-r="espera" data-id="${r.id}">Pasar a espera</button><button class="btn bad sm" data-r="baja" data-id="${r.id}">Dar de baja</button>` : ""}
+          ${k === "activo" ? `<button class="btn ok sm" data-r="link" data-id="${r.id}">🔗 Link de acceso directo</button><button class="btn ghost sm" data-r="codigo" data-id="${r.id}">Nuevo código</button><button class="btn ghost sm" data-r="espera" data-id="${r.id}">Pasar a espera</button><button class="btn bad sm" data-r="baja" data-id="${r.id}">Dar de baja</button>` : ""}
           ${k === "baja" || k === "rechazado" ? `<button class="btn ghost sm" data-r="aprobar" data-id="${r.id}">Aprobar</button>` : ""}</div></div>`).join("") : ""; }).join("") +
       (data.repartidores.length ? "" : `<div class="empty"><img class="duerme" src="${CAT_DUERME}" alt=""><p>Todavía no se anotó nadie. Compartí el link de inscripción.</p></div>`);
     pb.onclick = async (e) => {
@@ -2401,6 +2408,14 @@ async function vAdmin() {
       b.disabled = true;
       try {
         const d = await A("admin/repartidor", { method: "POST", body: { id: b.dataset.id, accion: b.dataset.r } });
+        if (d.link) {
+          const r = d.rep, msg = `Hola ${r.nombre.split(" ")[0]}! Este es tu link para entrar a Seven sin código 🐈‍⬛\n${d.link}\nTocalo y entrás directo a tus pedidos. Vale 7 días, después la sesión te queda abierta 30 días. No se lo pases a nadie.`;
+          modal(`<div class="sh-in" style="padding-top:22px;text-align:center"><h2>Link de ${E(r.nombre)}</h2><p class="muted small">Con este link entra directo, sin WhatsApp ni código. Vale 7 días y sirve en su celular. Si lo perdés o se lo pasa a otro, tocá «Nuevo código» y deja de funcionar.</p>
+            <a class="btn wa block" target="_blank" rel="noopener" href="${wa(r.wa, msg)}">${IC.wa} Enviar por WhatsApp</a>
+            <button class="btn ghost block" id="lk-copiar" style="margin-top:10px">Copiar link</button><div style="height:16px"></div></div>`);
+          $("#lk-copiar").onclick = () => navigator.clipboard.writeText(d.link).then(() => toast("Link copiado"), () => prompt("Copiá el link:", d.link));
+          b.disabled = false; return;
+        }
         if (d.codigo) {
           const r = d.rep, msg = `Hola ${r.nombre.split(" ")[0]}! Ya estás aprobado para repartir con Seven 🐈‍⬛\nEntrá a ${location.origin}/reparto con tu WhatsApp y este código: ${d.codigo}\nDejá la pantalla abierta: suena cuando hay un pedido para llevar.`;
           modal(`<div class="sh-in" style="padding-top:22px;text-align:center"><h2>Código de ${E(r.nombre)}</h2><div class="code">${d.codigo}</div><p class="muted small">Se muestra una sola vez. Mandáselo ahora.</p>
