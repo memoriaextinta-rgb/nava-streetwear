@@ -478,6 +478,8 @@ html.oscuro .x{background:rgba(40,40,40,.92);color:#f1f1f1}
 html.oscuro .ord.s-nuevo{border-left-color:#f1f1f1}
 html.oscuro .btn.bad{border-color:#5a2a2a}
 html.oscuro img.duerme,html.oscuro img.saluda,html.oscuro .login img.cat,html.oscuro .cuenta-cta img,html.oscuro .empty img{filter:drop-shadow(0 0 1px rgba(255,255,255,.85)) drop-shadow(0 0 .5px #fff)}
+.obl{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;background:#f2542d;color:#fff;border-radius:999px;padding:2px 8px;vertical-align:middle;margin-left:4px}
+.lista-pasos{margin-top:8px;display:grid;gap:4px}
 </style>
 </head>
 <body>
@@ -1472,8 +1474,9 @@ async function vSumarLocal() {
     <p>Recibí pedidos de ${E(aj.ciudad)} desde Seven. Para el local es gratis: te llevás el 100% de lo que vendés.</p></section></div>
     <div class="box" style="margin-top:14px"><div class="lines small">
       <div class="line">📝 <div class="grow"><b>1. Cargás los datos</b><small>Un minuto, sin crear contraseña.</small></div></div>
-      <div class="line">📋 <div class="grow"><b>2. Armás tu carta</b><small>Desde tu panel, con precios y fotos.</small></div></div>
-      <div class="line">🚀 <div class="grow"><b>3. Te publicamos</b><small>Lo revisamos y empezás a recibir pedidos.</small></div></div>
+      <div class="line">💳 <div class="grow"><b>2. Conectás tu Mercado Pago <span class="obl">Obligatorio</span></b><small>Los pagos de tus pedidos se depositan ahí automáticamente.</small></div></div>
+      <div class="line">📋 <div class="grow"><b>3. Armás tu carta</b><small>Desde tu panel, con precios y fotos.</small></div></div>
+      <div class="line">🚀 <div class="grow"><b>4. Te publicamos</b><small>Lo revisamos y empezás a recibir pedidos.</small></div></div>
     </div></div>`;
   if (!cuentaOn()) {
     app.innerHTML = `<div class="wrap" style="padding-bottom:60px">${hero}<div class="box" style="margin-top:12px;text-align:center"><p>Escribinos y te sumamos.</p>
@@ -1502,6 +1505,7 @@ async function vSumarLocal() {
         <label class="f"><span>Una frase sobre tu local <i>(opcional)</i></span><input class="in" id="s-descripcion" maxlength="200" value="${E(f.descripcion)}" placeholder="Ej.: Pizzas a la piedra desde 1998"></label>
         <label class="chk"><input type="checkbox" id="s-acepta" ${f.acepta ? "checked" : ""}> <span>Soy el dueño o encargado del local y acepto los <a href="/terminos" target="_blank">términos</a>.</span></label>
         <p class="hint">En Seven no se venden bebidas alcohólicas.</p>
+        <div class="notice info" style="margin-top:12px">💳 <b>Vas a tener que conectar tu Mercado Pago.</b> Es obligatorio: ahí se depositan automáticamente los pagos de tus pedidos. Tené a mano tu cuenta.</div>
         ${msg ? `<div class="err-msg">${E(msg)}</div>` : ""}
         <button class="btn acc block" id="s-enviar" style="margin-top:16px">Sumar mi local</button>
       </div></div>`;
@@ -2194,6 +2198,7 @@ function cardPedidoLocal(p) {
     <div class="btns"><a class="btn wa sm" target="_blank" rel="noopener" href="${wa(p.cliente.wa, `Hola ${p.cliente.nombre.split(" ")[0]}! Te escribimos de ${p.local.nombre} por tu pedido #${corto(p.id)} de Seven.`)}">${IC.wa} WhatsApp del cliente</a></div>
     ${acc ? `<div class="btns">${acc}</div>` : ""}</div>`;
 }
+let avisoMpRef = null;
 async function vPanelLocal() {
   document.title = "Mi local · Seven";
   const tok = ls.get("local");
@@ -2226,13 +2231,14 @@ async function vPanelLocal() {
   }
   salirBtn("local");
   const q = new URLSearchParams(location.search);
-  if (q.get("mp")) {
-    const t = { ok: "¡Listo! Mercado Pago quedó conectado.", cancelado: "Cancelaste la conexión con Mercado Pago.", vencido: "El link venció. Probá conectar de nuevo.", error: "Mercado Pago no respondió. Probá de nuevo." }[q.get("mp")];
+  const mpVuelta = q.get("mp");
+  if (mpVuelta && mpVuelta !== "ok") {
+    const t = { cancelado: "Cancelaste la conexión con Mercado Pago.", vencido: "El link venció. Probá conectar de nuevo.", error: "Mercado Pago no respondió. Probá de nuevo." }[q.get("mp")];
     if (t) setTimeout(() => toast(t, 4500), 300);
     history.replaceState(null, "", "/local");
   }
   if (q.get("nuevo")) { setTimeout(() => toast("¡Listo! Tu local quedó creado. Ahora armá tu carta.", 5000), 300); history.replaceState(null, "", "/local"); }
-  let tab = q.get("mp") ? "cobros" : "pedidos", data = null, vistos = null, carta = null, pushOn = null;
+  let tab = mpVuelta ? "cobros" : "pedidos", data = null, vistos = null, carta = null, pushOn = null;
   pushSub().then((s) => { pushOn = Boolean(s); if (s) api("local/push", { method: "POST", token: tok, body: { sub: s.toJSON() } }).catch(() => {}); if (tab === "pedidos" && data) pintar(); }).catch(() => { pushOn = false; });
   const alMensaje = (e) => { if (e.data === "seven:recargar") cargar().catch(() => {}); };
   navigator.serviceWorker?.addEventListener("message", alMensaje);
@@ -2266,7 +2272,9 @@ async function vPanelLocal() {
       pb.innerHTML = `<div class="row between" style="margin:12px 0">
           <label class="chk" style="margin:0"><input type="checkbox" id="pausa" ${l.pausado ? "checked" : ""}> Pausar pedidos</label>
           <span class="muted small">Hoy: ${hoy.length} entregados</span></div>
-        ${l.pendiente ? `<div class="notice info"><b>⏳ Tu local está en revisión.</b> Todavía no aparece en Seven. Mientras tanto armá tu carta: cuando la tengas lista te publicamos y te avisamos por WhatsApp.<div style="margin-top:8px"><button class="btn acc sm" id="ircarta">📋 Armar mi carta</button></div></div>` : ""}
+        ${l.pendiente ? `<div class="notice info"><b>⏳ Tu local está en revisión.</b> Todavía no aparece en Seven. Para publicarte falta:
+          <div class="lista-pasos"><div>${l.mp ? "✅" : "⬜"} Conectar tu Mercado Pago <i>(obligatorio)</i></div><div>${l.categorias.some((c) => c.items.length) ? "✅" : "⬜"} Cargar tu carta</div><div>⬜ Que lo revisemos (te avisamos por WhatsApp)</div></div>
+          <div class="btns" style="margin-top:8px">${l.mp ? "" : `<button class="btn acc sm" id="irmp">💳 Conectar Mercado Pago</button>`}<button class="btn ${l.mp ? "acc" : "ghost"} sm" id="ircarta">📋 Armar mi carta</button></div></div>` : ""}
         ${l.pausado ? `<div class="notice warn">Tu local aparece como pausado: nadie puede hacer pedidos.</div>` : ""}
         ${pushOn === null ? "" : pushOn ? `<div class="notice ok row between" style="gap:8px"><span>🔔 Notificaciones activadas en este celular.</span><span class="row" style="gap:6px;flex:none"><button class="btn sm" id="pprobar">Probar</button><button class="btn ghost sm" id="poff">Quitar</button></span></div>`
           : `<div class="box pushbox"><img src="${CAT_ANOTA}" alt=""><div><b>Recibí los pedidos como notificación</b><p class="small muted">Te avisa aunque tengas el celular bloqueado, y podés aceptar o cancelar desde la notificación.</p><button class="btn acc sm" id="pon">🔔 Activar notificaciones</button></div></div>`}
@@ -2280,6 +2288,7 @@ async function vPanelLocal() {
       $("#pprobar")?.addEventListener("click", async () => { try { await api("local/push/probar", { method: "POST", token: tok }); toast("Te mandamos un aviso de prueba"); } catch (err) { toast(err.message, 5000); } });
       $("#poff")?.addEventListener("click", async () => { if (!confirm("¿Dejar de recibir notificaciones en este celular?")) return; await desactivarPush(tok); pushOn = false; pintar(); });
       $("#ircarta")?.addEventListener("click", () => { tab = "carta"; carta = null; pintar(); });
+      $("#irmp")?.addEventListener("click", () => avisoMpRef?.());
       $("#pausa").onchange = async (e) => {
         try { await api("local/carta", { method: "PUT", token: tok, body: { pausado: e.target.checked } }); toast(e.target.checked ? "Pedidos pausados" : "Volviste a recibir pedidos"); await cargar(); }
         catch (err) { toast(err.message, 4000); }
@@ -2307,13 +2316,13 @@ async function vPanelLocal() {
         ${l.mp ? `<div class="notice ok">✓ Tu cuenta está conectada. Los clientes pagan la comida con Mercado Pago y la plata entra directo a tu cuenta.</div>
             <p class="small muted">${data.comision ? `Seven descuenta automáticamente una comisión del ${data.comision}% de la comida por cada venta.` : "Recibís el total de la comida: Seven no te cobra comisión (cobra una tarifa de servicio al cliente)."} El envío no pasa por Mercado Pago: lo cobra quien entrega.</p>
             <button class="btn bad sm" id="mpoff" style="margin-top:6px">Desconectar</button>`
-          : `<p class="small">Conectá tu cuenta para cobrar los pedidos online. La plata entra directo a tu Mercado Pago${data.comision ? `; Seven se queda con el ${data.comision}% de la comida` : " y recibís el total de la comida: Seven no te cobra comisión"}. No nos pasás ninguna contraseña: autorizás desde Mercado Pago.</p>
+          : `<div class="notice warn">💳 <b>Obligatorio.</b> Conectá tu Mercado Pago: ahí se depositan automáticamente los pagos de tus pedidos.</div><p class="small">Conectá tu cuenta para cobrar los pedidos online. La plata entra directo a tu Mercado Pago${data.comision ? `; Seven se queda con el ${data.comision}% de la comida` : " y recibís el total de la comida: Seven no te cobra comisión"}. No nos pasás ninguna contraseña: autorizás desde Mercado Pago.</p>
             ${data.oauth ? `<button class="btn acc block" id="mpon" style="margin-top:8px">Conectar Mercado Pago</button>` : `<div class="notice warn">La conexión con Mercado Pago todavía no está habilitada. Mientras tanto, los pedidos se pagan al recibir.</div>`}`}
       </div>
       <div class="box"><h3>Tu link</h3><p class="small muted">Compartilo en Instagram y WhatsApp: abre directo tu carta.</p>
         <div class="row"><input class="in grow" readonly value="${E(location.origin + "/r/" + l.slug)}" id="milink"><button class="btn sm" id="copiar">Copiar</button></div></div>`;
       $("#mpon")?.addEventListener("click", async (e) => { e.target.disabled = true; try { const d = await api("local/mp/conectar", { method: "POST", token: tok }); location.href = d.url; } catch (err) { toast(err.message, 4000); e.target.disabled = false; } });
-      $("#mpoff")?.addEventListener("click", async () => { if (!confirm("¿Desconectar Mercado Pago? Los pedidos pasan a pagarse al recibir.")) return; await api("local/mp/desconectar", { method: "POST", token: tok }).catch((e) => toast(e.message)); await cargar(); });
+      $("#mpoff")?.addEventListener("click", async () => { if (!confirm(l.propio ? "¿Desconectar Mercado Pago? Es obligatorio: tu local deja de aparecer en Seven hasta que conectes una cuenta." : "¿Desconectar Mercado Pago? Los pedidos pasan a pagarse al recibir.")) return; await api("local/mp/desconectar", { method: "POST", token: tok }).catch((e) => toast(e.message)); await cargar(); });
       $("#copiar").onclick = () => { navigator.clipboard?.writeText($("#milink").value).then(() => toast("Link copiado"), () => { $("#milink").select(); }); };
     }
   };
@@ -2332,7 +2341,34 @@ async function vPanelLocal() {
     await cargar().catch(() => {});
   };
   alSalir(() => { app.onclick = null; });
+  /** Aviso de Mercado Pago: conectarlo es obligatorio y los pagos se depositan ahí solos. */
+  function avisoMp() {
+    const m = modal(`<div class="sh-in" style="padding-top:26px;text-align:center" id="avisomp"><div style="font-size:48px;line-height:1">💳</div>
+      <h2>Conectá tu Mercado Pago</h2><span class="obl">Obligatorio</span>
+      <p style="margin:12px 0 0">Los pagos de tus pedidos <b>se depositarán automáticamente en tu cuenta de Mercado Pago</b>. No tenés que hacer nada más: cada venta te llega sola.</p>
+      <p class="small muted" style="margin:10px 0 0">No nos pasás ninguna contraseña: autorizás desde Mercado Pago, en un minuto.${data.local.pendiente ? " Sin esto no podemos publicar tu local." : ""}</p>
+      ${data.oauth ? `<button class="btn acc block" id="mpgo" style="margin-top:16px">Conectar Mercado Pago</button>`
+        : `<div class="notice warn" style="margin-top:14px;text-align:left">La conexión se habilita en los próximos días. Te avisamos por WhatsApp para que la hagas.</div>`}
+      <button class="btn ghost block" id="mplater" style="margin-top:8px">${data.oauth ? "Más tarde" : "Entendido"}</button></div>`);
+    $("#mplater", m.el).onclick = m.close;
+    $("#mpgo", m.el)?.addEventListener("click", async (e) => {
+      e.target.disabled = true;
+      try { const d = await api("local/mp/conectar", { method: "POST", token: tok }); location.href = d.url; }
+      catch (err) { toast(err.message, 4000); e.target.disabled = false; }
+    });
+  }
+  avisoMpRef = avisoMp;
   await cargar();
+  if (mpVuelta === "ok") {
+    const ok = modal(`<div class="sh-in" style="padding-top:26px;text-align:center"><div style="font-size:48px;line-height:1">✅</div><h2>¡Mercado Pago conectado!</h2>
+      <p style="margin:10px 0 0">Desde ahora, los pagos de tus pedidos <b>se depositan automáticamente en tu cuenta de Mercado Pago</b>.</p>
+      <button class="btn acc block" id="mpok" style="margin-top:16px">Entendido</button></div>`);
+    $("#mpok", ok.el).onclick = ok.close;
+  } else if (!data.local.mp && (data.oauth || data.local.pendiente)) {
+    // A los locales ya publicados no les tapa los pedidos: se lo recuerda una vez por día.
+    const hoy = new Date().toDateString();
+    if (data.local.pendiente || data.local.propio || ls.get("avisoMp") !== hoy) { ls.set("avisoMp", hoy); avisoMp(); }
+  }
   const t = setInterval(() => { if (tab !== "carta") cargar().catch(() => {}); }, 10000);
   alSalir(() => clearInterval(t));
 }
@@ -2413,7 +2449,8 @@ async function vAdmin() {
     const pint = () => {
       $("#ll").innerHTML = LS.map((l, i) => `<details class="ed" data-i="${i}" ${l._open ? "open" : ""}><summary>${logoHtml(l, 40)}<span class="grow">${E(l.nombre || "Nuevo local")}<br><span class="muted small">${l.pendiente ? "<b>⏳ Para aprobar</b>" : l.oculto ? "Oculto" : l.pausado ? "Pausado" : "Visible"} · ${l.mp ? "MP conectado" : "sin MP"} · ${l.dueno ? "entra con Google" : l.tieneClave ? "con clave" : "sin clave"}</span></span></summary>
         ${l.pendiente ? `<div class="notice info" style="margin-top:12px"><b>Se sumó desde la app.</b> Revisá los datos y la carta (${l.categorias.reduce((a, c) => a + c.items.length, 0)} productos). Al aprobarlo aparece para todos.
-          <div class="btns" style="margin-top:8px"><button class="btn acc sm" data-aprobar="${i}">✅ Aprobar y publicar</button>${l.whatsapp ? `<a class="btn wa sm" target="_blank" rel="noopener" href="${wa(l.whatsapp, `¡Hola! Te escribimos de Seven por ${l.nombre}.`)}">${IC.wa} WhatsApp</a>` : ""}</div></div>` : ""}
+          ${l.mp ? "" : `<div style="margin-top:6px">⚠️ <b>Todavía no conectó su Mercado Pago.</b> Es obligatorio: no se puede publicar hasta que lo conecte.</div>`}
+          <div class="btns" style="margin-top:8px"><button class="btn acc sm" data-aprobar="${i}" ${l.mp ? "" : "disabled"}>✅ Aprobar y publicar</button>${l.whatsapp ? `<a class="btn wa sm" target="_blank" rel="noopener" href="${wa(l.whatsapp, `¡Hola! Te escribimos de Seven por ${l.nombre}.`)}">${IC.wa} WhatsApp</a>` : ""}</div></div>` : ""}
         <div class="grid2"><label class="f"><span>Nombre</span><input class="in" data-i="${i}" data-f="nombre" value="${E(l.nombre)}"></label>
           <label class="f"><span>Dirección web</span><input class="in" data-i="${i}" data-f="slug" value="${E(l.slug)}" placeholder="el-rebajon"></label></div>
         <div class="grid2"><label class="f"><span>Tipo</span><input class="in" data-i="${i}" data-f="tipo" value="${E(l.tipo)}" placeholder="Hamburguesería"></label>

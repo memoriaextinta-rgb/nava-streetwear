@@ -29,6 +29,8 @@ export async function crear(b) {
   const [locs, aj] = await Promise.all([locales(), ajustes()]);
   const l = locs.find((x) => x.slug === str(b.slug, 40) && visible(x));
   if (!l) fail(404, "Ese local ya no está en la app.");
+  // Los locales que se sumaron desde la app solo venden con su Mercado Pago conectado.
+  if (l.dueno && !(await cuenta(l.slug))) fail(409, `${l.nombre} no está tomando pedidos en este momento.`);
   if (!abierto(l)) fail(409, l.pausado ? `${l.nombre} no está tomando pedidos en este momento.` : `${l.nombre} está cerrado ahora.`);
   const lines = Array.isArray(b.items) ? b.items.slice(0, 40) : [];
   if (!lines.length) fail(400, "Agregá al menos un producto.");

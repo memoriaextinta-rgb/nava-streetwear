@@ -49,7 +49,9 @@ async function rutas(req, partes) {
     const [aj, ls] = await Promise.all([ajustes(), locales()]);
     const vis = ls.filter(visible);
     const mps = await Promise.all(vis.map((l) => mpEstado(l.slug)));
-    return json({ ajustes: aj, locales: vis.map((l, i) => ({ ...publico(l, mps[i]), abierto: abierto(l) })) });
+    // Un local sumado desde la app sin Mercado Pago conectado no aparece (por ejemplo, si lo desconectó).
+    const lista = vis.map((l, i) => [l, mps[i]]).filter(([l, mp]) => !l.dueno || mp);
+    return json({ ajustes: aj, locales: lista.map(([l, mp]) => ({ ...publico(l, mp), abierto: abierto(l) })) });
   }
   if (a === "pedidos" && !b && m === "POST") {
     const d = await body(req);
@@ -210,6 +212,11 @@ async function rutas(req, partes) {
         return limpiarLocal({ ...l, pw: v?.pw || null, dueno: v?.dueno || "" });
       });
       const slugs = nuevos.map((l) => l.slug);
+      // Conectar Mercado Pago es obligatorio para publicar un local que se sumó desde la app.
+      for (const l of nuevos) {
+        if (!l.dueno || l.pendiente || !prev.find((x) => x.slug === l.slug)?.pendiente) continue;
+        if (!(await mpEstado(l.slug))) fail(400, `${l.nombre} todavía no conectó su Mercado Pago: es obligatorio para publicarlo.`);
+      }
       if (nuevos.some((l) => !l.slug || !l.nombre)) fail(400, "Cada local necesita nombre y dirección web (slug).");
       if (new Set(slugs).size !== slugs.length) fail(400, "Hay dos locales con la misma dirección web.");
       await guardarLocales(nuevos); return json({ ok: true });
@@ -269,7 +276,7 @@ async function rutas(req, partes) {
         ps = ps.map((p) => ok.get(p.id) || p);
       }
       return json({
-        local: { ...publico(l, await mpEstado(l.slug)), categorias: l.categorias, abierto: abierto(l) },
+        local: { ...publico(l, await mpEstado(l.slug)), categorias: l.categorias, abierto: abierto(l), propio: Boolean(l.dueno) },
         oauth: oauthListo(), comision: comisionPct(),
         pedidos: ps.map((p) => ({ ...vistaCliente(p), cliente: p.cliente, direccion: p.direccion, referencia: p.referencia, nota: p.nota, zona: p.zona?.nombre || "", rep: p.rep, reparto: p.reparto })),
       });
