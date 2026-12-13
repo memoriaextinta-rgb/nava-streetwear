@@ -55,13 +55,6 @@ section>.sub{color:var(--muted);margin:0 0 16px}
 .ben h3{font-size:18px;font-weight:800;margin-bottom:3px}
 .ben p{margin:0;color:#c8c8c8;font-size:15px}
 
-table{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;font-size:15px}
-th,td{padding:13px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
-tr:last-child td{border-bottom:0}
-th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700;background:#151515}
-th.s,td.s{background:rgba(60,207,125,.07)}
-td.s{font-weight:700;color:#fff}
-.si{color:var(--ok)}.no{color:var(--bad)}
 .nota{font-size:13px;color:var(--muted);margin-top:10px}
 
 .plata{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
@@ -135,18 +128,6 @@ footer a{color:var(--muted)}
   </section>
 
   <section>
-    <h2>Seven vs. otras apps</h2>
-    <p class="sub">Lo que pagás vos como local.</p>
-    <table>
-      <tr><th></th><th class="s">Seven</th><th>Apps grandes de delivery</th></tr>
-      <tr><td>Comisión por cada venta</td><td class="s"><span class="si">✓</span> $0</td><td><span class="no">✗</span> Un porcentaje de cada pedido</td></tr>
-      <tr><td>Costo para sumarte</td><td class="s"><span class="si">✓</span> Gratis</td><td>Depende de la app</td></tr>
-      <tr><td>La plata llega a</td><td class="s"><span class="si">✓</span> Tu Mercado Pago, en cada venta</td><td>Te liquidan cada tanto</td></tr>
-      <tr><td>Hecha para</td><td class="s"><span class="si">✓</span> <span id="ciudad2">Curuzú Cuatiá</span></td><td>Todo el país</td></tr>
-    </table>
-  </section>
-
-  <section>
     <h2>Quién paga qué</h2>
     <p class="sub">Ejemplo de un pedido de $20.000 con envío al centro.</p>
     <div class="plata">
@@ -206,7 +187,7 @@ footer a{color:var(--muted)}
   try {
     const d = await (await fetch("/api/app")).json(), a = d.ajustes || {};
     const $m = (n) => "$" + Math.round(n).toLocaleString("es-AR");
-    if (a.ciudad) for (const id of ["ciudad", "ciudad2", "ciudad3"]) document.getElementById(id).textContent = a.ciudad;
+    if (a.ciudad) for (const id of ["ciudad", "ciudad3"]) document.getElementById(id).textContent = a.ciudad;
     if (a.tarifaPct) document.getElementById("ej-tarifa").textContent = $m(Math.min(a.tarifaMax || Infinity, Math.max(a.tarifaMin || 0, 20000 * a.tarifaPct / 100)));
     const z = (a.zonas || [])[0]; if (z) document.getElementById("ej-envio").textContent = $m(z.envio);
     if (a.whatsapp) {
