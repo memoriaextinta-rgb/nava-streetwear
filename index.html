@@ -1572,12 +1572,13 @@ async function vConectarMp() {
     <p class="s">Es para <b>${E(info.nombre)}</b> en Seven. Los pagos de tus pedidos <b>se depositarán automáticamente en tu cuenta de Mercado Pago</b>.</p>
     ${aviso ? `<div class="notice warn" style="text-align:left;margin-top:12px">${E(aviso)}</div>` : ""}
     <div class="lines small" style="text-align:left;margin-top:14px">
-      <div class="line">1️⃣ <div class="grow">Tocá el botón y entrá con la cuenta de Mercado Pago <b>donde querés recibir la plata</b>.</div></div>
-      <div class="line">2️⃣ <div class="grow">Tocá <b>«Autorizar»</b> o «Permitir». Si se abre la app de Mercado Pago, autorizá ahí.</div></div>
+      <div class="line">1️⃣ <div class="grow">Tocá el botón: se abre la <b>página web de Mercado Pago</b> (es normal, la conexión se hace ahí y no en la app). Iniciá sesión con la cuenta <b>donde querés recibir la plata</b>.</div></div>
+      <div class="line">2️⃣ <div class="grow">Tocá <b>«Autorizar»</b> o «Permitir».</div></div>
       <div class="line">3️⃣ <div class="grow">Volvés solo a esta página con el ✅.</div></div>
     </div>
     <button class="btn acc block" id="mpgo" style="margin-top:16px">Conectar Mercado Pago</button>
-    <p class="hint" style="text-align:center;margin-top:10px">No nos pasás ninguna contraseña: autorizás directo en Mercado Pago.</p>`);
+    <p class="hint" style="text-align:center;margin-top:10px">No nos pasás ninguna contraseña: autorizás directo en Mercado Pago.</p>
+    <p class="hint" style="text-align:center;margin-top:6px">Si lo abriste desde WhatsApp y no te deja iniciar sesión, tocá los 3 puntitos ⋮ y elegí «Abrir en Chrome».</p>`);
   $("#mpgo").onclick = async (e) => {
     e.target.disabled = true;
     try { const d = await api("mp/link", { method: "POST", body: { t } }); location.href = d.url; }
@@ -2401,7 +2402,7 @@ async function vPanelLocal() {
     const m = modal(`<div class="sh-in" style="padding-top:26px;text-align:center" id="avisomp"><div style="font-size:48px;line-height:1">💳</div>
       <h2>Conectá tu Mercado Pago</h2><span class="obl">Obligatorio</span>
       <p style="margin:12px 0 0">Los pagos de tus pedidos <b>se depositarán automáticamente en tu cuenta de Mercado Pago</b>. No tenés que hacer nada más: cada venta te llega sola.</p>
-      <p class="small muted" style="margin:10px 0 0">Entrá con la cuenta donde querés recibir la plata y tocá «Autorizar». Si se abre la app de Mercado Pago, autorizá ahí. No nos pasás ninguna contraseña.${data.local.pendiente ? " Sin esto no podemos publicar tu local." : ""}</p>
+      <p class="small muted" style="margin:10px 0 0">Se abre la página web de Mercado Pago (es normal): iniciá sesión con la cuenta donde querés recibir la plata y tocá «Autorizar». No nos pasás ninguna contraseña.${data.local.pendiente ? " Sin esto no podemos publicar tu local." : ""}</p>
       ${data.oauth ? `<button class="btn acc block" id="mpgo" style="margin-top:16px">Conectar Mercado Pago</button>`
         : `<div class="notice warn" style="margin-top:14px;text-align:left">La conexión se habilita en los próximos días. Te avisamos por WhatsApp para que la hagas.</div>`}
       <button class="btn ghost block" id="mplater" style="margin-top:8px">${data.oauth ? "Más tarde" : "Entendido"}</button></div>`);
