@@ -40,7 +40,8 @@ async function sinAceptar(ahora) {
 /** Viajes de hoy por repartidor (solo se calcula si hay algo que ofrecer). */
 async function viajesDeHoy(ahora) {
   const hoy = fechaAR.format(ahora), cuenta = new Map();
-  for (const p of await listar((x) => x.rep?.id && fechaAR.format(new Date(x.creado)) === hoy, 200)) cuenta.set(p.rep.id, (cuenta.get(p.rep.id) || 0) + 1);
+  for (const p of await listar((x) => x.rep?.id && fechaAR.format(new Date(x.creado)) === hoy, 200))
+    for (const r of [p.rep, p.rep2]) if (r) cuenta.set(r.id, (cuenta.get(r.id) || 0) + 1);
   return cuenta;
 }
 

@@ -7,7 +7,7 @@ import {
 import { abierto, ajustes, guardarLocales, limpiarAjustes, limpiarLocal, locales, publico, visible } from "../lib/datos.mjs";
 import * as altas from "../lib/altas.mjs";
 import { callback, comisionPct, cuenta, desconectar, linkConectar, oauthListo, preferencia } from "../lib/mp.mjs";
-import { accion, conFee, crear, devolverPago, leer, listar, verificarPago, vistaCliente, vistaRep } from "../lib/pedidos.mjs";
+import { accion, conFee, crear, devolverPago, esDelRep, leer, listar, verificarPago, vistaCliente, vistaRep } from "../lib/pedidos.mjs";
 import * as avisos from "../lib/avisos.mjs";
 import * as clientes from "../lib/clientes.mjs";
 import { esAdmin, guardarAdmins, leerAdmins } from "../lib/admins.mjs";
@@ -211,7 +211,7 @@ async function rutas(req, partes) {
     }
     if (b === "pedidos" && m === "GET") {
       const ps = await listar(() => true, 150);
-      return json({ pedidos: ps.map((p) => ({ ...vistaCliente(p), slug: p.slug, cliente: p.cliente, direccion: p.direccion, rep: p.rep, mpFee: p.mpFee })) });
+      return json({ pedidos: ps.map((p) => ({ ...vistaCliente(p), slug: p.slug, cliente: p.cliente, direccion: p.direccion, rep: p.rep, rep2: p.rep2 || null, mpFee: p.mpFee })) });
     }
     if (b === "ajustes" && m === "PUT") {
       const aj = limpiarAjustes(await body(req));
@@ -298,12 +298,12 @@ async function rutas(req, partes) {
       return json({
         local: { ...publico(l, await mpEstado(l.slug)), categorias: l.categorias, abierto: abierto(l), propio: Boolean(l.dueno) },
         oauth: oauthListo(), comision: comisionPct(),
-        pedidos: ps.map((p) => ({ ...vistaCliente(p), cliente: p.cliente, direccion: p.direccion, referencia: p.referencia, nota: p.nota, zona: p.zona?.nombre || "", rep: p.rep, reparto: p.reparto })),
+        pedidos: ps.map((p) => ({ ...vistaCliente(p), cliente: p.cliente, direccion: p.direccion, referencia: p.referencia, nota: p.nota, zona: p.zona?.nombre || "", rep: p.rep, rep2: p.rep2 || null, reparto: p.reparto })),
       });
     }
     if (b === "pedido" && m === "POST") {
       const d = await body(req); const p = await accion(str(d.id, 20), "local", str(d.accion, 20), l.slug);
-      if (p.estado === "entregado" && p.rep) await reps.sumarEntrega(p.rep.id);
+      if (p.estado === "entregado") for (const x of [p.rep, p.rep2]) if (x) await reps.sumarEntrega(x.id);
       return json({ ok: true, estado: p.estado, devolucion: vistaCliente(p).devolucion });
     }
     if (b === "devolver" && m === "POST") {
@@ -336,7 +336,7 @@ async function rutas(req, partes) {
   if (a === "rep") {
     const r = await sesion(req, "rep");
     if (!b && m === "GET") {
-      const ps = await listar((p) => p.estado === "buscando" || (p.rep?.id === r.id && (ACTIVOS.has(p.estado)
+      const ps = await listar((p) => p.estado === "buscando" || (esDelRep(p, r.id) && (ACTIVOS.has(p.estado)
         || (p.estado === "cancelado" && Date.now() - (p.historial.at(-1)?.t || 0) < 3600e3))), 60);
       // Sesión que se renueva sola: si ya pasó un día desde la última, le damos una nueva de 30 días.
       const t = readToken(req), renovar = t.exp - Date.now() < (REP_DIAS - 1) * 864e5 ? makeToken("rep", r.id, r.v, REP_DIAS * 24) : undefined;
@@ -344,7 +344,7 @@ async function rutas(req, partes) {
     }
     if (b === "pedido" && m === "POST") {
       const d = await body(req); const p = await accion(str(d.id, 20), "rep", str(d.accion, 20), r, { min: d.min });
-      if (p.estado === "entregado") await reps.sumarEntrega(r.id);
+      if (p.estado === "entregado") for (const x of [p.rep, p.rep2]) if (x) await reps.sumarEntrega(x.id);
       return json({ ok: true, estado: p.estado });
     }
     if (b === "alias" && m === "POST") return json({ yo: await reps.cambiarAlias(r.id, (await body(req)).alias) });

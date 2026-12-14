@@ -1,6 +1,6 @@
 // Pedidos: creación con precios del servidor, vistas según quién mira (cliente, local, repartidor) y cambios de estado.
 import { db, fail, randomId, str, timeId } from "./base.mjs";
-import { abierto, ajustes, linea, locales, tarifaDe, ubicacion, visible } from "./datos.mjs";
+import { abierto, ajustes, linea, locales, repartidoresPara, tarifaDe, ubicacion, visible } from "./datos.mjs";
 import { avisarPedido } from "./avisos.mjs";
 import { cuenta, devolver, pagoAprobado } from "./mp.mjs";
 
@@ -53,17 +53,19 @@ export async function crear(b) {
     if (direccion.length < 4) fail(400, "Escribí la dirección de entrega.");
   }
   const mp = aConfirmar ? null : await cuenta(l.slug);
+  // Pedido grande: van 2 repartidores y cada uno cobra el envío de la zona.
+  const cupos = zona && !aConfirmar ? repartidoresPara(aj, subtotal) : 1;
   const p = {
     id: timeId(), k: randomId(10), slug: l.slug,
     local: { nombre: l.nombre, direccion: l.direccion, whatsapp: l.whatsapp, ubic: l.ubic || null, kiosco: l.kiosco === true },
     creado: new Date().toISOString(), items, subtotal, aConfirmar,
-    entrega: retiro ? "retiro" : "envio", zona, envio: zona ? zona.envio : 0,
+    entrega: retiro ? "retiro" : "envio", zona, envio: zona ? zona.envio * cupos : 0, envioRep: zona ? zona.envio : 0, cupos,
     cliente: { nombre, wa }, direccion, ubic: retiro ? null : ubicacion(b.ubic), referencia: str(b.referencia, 140), nota: str(b.nota, 300),
     // Si el local cobra con Mercado Pago, la comida se paga siempre online (así sale la comisión).
     // Cómo le paga el cliente al repartidor lo que queda al recibir (el envío, y la comida si no pagó online).
     pagoEnvio: b.pagoEnvio === "transferencia" ? "transferencia" : "efectivo",
     pago: mp ? "mp" : "recibir", pagado: false, mpFee: 0, tarifa: mp ? tarifaDe(aj, subtotal) : 0,
-    estado: mp ? "pago_pendiente" : "nuevo", reparto: null, rep: null,
+    estado: mp ? "pago_pendiente" : "nuevo", reparto: null, rep: null, rep2: null,
     historial: [{ e: mp ? "pago_pendiente" : "nuevo", t: Date.now() }],
   };
   await guardar(p, null);
@@ -109,23 +111,30 @@ export async function devolverPago(id) {
   return (await leer(id)).data;
 }
 
+// Con transferencia, el cliente ve el alias del repartidor y su nombre completo para confirmar a quién le transfiere.
+const repCliente = (p, r) => r ? { nombre: r.nombre.split(" ")[0], ...(p.pagoEnvio === "transferencia" && r.alias ? { alias: r.alias, titular: r.nombre } : {}) } : null;
+/** El repartidor está en el pedido (el primero o, en un pedido grande, el segundo). */
+export const esDelRep = (p, repId) => Boolean(repId) && (p.rep?.id === repId || p.rep2?.id === repId);
+
 /** Lo que ve el cliente en el seguimiento. */
 export const vistaCliente = (p) => ({
   id: p.id, estado: p.estado, estadoTxt: ESTADOS[p.estado], local: p.local, items: p.items, subtotal: p.subtotal,
   aConfirmar: p.aConfirmar, entrega: p.entrega, envio: p.envio, zona: p.zona?.nombre || "", pago: p.pago, pagado: p.pagado, tarifa: p.tarifa || 0,
   pagoEnvio: p.pagoEnvio || "efectivo", canceladoPor: p.canceladoPor || "", eta: p.eta || null, etaFalta: p.eta ? Math.round((p.eta - Date.now()) / 60000) : null, etaMin: p.etaMin || null, reparto: p.reparto || null,
-  // Con transferencia, el cliente ve el alias del repartidor y su nombre completo para confirmar a quién le transfiere.
-  rep: p.rep ? { nombre: p.rep.nombre.split(" ")[0], ...(p.pagoEnvio === "transferencia" && p.rep.alias ? { alias: p.rep.alias, titular: p.rep.nombre } : {}) } : null,
+  rep: repCliente(p, p.rep), rep2: repCliente(p, p.rep2), cupos: p.cupos || 1, envioRep: p.envioRep ?? p.envio,
   creado: p.creado, historial: p.historial,
   devolucion: p.devolucion ? { estado: p.devolucion.estado, monto: p.devolucion.monto || 0, motivo: p.devolucion.motivo || "" } : null,
 });
 
 /** Lo que ve un repartidor: los datos del cliente solo cuando el pedido es suyo. */
 export function vistaRep(p, repId) {
-  const mio = p.rep?.id === repId;
+  const mio = esDelRep(p, repId), otro = p.rep?.id === repId ? p.rep2 : p.rep;
   return {
-    id: p.id, estado: p.estado, estadoTxt: ESTADOS[p.estado], local: p.local, zona: p.zona?.nombre || "", envio: p.envio, canceladoPor: p.canceladoPor || "",
+    id: p.id, estado: p.estado, estadoTxt: ESTADOS[p.estado], local: p.local, zona: p.zona?.nombre || "", envio: p.envioRep ?? p.envio, canceladoPor: p.canceladoPor || "",
     cantidad: p.items.reduce((a, x) => a + x.q, 0), creado: p.creado, mio, ofrecido: p.oferta === repId,
+    // Pedido grande: van 2. El primero que lo toma es el principal (cobra la comida si no está pagada).
+    dos: p.cupos === 2, faltaUno: p.cupos === 2 && !p.rep2, yaVa: p.cupos === 2 && p.rep ? p.rep.nombre.split(" ")[0] : "",
+    principal: p.rep?.id === repId, companero: mio && otro ? { nombre: otro.nombre, wa: otro.wa } : null,
     ...(mio ? { cliente: p.cliente, direccion: p.direccion, ubic: p.ubic || null, referencia: p.referencia, nota: p.nota, items: p.items, pago: p.pago, pagado: p.pagado, subtotal: p.subtotal, aConfirmar: p.aConfirmar, pagoEnvio: p.pagoEnvio || "efectivo" } : {}),
   };
 }
@@ -145,7 +154,7 @@ export async function listar(filtro = () => true, max = 120) {
 // Qué puede hacer cada uno según el estado. Cada entrada: estados de origen → estado nuevo.
 const LOCAL = {
   aceptar: [["nuevo"], "preparando"],
-  propio: [["nuevo", "preparando", "buscando"], "en_camino", (p) => { p.reparto = "propio"; p.rep = null; }],
+  propio: [["nuevo", "preparando", "buscando"], "en_camino", (p) => { p.reparto = "propio"; p.rep = null; p.rep2 = null; unSolo(p); }],
   buscar: [["nuevo", "preparando"], "buscando", (p) => { p.reparto = "app"; }],
   listo: [["nuevo", "preparando"], "listo"],
   entregado: [["en_camino", "listo", "asignado"], "entregado"],
@@ -159,8 +168,12 @@ const REP = {
   tomar: [["buscando"], "asignado"],
   en_camino: [["asignado"], "en_camino"],
   entregado: [["en_camino", "asignado"], "entregado"],
-  soltar: [["asignado"], "buscando"],
+  soltar: [["asignado", "buscando"], "buscando"],
+  // Pedido grande sin segundo repartidor: el que ya lo tomó lo lleva solo (el cliente paga un envío).
+  solo: [["buscando"], "asignado"],
 };
+/** Pasa un pedido grande a uno de un solo repartidor: un solo envío. */
+function unSolo(p) { if (p.cupos === 2) { p.cupos = 1; p.envio = p.envioRep ?? p.envio; } }
 // «auto»: el revisor de cada minuto (vigia.mjs), con los mismos permisos que el admin.
 const TABLAS = { local: LOCAL, rep: REP, cliente: CLIENTE, admin: ADMIN, auto: ADMIN };
 
@@ -176,7 +189,9 @@ export async function accion(id, quien, acc, actor, extra = {}) {
   const tabla = TABLAS[quien];
   const t = tabla[acc]; if (!t) fail(400, "Acción desconocida.");
   if (quien === "local" && p.slug !== actor) fail(403, "Ese pedido es de otro local.");
-  if (quien === "rep" && acc !== "tomar" && p.rep?.id !== actor.id) fail(403, "Ese pedido lo tiene otro repartidor.");
+  if (quien === "rep" && acc !== "tomar" && !esDelRep(p, actor.id)) fail(403, "Ese pedido lo tiene otro repartidor.");
+  if (quien === "rep" && acc === "tomar" && esDelRep(p, actor.id)) fail(409, "Ya tomaste este pedido: esperá al otro repartidor.");
+  if (quien === "rep" && acc === "solo" && (p.cupos !== 2 || p.rep?.id !== actor.id || p.rep2)) fail(409, "Este pedido ya no espera a otro repartidor. Actualizá la pantalla.");
   if (quien === "local" && acc === "listo" && p.entrega !== "retiro") fail(400, "Este pedido es con envío.");
   if (quien === "local" && (acc === "buscar" || acc === "propio") && p.entrega !== "envio") fail(400, "Este pedido es para retirar en el local.");
   if (!t[0].includes(p.estado)) fail(409, quien === "cliente" && acc === "cancelar"
@@ -186,17 +201,27 @@ export async function accion(id, quien, acc, actor, extra = {}) {
   if (p.estado === "cancelado") p.canceladoPor = quien;
   if (quien === "rep" && acc === "tomar" && !actor.alias) fail(400, "Antes de tomar pedidos cargá tu alias de Mercado Pago (arriba en tu pantalla).");
   if (quien === "rep" && acc === "tomar") {
-    p.rep = { id: actor.id, nombre: actor.nombre, wa: actor.wa, alias: actor.alias };
-    const min = MINUTOS.has(Number(extra.min)) ? Number(extra.min) : 20;
-    p.eta = Date.now() + min * 60e3; p.etaMin = min;
+    const yo = { id: actor.id, nombre: actor.nombre, wa: actor.wa, alias: actor.alias };
+    const min = MINUTOS.has(Number(extra.min)) ? Number(extra.min) : 20, eta = Date.now() + min * 60e3;
+    // Pedido grande: el primero lo toma y sigue buscando al segundo; con el segundo queda asignado.
+    if (p.cupos === 2 && !p.rep) { p.rep = yo; p.estado = "buscando"; }
+    else if (p.cupos === 2) p.rep2 = yo;
+    else p.rep = yo;
+    // Al cliente se le muestra cuándo llega el último de los dos.
+    if (!p.eta || eta > p.eta) { p.eta = eta; p.etaMin = min; }
+    p.oferta = null;
   }
-  if (quien === "rep" && acc === "soltar") { p.eta = null; p.etaMin = null; }
-  if (quien === "rep" && acc === "soltar") p.rep = null;
+  if (quien === "rep" && acc === "solo") unSolo(p);
+  if (quien === "rep" && acc === "soltar") {
+    // Si suelta uno de los dos, el otro queda como principal y se busca a alguien más.
+    if (p.rep2?.id === actor.id) p.rep2 = null; else { p.rep = p.rep2 || null; p.rep2 = null; }
+    if (!p.rep) { p.eta = null; p.etaMin = null; }
+  }
   if (p.estado !== "buscando") p.oferta = null;
   p.historial.push({ e: p.estado, t: Date.now() });
   await guardar(p, r.etag);
   // Pedido esperando repartidor: lo anota para que el revisor se lo ofrezca a alguien si nadie lo toma.
-  if (p.estado === "buscando") await db().setJSON(VIGIA_REP + p.id, { t: Date.now(), ofrecidos: [] });
+  if (p.estado === "buscando") await db().setJSON(VIGIA_REP + p.id, { t: Date.now(), ofrecidos: [p.rep?.id].filter(Boolean) });
   return p.estado === "cancelado" && p.pagado ? devolverPago(p.id) : p;
 }
 

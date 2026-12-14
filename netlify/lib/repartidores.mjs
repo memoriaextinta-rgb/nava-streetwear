@@ -4,7 +4,7 @@ import { db, fail, hashPw, randomId, str } from "./base.mjs";
 import { ajustes } from "./datos.mjs";
 
 const key = (id) => `rep/${id}`;
-const VEHICULOS = new Set(["Moto", "Bici", "Auto"]);
+const VEHICULOS = new Set(["Moto", "Bici"]);
 
 /** Alias (6 a 20 letras, números, puntos o guiones) o CVU/CBU de 22 números. "" si no es válido. */
 export function alias(v) {

@@ -89,7 +89,7 @@ export async function ofrecerPedido(p, repId) {
   try {
     return await enviar(repPush(repId), {
       title: `🛵 Te ofrecemos un pedido de ${p.local?.nombre || "un local"}`,
-      body: `Zona ${p.zona?.nombre || "—"} · ganás ${$m(p.envio || 0)}. Nadie lo tomó todavía: abrí Seven y tomalo.`,
+      body: `Zona ${p.zona?.nombre || "—"} · ganás ${$m(p.envioRep ?? p.envio ?? 0)}.${p.cupos === 2 ? " Pedido grande: van 2 repartidores." : ""} Nadie lo tomó todavía: abrí Seven y tomalo.`,
       tag: "oferta-" + p.id, url: "/reparto", fijo: true,
     });
   } catch (err) { console.error("oferta a repartidor", err); return 0; }

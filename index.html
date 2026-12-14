@@ -837,7 +837,7 @@ async function vHome() {
       <p>Elegí, pedí y recibí en tu casa${isFinite(envMin) ? ` · envíos desde ${$m(envMin)}` : ""}. O retiralo vos.</p>
       <div class="search"><img class="gatito" src="${CAT_SALUDA}" alt="">${IC.search}<input id="q" type="search" placeholder="Buscar local o comida" autocomplete="off" aria-label="Buscar"></div>
       <div class="cta arriba">
-        <a class="dark" href="/repartidores" data-link><b>Repartí con Seven</b><span>Ganá plata con tu moto, bici o auto.</span></a>
+        <a class="dark" href="/repartidores" data-link><b>Repartí con Seven</b><span>Ganá plata con tu moto o bici.</span></a>
         <a href="/sumar-local" data-link><b>¿Tenés un local?</b><span>Sumate gratis y recibí pedidos.</span></a>
       </div>
       ${tipos.length > 1 ? `<div class="chips" id="tipos"><button class="chip on" data-t="">Todos</button>${tipos.map((t) => `<button class="chip" data-t="${E(t)}">${emoTipo(t)} ${E(t)}</button>`).join("")}</div>` : ""}
@@ -1177,8 +1177,10 @@ function abrirCarrito() {
   const pintar = (errores = {}, msg = "") => {
     if (!cart.items.length) { m.close(); refrescarItems(l); return; }
     const zona = aj.zonas.find((z) => z.id === f.zona);
-    const envio = f.entrega === "envio" && zona ? zona.envio : 0;
     const aConf = cartAConfirmar(), sub = cartSub();
+    // Pedido grande: lo llevan 2 repartidores y cada uno cobra su envío (igual que el servidor).
+    const dosReps = f.entrega === "envio" && !aConf && aj.pedidoGrande > 0 && sub >= aj.pedidoGrande;
+    const envio = f.entrega === "envio" && zona ? zona.envio * (dosReps ? 2 : 1) : 0;
     const pagaMp = l.mp && !aConf, tarifa = pagaMp ? tarifaDe(aj, sub) : 0;
     const minimoFalta = !aConf && l.pedidoMinimo && sub < l.pedidoMinimo;
     $("#cbody", m.el).innerHTML = `
@@ -1209,8 +1211,9 @@ function abrirCarrito() {
         <div class="tot" style="margin:0;padding:0;border:0">
           <div><span>${l.kiosco ? "Productos" : "Comida"}</span><b>${aConf ? "A confirmar" : $m(sub)}</b></div>
           ${tarifa ? `<div><span>Tarifa de servicio</span><b>${$m(tarifa)}</b></div>` : ""}
-          ${f.entrega === "envio" ? `<div><span>Envío ${zona ? "· " + E(zona.nombre) : ""}</span><b>${zona ? $m(envio) : "Elegí tu zona"}</b></div>` : `<div><span>Retiro</span><b>Gratis</b></div>`}
+          ${f.entrega === "envio" ? `<div><span>Envío ${zona ? "· " + E(zona.nombre) : ""}${dosReps ? " · 2 repartidores" : ""}</span><b>${zona ? $m(envio) : "Elegí tu zona"}</b></div>` : `<div><span>Retiro</span><b>Gratis</b></div>`}
           <div class="big"><span>Total</span><span>${aConf ? "A confirmar" : $m(sub + tarifa + envio)}</span></div>
+          ${dosReps ? `<div class="notice" id="f-dos" style="margin-top:10px;font-size:13.5px">📦 <b>Pedido grande:</b> lo llevan 2 repartidores para que llegue todo bien, por eso son 2 envíos${zona ? ` de ${$m(zona.envio)}` : ""}.</div>` : ""}
         </div>
         <div class="notice ${pagaMp ? "info" : ""}" style="margin-top:12px;font-size:13.5px">
           ${pagaMp ? `<b>${tarifa ? `La comida y la tarifa (${$m(sub + tarifa)})` : `La comida (${$m(sub)})`} se pagan ahora con Mercado Pago.</b><br>` : `<b>Pagás la comida al recibir</b>${aConf ? ": el local te confirma el total por WhatsApp" : ""}.<br>`}
@@ -1311,9 +1314,12 @@ function etapaCliente(p) {
     filas.push(p.local?.kiosco ? fila("🛍️", "Están preparando tu pedido", "", "now") : fila("👨‍🍳", "Están cocinando tu pedido", "", "now"));
     if (envio && p.reparto !== "propio") filas.push(fila("🛵", "Se asignará tu pedido a un repartidor libre", "Cuando esté listo para salir."));
   }
-  if (p.estado === "buscando") filas.push(fila("🛵", "Se asignará tu pedido a un repartidor libre", "Ya casi está: estamos avisando a los repartidores.", "now"));
-  if (p.estado === "asignado" && p.rep) filas.push(fila("✅", `Tu envío fue aceptado por el repartidor ${E(p.rep.nombre)}`, `Va a buscar tu pedido${llega()}.`, "ok"));
-  if (p.estado === "en_camino") filas.push(fila("🛵", p.rep ? `${E(p.rep.nombre)} está en camino` : "Tu pedido está en camino", p.rep ? `Ya salió con tu pedido${llega()}.` : "", "ok"));
+  const quienes = p.rep2 ? `${E(p.rep.nombre)} y ${E(p.rep2.nombre)}` : p.rep ? E(p.rep.nombre) : "";
+  if (p.estado === "buscando") filas.push(p.cupos === 2 && p.rep
+    ? fila("🛵", `${E(p.rep.nombre)} ya tomó tu pedido`, "Es un pedido grande: estamos buscando un segundo repartidor.", "now")
+    : fila("🛵", `Se asignará tu pedido a ${p.cupos === 2 ? "2 repartidores" : "un repartidor libre"}`, "Ya casi está: estamos avisando a los repartidores.", "now"));
+  if (p.estado === "asignado" && p.rep) filas.push(fila("✅", p.rep2 ? `Tu envío lo llevan ${quienes}` : `Tu envío fue aceptado por el repartidor ${quienes}`, `${p.rep2 ? "Van" : "Va"} a buscar tu pedido${llega()}.`, "ok"));
+  if (p.estado === "en_camino") filas.push(fila("🛵", p.rep ? `${quienes} ${p.rep2 ? "están" : "está"} en camino` : "Tu pedido está en camino", p.rep ? `Ya salió con tu pedido${llega()}.` : "", "ok"));
   if (p.estado === "listo") filas.push(fila("🛍️", "¡Tu pedido está listo!", "Ya podés pasar a retirarlo.", "ok"));
   return filas.length ? `<div class="etapas">${filas.join("")}</div>` : "";
 }
@@ -1324,7 +1330,7 @@ async function vPedido(id, k) {
   const cargar = async () => {
     p = await api(`pedidos/${id}?k=${encodeURIComponent(k)}`);
     pintar();
-    $("#copiar-alias")?.addEventListener("click", () => copiar(p.rep.alias));
+    $$("[data-copiar]").forEach((b) => b.addEventListener("click", () => copiar(b.dataset.copiar)));
   };
   const pintar = () => {
     const paso = PASO_DE[p.estado] ?? -1, pasos = PASOS[p.entrega];
@@ -1341,10 +1347,13 @@ async function vPedido(id, k) {
       ${etapaCliente(p)}
 
       ${p.entrega === "envio" && p.pagoEnvio === "transferencia" && ["asignado", "en_camino", "entregado"].includes(p.estado) ? (() => {
-        const monto = (p.pagado || p.aConfirmar ? 0 : p.subtotal + (p.tarifa || 0)) + p.envio;
-        return p.rep?.alias ? `<div class="transf"><div class="small muted">Transferile ${p.aConfirmar ? "el envío (" + $m(p.envio) + ") y la comida cuando te confirmen el total" : `<b>${$m(monto)}</b>`} a ${E(p.rep.titular)}</div>
-          <div class="row between" style="gap:8px;margin-top:6px"><code class="alias">${E(p.rep.alias)}</code><button class="btn sm" id="copiar-alias">Copiar alias</button></div>
-          <div class="hint" style="margin-top:6px">Desde Mercado Pago o tu banco. Mostrale el comprobante cuando te entregue.</div></div>`
+        // Con 2 repartidores: al primero la comida (si falta pagarla) y su envío; al segundo solo su envío.
+        const env = p.rep2 ? p.envioRep : p.envio;
+        const monto = (p.pagado || p.aConfirmar ? 0 : p.subtotal + (p.tarifa || 0)) + env;
+        const caja = (r, m, conComida) => `<div class="transf"><div class="small muted">Transferile ${conComida && p.aConfirmar ? "el envío (" + $m(env) + ") y la comida cuando te confirmen el total" : `<b>${$m(m)}</b>`} a ${E(r.titular)}${p.rep2 ? (conComida && !p.pagado ? " (comida y su envío)" : " (su envío)") : ""}</div>
+          <div class="row between" style="gap:8px;margin-top:6px"><code class="alias">${E(r.alias)}</code><button class="btn sm" data-copiar="${E(r.alias)}">Copiar alias</button></div>
+          <div class="hint" style="margin-top:6px">Desde Mercado Pago o tu banco. Mostrale el comprobante cuando te entregue.</div></div>`;
+        return p.rep?.alias ? caja(p.rep, monto, true) + (p.rep2?.alias ? caja(p.rep2, p.envioRep, false) : "")
           : `<div class="notice" style="margin-top:8px">Pagás por transferencia: pedile el alias a quien te entrega${p.rep ? "" : " cuando salga tu pedido"}.</div>`;
       })() : ""}
       ${paso >= 0 && p.estado !== "cancelado" ? `<div class="steps" style="margin-top:18px">${pasos.map(([e, t, s], i) => `
@@ -1355,9 +1364,9 @@ async function vPedido(id, k) {
         <div class="tot">
           <div><span>${p.local?.kiosco ? "Productos" : "Comida"} ${p.devolucion?.estado === "ok" ? "· devuelta ↩️" : p.pagado ? "· pagada ✓" : ""}</span><b>${p.aConfirmar ? "A confirmar" : $m(p.subtotal)}</b></div>
           ${p.tarifa ? `<div><span>Tarifa de servicio</span><b>${$m(p.tarifa)}</b></div>` : ""}
-          ${p.entrega === "envio" ? `<div><span>Envío · ${E(p.zona)}</span><b>${$m(envio)}</b></div>` : `<div><span>Retiro en el local</span><b>Gratis</b></div>`}
+          ${p.entrega === "envio" ? `<div><span>Envío · ${E(p.zona)}${p.cupos === 2 ? " · 2 repartidores" : ""}</span><b>${$m(envio)}</b></div>` : `<div><span>Retiro en el local</span><b>Gratis</b></div>`}
           ${p.estado === "cancelado" ? "" : p.pagado
-            ? `<div class="big"><span>${envio ? "Le pagás al repartidor (envío)" : "Ya está todo pago"}</span><span>${envio ? $m(envio) : "✓"}</span></div>`
+            ? `<div class="big"><span>${envio ? (p.cupos === 2 ? "Le pagás a los repartidores (envíos)" : "Le pagás al repartidor (envío)") : "Ya está todo pago"}</span><span>${envio ? $m(envio) : "✓"}</span></div>`
             : `<div class="big"><span>Total</span><span>${p.aConfirmar ? "A confirmar" : $m(p.subtotal + (p.tarifa || 0) + envio)}</span></div>`}
         </div>
         ${p.entrega === "envio" ? `<div class="hint" style="margin-top:8px">${E(APP?.ajustes?.pagoEnvio || "El envío se paga al repartidor al recibir.")}</div>` : ""}
@@ -1402,7 +1411,7 @@ async function vInscripcion() {
       <div class="heroband"><section class="hero"><img class="gatito-rep" src="${CAT_SALUDA}" alt=""><h1>Repartí con <em>Seven</em></h1>
         <p>Llevá pedidos de los locales de ${E(aj.ciudad)} cuando quieras. Ganás ${zs.length ? `entre ${$m(Math.min(...zs))} y ${$m(Math.max(...zs))}` : "el envío"} por viaje: lo paga el cliente al recibir, en efectivo o por transferencia a tu Mercado Pago.</p></section></div>
       <div class="box" style="margin-top:14px"><div class="lines small">
-        <div class="line">🛵 <div class="grow"><b>Moto, bici o auto</b><small>En bici también podés, ideal para el centro.</small></div></div>
+        <div class="line">🛵 <div class="grow"><b>Moto o bici</b><small>En bici también podés, ideal para el centro.</small></div></div>
         <div class="line">⏰ <div class="grow"><b>Vos elegís cuándo</b><small>Entrás a la app y tomás los pedidos que te convienen.</small></div></div>
         <div class="line">👥 <div class="grow"><b>Cupos limitados</b><small>Si el cupo está lleno quedás en lista de espera y te avisamos.</small></div></div>
       </div></div>
@@ -1411,7 +1420,7 @@ async function vInscripcion() {
         <label class="f"><span>WhatsApp</span><input class="in ${err.wa ? "err" : ""}" id="i-wa" inputmode="tel" maxlength="20" placeholder="3774 123456" value="${E(f.wa)}"><div class="hint">Con característica, sin 0 ni 15. Por acá te mandamos el código para entrar.</div></label>
         <label class="f"><span>Alias o CVU de Mercado Pago</span><input class="in ${err.alias ? "err" : ""}" id="i-alias" maxlength="30" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="ej.: juan.perez.mp" value="${E(f.alias)}"><div class="hint">Obligatorio. Los clientes que pagan por transferencia te mandan el envío acá. Lo encontrás en Mercado Pago → Tu perfil → Alias y CVU.</div></label>
         <label class="f"><span>¿En qué vas a repartir?</span></label>
-        <div class="seg ${err.vehiculo ? "err" : ""}" id="i-veh" style="${err.vehiculo ? "outline:1.5px solid var(--bad)" : ""}">${["Moto", "Bici", "Auto"].map((v) => `<button type="button" data-v="${v}" class="${f.vehiculo === v ? "on" : ""}">${{ Moto: "🛵", Bici: "🚲", Auto: "🚗" }[v]} ${v}</button>`).join("")}</div>
+        <div class="seg ${err.vehiculo ? "err" : ""}" id="i-veh" style="${err.vehiculo ? "outline:1.5px solid var(--bad)" : ""}">${["Moto", "Bici"].map((v) => `<button type="button" data-v="${v}" class="${f.vehiculo === v ? "on" : ""}">${{ Moto: "🛵", Bici: "🚲" }[v]} ${v}</button>`).join("")}</div>
         <label class="f"><span>Zonas que conocés bien <i>(opcional)</i></span><input class="in" id="i-zonas" maxlength="120" placeholder="Ej.: centro, barrio Sur" value="${E(f.zonas)}"></label>
         <label class="f"><span>¿Qué días y horarios podés? <i>(opcional)</i></span><input class="in" id="i-horarios" maxlength="160" placeholder="Ej.: viernes a domingo de noche" value="${E(f.horarios)}"></label>
         ${f.vehiculo && f.vehiculo !== "Bici" ? `<label class="chk"><input type="checkbox" id="i-carnet" ${f.carnet ? "checked" : ""}> Tengo carnet de conducir vigente</label><label class="chk"><input type="checkbox" id="i-seguro" ${f.seguro ? "checked" : ""}> El vehículo tiene seguro</label>` : ""}
@@ -1667,7 +1676,7 @@ async function vReparto() {
   let ultimaPos = null;
   const pintar = () => {
     const disp = data.pedidos.filter((p) => p.estado === "buscando" && !p.mio).sort((a, b) => b.ofrecido - a.ofrecido);
-    const mios = data.pedidos.filter((p) => p.mio && ["asignado", "en_camino"].includes(p.estado));
+    const mios = data.pedidos.filter((p) => p.mio && ["buscando", "asignado", "en_camino"].includes(p.estado));
     const vistosCanc = ls.get("repCancVistos", []);
     const canc = data.pedidos.filter((p) => p.mio && p.estado === "cancelado" && !vistosCanc.includes(p.id));
     const yo = data.yo;
@@ -1683,6 +1692,7 @@ async function vReparto() {
       <div class="sec"><h2>Disponibles</h2><span class="muted small">Se actualiza solo</span></div>
       ${disp.length ? disp.map((p) => `<div class="ord s-buscando ${p.ofrecido ? "ofrecido" : ""}">${p.ofrecido ? `<div class="oferta">⭐ Te lo ofrecemos a vos: nadie lo tomó todavía</div>` : ""}<div class="row between"><h3>${E(p.local.nombre)}</h3><span class="pill buscando">${hace(p.creado)}</span></div>
         <div class="kv"><div><span>Retirás en</span><b>${E(p.local.direccion || p.local.nombre)}</b></div><div><span>Zona</span><b>${E(p.zona)}</b></div><div><span>Productos</span><b>${p.cantidad}</b></div></div>
+        ${p.dos ? `<div class="notice dos" style="margin-top:10px">👥 <b>Pedido grande: van 2 repartidores.</b> ${p.yaVa ? `${E(p.yaVa)} ya lo tomó, falta uno.` : "Cada uno cobra su envío."}</div>` : ""}
         <div class="notice ok" style="margin-top:10px">Ganás <b>${$m(p.envio)}</b> · lo cobrás al cliente al entregar</div>
         <div class="small" style="margin-top:12px;font-weight:700">Tomalo: ¿en cuánto lo entregás?</div>
         <div class="mins">${[15, 20, 30, 45].map((n) => `<button class="btn ${n === 20 ? "acc" : ""} sm" data-a="tomar" data-min="${n}" data-id="${p.id}">${n} min</button>`).join("")}</div></div>`).join("")
@@ -1705,7 +1715,9 @@ async function vReparto() {
   };
   pushSub().then((sb) => { pushOn = Boolean(sb); if (sb) api("rep/push", { method: "POST", token: tok, body: { sub: sb.toJSON() } }).catch(() => {}); pintarPush(); }).catch(() => { pushOn = false; pintarPush(); });
   const cardMio = (p) => `<div class="ord s-${p.estado}">
-    <div class="row between"><h3>#${corto(p.id)} · ${E(p.local.nombre)}</h3><span class="pill">${E(p.estadoTxt)}</span></div>
+    <div class="row between"><h3>#${corto(p.id)} · ${E(p.local.nombre)}</h3><span class="pill">${p.estado === "buscando" ? "Falta 1 repartidor" : E(p.estadoTxt)}</span></div>
+    ${p.dos ? `<div class="notice dos" style="margin-top:10px">👥 <b>Pedido grande: lo llevan 2 repartidores.</b> ${p.companero ? `Vas con <b>${E(p.companero.nombre)}</b>: repártanse las bolsas en el local y vayan juntos.` : "Estamos buscando al segundo. Si no aparece, podés llevarlo vos solo."}
+      ${p.companero ? `<div class="btns" style="margin-top:8px"><a class="btn wa sm" target="_blank" rel="noopener" href="${wa(p.companero.wa, `Hola! Soy de Seven, vamos juntos con el pedido #${corto(p.id)} de ${p.local.nombre}.`)}">${IC.wa} ${E(p.companero.nombre.split(" ")[0])}</a></div>` : ""}</div>` : ""}
     <div class="kv">
       <div><span>Retirás en</span><b>${E(p.local.direccion || "—")}</b></div>
       <div><span>Cliente</span><b>${E(p.cliente.nombre)}</b></div>
@@ -1721,12 +1733,13 @@ async function vReparto() {
     </div>
     <div class="its">${p.items.map((x) => `<div><b>${x.q}×</b><span>${E(x.nombre)}</span></div>`).join("")}${p.nota ? `<small>Nota: ${E(p.nota)}</small>` : ""}</div>
     <div class="notice" style="margin-top:10px">${p.pagoEnvio === "transferencia" ? `📲 Te paga por <b>transferencia</b> a tu alias <b>${E(data.yo.alias || "")}</b>. Pedile el comprobante.` : "💵 Te paga en <b>efectivo</b>."}</div>
-    <div class="notice ${p.pagado ? "ok" : "warn"}" style="margin-top:10px">${p.pagado ? `La comida ya está pagada. Cobrás solo el envío: <b>${$m(p.envio)}</b>.` : `Cobrás todo al entregar: comida ${p.aConfirmar ? "(el local te dice el monto)" : `<b>${$m(p.subtotal)}</b>`} + envío <b>${$m(p.envio)}</b>. La comida se la das al local.`}</div>
+    <div class="notice ${p.pagado || !p.principal ? "ok" : "warn"}" style="margin-top:10px">${p.pagado ? `La comida ya está pagada. Cobrás solo el envío: <b>${$m(p.envio)}</b>.` : !p.principal ? `Cobrás solo tu envío: <b>${$m(p.envio)}</b>. La comida la cobra ${E(p.companero?.nombre.split(" ")[0] || "tu compañero")}.` : `Cobrás todo al entregar: comida ${p.aConfirmar ? "(el local te dice el monto)" : `<b>${$m(p.subtotal)}</b>`} + envío <b>${$m(p.envio)}</b>. La comida se la das al local.`}</div>
     <div class="btns">
       <a class="btn wa sm" target="_blank" rel="noopener" href="${wa(p.cliente.wa, `Hola ${p.cliente.nombre.split(" ")[0]}! Soy el repartidor de Seven, llevo tu pedido de ${p.local.nombre}.`)}">${IC.wa} Cliente</a>
       ${p.local.whatsapp ? `<a class="btn ghost sm" target="_blank" rel="noopener" href="${wa(p.local.whatsapp, `Hola! Soy el repartidor de Seven del pedido #${corto(p.id)}.`)}">${IC.wa} Local</a>` : ""}
     </div>
     <div class="btns">
+      ${p.estado === "buscando" ? `<button class="btn" data-a="solo" data-id="${p.id}">Lo llevo yo solo</button><button class="btn bad sm" data-a="soltar" data-id="${p.id}">No puedo llevarlo</button>` : ""}
       ${p.estado === "asignado" ? `<button class="btn" data-a="en_camino" data-id="${p.id}">Lo retiré, voy en camino</button><button class="btn bad sm" data-a="soltar" data-id="${p.id}">No puedo llevarlo</button>` : ""}
       ${p.estado === "en_camino" ? `<button class="btn ok" data-a="entregado" data-id="${p.id}">Entregado</button>` : ""}
     </div></div>`;
@@ -1753,8 +1766,9 @@ async function vReparto() {
     }
     const b = e.target.closest("[data-a]"); if (!b) return;
     if (b.dataset.a === "soltar" && !confirm("¿Liberar el pedido para que lo tome otro repartidor?")) return;
+    if (b.dataset.a === "solo" && !confirm("¿Lo llevás vos solo? El cliente te paga un solo envío y ya no buscamos a otro repartidor.")) return;
     b.disabled = true;
-    try { await api("rep/pedido", { method: "POST", token: tok, body: { id: b.dataset.id, accion: b.dataset.a, min: Number(b.dataset.min) || undefined } }); if (b.dataset.a === "tomar") toast(`¡Es tuyo! Le avisamos al cliente que llega en ~${b.dataset.min} min.`, 3500); }
+    try { await api("rep/pedido", { method: "POST", token: tok, body: { id: b.dataset.id, accion: b.dataset.a, min: Number(b.dataset.min) || undefined } }); if (b.dataset.a === "tomar") { const p = data.pedidos.find((x) => x.id === b.dataset.id); toast(p?.dos && p.faltaUno && !p.yaVa ? "¡Es tuyo! Es un pedido grande: buscamos al segundo repartidor y te avisamos quién es." : `¡Es tuyo! Le avisamos al cliente que llega en ~${b.dataset.min} min.`, 4000); } }
     catch (err) { toast(err.message, 4000); }
     ultimaFirma = "";
     await cargar().catch(() => {});
@@ -2232,7 +2246,8 @@ function cardPedidoLocal(p) {
       ${p.entrega === "envio" ? `<div><span>Dirección</span><b>${E(p.direccion)}${p.referencia ? ` <span class="muted">(${E(p.referencia)})</span>` : ""}</b></div>` : ""}
       <div><span>Comida</span><b>${p.aConfirmar ? "Precio a confirmar con el cliente" : $m(p.subtotal)} ${p.pagado ? '<span class="pill ok">Pagado con MP</span>' : p.estado === "pago_pendiente" ? '<span class="pill pago_pendiente">Esperando pago</span>' : '<span class="pill">Cobrar al entregar</span>'}</b></div>
       ${p.entrega === "envio" ? `<div><span>Envío</span><b>${$m(envio)} <span class="muted">(lo cobra quien entrega · ${p.pagoEnvio === "transferencia" ? "por transferencia" : "en efectivo"})</span></b></div>` : ""}
-      ${p.rep ? `<div><span>Repartidor</span><b>${E(p.rep.nombre)} · <a href="${wa(p.rep.wa)}" target="_blank" rel="noopener">WhatsApp</a></b></div>` : ""}
+      ${p.rep ? `<div><span>Repartidor${p.rep2 ? "es" : ""}</span><b>${[p.rep, p.rep2].filter(Boolean).map((r) => `${E(r.nombre)} · <a href="${wa(r.wa)}" target="_blank" rel="noopener">WhatsApp</a>`).join("<br>")}</b></div>` : ""}
+      ${p.cupos === 2 && p.entrega === "envio" && p.reparto !== "propio" ? `<div><span>Pedido grande</span><b>👥 Lo llevan 2 repartidores${p.estado === "buscando" && p.rep ? " · falta uno" : ""}</b></div>` : ""}
       ${p.reparto === "propio" ? `<div><span>Reparto</span><b>Tu cadete${!p.pagado && !p.aConfirmar ? ` cobra ${$m(cobrar + envio)}` : ""}</b></div>` : ""}
     </div>
     <div class="btns"><a class="btn wa sm" target="_blank" rel="noopener" href="${wa(p.cliente.wa, `Hola ${p.cliente.nombre.split(" ")[0]}! Te escribimos de ${p.local.nombre} por tu pedido #${corto(p.id)} de Seven.`)}">${IC.wa} WhatsApp del cliente</a></div>
@@ -2461,13 +2476,13 @@ async function vAdmin() {
       ${lista.length ? lista.map((p) => `<div class="ord s-${p.estado}" style="margin-top:10px"><div class="row between"><h3>${E(nombreLocal(p.slug))} · #${corto(p.id)}</h3><span class="pill ${p.estado}">${E(p.estadoTxt)}</span></div>
         <div class="muted small">${hora(p.creado)} · ${hace(p.creado)} · ${E(p.cliente.nombre)} · ${p.entrega === "envio" ? "Envío " + E(p.zona) : "Retiro"}</div>
         <div class="kv"><div><span>Comida</span><b>${p.aConfirmar ? "a confirmar" : $m(p.subtotal)} ${p.pagado ? `<span class="pill ok">MP · ganaste ${$m(p.mpFee || 0)}</span>` : ""}</b></div>
-        ${p.rep ? `<div><span>Repartidor</span><b>${E(p.rep.nombre)}</b></div>` : ""}
+        ${p.rep ? `<div><span>Repartidor${p.rep2 ? "es" : ""}</span><b>${E(p.rep.nombre)}${p.rep2 ? " y " + E(p.rep2.nombre) : ""}</b></div>` : ""}
         ${p.estado === "cancelado" && p.canceladoPor ? `<div><span>Canceló</span><b>${{ cliente: "El cliente", local: "El local", admin: "Vos", auto: "Solo (el local no respondió en 15 min)" }[p.canceladoPor] || ""}</b></div>` : ""}</div>
         ${ACTIVOS.includes(p.estado) ? `<div class="btns"><button class="btn bad sm" data-acanc="${p.id}">Cancelar pedido</button></div>` : ""}
         ${p.devolucion ? `<div class="dev ${p.devolucion.estado}">${p.devolucion.estado === "ok" ? "↩️" : "⚠️"} ${E(textoDevolucion(p.devolucion))}${p.devolucion.estado !== "ok" ? ` <button class="btn sm" data-dev="${p.id}">Reintentar devolución</button>` : ""}</div>` : ""}</div>`).join("") : `<div class="empty"><p>No hay pedidos acá.</p></div>`}`;
     $$("[data-acanc]", pb).forEach((b) => b.onclick = async () => {
       const p = pedidos.find((x) => x.id === b.dataset.acanc);
-      if (!confirm(`¿Cancelar el pedido #${corto(p.id)} de ${nombreLocal(p.slug)}?${p.pagado ? ` Se le devuelven ${$m(p.subtotal + (p.tarifa || 0))} al cliente.` : ""}${p.rep ? ` Avisale a ${p.rep.nombre}.` : ""}`)) return;
+      if (!confirm(`¿Cancelar el pedido #${corto(p.id)} de ${nombreLocal(p.slug)}?${p.pagado ? ` Se le devuelven ${$m(p.subtotal + (p.tarifa || 0))} al cliente.` : ""}${p.rep ? ` Avisale a ${p.rep.nombre}${p.rep2 ? " y a " + p.rep2.nombre : ""}.` : ""}`)) return;
       b.disabled = true;
       try { const r = await api("admin/cancelar", { method: "POST", token: tok, body: { id: p.id } }); toast(r.devolucion?.estado === "ok" ? `Cancelado. Devuelto ${$m(r.devolucion.monto)}` : r.devolucion ? "Cancelado, pero no se pudo devolver: reintentá" : "Pedido cancelado", 4500); await cargar(); pintar(); }
       catch (err) { toast(err.message, 4000); b.disabled = false; }
@@ -2715,6 +2730,7 @@ async function vAdmin() {
           <label class="f"><span>Mínimo $</span><input class="in" id="a-tmin" inputmode="numeric" value="${aj.tarifaMin}"></label>
           <label class="f"><span>Máximo $</span><input class="in" id="a-tmax" inputmode="numeric" value="${aj.tarifaMax}"></label></div>
         <div class="hint" id="a-tej"></div>
+        <label class="f"><span>Pedido grande desde $ <i>(desde ese monto de comida lo llevan 2 repartidores y el cliente paga 2 envíos; 0 = apagado)</i></span><input class="in" id="a-grande" inputmode="numeric" value="${aj.pedidoGrande || 0}"></label>
         <label class="f"><span>Cómo se paga el envío</span><input class="in" id="a-pago" value="${E(aj.pagoEnvio)}"></label>
         <label class="chk"><input type="checkbox" id="a-muestra" ${aj.muestra ? "checked" : ""}> Vista previa (muestra un aviso arriba y no aparece en Google). Sacalo cuando lances.</label></div>
       <div class="box"><h3>Zonas de envío</h3>${aj.zonas.map((z, i) => `<div class="grid3"><label class="f"><span>Zona</span><input class="in" data-z="${i}" data-k="nombre" value="${E(z.nombre)}"></label><label class="f"><span>Envío</span><input class="in" inputmode="numeric" data-z="${i}" data-k="envio" value="${z.envio}"></label><label class="f"><span>&nbsp;</span><button class="btn bad sm block" data-zdel="${i}" style="min-height:48px">Quitar</button></label></div>`).join("")}
@@ -2745,7 +2761,7 @@ async function vAdmin() {
     };
     const leer = () => {
       admins = $("#a-admins").value.split(/[\s,;]+/).filter(Boolean); aj.nombre = $("#a-nombre").value; aj.ciudad = $("#a-ciudad").value; aj.whatsapp = $("#a-wa").value;
-      aj.cupo = Number($("#a-cupo").value) || 25; aj.pagoEnvio = $("#a-pago").value; aj.googleClientId = $("#a-gid").value.trim(); aj.tarifaPct = Number($("#a-tpct").value.replace(",", ".")) || 0; aj.tarifaMin = Number($("#a-tmin").value.replace(/\D/g, "")) || 0; aj.tarifaMax = Number($("#a-tmax").value.replace(/\D/g, "")) || 0; aj.muestra = $("#a-muestra").checked;
+      aj.cupo = Number($("#a-cupo").value) || 25; aj.pagoEnvio = $("#a-pago").value; aj.googleClientId = $("#a-gid").value.trim(); aj.tarifaPct = Number($("#a-tpct").value.replace(",", ".")) || 0; aj.tarifaMin = Number($("#a-tmin").value.replace(/\D/g, "")) || 0; aj.tarifaMax = Number($("#a-tmax").value.replace(/\D/g, "")) || 0; aj.muestra = $("#a-muestra").checked; aj.pedidoGrande = Number($("#a-grande").value.replace(/\D/g, "")) || 0;
     };
     pint();
   }
