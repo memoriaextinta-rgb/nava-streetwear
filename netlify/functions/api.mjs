@@ -319,6 +319,14 @@ async function rutas(req, partes) {
       if (!n) fail(409, "No hay ningún celular con avisos activados. Tocá «Activar notificaciones».");
       return json({ ok: true, enviados: n });
     }
+    // El dueño cambia su logo: solo una foto subida a la app (o vacío para quitarlo).
+    if (b === "logo" && m === "PUT") {
+      const logo = str((await body(req)).logo, 300);
+      if (logo && !/^\/api\/foto\/[0-9a-f]{32}$/.test(logo)) fail(400, "Subí el logo de nuevo.");
+      const ls = await locales(), i = ls.findIndex((x) => x.slug === l.slug);
+      ls[i] = limpiarLocal({ ...ls[i], logo });
+      await guardarLocales(ls); return json({ ok: true, logo });
+    }
     if (b === "carta" && m === "PUT") {
       const d = await body(req), ls = await locales(), i = ls.findIndex((x) => x.slug === l.slug);
       ls[i] = limpiarLocal({ ...ls[i], categorias: d.categorias ?? ls[i].categorias, pausado: d.pausado ?? ls[i].pausado });

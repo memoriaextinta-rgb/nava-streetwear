@@ -479,6 +479,7 @@ html.oscuro .ord.s-nuevo{border-left-color:#f1f1f1}
 html.oscuro .btn.bad{border-color:#5a2a2a}
 html.oscuro img.duerme,html.oscuro img.saluda,html.oscuro .login img.cat,html.oscuro .cuenta-cta img,html.oscuro .empty img{filter:drop-shadow(0 0 1px rgba(255,255,255,.85)) drop-shadow(0 0 .5px #fff)}
 .obl{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;background:#f2542d;color:#fff;border-radius:999px;padding:2px 8px;vertical-align:middle;margin-left:4px}
+.logoedit{position:relative;cursor:pointer;flex:none}.logoedit .cam{position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:var(--card,#222);display:grid;place-items:center;font-size:12px;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 .lista-pasos{margin-top:8px;display:grid;gap:4px}
 </style>
 </head>
@@ -2313,7 +2314,7 @@ async function vPanelLocal() {
     const hist = data.pedidos.filter((p) => !ACTIVOS.includes(p.estado));
     const hoy = hist.filter((p) => p.estado === "entregado" && new Date(p.creado).toDateString() === new Date().toDateString());
     app.innerHTML = `<div class="wrap" style="padding-bottom:60px">
-      <div class="ptop row between"><div class="row">${logoHtml(l, 48)}<div><h1>${E(l.nombre)}</h1><div>${estadoLocal(l)}</div></div></div>${sonidoBtn()}</div>
+      <div class="ptop row between"><div class="row"><label class="logoedit" title="Cambiar logo">${logoHtml(l, 48)}<span class="cam">📷</span><input type="file" accept="image/jpeg,image/png,image/webp" hidden id="logo-in"></label><div><h1>${E(l.nombre)}</h1><div>${estadoLocal(l)}</div><label class="link small" style="cursor:pointer">${l.logo ? "Cambiar logo" : "📷 Subir logo"}<input type="file" accept="image/jpeg,image/png,image/webp" hidden class="logo-in2"></label></div></div>${sonidoBtn()}</div>
       <div class="ptabs">
         <button class="tab ${tab === "pedidos" ? "on" : ""}" data-t="pedidos">Pedidos${act.length ? `<span class="cnt">${act.length}</span>` : ""}</button>
         <button class="tab ${tab === "historial" ? "on" : ""}" data-t="historial">Historial</button>
@@ -2322,6 +2323,17 @@ async function vPanelLocal() {
       </div>
       <div id="pbody"></div></div>`;
     bindSonido();
+    // Logo: se sube y se guarda al toque (se ve en la app y en la propuesta).
+    $$("#logo-in, .logo-in2").forEach((inp) => inp.onchange = async () => {
+      const f = inp.files[0]; if (!f) return;
+      if (f.size > 4 * 1024 * 1024) return toast("La foto tiene que pesar menos de 4 MB.");
+      toast("Subiendo logo…", 2000);
+      try {
+        const d = await api("foto", { method: "POST", token: tok, body: f, raw: true });
+        await api("local/logo", { method: "PUT", token: tok, body: { logo: d.url } });
+        data.local.logo = d.url; pintar(); toast("¡Logo listo! Ya se ve en Seven.");
+      } catch (err) { toast(err.message, 4500); }
+    });
     $$(".ptabs .tab").forEach((b) => b.onclick = () => { tab = b.dataset.t; carta = null; pintar(); if (tab !== "carta") cargar().catch(() => {}); });
     const pb = $("#pbody");
     if (tab === "pedidos") {
