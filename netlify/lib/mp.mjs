@@ -33,26 +33,30 @@ async function pedirToken(slug, body) {
   return c;
 }
 
-/** Link para que el dueño autorice su cuenta. El `state` guarda a qué local pertenece la vuelta. */
-export async function linkConectar(slug, redirect_uri) {
+/**
+ * Link para que el dueño autorice su cuenta. El `state` guarda a qué local pertenece la vuelta y desde dónde
+ * se pidió (`panel` o `link`, el link que manda el admin), para volver a la pantalla correcta.
+ */
+export async function linkConectar(slug, redirect_uri, desde = "panel") {
   const state = crypto.randomBytes(24).toString("hex");
-  await db().setJSON(`mp-state/${state}`, { slug, exp: Date.now() + 15 * 60 * 1000 });
+  await db().setJSON(`mp-state/${state}`, { slug, desde, exp: Date.now() + 15 * 60 * 1000 });
   const u = new URL(MP_AUTH);
   u.search = new URLSearchParams({ client_id: process.env.MP_CLIENT_ID, response_type: "code", platform_id: "mp", state, redirect_uri }).toString();
   return u.toString();
 }
 
-/** Vuelta de Mercado Pago: valida el `state` y guarda la clave del local. Devuelve el estado para mostrar. */
+/** Vuelta de Mercado Pago: valida el `state` y guarda la clave del local. Devuelve qué mostrar y dónde. */
 export async function callback(q, redirect_uri) {
   const state = q.get("state") || "";
-  if (!/^[0-9a-f]{48}$/.test(state)) return "vencido";
+  if (!/^[0-9a-f]{48}$/.test(state)) return { est: "vencido", desde: "panel" };
   const st = await db().get(`mp-state/${state}`, { type: "json" });
   await db().delete(`mp-state/${state}`);
-  if (!st || st.exp < Date.now()) return "vencido";
-  if (!q.get("code")) return "cancelado";
+  const desde = st?.desde === "link" ? "link" : "panel";
+  if (!st || st.exp < Date.now()) return { est: "vencido", desde };
+  if (!q.get("code")) return { est: "cancelado", desde };
   try { await pedirToken(st.slug, { grant_type: "authorization_code", code: q.get("code"), redirect_uri }); }
-  catch (err) { console.error(err); return "error"; }
-  return "ok";
+  catch (err) { console.error(err); return { est: "error", desde }; }
+  return { est: "ok", desde };
 }
 
 /** Cuenta conectada del local, renovada si está por vencer. null si no hay. */

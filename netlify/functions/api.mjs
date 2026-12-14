@@ -40,6 +40,10 @@ async function sesion(req, rol) {
 }
 
 const mpEstado = async (slug) => Boolean(await cuenta(slug));
+/** Versión del acceso del local: cambia al ponerle otra contraseña, y con eso vencen sus links. */
+const versionLocal = (l) => l.pw?.hash.slice(0, 12) || "sin-clave";
+/** Los links para conectar Mercado Pago valen 7 días. */
+const MP_LINK_HORAS = 7 * 24;
 
 async function rutas(req, partes) {
   const [a, b, c] = partes, m = req.method;
@@ -93,8 +97,18 @@ async function rutas(req, partes) {
     return json({ ok: true });
   }
   if (a === "mp" && b === "callback" && m === "GET") {
-    const est = await callback(new URL(req.url).searchParams, `${origen(req)}/api/mp/callback`);
-    return new Response(null, { status: 302, headers: { location: `${origen(req)}/local?mp=${est}`, "cache-control": "no-store" } });
+    const { est, desde } = await callback(new URL(req.url).searchParams, `${origen(req)}/api/mp/callback`);
+    const destino = desde === "link" ? `/conectar-mp?listo=${est}` : `/local?mp=${est}`;
+    return new Response(null, { status: 302, headers: { location: `${origen(req)}${destino}`, "cache-control": "no-store" } });
+  }
+  // Link que el admin le manda al dueño para conectar Mercado Pago sin entrar al panel.
+  if (a === "mp" && b === "link" && (m === "GET" || m === "POST")) {
+    const raw = m === "GET" ? new URL(req.url).searchParams.get("t") : (await body(req)).t;
+    const t = verToken(str(raw, 600)), l = t?.r === "mplink" ? (await locales()).find((x) => x.slug === t.id) : null;
+    if (!l || versionLocal(l) !== t.v) fail(401, "Este link venció. Pedile uno nuevo a Seven.");
+    if (m === "GET") return json({ nombre: l.nombre, logo: l.logo, color: l.color, conectado: await mpEstado(l.slug) });
+    if (!oauthListo()) fail(503, "La conexión con Mercado Pago todavía no está habilitada.");
+    return json({ url: await linkConectar(l.slug, `${origen(req)}/api/mp/callback`, "link") });
   }
   // ---------- cuenta del cliente (Google) ----------
   if (a === "cliente" && b === "google" && m === "POST") return json(await clientes.entrar((await body(req)).credential, (await ajustes()).googleClientId));
@@ -220,6 +234,12 @@ async function rutas(req, partes) {
       if (nuevos.some((l) => !l.slug || !l.nombre)) fail(400, "Cada local necesita nombre y dirección web (slug).");
       if (new Set(slugs).size !== slugs.length) fail(400, "Hay dos locales con la misma dirección web.");
       await guardarLocales(nuevos); return json({ ok: true });
+    }
+    if (b === "mp-link" && m === "POST") {
+      const slug = str((await body(req)).slug, 40), l = (await locales()).find((x) => x.slug === slug);
+      if (!l) fail(404, "Primero guardá el local.");
+      if (!oauthListo()) fail(503, "La conexión con Mercado Pago todavía no está habilitada.");
+      return json({ link: `${origen(req)}/conectar-mp?t=${makeToken("mplink", l.slug, versionLocal(l), MP_LINK_HORAS)}` });
     }
     if (b === "clave-local" && m === "POST") {
       const d = await body(req), pw = str(d.password, 100);
