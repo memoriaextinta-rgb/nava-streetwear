@@ -1621,6 +1621,7 @@ function bindSonido() {
 // ---------------- panel del repartidor ----------------
 async function vReparto() {
   document.title = "Reparto · Seven";
+  await cargarApp().catch(() => {}); // ajustes: saber si «Entrar con Google» está habilitado
   // Link de acceso directo (?entrar=…): lo cambia por una sesión y limpia la dirección.
   const entrar = new URLSearchParams(location.search).get("entrar");
   if (entrar) {
@@ -1629,15 +1630,31 @@ async function vReparto() {
     catch (e) { toast(e.message, 6000); }
   }
   let tok = ls.get("rep");
+  // Si ya entró con Google en este navegador y lo tiene vinculado, entra solo.
+  if (!tok && cli()) {
+    try { tok = (await api("login", { method: "POST", body: { tipo: "repgoogle", token: cli() } })).token; ls.set("rep", tok); } catch {}
+  }
   if (!tok) {
     setTop(`<a class="iconbtn" href="/" data-link>Locales</a>`);
-    return pantallaLogin({
-      titulo: "Repartidores", sub: "Entrá con tu WhatsApp y el código que te mandamos.", boton: "Entrar",
+    pantallaLogin({
+      titulo: "Repartidores", sub: cuentaOn() ? "Entrá con Google o con tu WhatsApp y código." : "Entrá con tu WhatsApp y el código que te mandamos.", boton: "Entrar",
       campos: `<label class="f"><span>WhatsApp</span><input class="in" id="l-wa" inputmode="tel" autocomplete="tel" required placeholder="3774 123456"></label>
         <label class="f"><span>Código</span><input class="in" id="l-cod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required placeholder="6 números"></label>`,
-      pie: `<p class="hint" style="text-align:center;margin-top:14px">¿No tenés código? <a href="/repartidores" data-link>Inscribite</a></p>`,
+      pie: `<p class="hint" style="text-align:center;margin-top:14px">¿No tenés código? <a href="/repartidores" data-link>Inscribite</a></p>
+        ${cuentaOn() ? `<div class="box" id="rgoog" style="margin-top:16px;background:var(--soft);box-shadow:none;text-align:center"><b>Entrá con Google, sin código</b><p class="small muted" style="margin:6px 0 10px">Si ya lo vinculaste en tu pantalla de repartidor.</p><div id="gbtn" class="gbtn"></div><div id="rgerr"></div></div>` : ""}`,
       onSubmit: async () => { const d = await api("login", { method: "POST", body: { tipo: "rep", wa: $("#l-wa").value, codigo: $("#l-cod").value } }); ls.set("rep", d.token); render(); },
     });
+    const gb = $("#gbtn");
+    if (gb) {
+      // Google arriba de todo: es lo más fácil.
+      const box = $("#rgoog"); $("#lf .box label.f")?.before(box);
+      box.insertAdjacentHTML("afterend", `<p class="muted small" style="text-align:center;margin:14px 0 0">o con tu WhatsApp y código</p>`);
+      botonGoogle(gb, async () => {
+        try { const d = await api("login", { method: "POST", body: { tipo: "repgoogle", token: cli() } }); ls.set("rep", d.token); render(); }
+        catch (e) { $("#rgerr").innerHTML = `<div class="notice warn" style="margin-top:10px;text-align:left">${E(e.message)}</div>`; }
+      });
+    }
+    return;
   }
   salirBtn("rep");
   let vistos = null, data = null;
@@ -1691,6 +1708,7 @@ async function vReparto() {
       ${canc.map((p) => `<div class="notice bad canc"><b>❌ Pedido #${corto(p.id)} de ${E(p.local.nombre)} cancelado</b><br>${p.canceladoPor === "cliente" ? "Lo canceló el cliente." : p.canceladoPor === "admin" ? "Lo canceló Seven." : p.canceladoPor === "auto" ? "El local no lo aceptó a tiempo." : "Lo canceló el local."} No lo lleves${p.estado === "cancelado" ? "; si ya lo retiraste, devolvelo al local" : ""}.
         <div class="btns" style="margin-top:8px"><button class="btn sm" data-canc="${p.id}">Entendido</button></div></div>`).join("")}
       ${mios.length ? `<div class="sec"><h2>Mis pedidos</h2></div>${mios.map(cardMio).join("")}` : ""}
+      ${!yo.conGoogle && cuentaOn() ? `<div class="box" id="rvinc" style="margin-top:12px"><b>🔓 Entrá siempre sin código</b><p class="small muted" style="margin:4px 0 10px">Vinculá tu cuenta de Google: la próxima vez entrás con un toque, desde cualquier celular o navegador.</p>${cli() ? `<button class="btn acc block" id="rvinc-ok">Vincular mi Google${ls.get("cliPerfil")?.email ? ` (${E(ls.get("cliPerfil").email)})` : ""}</button>` : `<div id="rvinc-g" class="gbtn"></div>`}</div>` : ""}
       <div id="reppush"></div>
       <div class="sec"><h2>Disponibles</h2><span class="muted small">Se actualiza solo</span></div>
       ${disp.length ? disp.map((p) => `<div class="ord s-buscando ${p.ofrecido ? "ofrecido" : ""}">${p.ofrecido ? `<div class="oferta">⭐ Te lo ofrecemos a vos: nadie lo tomó todavía</div>` : ""}<div class="row between"><h3>${E(p.local.nombre)}</h3><span class="pill buscando">${hace(p.creado)}</span></div>
@@ -1704,6 +1722,12 @@ async function vReparto() {
     bindSonido();
     armarMapas();
     pintarPush();
+    const vincular = async () => {
+      try { const d = await api("rep/google", { method: "POST", token: tok, body: { token: cli() } }); data.yo = d.yo; toast("¡Listo! Ya entrás con Google, sin código."); pintar(); }
+      catch (err) { toast(err.message, 5000); }
+    };
+    $("#rvinc-ok")?.addEventListener("click", vincular);
+    if ($("#rvinc-g")) botonGoogle($("#rvinc-g"), vincular);
   };
   // Notificaciones: le avisan cuando le ofrecemos un pedido que nadie tomó.
   let pushOn = null;

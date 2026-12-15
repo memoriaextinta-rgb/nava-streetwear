@@ -21,7 +21,7 @@ const FOTO_TIPOS = new Set(["image/jpeg", "image/png", "image/webp"]);
 const ACTIVOS = new Set(["pago_pendiente", "nuevo", "preparando", "buscando", "asignado", "listo", "en_camino"]);
 
 /** Los repartidores quedan con la sesión abierta 30 días (se corta al darles un código nuevo o la baja). */
-const REP_DIAS = 30;
+const REP_DIAS = 90;
 
 async function sesion(req, rol) {
   const t = readToken(req);
@@ -174,6 +174,12 @@ async function rutas(req, partes) {
     if (d.tipo === "rep") {
       const r = await reps.buscarPorWa(d.wa);
       if (!r?.codigo || !checkPw(str(d.codigo), r.codigo)) { await pause(); fail(401, "WhatsApp o código incorrectos. Si no tenés código, pedíselo al administrador."); }
+      return json({ token: makeToken("rep", r.id, r.v, REP_DIAS * 24) });
+    }
+    // Con la cuenta de Google que el repartidor vinculó: entra sin código.
+    if (d.tipo === "repgoogle") {
+      const t = verToken(str(d.token, 600)), r = t?.r === "cli" ? await reps.buscarPorGoogle(t.id) : null;
+      if (!r) fail(401, "Tu cuenta de Google no está vinculada a ningún repartidor. Entrá una vez con el link que te mandamos.");
       return json({ token: makeToken("rep", r.id, r.v, REP_DIAS * 24) });
     }
     // Link de acceso directo que manda el admin: vale 7 días y deja de valer si se le genera un código nuevo.
@@ -356,6 +362,11 @@ async function rutas(req, partes) {
       return json({ ok: true, estado: p.estado });
     }
     if (b === "alias" && m === "POST") return json({ yo: await reps.cambiarAlias(r.id, (await body(req)).alias) });
+    if (b === "google" && m === "POST") {
+      const t = verToken(str((await body(req)).token, 600));
+      if (t?.r !== "cli") fail(401, "Entrá con Google de nuevo.");
+      return json({ yo: await reps.vincularGoogle(r.id, t.id) });
+    }
     if (b === "push" && !c && m === "POST") { await avisos.suscribir(avisos.repPush(r.id), (await body(req)).sub); return json({ ok: true }); }
     if (b === "push" && c === "quitar" && m === "POST") { await avisos.desuscribir(avisos.repPush(r.id), (await body(req)).endpoint); return json({ ok: true }); }
     if (b === "push" && c === "probar" && m === "POST") {

@@ -23,7 +23,7 @@ export const leer = async (id) => (/^[0-9a-f]{16}$/.test(id) ? db().get(key(id),
 export const guardar = (r) => db().setJSON(key(r.id), r);
 
 /** Sin datos privados: para el panel y para el propio repartidor. */
-export const vista = ({ codigo, ...r }) => ({ ...r, tieneCodigo: Boolean(codigo) });
+export const vista = ({ codigo, google, ...r }) => ({ ...r, tieneCodigo: Boolean(codigo), conGoogle: Boolean(google) });
 
 /** Inscripción pública. Si el cupo de activos está lleno queda en lista de espera (igual que siempre, hasta que lo apruebes). */
 export async function inscribir(b) {
@@ -62,6 +62,20 @@ export async function cambiar(id, acc) {
   } else fail(400, "Acción desconocida.");
   await guardar(r);
   return { rep: vista(r), codigo };
+}
+
+/** Repartidor activo que vinculó esta cuenta de Google (entra sin código). */
+export async function buscarPorGoogle(sub) {
+  return sub ? (await todos()).find((r) => r.google === sub && r.estado === "activo") || null : null;
+}
+
+/** Vincula la cuenta de Google del repartidor: después entra con un toque, en cualquier celular o navegador. */
+export async function vincularGoogle(id, sub) {
+  if (!sub) fail(400, "Entrá con Google primero.");
+  const otro = (await todos()).find((x) => x.google === sub && x.id !== id);
+  if (otro) fail(409, "Esa cuenta de Google ya está vinculada a otro repartidor.");
+  const r = await leer(id); if (!r) fail(404, "No encontramos tu inscripción.");
+  r.google = sub; await guardar(r); return vista(r);
 }
 
 export async function buscarPorWa(wa) {
