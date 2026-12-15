@@ -1316,6 +1316,7 @@ function etapaCliente(p) {
     if (envio && p.reparto !== "propio") filas.push(fila("🛵", "Se asignará tu pedido a un repartidor libre", "Cuando esté listo para salir."));
   }
   const quienes = p.rep2 ? `${E(p.rep.nombre)} y ${E(p.rep2.nombre)}` : p.rep ? E(p.rep.nombre) : "";
+  if (p.estado === "buscando" && !p.rep) filas.push(p.local?.kiosco ? fila("🛍️", "Están preparando tu pedido", "", "now") : fila("👨‍🍳", "Están cocinando tu pedido", "", "now"));
   if (p.estado === "buscando") filas.push(p.cupos === 2 && p.rep
     ? fila("🛵", `${E(p.rep.nombre)} ya tomó tu pedido`, "Es un pedido grande: estamos buscando un segundo repartidor.", "now")
     : fila("🛵", `Se asignará tu pedido a ${p.cupos === 2 ? "2 repartidores" : "un repartidor libre"}`, "Ya casi está: estamos avisando a los repartidores.", "now"));
@@ -2404,7 +2405,7 @@ async function vPanelLocal() {
     try {
       const r = await api(a === "devolver" ? "local/devolver" : "local/pedido", { method: "POST", token: tok, body: { id: b.dataset.id, accion: a } });
       toast(r.devolucion ? (r.devolucion.estado === "ok" ? `Pedido cancelado. Le devolvimos ${$m(r.devolucion.monto)} al cliente.` : `Pedido cancelado, pero no se pudo devolver el pago: ${r.devolucion.motivo} Reintentá desde Historial.`)
-        : ({ aceptar: "Pedido aceptado", buscar: "Avisamos a los repartidores", propio: "Marcado en camino con tu cadete", listo: "Le avisamos al cliente", entregado: "¡Entregado!", cancelar: "Pedido cancelado" }[a] || "Listo"), r.devolucion ? 6000 : 2500);
+        : ({ aceptar: ped?.entrega === "envio" ? "Pedido aceptado. Ya avisamos a los repartidores." : "Pedido aceptado", buscar: "Avisamos a los repartidores", propio: "Marcado en camino con tu cadete", listo: "Le avisamos al cliente", entregado: "¡Entregado!", cancelar: "Pedido cancelado" }[a] || "Listo"), r.devolucion ? 6000 : 2500);
     } catch (err) { toast(err.message, 4000); }
     await cargar().catch(() => {});
   };

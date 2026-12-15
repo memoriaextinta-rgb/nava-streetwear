@@ -153,7 +153,8 @@ export async function listar(filtro = () => true, max = 120) {
 
 // Qué puede hacer cada uno según el estado. Cada entrada: estados de origen → estado nuevo.
 const LOCAL = {
-  aceptar: [["nuevo"], "preparando"],
+  // Con envío, al aceptarlo ya se buscan repartidores (van al local mientras se prepara).
+  aceptar: [["nuevo"], "preparando", (p) => { if (p.entrega === "envio") { p.estado = "buscando"; p.reparto = "app"; } }],
   propio: [["nuevo", "preparando", "buscando"], "en_camino", (p) => { p.reparto = "propio"; p.rep = null; p.rep2 = null; unSolo(p); }],
   buscar: [["nuevo", "preparando"], "buscando", (p) => { p.reparto = "app"; }],
   listo: [["nuevo", "preparando"], "listo"],
