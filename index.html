@@ -15,7 +15,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
 <style>
 :root{
   --ink:#111;--ink2:#2b2b2b;--bg:#e9e9e9;--card:#fff;--soft:#f1f1f1;--line:#d6d6d6;--muted:#5e5e5e;--g1:#1c1c1c;--g2:#2a2a2a;--g3:#8a8a8a;
@@ -52,20 +52,24 @@ img{display:block;max-width:100%}
 .paseo .pa{transform-box:fill-box;transform-origin:50% 0;animation:pata .32s ease-in-out infinite alternate}
 .paseo .pb{transform-box:fill-box;transform-origin:50% 0;animation:pata .32s ease-in-out infinite alternate-reverse}
 .paseo .cola{transform-box:fill-box;transform-origin:100% 100%;animation:cola 1.1s ease-in-out infinite alternate}
-.navi{position:relative;height:230px;border-radius:22px;overflow:hidden;background:radial-gradient(120% 90% at 30% 40%,#0c1a2e,#03060c);margin:10px 0 6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
-.navi canvas,.navfull canvas{position:absolute;inset:0;width:100%;height:100%}
-.navcode{position:absolute;top:0;right:0;bottom:0;width:42%;margin:0;padding:10px 10px 10px 24px;font:8.5px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:#8be3a5;background:linear-gradient(90deg,rgba(4,7,5,0),rgba(8,14,10,.88) 22%);white-space:pre;overflow:hidden;pointer-events:none;text-align:left}
-.navcode .k{color:#c792ea}.navcode .s{color:#ffcb6b}.navcode .n{color:#f78c6c}.navcode .c{color:#55705e}.navcode .cur{color:#8be3a5;animation:navcur .8s steps(1) infinite}
+.navi{position:relative;height:230px;border-radius:22px;overflow:hidden;background:radial-gradient(120% 90% at 30% 40%,#0b1730,#02040a);margin:10px 0 6px;box-shadow:inset 0 0 0 2px #1d2b45,inset 0 0 40px rgba(0,0,0,.8)}
+.navi canvas,.navfull canvas{position:absolute;inset:0;width:100%;height:100%;filter:saturate(1.15) contrast(1.08)}
+.navcrt{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden;background:repeating-linear-gradient(180deg,rgba(0,0,0,.32) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 50%,transparent 58%,rgba(0,0,0,.62) 100%);animation:navflick 5s steps(1) infinite}
+.navcrt::after{content:"";position:absolute;left:0;right:0;height:22%;top:-22%;background:linear-gradient(180deg,transparent,rgba(140,255,170,.07),transparent);animation:navbarre 6s linear infinite}
+@keyframes navflick{0%,100%{opacity:1}48%{opacity:.86}50%{opacity:1}93%{opacity:.78}94%{opacity:1}}
+@keyframes navbarre{to{top:100%}}
+.navcode{position:absolute;top:0;right:0;bottom:0;width:42%;margin:0;padding:10px 10px 10px 22px;font:13px/1.05 "VT323",ui-monospace,monospace;color:#7dff9a;text-shadow:0 0 6px rgba(125,255,154,.5);background:linear-gradient(90deg,rgba(2,4,10,0),rgba(3,8,6,.9) 22%);white-space:pre;overflow:hidden;pointer-events:none;text-align:left}
+.navcode .k{color:#ff79c6}.navcode .s{color:#ffd60a}.navcode .n{color:#5ce1ff}.navcode .c{color:#3f8a5a}.navcode .cur{color:#7dff9a;animation:navcur .8s steps(1) infinite}
 @keyframes navcur{50%{opacity:0}}
-.navtit{position:absolute;left:14px;bottom:10px;font-weight:800;font-size:15px;color:#fff;text-shadow:0 0 12px rgba(255,214,10,.7);pointer-events:none}
-.navtit small{font-weight:600;opacity:.75}
-.navfull{position:fixed;inset:0;z-index:300;background:radial-gradient(120% 80% at 50% 30%,#0c1a2e,#020409 70%);animation:navin .5s ease-out;cursor:pointer}
-@keyframes navin{from{opacity:0}}
-.navfull .navcode{top:auto;left:0;right:0;width:auto;height:36%;font-size:10px;padding:26px 14px calc(40px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(3,5,4,0),rgba(8,14,10,.92) 18%)}
-.navfull .navtit{left:0;right:0;bottom:auto;top:calc(16px + env(safe-area-inset-top));text-align:center;font-size:26px}
-.navfull .navtit small{display:block;font-size:14px;margin-top:4px}
-.navfull .navx{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:16px}
-.navfull .navhint{position:absolute;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom));text-align:center;color:rgba(255,255,255,.55);font-size:12px;pointer-events:none}
+.navtit{position:absolute;z-index:3;left:14px;bottom:8px;font:400 24px/1 "VT323",monospace;letter-spacing:.04em;text-transform:uppercase;color:#ffe066;text-shadow:2px 0 rgba(255,0,90,.55),-2px 0 rgba(0,210,255,.55),0 0 14px rgba(255,214,10,.6);pointer-events:none}
+.navtit small{font-size:.72em;color:#9fd4ff}
+.navfull{position:fixed;inset:0;z-index:300;background:radial-gradient(120% 80% at 50% 30%,#0b1730,#02040a 70%);animation:navin .5s ease-out;cursor:pointer}
+@keyframes navin{from{opacity:0;filter:brightness(3)}}
+.navfull .navcode{top:auto;left:0;right:0;width:auto;height:36%;font-size:16px;padding:26px 14px calc(44px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(2,4,10,0),rgba(3,8,6,.94) 18%)}
+.navfull .navtit{left:0;right:0;bottom:auto;top:calc(18px + env(safe-area-inset-top));text-align:center;font-size:min(46px,10.5vw);padding:0 54px}
+.navfull .navtit small{display:block;font-size:20px;margin-top:6px;letter-spacing:.14em}
+.navfull .navcierra{position:absolute;z-index:3;top:calc(14px + env(safe-area-inset-top));right:12px;width:40px;height:40px;border:2px solid #7dff9a;border-radius:6px;background:rgba(0,0,0,.45);color:#7dff9a;font:400 24px/1 "VT323",monospace;box-shadow:0 0 10px rgba(125,255,154,.35);cursor:pointer}
+.navfull .navhint{position:absolute;z-index:3;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom));text-align:center;color:#7dff9a;font:400 20px/1 "VT323",monospace;letter-spacing:.1em;text-shadow:0 0 8px rgba(125,255,154,.6);animation:navcur 1.1s steps(1) infinite;pointer-events:none}
 @keyframes paseo{0%{left:-4px;opacity:0}3%{opacity:1}33%{left:calc(100% - 26px);opacity:1}36%,100%{left:calc(100% - 20px);opacity:0}}
 @keyframes pata{from{transform:rotate(22deg)}to{transform:rotate(-22deg)}}
 @keyframes cola{from{transform:rotate(-8deg)}to{transform:rotate(10deg)}}
@@ -847,11 +851,24 @@ const NAV = (() => {
     { c: [255, 205, 175], a: 0.35 }, { c: [128, 84, 48], a: 0.28 }, { c: [228, 30, 52], a: 0.3, sh: 0.6, p: 18, r: "<>X#" },
     { c: [255, 150, 175], a: 0.35, r: ".:;=" }, { c: [214, 182, 130], a: 0.35, r: "\\/|Y" },
   ].map((m) => ({ a: 0.3, sh: 0, p: 10, r: RAMPA, c: [255, 255, 255], d: 0, ...m }));
-  const SP = 0.032; // distancia entre puntos de cada superficie
+  // Paleta retro de 18 colores: cada color calculado se lleva al más parecido (con memoria).
+  const PALETA = [[8, 12, 26], [22, 38, 78], [12, 84, 48], [28, 150, 70], [110, 220, 110], [118, 68, 38], [140, 22, 42], [232, 40, 58], [255, 148, 32], [255, 222, 60], [246, 246, 238], [172, 178, 196], [88, 94, 118], [48, 136, 250], [96, 218, 240], [255, 118, 170], [248, 192, 158], [36, 40, 56]];
+  const memoP = new Map();
+  const retro = (r, g, b) => {
+    r = Math.max(0, Math.min(255, r | 0)); g = Math.max(0, Math.min(255, g | 0)); b = Math.max(0, Math.min(255, b | 0));
+    const k = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3); let v = memoP.get(k);
+    if (!v) { let mejor = 1e9; for (const q of PALETA) { const d = 2 * (q[0] - r) ** 2 + 4 * (q[1] - g) ** 2 + 3 * (q[2] - b) ** 2; if (d < mejor) { mejor = d; v = `rgb(${q[0]},${q[1]},${q[2]})`; } } memoP.set(k, v); }
+    return v;
+  };
+  let SP = 0.032; // distancia entre puntos de cada superficie
   const NIV = [0, 1, 2, 3, 4].map((i) => ({ b: 0.32 + i * 0.44, t: 1.32 + i * 0.44, r: 1.08 - i * 0.19 }));
   const TOPE = NIV[4].t;
   const radio = (y) => NIV.reduce((m, k) => (y >= k.b && y <= k.t ? Math.max(m, (k.r * (k.t - y)) / (k.t - k.b)) : m), 0);
-  const GATO = { x: 1.15, z: 1.3, k: 1.85, yaw: -0.4 };
+  // Gato caminando: R radio del recorrido, k escala, paso ms por ciclo de 4 patas, A medio largo del paso.
+  // Velocidad = la de las patas apoyadas (4·A·k por ciclo), así no patinan sobre la nieve.
+  // Recorre el frente del árbol de un lado al otro (±LIM radianes), frena, se da vuelta mirando a cámara y vuelve.
+  const GATO = { R: 1.55, k: 1.6, paso: 950, A: 0.11, LIM: 1.0, GIRO: 1300 };
+  GATO.vel = (4 * GATO.A * GATO.k) / GATO.paso / GATO.R;
 
   /** Geometría: cada superficie se convierte en puntos con su normal (x, y, z, nx, ny, nz, material, semilla). */
   function construir() {
@@ -883,38 +900,43 @@ const NAV = (() => {
       elipsoide(pon, r * Math.cos(th), y - rb, r * Math.sin(th), rb, rb, rb, [M.ROJA, M.AZUL, M.ORO][i % 3]);
     }
     // Suelo nevado.
-    const R = 1.75, n = Math.ceil((Math.PI * R * R) / 0.04 ** 2);
+    const R = 1.9, n = Math.ceil((Math.PI * R * R) / 0.04 ** 2);
     for (let i = 0; i < n; i++) {
       const r = R * Math.sqrt((i + 0.5) / n), th = i * 2.399963, x = r * Math.cos(th), z = r * Math.sin(th);
       const y = 0.025 * (Math.sin(x * 4.1) + Math.cos(z * 3.7)) + 0.07 * Math.exp(-(r * r) / 0.35);
       pon(x, y, z, -0.1 * Math.cos(x * 4.1) + 0.2 * x * Math.exp(-(r * r) / 0.35), 1, 0.09 * Math.sin(z * 3.7) + 0.2 * z * Math.exp(-(r * r) / 0.35), M.SUELO, Math.random() < 0.03 ? Math.random() * 0.03 : 0.03 + 0.97 * (r / R));
     }
     // Regalos con cinta y moño.
-    [[0.85, 0.6, 0.15, 0.24, 0.15, 0.4, M.REG1], [-0.7, 0.85, 0.18, 0.16, 0.13, -0.3, M.REG2], [0.3, -1.05, 0.13, 0.3, 0.13, 0.9, M.REG3], [-1.05, -0.35, 0.16, 0.2, 0.16, 0.2, M.REG4], [1.1, -0.4, 0.12, 0.17, 0.12, 0.6, M.REG2]].forEach(([x, z, sx, sy, sz, yaw, m]) => {
+    [[0.85, 0.6, 0.15, 0.24, 0.15, 0.4, M.REG1], [-0.7, 0.85, 0.18, 0.16, 0.13, -0.3, M.REG2], [0.3, -1.05, 0.13, 0.3, 0.13, 0.9, M.REG3], [-1.05, -0.35, 0.16, 0.2, 0.16, 0.2, M.REG4], [0.95, -0.35, 0.12, 0.17, 0.12, 0.6, M.REG2]].forEach(([x, z, sx, sy, sz, yaw, m]) => {
       caja(pon, x, 0.02, z, sx, sy, sz, yaw, (cara, u, v) => ((cara === "y" ? Math.abs(u) < 0.16 || Math.abs(v) < 0.16 : Math.abs(u) < 0.16) ? M.CINTA : m));
       elipsoide(pon, x + 0.04, sy + 0.06, z, 0.05, 0.035, 0.03, M.CINTA); elipsoide(pon, x - 0.04, sy + 0.06, z, 0.05, 0.035, 0.03, M.CINTA);
     });
     // El gato de Seven: esmoquin blanco y negro, corbatín y gorro de Papá Noel.
-    gato(trans(pon, GATO.k, GATO.yaw, GATO.x, 0, GATO.z));
+    // El gato de Seven (esmoquin, corbatín y gorro): cuerpo y cabeza fijos; patas y cola se arman en cada cuadro.
+    const GC = [], GH = [];
+    SP = 0.032 / GATO.k; gatoCuerpo(pila(GC)); gatoCabeza(pila(GH)); SP = 0.032;
     trineo(pila(SL));
-    return { ST: new Float32Array(ST), SL: new Float32Array(SL) };
+    return { ST: new Float32Array(ST), SL: new Float32Array(SL), GC: new Float32Array(GC), GH: new Float32Array(GH) };
   }
-  function gato(p) {
-    elipsoide(p, 0, 0.32, 0, 0.25, 0.31, 0.22, (x, y, z) => (z > 0.45 && y > -0.5 && y < 0.75 && Math.abs(x) < 0.55 ? M.BLANCO : M.NEGRO));
+  function gatoCuerpo(p) {
+    elipsoide(p, 0, 0.42, 0, 0.16, 0.16, 0.33, (x, y, z) => (y < -0.5 && Math.abs(z) < 0.75 ? M.BLANCO : M.NEGRO));
+    elipsoide(p, 0, 0.46, 0.26, 0.15, 0.16, 0.15, (x, y, z) => (z > 0.45 && y < 0.25 ? M.BLANCO : M.NEGRO));
+    elipsoide(p, 0, 0.44, -0.24, 0.155, 0.16, 0.15, M.NEGRO);
+    [-1, 1].forEach((s) => elipsoide(p, s * 0.045, 0.55, 0.42, 0.045, 0.03, 0.02, M.MONO));
+    elipsoide(p, 0, 0.55, 0.435, 0.02, 0.02, 0.015, M.MONO);
+  }
+  // Cabeza centrada en el origen (un poco más chica), para poder moverla y girarla al caminar.
+  function gatoCabeza(p0) {
+    const p = (x, y, z, nx, ny, nz, m, sd) => p0(x * 0.85, (y - 0.72) * 0.85, (z - 0.04) * 0.85, nx, ny, nz, m, sd);
     [-1, 1].forEach((s) => {
-      elipsoide(p, s * 0.15, 0.15, -0.03, 0.14, 0.14, 0.17, M.NEGRO);
-      tubo(p, [[s * 0.08, 0.3, 0.14], [s * 0.085, 0.05, 0.17]], 0.045, M.NEGRO);
-      elipsoide(p, s * 0.085, 0.035, 0.2, 0.055, 0.035, 0.065, M.BLANCO);
       cono(p, s * 0.15, 0.82, 0.02, 0.075, s * 0.24, 0.98, 0, M.NEGRO);
       cono(p, s * 0.15, 0.83, 0.05, 0.045, s * 0.225, 0.94, 0.03, M.OREJA);
       elipsoide(p, s * 0.06, 0.665, 0.17, 0.07, 0.05, 0.05, M.BLANCO);
       elipsoide(p, s * 0.075, 0.755, 0.18, 0.045, 0.05, 0.022, M.OJO);
-      elipsoide(p, s * 0.05, 0.5, 0.215, 0.045, 0.03, 0.02, M.MONO);
       for (let w = -1; w <= 1; w++) for (let u = 0; u <= 1; u += 0.08) p(s * (0.09 + u * 0.22), 0.67 + w * 0.02 + u * w * 0.03, 0.2 - u * 0.05, 0, 0, 1, M.BIGOTE);
     });
     elipsoide(p, 0, 0.72, 0.04, 0.2, 0.175, 0.18, (x, y, z) => ((z > 0.55 && y < 0.05) || (z > 0.8 && Math.abs(x) < 0.14 && y > 0) ? M.BLANCO : M.NEGRO));
     elipsoide(p, 0, 0.69, 0.218, 0.024, 0.017, 0.012, M.NARIZ);
-    elipsoide(p, 0, 0.5, 0.228, 0.02, 0.02, 0.015, M.MONO);
     cono(p, 0, 0.85, 0.02, 0.165, 0.1, 1.22, -0.12, M.GORRO);
     toro(p, 0, 0.85, 0.02, 0.165, 0.045, M.PIEL);
     elipsoide(p, 0.1, 1.22, -0.12, 0.05, 0.05, 0.05, M.PIEL);
@@ -1006,10 +1028,24 @@ const NAV = (() => {
   /** Motor 3D en caracteres: proyecta, ordena por profundidad (z-buffer), ilumina y escribe su propio código en `code`. */
   function escena(cv, code, { fuente = 8, abajo = false } = {}) {
     GEO = GEO || construir();
-    const { ST, SL } = GEO, nST = ST.length / 8, ctx = cv.getContext("2d"), dpr = Math.min(2, devicePixelRatio || 1);
-    const MAXD = 14000, DY = new Float32Array(MAXD * 8), D = 11, YC = 1.5, PIT = 0.28, cb = Math.cos(PIT), sb = Math.sin(PIT);
+    const { ST, SL, GC, GH } = GEO, nST = ST.length / 8, ctx = cv.getContext("2d"), dpr = Math.min(2, devicePixelRatio || 1);
+    const MAXD = 28000, DY = new Float32Array(MAXD * 8), D = 11, YC = 1.5, PIT = 0.28, cb = Math.cos(PIT), sb = Math.sin(PIT);
     const L = [-0.45, 0.62, 0.64], Hm = Math.hypot(L[0], L[1], L[2] + 1), H3 = [L[0] / Hm, L[1] / Hm, (L[2] + 1) / Hm];
-    let W, H, cols, rows, cw, ch, S, ox, oy, zb, ref, nxc, nyc, nzc, zc, nD = 0, raf = 0, ultimo = 0, vivo = true, fps = 20;
+    let W, H, cols, rows, cw, ch, S, ox, oy, zb, ref, nxc, nyc, nzc, zc, nD = 0, raf = 0, ultimo = 0, vivo = true, fps = 20, t0 = 0;
+    let gTh = -0.35, gDir = 1, gGira = -1, gF = 1; // estado del gato: ángulo, sentido, avance del giro (-1 = caminando), ritmo
+    const BOOT = abajo ? 1700 : 1100, ARR = ["SEVEN BIOS v12.25 - CURUZU CUATIA", "MEMORIA 640K ............ OK", "CARGANDO NAVIDAD.EXE", `GEOMETRIA: ${nST} VERTICES`, "MOTOR 3D ASCII + Z-BUFFER"];
+    const arranque = (e) => {
+      ctx.globalAlpha = 1; ctx.shadowBlur = 0; ctx.clearRect(0, 0, W, H);
+      const fz = Math.max(9, Math.round(fuente * 1.45)), x0 = 14, y0 = abajo ? 160 : 16, p = Math.min(1, e / (BOOT * 0.85));
+      ctx.font = `bold ${fz}px ui-monospace, Menlo, monospace`; ctx.textBaseline = "top";
+      ctx.fillStyle = "#7dff9a"; ctx.shadowColor = "#7dff9a"; ctx.shadowBlur = 6;
+      const n = Math.min(ARR.length, Math.floor(p * (ARR.length + 1)));
+      ARR.slice(0, n).forEach((l, i) => ctx.fillText(l, x0, y0 + i * fz * 1.5));
+      const llena = Math.round(p * 18);
+      ctx.fillText(`[${"#".repeat(llena)}${".".repeat(18 - llena)}] ${Math.round(p * 100)}%`, x0, y0 + ARR.length * fz * 1.5);
+      if (Math.floor(e / 250) % 2) ctx.fillText("_", x0, y0 + (ARR.length + 1) * fz * 1.5);
+      ctx.shadowBlur = 0;
+    };
     const copos = Array.from({ length: 140 }, () => ({ x: (Math.random() - 0.5) * 5.4, y: Math.random() * 4.3, z: (Math.random() - 0.5) * 5.4, v: 0.00025 + Math.random() * 0.0004 }));
     let polvo = [];
     const medir = () => {
@@ -1022,14 +1058,43 @@ const NAV = (() => {
       ox = vw * (abajo ? 0.46 : 0.5); oy = vy + (vh - rango * S) / 2 + arriba * S;
       const n = cols * rows; zb = new Float32Array(n); ref = new Int32Array(n); nxc = new Float32Array(n); nyc = new Float32Array(n); nzc = new Float32Array(n); zc = new Float32Array(n);
     };
-    const dy = (x, y, z, nx, ny, nz, m, s = 0) => { if (nD >= MAXD) return; const b = nD++ * 8; DY[b] = x; DY[b + 1] = y; DY[b + 2] = z; DY[b + 3] = nx; DY[b + 4] = ny; DY[b + 5] = nz; DY[b + 6] = m; DY[b + 7] = s; };
+    const dy = (x, y, z, nx, ny, nz, m, s = 0) => { if (nD >= MAXD) return; const b = nD++ * 8, l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l; DY[b] = x; DY[b + 1] = y; DY[b + 2] = z; DY[b + 3] = nx; DY[b + 4] = ny; DY[b + 5] = nz; DY[b + 6] = m; DY[b + 7] = s; };
     const cuadro = (t, dt) => {
       const yaw = 0.7 * Math.sin(t * 0.00028), ca = Math.cos(yaw), sa = Math.sin(yaw);
       nD = 0; zb.fill(0); ref.fill(0);
       // Cola del gato (se mueve) y trineo dando vueltas al árbol.
-      const mueve = Math.sin(t / 420) * 0.9, cola = [];
-      for (let u = 0; u <= 1.001; u += 0.07) cola.push([mueve * 0.32 * u * u, 0.06 + 0.62 * u * u, -0.2 - 0.32 * Math.sin(u * 2.4)]);
-      tubo(trans(dy, GATO.k, GATO.yaw, GATO.x, 0, GATO.z), cola, 0.042, M.NEGRO);
+      // El gato camina alrededor del árbol. Paso lateral de gato: patas en orden atrás-izq, adelante-izq, atrás-der, adelante-der.
+      let rumbo;
+      if (gGira < 0) {
+        gF = Math.min(1, gF + dt / 400); gTh += gDir * GATO.vel * gF * dt; // arranca de a poco
+        if (gDir * gTh >= GATO.LIM) { gTh = gDir * GATO.LIM; gGira = 0; }
+        else if (gDir * gTh > GATO.LIM - 0.18) gF = Math.max(0.35, gF - dt / 500); // frena antes de la punta
+        rumbo = gTh + (gDir * Math.PI) / 2;
+      } else {
+        gGira += dt / GATO.GIRO; gF = 0.15; const e = Math.min(1, gGira), suave = e * e * (3 - 2 * e);
+        rumbo = gTh + gDir * (Math.PI / 2 - Math.PI * suave); // gira pasando de frente a la cámara
+        if (gGira >= 1) { gDir = -gDir; gGira = -1; gF = 0.3; }
+      }
+      const cic = (t / GATO.paso) % 1, bob = 0.012 * gF * Math.cos(cic * 4 * Math.PI);
+      const gt = trans(dy, GATO.k, rumbo, GATO.R * Math.sin(gTh), 0, GATO.R * Math.cos(gTh));
+      const cuerpo = trans(gt, 1, 0, 0, bob, 0), cabeza = trans(gt, 1, 0.2 * Math.sin(t / 1700), 0, 0.68 + bob * 0.6 + 0.008 * Math.sin(cic * 2 * Math.PI), 0.43);
+      const copia = (A, f) => { for (let i = 0; i < A.length; i += 8) f(A[i], A[i + 1], A[i + 2], A[i + 3], A[i + 4], A[i + 5], A[i + 6], A[i + 7]); };
+      copia(GC, cuerpo); copia(GH, cabeza);
+      const sp0 = SP; SP = 0.032 / GATO.k;
+      [[-1, -1, 0], [-1, 1, 0.25], [1, -1, 0.5], [1, 1, 0.75]].forEach(([lado, del, fase]) => {
+        // Mitad del ciclo apoyada (va hacia atrás a la velocidad del cuerpo) y mitad en el aire (arco hacia adelante).
+        const f = (cic + fase) % 1, A = GATO.A * gF; let dz, alto = 0;
+        if (f < 0.5) dz = A - 4 * A * f; else { const u = (f - 0.5) * 2; dz = -A + 2 * A * u * u * (3 - 2 * u); alto = (0.04 + 0.05 * gF) * Math.sin(Math.PI * u); }
+        const x = lado * 0.09, z0 = del * 0.24, fz = z0 + dz, fy = 0.035 + alto, top = 0.42 + bob;
+        const pata = del > 0 ? [[x, top, z0], [x, (top + fy) / 2 + 0.02, (z0 + fz) / 2 - 0.035], [x, fy, fz]]
+          : [[x, top, z0], [x, top - 0.13, z0 + 0.07 + dz * 0.3], [x, fy + 0.12, fz - 0.06], [x, fy, fz]];
+        tubo(gt, pata, del > 0 ? 0.042 : 0.048, M.NEGRO);
+        elipsoide(gt, x, fy, fz + 0.02, 0.045, 0.03, 0.06, M.BLANCO);
+      });
+      const cola = [], vaiven = Math.sin(t / 650);
+      for (let u = 0; u <= 1.001; u += 0.08) cola.push([vaiven * 0.16 * u * u, 0.5 + bob + 0.48 * u - 0.12 * u ** 3, -0.32 - 0.2 * Math.sin(u * 1.6) + 0.12 * u ** 3]);
+      tubo(gt, cola, 0.04, M.NEGRO);
+      SP = sp0;
       const fi = t * 0.00042, k = 1, px = 1.85 * Math.cos(fi), pz = 1.85 * Math.sin(fi), py = 3.35 + (0.55 * (-px * sa + pz * ca) * sb) / cb + 0.1 * Math.sin(t / 650); // en pantalla vuela siempre por encima de la estrella
       const vuelo = trans(dy, k, Math.atan2(-Math.cos(fi), -Math.sin(fi)), px, py, pz);
       for (let i = 0; i < SL.length; i += 8) vuelo(SL[i], SL[i + 1], SL[i + 2], SL[i + 3], SL[i + 4], SL[i + 5], SL[i + 6], SL[i + 7]);
@@ -1086,16 +1151,16 @@ const NAV = (() => {
         const solido = m !== M.COPO && m !== M.POLVO, borde = solido && m !== M.LUZ && m !== M.SUELO && (vacio(c - 1, c) || vacio(c + 1, c) || vacio(c - cols, c) || vacio(c + cols, c));
         if (!chr) chr = borde ? (Math.abs(nx) > 2 * Math.abs(ny) ? "|" : Math.abs(ny) > 2 * Math.abs(nx) ? "-" : nx * ny > 0 ? "\\" : "/")
           : mt.r[Math.min(mt.r.length - 1, Math.floor((lum * 0.92 + es * 0.5) * mt.r.length))];
-        const f = glow ? lum : Math.min(1.25, lum * niebla * (borde ? 1.35 : 1)), col = `rgb(${Math.min(255, r * f + 255 * es) | 0},${Math.min(255, g * f + 255 * es) | 0},${Math.min(255, bl * f + 255 * es) | 0})`;
+        const f = glow ? lum : Math.min(1.25, lum * niebla * (borde ? 1.35 : 1)), col = retro(r * f + 255 * es, g * f + 255 * es, bl * f + 255 * es);
         // Fondo de la celda con el color de la superficie: las formas se leen sólidas.
-        if (solido) { const k = (m === M.SUELO ? 0.16 : m === M.BLANCO || m === M.PIEL ? 0.55 : m === M.OJO ? 0.6 : 0.3) * lum * niebla; ctx.fillStyle = m === M.LUZ ? "rgb(14,52,28)" : `rgb(${mt.c[0] * k | 0},${mt.c[1] * k | 0},${mt.c[2] * k | 0})`; ctx.fillRect(X, Y, cw + 0.6, ch + 0.6); }
+        if (solido) { const k = (m === M.SUELO ? 0.16 : m === M.BLANCO || m === M.PIEL ? 0.55 : m === M.OJO ? 0.6 : m === M.NEGRO ? 0.55 : 0.3) * lum * niebla; ctx.fillStyle = m === M.LUZ ? "rgb(12,84,48)" : retro(mt.c[0] * k, mt.c[1] * k, mt.c[2] * k); ctx.fillRect(X, Y, cw + 0.6, ch + 0.6); }
         if (glow) brillos.push([chr, X, Y, col, glow]); else { ctx.fillStyle = col; ctx.fillText(chr, X, Y); }
       }
       const pulso = 0.6 + 0.4 * Math.sin(t / 250);
       brillos.push(["*", ec * cw, er * ch, "#ffe14d", 22 * pulso], ...estrella.map(([a, b, k2]) => [k2, (ec + a) * cw, (er + b) * ch, "#ffe680", 10 * pulso]));
       for (const [k2, X, Y, col, gl] of brillos) { ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = gl; ctx.fillText(k2, X, Y); }
       ctx.shadowBlur = 0;
-      if (abajo) { ctx.font = `${Math.max(9, fuente)}px ui-monospace, Menlo, monospace`; ctx.fillStyle = "rgba(120,255,160,.5)"; ctx.fillText(`ascii·3d  z-buffer  ${nST + nD} vértices  ${Math.round(fps)} fps`, 10, H * 0.63 - 16); }
+      if (abajo) { ctx.font = `${Math.max(9, fuente)}px ui-monospace, Menlo, monospace`; ctx.fillStyle = "rgba(120,255,160,.5)"; ctx.fillText(`C:\\SEVEN> NAVIDAD.EXE   ${((nST + nD) / 1000).toFixed(1)}K VERT   Z-BUFFER   ${Math.round(fps)} FPS`, 10, H * 0.63 - 16); }
     };
     // El código que se ve es el de este mismo motor 3D.
     const src = [escena, construir].map((f) => f.toString().split("\n").map((l) => l.replace(/^ {2}/, "")).join("\n")).join("\n\n");
@@ -1113,26 +1178,28 @@ const NAV = (() => {
       raf = requestAnimationFrame(paso);
       if (document.hidden || t - ultimo < 45) return;
       const dt = Math.min(120, t - ultimo); fps = fps * 0.9 + (1000 / dt) * 0.1;
-      ultimo = t; cuadro(t, dt); pintaCodigo();
+      ultimo = t; if (!t0) t0 = t;
+      if (t - t0 < BOOT) arranque(t - t0); else cuadro(t, dt);
+      pintaCodigo();
     };
     medir(); addEventListener("resize", medir);
     if (lento()) { cuadro(2000, 50); pos = src.length; pintaCodigo(); } else raf = requestAnimationFrame(paso);
     return () => { vivo = false; cancelAnimationFrame(raf); removeEventListener("resize", medir); };
   }
 
-  const bannerHtml = () => activa() ? `<div class="navi" id="navi" aria-hidden="true"><canvas></canvas><pre class="navcode"></pre><div class="navtit">Felices fiestas <small>· Seven</small></div></div>` : "";
+  const bannerHtml = () => activa() ? `<div class="navi" id="navi" aria-hidden="true"><canvas></canvas><pre class="navcode"></pre><div class="navcrt"></div><div class="navtit">Felices fiestas <small>· Seven</small></div></div>` : "";
   function montar() { const el = $("#navi"); if (el) escena($("canvas", el), $(".navcode", el), { fuente: 7 }); }
 
   /** Pantalla completa: al abrir la app (una vez por día) o como sorpresa al tocar 5 veces el logo. */
   function abrir(auto) {
     return new Promise((ok) => {
       const el = document.createElement("div"); el.className = "navfull"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Felices fiestas");
-      el.innerHTML = `<canvas></canvas><pre class="navcode"></pre><div class="navtit">Felices fiestas<small>de parte de Seven 🐈‍⬛</small></div><button class="navx" aria-label="Cerrar">✕</button><div class="navhint">${auto ? "Tocá para entrar" : "Tocá para cerrar"}</div>`;
+      el.innerHTML = `<canvas></canvas><pre class="navcode"></pre><div class="navcrt"></div><div class="navtit">Felices fiestas<small>de parte de Seven</small></div><button class="navcierra" aria-label="Cerrar">✕</button><div class="navhint">${auto ? "▶ TOCÁ PARA ENTRAR" : "▶ TOCÁ PARA SALIR"}</div>`;
       document.body.append(el);
       const stop = escena($("canvas", el), $(".navcode", el), { fuente: 7.5, abajo: true });
       const cerrar = () => { if (!el.isConnected) return; stop(); el.remove(); ok(); };
       el.onclick = cerrar;
-      if (auto) setTimeout(cerrar, 6000);
+      if (auto) setTimeout(cerrar, 7500);
     });
   }
   const splash = () => {
