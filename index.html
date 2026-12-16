@@ -52,6 +52,20 @@ img{display:block;max-width:100%}
 .paseo .pa{transform-box:fill-box;transform-origin:50% 0;animation:pata .32s ease-in-out infinite alternate}
 .paseo .pb{transform-box:fill-box;transform-origin:50% 0;animation:pata .32s ease-in-out infinite alternate-reverse}
 .paseo .cola{transform-box:fill-box;transform-origin:100% 100%;animation:cola 1.1s ease-in-out infinite alternate}
+.navi{position:relative;height:230px;border-radius:22px;overflow:hidden;background:radial-gradient(120% 90% at 30% 40%,#0c1a2e,#03060c);margin:10px 0 6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.navi canvas,.navfull canvas{position:absolute;inset:0;width:100%;height:100%}
+.navcode{position:absolute;top:0;right:0;bottom:0;width:42%;margin:0;padding:10px 10px 10px 24px;font:8.5px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:#8be3a5;background:linear-gradient(90deg,rgba(4,7,5,0),rgba(8,14,10,.88) 22%);white-space:pre;overflow:hidden;pointer-events:none;text-align:left}
+.navcode .k{color:#c792ea}.navcode .s{color:#ffcb6b}.navcode .n{color:#f78c6c}.navcode .c{color:#55705e}.navcode .cur{color:#8be3a5;animation:navcur .8s steps(1) infinite}
+@keyframes navcur{50%{opacity:0}}
+.navtit{position:absolute;left:14px;bottom:10px;font-weight:800;font-size:15px;color:#fff;text-shadow:0 0 12px rgba(255,214,10,.7);pointer-events:none}
+.navtit small{font-weight:600;opacity:.75}
+.navfull{position:fixed;inset:0;z-index:300;background:radial-gradient(120% 80% at 50% 30%,#0c1a2e,#020409 70%);animation:navin .5s ease-out;cursor:pointer}
+@keyframes navin{from{opacity:0}}
+.navfull .navcode{top:auto;left:0;right:0;width:auto;height:36%;font-size:10px;padding:26px 14px calc(40px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(3,5,4,0),rgba(8,14,10,.92) 18%)}
+.navfull .navtit{left:0;right:0;bottom:auto;top:calc(16px + env(safe-area-inset-top));text-align:center;font-size:26px}
+.navfull .navtit small{display:block;font-size:14px;margin-top:4px}
+.navfull .navx{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:16px}
+.navfull .navhint{position:absolute;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom));text-align:center;color:rgba(255,255,255,.55);font-size:12px;pointer-events:none}
 @keyframes paseo{0%{left:-4px;opacity:0}3%{opacity:1}33%{left:calc(100% - 26px);opacity:1}36%,100%{left:calc(100% - 20px);opacity:0}}
 @keyframes pata{from{transform:rotate(22deg)}to{transform:rotate(-22deg)}}
 @keyframes cola{from{transform:rotate(-8deg)}to{transform:rotate(10deg)}}
@@ -782,7 +796,9 @@ async function render() {
   try {
     if (r.v === "home") await vHome();
     else if (r.v === "local-pub") await vLocal(r.slug);
-    if (r.v === "home" || r.v === "local-pub") invitarCuenta();
+    // En el inicio, primero el saludo de fiestas (una vez por día) y después la invitación a la cuenta.
+    if (r.v === "home") NAV.splash().then(() => { if (ruta().v === "home") invitarCuenta(); });
+    else if (r.v === "local-pub") invitarCuenta();
     else if (r.v === "pedido") await vPedido(r.id, r.k);
     else if (r.v === "inscripcion") await vInscripcion();
     else if (r.v === "reparto") await vReparto();
@@ -806,6 +822,326 @@ function v404() {
   document.title = "Seven";
   app.innerHTML = `<div class="wrap"><div class="empty"><img class="saluda" src="${CAT_SALUDA}" alt=""><h2>Esta página no existe</h2><p>Puede que el link esté mal escrito.</p><a class="btn" href="/" data-link>Ver los locales</a></div></div>`;
 }
+
+// ---------------- Navidad: escena 3D en ASCII con el gato (del 1 de diciembre al 6 de enero) ----------------
+const NAV = (() => {
+  const md = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires", month: "2-digit", day: "2-digit" }).format(new Date());
+  const activa = () => { const d = md(); return d >= "12-01" || d <= "01-06"; };
+  const lento = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const azar = (a, b) => { let x = Math.imul((a * 374761393) ^ (b * 668265263), 1274126177); x ^= x >>> 15; return ((Math.imul(x, 2246822519) >>> 0) % 10000) / 10000; };
+  const RAMPA = ".,-~:;=!*#$@";
+  const LUCES = [[255, 59, 48], [255, 214, 10], [76, 201, 240], [255, 255, 255], [255, 159, 28], [255, 79, 163]];
+  const M = { HOJA: 0, GUIR: 1, ROJA: 2, AZUL: 3, ORO: 4, LUZ: 5, NIEVE: 6, TRONCO: 7, SUELO: 8, REG1: 9, REG2: 10, REG3: 11, REG4: 12, CINTA: 13, NEGRO: 14, BLANCO: 15, OJO: 16, NARIZ: 17, GORRO: 18, PIEL: 19, TRINEO: 20, PATIN: 21, RENO: 22, NARIZR: 23, COPO: 24, POLVO: 25, BIGOTE: 26, CARA: 27, BOLSA: 28, MONO: 29, OREJA: 30, ASTA: 31 };
+  // Materiales: c color, a luz ambiente, sh/p brillo especular, r caracteres de oscuro a claro, d se ve de los dos lados.
+  const MAT = [
+    { c: [44, 178, 84], a: 0.26, r: ".,:;+=*x%#@" }, { c: [255, 196, 46], a: 0.35, sh: 0.9, p: 18, r: "-~=+*#@" },
+    { c: [228, 36, 52], a: 0.25, sh: 1, p: 40, r: ".:oO0@" }, { c: [52, 140, 255], a: 0.25, sh: 1, p: 40, r: ".:oO0@" },
+    { c: [255, 194, 50], a: 0.3, sh: 1, p: 40, r: ".:oO0@" }, { d: 1 }, { c: [236, 244, 255], a: 0.45, r: ".:-=+*#" },
+    { c: [122, 74, 42], a: 0.25, r: ":;|!I#" }, { c: [150, 170, 215], a: 0.25, r: ".,-~:;" },
+    { c: [220, 38, 52], a: 0.25, sh: 0.25 }, { c: [40, 120, 230], a: 0.25, sh: 0.25 }, { c: [150, 70, 220], a: 0.25, sh: 0.25 }, { c: [30, 170, 110], a: 0.25, sh: 0.25 },
+    { c: [255, 214, 90], a: 0.35, sh: 0.6, p: 14, r: "-=+*#@" }, { c: [84, 90, 116], a: 0.26, sh: 0.6, p: 14, r: ".:;+=xX#" },
+    { c: [242, 242, 248], a: 0.35, r: ".:-=+*#%@" }, { c: [255, 205, 40], a: 0.75, r: "oO0" }, { c: [255, 140, 170], a: 0.6, r: "vV" },
+    { c: [222, 30, 46], a: 0.28, sh: 0.3 }, { c: [252, 252, 255], a: 0.5, r: "oO&@" }, { c: [205, 26, 42], a: 0.28, sh: 0.8, p: 24 },
+    { c: [255, 200, 64], a: 0.35, sh: 1, p: 24, r: "-=+*#@" }, { c: [158, 100, 58], a: 0.28 }, { c: [255, 40, 40], d: 1 },
+    { c: [255, 255, 255], d: 1 }, { c: [255, 222, 120], d: 1 }, { c: [235, 235, 235], a: 0.7, r: "-", d: 1 },
+    { c: [255, 205, 175], a: 0.35 }, { c: [128, 84, 48], a: 0.28 }, { c: [228, 30, 52], a: 0.3, sh: 0.6, p: 18, r: "<>X#" },
+    { c: [255, 150, 175], a: 0.35, r: ".:;=" }, { c: [214, 182, 130], a: 0.35, r: "\\/|Y" },
+  ].map((m) => ({ a: 0.3, sh: 0, p: 10, r: RAMPA, c: [255, 255, 255], d: 0, ...m }));
+  const SP = 0.032; // distancia entre puntos de cada superficie
+  const NIV = [0, 1, 2, 3, 4].map((i) => ({ b: 0.32 + i * 0.44, t: 1.32 + i * 0.44, r: 1.08 - i * 0.19 }));
+  const TOPE = NIV[4].t;
+  const radio = (y) => NIV.reduce((m, k) => (y >= k.b && y <= k.t ? Math.max(m, (k.r * (k.t - y)) / (k.t - k.b)) : m), 0);
+  const GATO = { x: 1.12, z: 1.2, k: 1.6, yaw: -0.35 };
+
+  /** Geometría: cada superficie se convierte en puntos con su normal (x, y, z, nx, ny, nz, material, semilla). */
+  function construir() {
+    const ST = [], SL = [];
+    const pila = (arr) => (x, y, z, nx, ny, nz, m, s = Math.random()) => { const l = Math.hypot(nx, ny, nz) || 1; arr.push(x, y, z, nx / l, ny / l, nz / l, m, s); };
+    const pon = pila(ST);
+    // Árbol: cinco pisos de ramas con puntas caídas y nieve.
+    NIV.forEach((k, i) => {
+      const h = k.t - k.b, nv = Math.ceil(Math.hypot(h, k.r) / SP);
+      for (let a = 0; a < nv; a++) {
+        const v = a / nv, rad = k.r * (1 - v), nt = Math.max(8, Math.ceil((2 * Math.PI * rad) / SP));
+        for (let j = 0; j < nt; j++) {
+          const th = ((j + azar(i * 977 + a, j) * 0.6) / nt) * 2 * Math.PI, ola = Math.cos(th * 11 + i * 1.7), borde = (1 - v) ** 3;
+          const rr = rad * (1 + 0.1 * borde * ola), y = k.b + v * h - 0.08 * borde * (0.5 + 0.5 * ola);
+          const ru = (azar(a, j * 3) - 0.5) * 0.7, rv = (azar(a * 5, j) - 0.5) * 0.7;
+          const nieve = (v < 0.07 && ola > 0.8) || azar(a * 13, j + i) < 0.02;
+          pon(rr * Math.cos(th), y, rr * Math.sin(th), Math.cos(th) * h + ru, k.r + rv, Math.sin(th) * h + ru, nieve ? M.NIEVE : M.HOJA);
+        }
+      }
+    });
+    tubo(pon, [[0, 0, 0], [0, 0.45, 0]], 0.13, M.TRONCO);
+    // Guirnalda dorada en espiral y una tira de luces en la espiral opuesta.
+    const espiral = (fase, paso) => { const p = []; for (let u = 0; u <= 1; u += paso) { const y = 0.45 + u * 2.45, th = u * Math.PI * 7 + fase, r = radio(y) + 0.035; p.push([r * Math.cos(th), y, r * Math.sin(th)]); } return p; };
+    tubo(pon, espiral(0, 0.004), 0.022, M.GUIR);
+    espiral(Math.PI, 0.011).forEach(([x, y, z], i) => pon(x, y, z, x, 0.3, z, M.LUZ, (i % 6) + Math.random()));
+    for (let i = 0; i < 70; i++) { const y = 0.4 + azar(i, 11) * 2.6, th = azar(i, 12) * 6.283, r = radio(y) + 0.02; pon(r * Math.cos(th), y, r * Math.sin(th), Math.cos(th), 0.3, Math.sin(th), M.LUZ, Math.floor(azar(i, 13) * 6) + Math.random()); }
+    for (let i = 0; i < 30; i++) {
+      const y = 0.45 + azar(i, 3) * 2.3, th = azar(i, 4) * 6.283, rb = 0.055 + azar(i, 5) * 0.035, r = radio(y) + rb * 0.5;
+      elipsoide(pon, r * Math.cos(th), y - rb, r * Math.sin(th), rb, rb, rb, [M.ROJA, M.AZUL, M.ORO][i % 3]);
+    }
+    // Suelo nevado.
+    const R = 1.75, n = Math.ceil((Math.PI * R * R) / 0.04 ** 2);
+    for (let i = 0; i < n; i++) {
+      const r = R * Math.sqrt((i + 0.5) / n), th = i * 2.399963, x = r * Math.cos(th), z = r * Math.sin(th);
+      const y = 0.025 * (Math.sin(x * 4.1) + Math.cos(z * 3.7)) + 0.07 * Math.exp(-(r * r) / 0.35);
+      pon(x, y, z, -0.1 * Math.cos(x * 4.1) + 0.2 * x * Math.exp(-(r * r) / 0.35), 1, 0.09 * Math.sin(z * 3.7) + 0.2 * z * Math.exp(-(r * r) / 0.35), M.SUELO, Math.random() < 0.03 ? Math.random() * 0.03 : 0.03 + 0.97 * (r / R));
+    }
+    // Regalos con cinta y moño.
+    [[0.85, 0.6, 0.15, 0.24, 0.15, 0.4, M.REG1], [-0.7, 0.85, 0.18, 0.16, 0.13, -0.3, M.REG2], [0.3, -1.05, 0.13, 0.3, 0.13, 0.9, M.REG3], [-1.05, -0.35, 0.16, 0.2, 0.16, 0.2, M.REG4], [1.1, -0.4, 0.12, 0.17, 0.12, 0.6, M.REG2]].forEach(([x, z, sx, sy, sz, yaw, m]) => {
+      caja(pon, x, 0.02, z, sx, sy, sz, yaw, (cara, u, v) => ((cara === "y" ? Math.abs(u) < 0.16 || Math.abs(v) < 0.16 : Math.abs(u) < 0.16) ? M.CINTA : m));
+      elipsoide(pon, x + 0.04, sy + 0.06, z, 0.05, 0.035, 0.03, M.CINTA); elipsoide(pon, x - 0.04, sy + 0.06, z, 0.05, 0.035, 0.03, M.CINTA);
+    });
+    // El gato de Seven: esmoquin blanco y negro, corbatín y gorro de Papá Noel.
+    gato(trans(pon, GATO.k, GATO.yaw, GATO.x, 0, GATO.z));
+    trineo(pila(SL));
+    return { ST: new Float32Array(ST), SL: new Float32Array(SL) };
+  }
+  function gato(p) {
+    elipsoide(p, 0, 0.32, 0, 0.25, 0.31, 0.22, (x, y, z) => (z > 0.45 && y > -0.5 && y < 0.75 && Math.abs(x) < 0.55 ? M.BLANCO : M.NEGRO));
+    [-1, 1].forEach((s) => {
+      elipsoide(p, s * 0.15, 0.15, -0.03, 0.14, 0.14, 0.17, M.NEGRO);
+      tubo(p, [[s * 0.08, 0.3, 0.14], [s * 0.085, 0.05, 0.17]], 0.045, M.NEGRO);
+      elipsoide(p, s * 0.085, 0.035, 0.2, 0.055, 0.035, 0.065, M.BLANCO);
+      cono(p, s * 0.15, 0.82, 0.02, 0.075, s * 0.24, 0.98, 0, M.NEGRO);
+      cono(p, s * 0.15, 0.83, 0.05, 0.045, s * 0.225, 0.94, 0.03, M.OREJA);
+      elipsoide(p, s * 0.06, 0.665, 0.17, 0.07, 0.05, 0.05, M.BLANCO);
+      elipsoide(p, s * 0.075, 0.755, 0.18, 0.045, 0.05, 0.022, M.OJO);
+      elipsoide(p, s * 0.05, 0.5, 0.215, 0.045, 0.03, 0.02, M.MONO);
+      for (let w = -1; w <= 1; w++) for (let u = 0; u <= 1; u += 0.08) p(s * (0.09 + u * 0.22), 0.67 + w * 0.02 + u * w * 0.03, 0.2 - u * 0.05, 0, 0, 1, M.BIGOTE);
+    });
+    elipsoide(p, 0, 0.72, 0.04, 0.2, 0.175, 0.18, (x, y, z) => ((z > 0.55 && y < 0.05) || (z > 0.8 && Math.abs(x) < 0.14 && y > 0) ? M.BLANCO : M.NEGRO));
+    elipsoide(p, 0, 0.69, 0.218, 0.024, 0.017, 0.012, M.NARIZ);
+    elipsoide(p, 0, 0.5, 0.228, 0.02, 0.02, 0.015, M.MONO);
+    cono(p, 0, 0.85, 0.02, 0.165, 0.1, 1.22, -0.12, M.GORRO);
+    toro(p, 0, 0.85, 0.02, 0.165, 0.045, M.PIEL);
+    elipsoide(p, 0.1, 1.22, -0.12, 0.05, 0.05, 0.05, M.PIEL);
+  }
+  function trineo(p) {
+    caja(p, -0.03, 0.1, 0, 0.25, 0.24, 0.16, 0, (c, u, v) => (v > 0.8 ? M.PATIN : M.TRINEO));
+    [-1, 1].forEach((s) => {
+      tubo(p, [[-0.36, 0.02, s * 0.13], [0.3, 0.02, s * 0.13], [0.38, 0.08, s * 0.13], [0.35, 0.17, s * 0.13]], 0.018, M.PATIN);
+      tubo(p, [[-0.15, 0.03, s * 0.13], [-0.15, 0.1, s * 0.13]], 0.014, M.PATIN); tubo(p, [[0.15, 0.03, s * 0.13], [0.15, 0.1, s * 0.13]], 0.014, M.PATIN);
+      tubo(p, [[-0.05, 0.47, s * 0.09], [0.12, 0.43, s * 0.07]], 0.03, M.GORRO);
+      tubo(p, [[0.12, 0.42, s * 0.07], [0.62, 0.34, s * 0.04], [1.02, 0.36, s * 0.04]], 0.007, M.PATIN);
+    });
+    elipsoide(p, -0.1, 0.43, 0, 0.12, 0.13, 0.12, (x, y) => (x > 0.5 && y > 0.1 ? M.BLANCO : M.GORRO));
+    elipsoide(p, -0.08, 0.61, 0, 0.07, 0.07, 0.07, (x, y) => (x > 0.3 && y < 0.25 ? M.BLANCO : M.CARA));
+    cono(p, -0.08, 0.66, 0, 0.07, -0.2, 0.82, 0, M.GORRO); elipsoide(p, -0.2, 0.82, 0, 0.03, 0.03, 0.03, M.PIEL);
+    elipsoide(p, -0.27, 0.4, 0, 0.1, 0.14, 0.11, M.BOLSA);
+    [0.62, 1.02].forEach((x0, i) => {
+      elipsoide(p, x0, 0.32, 0, 0.17, 0.075, 0.07, (x, y) => (y < -0.6 ? M.BLANCO : M.RENO));
+      tubo(p, [[x0 + 0.12, 0.34, 0], [x0 + 0.2, 0.45, 0]], 0.035, M.RENO);
+      elipsoide(p, x0 + 0.24, 0.47, 0, 0.065, 0.045, 0.042, M.RENO);
+      if (i) elipsoide(p, x0 + 0.31, 0.46, 0, 0.024, 0.024, 0.024, M.NARIZR);
+      [-1, 1].forEach((s) => {
+        tubo(p, [[x0 + 0.1, 0.29, s * 0.04], [x0 + 0.22, 0.2, s * 0.04], [x0 + 0.3, 0.17, s * 0.04]], 0.017, M.RENO);
+        tubo(p, [[x0 - 0.1, 0.29, s * 0.04], [x0 - 0.22, 0.2, s * 0.04], [x0 - 0.32, 0.2, s * 0.04]], 0.017, M.RENO);
+        tubo(p, [[x0 + 0.23, 0.5, s * 0.03], [x0 + 0.2, 0.62, s * 0.08], [x0 + 0.13, 0.67, s * 0.1]], 0.009, M.ASTA);
+        tubo(p, [[x0 + 0.21, 0.58, s * 0.065], [x0 + 0.27, 0.64, s * 0.08]], 0.008, M.ASTA);
+      });
+    });
+  }
+  // Primitivas: elipsoide, cono, tubo, toro y caja, muestreadas a distancia SP.
+  const mat = (m, x, y, z) => (typeof m === "function" ? m(x, y, z) : m);
+  const perp = (dx, dy, dz) => {
+    const kx = Math.abs(dy) < 0.9 ? 0 : 1, ky = 1 - kx;
+    let ux = -dz * ky, uy = dz * kx, uz = dx * ky - dy * kx; const l = Math.hypot(ux, uy, uz); ux /= l; uy /= l; uz /= l;
+    return [ux, uy, uz, dy * uz - dz * uy, dz * ux - dx * uz, dx * uy - dy * ux];
+  };
+  function elipsoide(p, cx, cy, cz, rx, ry, rz, m) {
+    const n = Math.max(30, Math.ceil((4 * Math.PI * (rx * ry + ry * rz + rx * rz)) / 3 / (SP * SP) * 1.3));
+    for (let i = 0; i < n; i++) {
+      const uy = 1 - (2 * (i + 0.5)) / n, q = Math.sqrt(1 - uy * uy), th = i * 2.399963, ux = q * Math.cos(th), uz = q * Math.sin(th);
+      p(cx + ux * rx, cy + uy * ry, cz + uz * rz, ux / rx, uy / ry, uz / rz, mat(m, ux, uy, uz));
+    }
+  }
+  function cono(p, bx, by, bz, r, ax, ay, az, m) {
+    let dx = ax - bx, dy = ay - by, dz = az - bz; const h = Math.hypot(dx, dy, dz); dx /= h; dy /= h; dz /= h;
+    const [ux, uy, uz, wx, wy, wz] = perp(dx, dy, dz), nv = Math.ceil(Math.hypot(h, r) / SP);
+    for (let a = 0; a < nv; a++) {
+      const v = a / nv, rad = r * (1 - v), nt = Math.max(6, Math.ceil((2 * Math.PI * rad) / SP));
+      for (let j = 0; j < nt; j++) {
+        const th = ((j + (a % 2) * 0.5) / nt) * 2 * Math.PI, c = Math.cos(th), s = Math.sin(th);
+        const ex = ux * c + wx * s, ey = uy * c + wy * s, ez = uz * c + wz * s;
+        p(bx + dx * h * v + ex * rad, by + dy * h * v + ey * rad, bz + dz * h * v + ez * rad, ex * h + dx * r, ey * h + dy * r, ez * h + dz * r, mat(m, ex, ey, ez));
+      }
+    }
+  }
+  function tubo(p, pts, r, m) {
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [x0, y0, z0] = pts[i], [x1, y1, z1] = pts[i + 1];
+      let dx = x1 - x0, dy = y1 - y0, dz = z1 - z0; const L = Math.hypot(dx, dy, dz); if (!L) continue; dx /= L; dy /= L; dz /= L;
+      const [ux, uy, uz, wx, wy, wz] = perp(dx, dy, dz), ns = Math.max(1, Math.ceil(L / SP));
+      for (let a = 0; a < ns; a++) {
+        const v = a / ns, rr = typeof r === "function" ? r((i + v) / (pts.length - 1)) : r, nt = Math.max(5, Math.ceil((2 * Math.PI * rr) / SP));
+        for (let j = 0; j < nt; j++) {
+          const th = (j / nt) * 2 * Math.PI, c = Math.cos(th), s = Math.sin(th), ex = ux * c + wx * s, ey = uy * c + wy * s, ez = uz * c + wz * s;
+          p(x0 + dx * L * v + ex * rr, y0 + dy * L * v + ey * rr, z0 + dz * L * v + ez * rr, ex, ey, ez, m);
+        }
+      }
+    }
+  }
+  function toro(p, cx, cy, cz, R, r, m) {
+    const na = Math.ceil((2 * Math.PI * R) / SP), nb = Math.max(6, Math.ceil((2 * Math.PI * r) / SP));
+    for (let a = 0; a < na; a++) for (let b = 0; b < nb; b++) {
+      const th = (a / na) * 2 * Math.PI, ph = (b / nb) * 2 * Math.PI, ct = Math.cos(th), st = Math.sin(th), cp = Math.cos(ph), sp = Math.sin(ph);
+      p(cx + (R + r * cp) * ct, cy + r * sp, cz + (R + r * cp) * st, cp * ct, sp, cp * st, m);
+    }
+  }
+  function caja(p, cx, y0, cz, sx, sy, sz, yaw, m) {
+    const c = Math.cos(yaw), s = Math.sin(yaw), put = (x, y, z, nx, ny, nz, mm) => p(cx + x * c + z * s, y0 + y, cz - x * s + z * c, nx * c + nz * s, ny, -nx * s + nz * c, mm);
+    for (let x = -sx; x <= sx; x += SP) for (let z = -sz; z <= sz; z += SP) put(x, sy, z, 0, 1, 0, m("y", x / sx, z / sz));
+    for (let y = 0; y <= sy; y += SP) {
+      for (let z = -sz; z <= sz; z += SP) { put(sx, y, z, 1, 0, 0, m("x", z / sz, y / sy)); put(-sx, y, z, -1, 0, 0, m("x", z / sz, y / sy)); }
+      for (let x = -sx; x <= sx; x += SP) { put(x, y, sz, 0, 0, 1, m("z", x / sx, y / sy)); put(x, y, -sz, 0, 0, -1, m("z", x / sx, y / sy)); }
+    }
+  }
+  // Gira (yaw), escala y mueve un grupo de puntos antes de guardarlo.
+  const trans = (p, k, yaw, tx, ty, tz) => { const c = Math.cos(yaw), s = Math.sin(yaw); return (x, y, z, nx, ny, nz, m, sd) => p(tx + (x * c + z * s) * k, ty + y * k, tz + (-x * s + z * c) * k, nx * c + nz * s, ny, -nx * s + nz * c, m, sd); };
+  let GEO = null;
+
+  /** Motor 3D en caracteres: proyecta, ordena por profundidad (z-buffer), ilumina y escribe su propio código en `code`. */
+  function escena(cv, code, { fuente = 8, abajo = false } = {}) {
+    GEO = GEO || construir();
+    const { ST, SL } = GEO, nST = ST.length / 8, ctx = cv.getContext("2d"), dpr = Math.min(2, devicePixelRatio || 1);
+    const MAXD = 14000, DY = new Float32Array(MAXD * 8), D = 11, YC = 1.5, PIT = 0.28, cb = Math.cos(PIT), sb = Math.sin(PIT);
+    const L = [-0.45, 0.62, 0.64], Hm = Math.hypot(L[0], L[1], L[2] + 1), H3 = [L[0] / Hm, L[1] / Hm, (L[2] + 1) / Hm];
+    let W, H, cols, rows, cw, ch, S, ox, oy, zb, ref, nxc, nyc, nzc, zc, nD = 0, raf = 0, ultimo = 0, vivo = true, fps = 20;
+    const copos = Array.from({ length: 240 }, () => ({ x: (Math.random() - 0.5) * 5.4, y: Math.random() * 4.3, z: (Math.random() - 0.5) * 5.4, v: 0.00025 + Math.random() * 0.0004 }));
+    let polvo = [];
+    const medir = () => {
+      const r = cv.getBoundingClientRect(); W = r.width; H = r.height;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cw = fuente * 0.62; ch = fuente * 1.12; cols = Math.floor(W / cw); rows = Math.floor(H / ch);
+      // Encuadre: del frente del suelo (abajo) a la estrella y el trineo (arriba).
+      const vy = abajo ? 150 : 6, vw = abajo ? W : W * 0.6, vh = abajo ? H * 0.63 - 150 : H - 36, arriba = abajo ? 2.5 : 2.0, rango = arriba + 2.25;
+      S = Math.min(vh / rango, vw / 4.3, cw / 0.042);
+      ox = vw / 2; oy = vy + (vh - rango * S) / 2 + arriba * S;
+      const n = cols * rows; zb = new Float32Array(n); ref = new Int32Array(n); nxc = new Float32Array(n); nyc = new Float32Array(n); nzc = new Float32Array(n); zc = new Float32Array(n);
+    };
+    const dy = (x, y, z, nx, ny, nz, m, s = 0) => { if (nD >= MAXD) return; const b = nD++ * 8; DY[b] = x; DY[b + 1] = y; DY[b + 2] = z; DY[b + 3] = nx; DY[b + 4] = ny; DY[b + 5] = nz; DY[b + 6] = m; DY[b + 7] = s; };
+    const cuadro = (t, dt) => {
+      const yaw = 0.7 * Math.sin(t * 0.00028), ca = Math.cos(yaw), sa = Math.sin(yaw);
+      nD = 0; zb.fill(0); ref.fill(0);
+      // Cola del gato (se mueve) y trineo dando vueltas al árbol.
+      const mueve = Math.sin(t / 420) * 0.9, cola = [];
+      for (let u = 0; u <= 1.001; u += 0.07) cola.push([mueve * 0.32 * u * u, 0.06 + 0.62 * u * u, -0.2 - 0.32 * Math.sin(u * 2.4)]);
+      tubo(trans(dy, GATO.k, GATO.yaw, GATO.x, 0, GATO.z), cola, 0.042, M.NEGRO);
+      const fi = t * 0.00042, k = 1, px = 1.85 * Math.cos(fi), pz = 1.85 * Math.sin(fi), py = 3.35 + (0.55 * (-px * sa + pz * ca) * sb) / cb + 0.1 * Math.sin(t / 650); // en pantalla vuela siempre por encima de la estrella
+      const vuelo = trans(dy, k, Math.atan2(-Math.cos(fi), -Math.sin(fi)), px, py, pz);
+      for (let i = 0; i < SL.length; i += 8) vuelo(SL[i], SL[i + 1], SL[i + 2], SL[i + 3], SL[i + 4], SL[i + 5], SL[i + 6], SL[i + 7]);
+      // Polvo mágico detrás del trineo y nieve cayendo.
+      if (Math.random() < 0.8) polvo.push({ x: px + Math.sin(fi) * 0.35 + (Math.random() - 0.5) * 0.1, y: py + 0.1 + Math.random() * 0.1, z: pz - Math.cos(fi) * 0.35 + (Math.random() - 0.5) * 0.1, v: 1 });
+      polvo = polvo.filter((g) => { g.v -= dt / 1400; g.y -= dt * 0.00012; if (g.v > 0) dy(g.x, g.y, g.z, 0, 0, 1, M.POLVO, g.v); return g.v > 0; });
+      for (const f of copos) { f.y -= f.v * dt; if (f.y < 0) { f.y = 4.3; f.x = (Math.random() - 0.5) * 5.4; } dy(f.x + Math.sin(t / 900 + f.z * 3) * 0.08, f.y, f.z, 0, 0, 1, M.COPO); }
+      // Proyección con perspectiva y z-buffer: en cada celda gana el punto más cercano.
+      const proyectar = (A, n, signo) => {
+        for (let i = 0; i < n; i++) {
+          const b = i * 8, x = A[b], y = A[b + 1] - YC, z = A[b + 2], m = A[b + 6];
+          const x1 = x * ca + z * sa, z1 = -x * sa + z * ca, y2 = y * cb - z1 * sb, z2 = y * sb + z1 * cb;
+          const nx = A[b + 3], ny = A[b + 4], nz = A[b + 5], nz1 = -nx * sa + nz * ca, nz2 = ny * sb + nz1 * cb;
+          if (nz2 < -0.2 && !MAT[m].d) continue;
+          const q = D / (D - z2), sx = ox + x1 * S * q, sy = oy - y2 * S * q;
+          if (sx < 0 || sy < 0) continue;
+          const col = Math.floor(sx / cw), row = Math.floor(sy / ch);
+          if (col >= cols || row >= rows) continue;
+          const c = row * cols + col;
+          if (q > zb[c]) { zb[c] = q; ref[c] = signo * (i + 1); nxc[c] = nx * ca + nz * sa; nyc[c] = ny * cb - nz1 * sb; nzc[c] = nz2; zc[c] = z2; }
+        }
+      };
+      proyectar(ST, nST, 1); proyectar(DY, nD, -1);
+      // Estrella: siempre de frente a la cámara.
+      const ey = TOPE + 0.12 - YC, eq = D / (D - ey * sb), ec = Math.floor((ox) / cw), er = Math.floor((oy - ey * cb * S * eq) / ch);
+      const estrella = Math.sin(t / 300) > 0 ? [[-2, 0, "-"], [-1, 0, "-"], [1, 0, "-"], [2, 0, "-"], [0, -1, "|"], [0, 1, "|"]] : [[-1, -1, "\\"], [1, -1, "/"], [-1, 1, "/"], [1, 1, "\\"], [-2, 0, "."], [2, 0, "."]];
+      estrella.forEach(([a, b]) => { const c = (er + b) * cols + ec + a; if (c >= 0 && c < ref.length) ref[c] = 0; });
+      ctx.globalAlpha = 1; ctx.shadowBlur = 0; ctx.clearRect(0, 0, W, H);
+      const halo = ctx.createRadialGradient(ox, oy, 0, ox, oy, S * 2.4);
+      halo.addColorStop(0, "rgba(255,190,90,0.10)"); halo.addColorStop(1, "rgba(255,190,90,0)"); ctx.fillStyle = halo; ctx.fillRect(0, 0, W, H);
+      ctx.font = `bold ${fuente}px ui-monospace, SFMono-Regular, Menlo, monospace`; ctx.textBaseline = "top";
+      const brillos = [], parpadea = t % 4200 < 160;
+      // Iluminación: difusa + especular (Blinn-Phong) + niebla por profundidad; el brillo elige el carácter.
+      for (let c = 0; c < ref.length; c++) {
+        const rf = ref[c]; if (!rf) continue;
+        const A = rf > 0 ? ST : DY, b = (Math.abs(rf) - 1) * 8, m = A[b + 6], s = A[b + 7], mt = MAT[m];
+        const X = (c % cols) * cw, Y = Math.floor(c / cols) * ch, nx = nxc[c], ny = nyc[c], nz = nzc[c];
+        const dif = Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]), es = mt.sh ? mt.sh * Math.max(0, nx * H3[0] + ny * H3[1] + nz * H3[2]) ** mt.p : 0;
+        const niebla = 0.6 + 0.4 * Math.min(1, Math.max(0, (zc[c] + 2.6) / 5.2));
+        let lum = mt.a + (1 - mt.a) * dif, [r, g, bl] = mt.c, chr, glow = 0;
+        if (m === M.HOJA) { r *= 0.6 + 0.8 * s; g *= 0.8 + 0.4 * s; }
+        if (m === M.LUZ) {
+          const ci = Math.floor(s), f = s - ci, tw = 0.5 + 0.5 * Math.sin((t / 260) * (1 + f * 4) + f * 50);
+          [r, g, bl] = LUCES[ci].map((v) => v * (0.45 + 0.55 * tw)); chr = tw > 0.7 ? "*" : tw > 0.35 ? "o" : "."; glow = 10 * tw; lum = 1;
+        } else if (m === M.SUELO && s < 0.03 && Math.sin(t / 170 + s * 900) > 0.8) { chr = "*"; [r, g, bl] = [255, 255, 255]; glow = 6; lum = 1; }
+        else if (m === M.SUELO) lum *= 1 - 0.7 * ((s - 0.03) / 0.97) ** 3;
+        else if (m === M.OJO) { if (parpadea) { chr = "-"; [r, g, bl] = [70, 70, 84]; } else glow = 5; }
+        else if (m === M.NARIZR) { chr = "o"; lum = 1; glow = 8 + 6 * Math.sin(t / 200); }
+        else if (m === M.COPO) { chr = zc[c] > 0.6 ? "*" : "."; lum = 0.5 + 0.5 * niebla; }
+        else if (m === M.POLVO) { chr = s > 0.6 ? "*" : s > 0.3 ? "+" : "."; lum = 0.3 + 0.7 * s; glow = 8 * s; }
+        if (!chr) chr = mt.r[Math.min(mt.r.length - 1, Math.floor((lum * 0.92 + es * 0.5) * mt.r.length))];
+        const f = glow ? lum : lum * niebla, col = `rgb(${Math.min(255, r * f + 255 * es) | 0},${Math.min(255, g * f + 255 * es) | 0},${Math.min(255, bl * f + 255 * es) | 0})`;
+        if (glow) brillos.push([chr, X, Y, col, glow]); else { ctx.fillStyle = col; ctx.fillText(chr, X, Y); }
+      }
+      const pulso = 0.6 + 0.4 * Math.sin(t / 250);
+      brillos.push(["*", ec * cw, er * ch, "#ffe14d", 22 * pulso], ...estrella.map(([a, b, k2]) => [k2, (ec + a) * cw, (er + b) * ch, "#ffe680", 10 * pulso]));
+      for (const [k2, X, Y, col, gl] of brillos) { ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = gl; ctx.fillText(k2, X, Y); }
+      ctx.shadowBlur = 0;
+      if (abajo) { ctx.font = `${Math.max(9, fuente)}px ui-monospace, Menlo, monospace`; ctx.fillStyle = "rgba(120,255,160,.5)"; ctx.fillText(`ascii·3d  z-buffer  ${nST + nD} vértices  ${Math.round(fps)} fps`, 10, H * 0.63 - 16); }
+    };
+    // El código que se ve es el de este mismo motor 3D.
+    const src = [escena, construir].map((f) => f.toString().split("\n").map((l) => l.replace(/^ {2}/, "")).join("\n")).join("\n\n");
+    let pos = 0, pausa = 0;
+    const pintaCodigo = () => {
+      if (!code) return;
+      if (pos >= src.length) { if (++pausa > 40) { pos = 0; pausa = 0; } } else pos += 7;
+      const lineas = src.slice(0, pos).split("\n").slice(-(abajo ? 22 : 16));
+      code.innerHTML = lineas.map((l) => l.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]))
+        .replace(/(\/\/.*$)|("[^"]*"|`[^`]*`)|\b(const|let|function|return|for|if|else|of|new)\b|\b(\d+(?:\.\d+)?)\b/g,
+          (x, c, s, k) => `<span class="${c ? "c" : s ? "s" : k ? "k" : "n"}">${x}</span>`)).join("\n") + '<span class="cur">▌</span>';
+    };
+    const paso = (t) => {
+      if (!vivo || !cv.isConnected) { vivo = false; return; }
+      raf = requestAnimationFrame(paso);
+      if (document.hidden || t - ultimo < 45) return;
+      const dt = Math.min(120, t - ultimo); fps = fps * 0.9 + (1000 / dt) * 0.1;
+      ultimo = t; cuadro(t, dt); pintaCodigo();
+    };
+    medir(); addEventListener("resize", medir);
+    if (lento()) { cuadro(2000, 50); pos = src.length; pintaCodigo(); } else raf = requestAnimationFrame(paso);
+    return () => { vivo = false; cancelAnimationFrame(raf); removeEventListener("resize", medir); };
+  }
+
+  const bannerHtml = () => activa() ? `<div class="navi" id="navi" aria-hidden="true"><canvas></canvas><pre class="navcode"></pre><div class="navtit">Felices fiestas <small>· Seven</small></div></div>` : "";
+  function montar() { const el = $("#navi"); if (el) escena($("canvas", el), $(".navcode", el), { fuente: 7 }); }
+
+  /** Pantalla completa: al abrir la app (una vez por día) o como sorpresa al tocar 5 veces el logo. */
+  function abrir(auto) {
+    return new Promise((ok) => {
+      const el = document.createElement("div"); el.className = "navfull"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Felices fiestas");
+      el.innerHTML = `<canvas></canvas><pre class="navcode"></pre><div class="navtit">Felices fiestas<small>de parte de Seven 🐈‍⬛</small></div><button class="navx" aria-label="Cerrar">✕</button><div class="navhint">${auto ? "Tocá para entrar" : "Tocá para cerrar"}</div>`;
+      document.body.append(el);
+      const stop = escena($("canvas", el), $(".navcode", el), { fuente: 7.5, abajo: true });
+      const cerrar = () => { if (!el.isConnected) return; stop(); el.remove(); ok(); };
+      el.onclick = cerrar;
+      if (auto) setTimeout(cerrar, 6000);
+    });
+  }
+  const splash = () => {
+    if (!activa() || ls.get("navSplash") === md()) return Promise.resolve();
+    ls.set("navSplash", md());
+    return abrir(true);
+  };
+  // Sorpresa: 5 toques seguidos al logo.
+  let toques = [];
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".brand") || !activa()) return;
+    const ahora = Date.now(); toques = [...toques.filter((x) => ahora - x < 2500), ahora];
+    if (toques.length >= 5) { toques = []; e.preventDefault(); e.stopPropagation(); abrir(false); }
+  }, true);
+  return { activa, bannerHtml, montar, splash };
+})();
 
 // ---------------- inicio ----------------
 function listaLocales(locs) {
@@ -831,6 +1167,7 @@ async function vHome() {
   const envMin = Math.min(...aj.zonas.map((z) => z.envio));
   const curso = pedidosEnCurso()[0];
   app.innerHTML = `<div class="wrap">
+    ${NAV.bannerHtml()}
     <div class="heroband">
       ${curso ? `<a class="curso" href="/pedido/${E(curso.id)}?k=${E(curso.k)}" data-link><img src="${CAT}" width="40" alt=""><span class="grow"><b>Tenés un pedido en ${E(curso.local)}</b>Tocá para ver cómo va</span>${IC.chev}</a>` : ""}
     <section class="hero">
@@ -862,6 +1199,7 @@ async function vHome() {
     animar($("#favsec")); animar($("#lista"));
   };
   filtrar();
+  NAV.montar();
   alCambiarFav = filtrar;
   alSalir(() => { alCambiarFav = null; });
   // palabra que va cambiando en la portada
