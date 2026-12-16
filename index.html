@@ -1036,7 +1036,7 @@ const NAV = (() => {
     const BOOT = abajo ? 1700 : 1100, ARR = ["SEVEN BIOS v12.25 - CURUZU CUATIA", "MEMORIA 640K ............ OK", "CARGANDO NAVIDAD.EXE", `GEOMETRIA: ${nST} VERTICES`, "MOTOR 3D ASCII + Z-BUFFER"];
     const arranque = (e) => {
       ctx.globalAlpha = 1; ctx.shadowBlur = 0; ctx.clearRect(0, 0, W, H);
-      const fz = Math.max(9, Math.round(fuente * 1.45)), x0 = 14, y0 = abajo ? 160 : 16, p = Math.min(1, e / (BOOT * 0.85));
+      const fz = Math.max(9, Math.round(fuente * 1.45)), x0 = 14, y0 = abajo ? 80 : 16, p = Math.min(1, e / (BOOT * 0.85));
       ctx.font = `bold ${fz}px ui-monospace, Menlo, monospace`; ctx.textBaseline = "top";
       ctx.fillStyle = "#7dff9a"; ctx.shadowColor = "#7dff9a"; ctx.shadowBlur = 6;
       const n = Math.min(ARR.length, Math.floor(p * (ARR.length + 1)));
@@ -1053,7 +1053,7 @@ const NAV = (() => {
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       cw = fuente * 0.62; ch = fuente * 1.12; cols = Math.floor(W / cw); rows = Math.floor(H / ch);
       // Encuadre: del frente del suelo (abajo) a la estrella y el trineo (arriba).
-      const vy = abajo ? 150 : 6, vw = abajo ? W : W * 0.6, vh = abajo ? H * 0.63 - 150 : H - 36, arriba = abajo ? 2.5 : 2.0, rango = arriba + 2.25;
+      const vy = abajo ? 70 : 6, vw = abajo ? W : W * 0.6, vh = abajo ? H * 0.63 - 70 : H - 12, arriba = abajo ? 2.5 : 2.0, rango = arriba + 2.25;
       S = Math.min(vh / rango, vw / 4.3, cw / 0.042);
       ox = vw * (abajo ? 0.46 : 0.5); oy = vy + (vh - rango * S) / 2 + arriba * S;
       const n = cols * rows; zb = new Float32Array(n); ref = new Int32Array(n); nxc = new Float32Array(n); nyc = new Float32Array(n); nzc = new Float32Array(n); zc = new Float32Array(n);
@@ -1187,14 +1187,14 @@ const NAV = (() => {
     return () => { vivo = false; cancelAnimationFrame(raf); removeEventListener("resize", medir); };
   }
 
-  const bannerHtml = () => activa() ? `<div class="navi" id="navi" aria-hidden="true"><canvas></canvas><pre class="navcode"></pre><div class="navcrt"></div><div class="navtit">Felices fiestas <small>· Seven</small></div></div>` : "";
+  const bannerHtml = () => activa() ? `<div class="navi" id="navi" aria-hidden="true"><canvas></canvas><pre class="navcode"></pre><div class="navcrt"></div></div>` : "";
   function montar() { const el = $("#navi"); if (el) escena($("canvas", el), $(".navcode", el), { fuente: 7 }); }
 
   /** Pantalla completa: al abrir la app (una vez por día) o como sorpresa al tocar 5 veces el logo. */
   function abrir(auto) {
     return new Promise((ok) => {
       const el = document.createElement("div"); el.className = "navfull"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Felices fiestas");
-      el.innerHTML = `<canvas></canvas><pre class="navcode"></pre><div class="navcrt"></div><div class="navtit">Felices fiestas<small>de parte de Seven</small></div><button class="navcierra" aria-label="Cerrar">✕</button><div class="navhint">${auto ? "▶ TOCÁ PARA ENTRAR" : "▶ TOCÁ PARA SALIR"}</div>`;
+      el.innerHTML = `<canvas></canvas><pre class="navcode"></pre><div class="navcrt"></div><button class="navcierra" aria-label="Cerrar">✕</button><div class="navhint">${auto ? "▶ TOCÁ PARA ENTRAR" : "▶ TOCÁ PARA SALIR"}</div>`;
       document.body.append(el);
       const stop = escena($("canvas", el), $(".navcode", el), { fuente: 7.5, abajo: true });
       const cerrar = () => { if (!el.isConnected) return; stop(); el.remove(); ok(); };
