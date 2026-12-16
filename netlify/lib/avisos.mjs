@@ -63,11 +63,21 @@ export async function avisarPedido(p, recordatorio = false) {
     const cant = p.items.reduce((a, x) => a + x.q, 0);
     await enviar(p.slug, {
       title: `${recordatorio ? "⏰ Sigue sin aceptar: pedido" : "🔔 Pedido nuevo"} #${p.id.slice(-4).toUpperCase()}`,
-      body: `${p.cliente.nombre} · ${cant} producto${cant === 1 ? "" : "s"} · ${p.aConfirmar ? "precio a confirmar" : $m(p.subtotal)}${p.pagado ? " · pagado con MP" : ""}\n${p.entrega === "envio" ? `Envío a ${p.direccion}` : "Retira en el local"}`,
+      body: `${p.cliente.nombre} · ${cant} producto${cant === 1 ? "" : "s"} · ${p.aConfirmar ? "precio a confirmar" : $m(p.subtotal)}${p.pagado ? " · pagado con MP" : ""}\n${p.entrega === "envio" ? `Envío a ${p.direccion}` : p.entrega === "mesa" ? `🍽️ Mesa ${p.mesa}` : "Retira en el local"}`,
       id: p.id, corto: p.id.slice(-4).toUpperCase(), pagado: Boolean(p.pagado),
       token: makeToken("notif", p.id, p.slug),
     });
   } catch (err) { console.error("aviso de pedido", err); }
+}
+
+/** Avisa al local que una mesa llama al mozo o pide la cuenta. */
+export async function avisarMesa(slug, n, motivo) {
+  try {
+    await enviar(slug, {
+      title: motivo === "cuenta" ? `🧾 La mesa ${n} pide la cuenta` : `🙋 La mesa ${n} llama al mozo`,
+      body: "Abrí el panel para marcarlo como atendido.", tag: `mesa-${n}`, url: "/local",
+    });
+  } catch (err) { console.error("aviso de mesa", err); }
 }
 
 /** Avisa al local que se canceló un pedido (sin botones): lo canceló el cliente o, con `auto`, se canceló solo. */

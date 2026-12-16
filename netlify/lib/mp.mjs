@@ -75,7 +75,7 @@ export const desconectar = (slug) => db().delete(key(slug));
  * Crea el link de pago de la comida más la tarifa de servicio. El envío no va acá: se paga al repartidor.
  * La tarifa (y la comisión, si hay COMISION_PCT) va como marketplace_fee: el local recibe la comida completa.
  */
-export async function preferencia(p, c, origin) {
+export async function preferencia(p, c, origin, urls = {}) {
   const tarifa = p.tarifa || 0;
   const pref = {
     items: [
@@ -83,8 +83,8 @@ export async function preferencia(p, c, origin) {
       ...(tarifa ? [{ title: "Tarifa de servicio Seven", quantity: 1, unit_price: tarifa, currency_id: "ARS" }] : []),
     ],
     external_reference: p.id,
-    notification_url: `${origin}/api/mp/webhook?p=${p.id}`,
-    back_urls: ["success", "pending", "failure"].reduce((o, k) => ({ ...o, [k]: `${origin}/pedido/${p.id}?k=${p.k}` }), {}),
+    notification_url: urls.aviso || `${origin}/api/mp/webhook?p=${p.id}`,
+    back_urls: ["success", "pending", "failure"].reduce((o, k) => ({ ...o, [k]: urls.volver || `${origin}/pedido/${p.id}?k=${p.k}` }), {}),
     auto_return: "approved",
     statement_descriptor: "SEVEN",
     // Pago en dos toques: sin cuotas ni efectivo por ticket (tarda horas y la comida no puede esperar),

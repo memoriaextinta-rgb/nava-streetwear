@@ -15,6 +15,7 @@ import { rangoDe } from "../lib/rangos.mjs";
 import { delMes } from "../lib/estadisticas.mjs";
 import * as quejas from "../lib/quejas.mjs";
 import * as reps from "../lib/repartidores.mjs";
+import * as mesas from "../lib/mesas.mjs";
 
 const origen = (req) => process.env.URL || new URL(req.url).origin;
 const FOTO_TIPOS = new Set(["image/jpeg", "image/png", "image/webp"]);
@@ -60,6 +61,7 @@ async function rutas(req, partes) {
   if (a === "pedidos" && !b && m === "POST") {
     const d = await body(req);
     const { p, mp } = await crear(d);
+    if (p.entrega === "mesa") { await mesas.agregar(p); return json({ id: p.id, k: p.k, mesa: p.mesa }); }
     // Con la cuenta de Google abierta, el pedido queda en «Mis pedidos». Sin sesión válida, se pide igual.
     const tc = readToken(req);
     if (tc?.r === "cli") await clientes.anotarPedido(tc.id, p, { ...d.cliente, entrega: d.entrega, zona: d.zona, direccion: d.direccion, referencia: d.referencia, ubic: d.ubic });
@@ -91,9 +93,19 @@ async function rutas(req, partes) {
     if (!pref?.url) fail(502, "Mercado Pago no respondió. Probá de nuevo en un momento.");
     return json({ url: pref.url });
   }
+  // Modo mesa: /api/mesa/{local}/{n}[/llamar|/pagar]
+  if (a === "mesa" && b && c) {
+    const n = Number(c), l = await mesas.localConMesa(str(b, 40), n), d = partes[3];
+    if (!d && m === "GET") return json(await mesas.vista(l, n, await mpEstado(l.slug)));
+    if (d === "llamar" && m === "POST") { await mesas.llamar(l, n, (await body(req)).motivo); return json({ ok: true }); }
+    if (d === "pagar" && m === "POST") return json({ url: await mesas.pagar(l, n, origen(req)) });
+    fail(404, "No encontrado.");
+  }
   if (a === "mp" && b === "webhook") {
-    const id = new URL(req.url).searchParams.get("p") || "";
+    const q = new URL(req.url).searchParams, id = q.get("p") || "";
     if (/^[0-9a-z]{15}$/.test(id)) await verificarPago(id);
+    const mm = (q.get("m") || "").match(/^([a-z0-9-]{1,40})\.(\d{1,2})$/);
+    if (mm) await mesas.verificar(mm[1], Number(mm[2]));
     return json({ ok: true });
   }
   if (a === "mp" && b === "callback" && m === "GET") {
@@ -307,7 +319,7 @@ async function rutas(req, partes) {
       }
       return json({
         local: { ...publico(l, await mpEstado(l.slug)), categorias: l.categorias, abierto: abierto(l), propio: Boolean(l.dueno) },
-        oauth: oauthListo(), comision: comisionPct(),
+        oauth: oauthListo(), comision: comisionPct(), mesas: l.mesas ? await mesas.delLocal(l) : [],
         pedidos: ps.map((p) => ({ ...vistaCliente(p), cliente: p.cliente, direccion: p.direccion, referencia: p.referencia, nota: p.nota, zona: p.zona?.nombre || "", rep: p.rep, rep2: p.rep2 || null, reparto: p.reparto })),
       });
     }
@@ -339,8 +351,16 @@ async function rutas(req, partes) {
     }
     if (b === "carta" && m === "PUT") {
       const d = await body(req), ls = await locales(), i = ls.findIndex((x) => x.slug === l.slug);
-      ls[i] = limpiarLocal({ ...ls[i], categorias: d.categorias ?? ls[i].categorias, pausado: d.pausado ?? ls[i].pausado });
+      ls[i] = limpiarLocal({ ...ls[i], categorias: d.categorias ?? ls[i].categorias, pausado: d.pausado ?? ls[i].pausado, mesas: d.mesas ?? ls[i].mesas });
       await guardarLocales(ls); return json({ ok: true });
+    }
+    if (b === "mesa" && m === "POST") {
+      const d = await body(req), n = Number(d.n);
+      if (!(Number.isInteger(n) && n >= 1 && n <= (l.mesas || 0))) fail(404, "Esa mesa no existe.");
+      if (d.accion === "atendido") await mesas.atendido(l, n);
+      else if (d.accion === "cobrada") await mesas.cobrada(l, n);
+      else fail(400, "Acción desconocida.");
+      return json({ ok: true });
     }
     if (b === "mp" && c === "conectar" && m === "POST") {
       if (!oauthListo()) fail(503, "La conexión con Mercado Pago todavía no está habilitada en la app.");

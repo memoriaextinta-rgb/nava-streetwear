@@ -38,6 +38,7 @@ export async function crear(b) {
   if (items.some((x) => !x)) fail(400, "Un producto del pedido ya no está disponible. Actualizá la página.");
   const aConfirmar = items.some((x) => !(x.precio > 0));
   const subtotal = items.reduce((a, x) => a + x.precio * x.q, 0);
+  if (b.mesa != null) return crearMesa(b, l, items, aConfirmar, subtotal);
   if (!aConfirmar && l.pedidoMinimo && subtotal < l.pedidoMinimo) fail(400, `El pedido mínimo en ${l.nombre} es de $${l.pedidoMinimo.toLocaleString("es-AR")}.`);
   const c = b.cliente || {};
   const nombre = str(c.nombre, 60), wa = str(c.wa, 20).replace(/\D/g, "");
@@ -71,6 +72,27 @@ export async function crear(b) {
   await guardar(p, null);
   if (p.estado === "nuevo") await avisarPedido(p);
   return { p, mp };
+}
+
+/** Pedido desde una mesa del local: sin envío ni datos obligatorios; se paga al final, con toda la cuenta. */
+async function crearMesa(b, l, items, aConfirmar, subtotal) {
+  const n = Number(b.mesa);
+  if (!(Number.isInteger(n) && n >= 1 && n <= (l.mesas || 0))) fail(400, `${l.nombre} no tiene esa mesa en la app. Pedile al mozo.`);
+  const c = b.cliente || {};
+  const nombre = str(c.nombre, 60).length >= 2 ? str(c.nombre, 60) : `Mesa ${n}`;
+  const p = {
+    id: timeId(), k: randomId(10), slug: l.slug,
+    local: { nombre: l.nombre, direccion: l.direccion, whatsapp: l.whatsapp, ubic: l.ubic || null, kiosco: l.kiosco === true },
+    creado: new Date().toISOString(), items, subtotal, aConfirmar,
+    entrega: "mesa", mesa: n, zona: null, envio: 0, envioRep: 0, cupos: 1,
+    cliente: { nombre, wa: str(c.wa, 20).replace(/\D/g, "") }, direccion: "", ubic: null, referencia: "", nota: str(b.nota, 300),
+    pagoEnvio: "efectivo", pago: "mesa", pagado: false, mpFee: 0, tarifa: 0,
+    estado: "nuevo", reparto: null, rep: null, rep2: null,
+    historial: [{ e: "nuevo", t: Date.now() }],
+  };
+  await guardar(p, null);
+  await avisarPedido(p);
+  return { p, mp: null };
 }
 
 export const conFee = async (p, fee) => { const r = await leer(p.id); r.data.mpFee = fee; await guardar(r.data, r.etag); };
@@ -120,7 +142,7 @@ export const esDelRep = (p, repId) => Boolean(repId) && (p.rep?.id === repId || 
 export const vistaCliente = (p) => ({
   id: p.id, estado: p.estado, estadoTxt: ESTADOS[p.estado], local: p.local, items: p.items, subtotal: p.subtotal,
   aConfirmar: p.aConfirmar, entrega: p.entrega, envio: p.envio, zona: p.zona?.nombre || "", pago: p.pago, pagado: p.pagado, tarifa: p.tarifa || 0,
-  pagoEnvio: p.pagoEnvio || "efectivo", canceladoPor: p.canceladoPor || "", eta: p.eta || null, etaFalta: p.eta ? Math.round((p.eta - Date.now()) / 60000) : null, etaMin: p.etaMin || null, reparto: p.reparto || null,
+  mesa: p.mesa || null, pagoEnvio: p.pagoEnvio || "efectivo", canceladoPor: p.canceladoPor || "", eta: p.eta || null, etaFalta: p.eta ? Math.round((p.eta - Date.now()) / 60000) : null, etaMin: p.etaMin || null, reparto: p.reparto || null,
   rep: repCliente(p, p.rep), rep2: repCliente(p, p.rep2), cupos: p.cupos || 1, envioRep: p.envioRep ?? p.envio,
   creado: p.creado, historial: p.historial,
   devolucion: p.devolucion ? { estado: p.devolucion.estado, monto: p.devolucion.monto || 0, motivo: p.devolucion.motivo || "" } : null,
@@ -158,6 +180,8 @@ const LOCAL = {
   propio: [["nuevo", "preparando", "buscando"], "en_camino", (p) => { p.reparto = "propio"; p.rep = null; p.rep2 = null; unSolo(p); }],
   buscar: [["nuevo", "preparando"], "buscando", (p) => { p.reparto = "app"; }],
   listo: [["nuevo", "preparando"], "listo"],
+  // Mesa: el mozo lo llevó a la mesa.
+  servido: [["nuevo", "preparando"], "entregado"],
   entregado: [["en_camino", "listo", "asignado"], "entregado"],
   // El local puede cancelar hasta la entrega, también con el repartidor asignado o en camino.
   cancelar: [["pago_pendiente", "nuevo", "preparando", "buscando", "asignado", "en_camino", "listo"], "cancelado"],
@@ -193,6 +217,7 @@ export async function accion(id, quien, acc, actor, extra = {}) {
   if (quien === "rep" && acc !== "tomar" && !esDelRep(p, actor.id)) fail(403, "Ese pedido lo tiene otro repartidor.");
   if (quien === "rep" && acc === "tomar" && esDelRep(p, actor.id)) fail(409, "Ya tomaste este pedido: esperá al otro repartidor.");
   if (quien === "rep" && acc === "solo" && (p.cupos !== 2 || p.rep?.id !== actor.id || p.rep2)) fail(409, "Este pedido ya no espera a otro repartidor. Actualizá la pantalla.");
+  if (quien === "local" && acc === "servido" && p.entrega !== "mesa") fail(400, "Este pedido no es de una mesa.");
   if (quien === "local" && acc === "listo" && p.entrega !== "retiro") fail(400, "Este pedido es con envío.");
   if (quien === "local" && (acc === "buscar" || acc === "propio") && p.entrega !== "envio") fail(400, "Este pedido es para retirar en el local.");
   if (!t[0].includes(p.estado)) fail(409, quien === "cliente" && acc === "cancelar"

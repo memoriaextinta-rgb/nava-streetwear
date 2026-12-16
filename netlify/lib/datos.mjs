@@ -107,6 +107,8 @@ export function limpiarLocal(l) {
     // Kiosco o almacén: no cocina, así que al cliente se le dice «están preparando» en vez de «cocinando».
     kiosco: l?.kiosco === true,
     pedidoMinimo: N(l?.pedidoMinimo),
+    // Modo mesa: cuántas mesas con QR tiene el local (0 = apagado).
+    mesas: Math.min(80, Math.max(0, Math.floor(Number(l?.mesas) || 0))),
     categorias: (Array.isArray(l?.categorias) ? l.categorias : []).slice(0, 40).map((c, i) => ({
       id: str(c?.id, 40) || `c${i}`, nombre: str(c?.nombre, 60),
       items: (Array.isArray(c?.items) ? c.items : []).slice(0, 120).map(limpiarItem).filter((x) => x.nombre),

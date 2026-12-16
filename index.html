@@ -395,6 +395,11 @@ textarea.in{min-height:76px;resize:vertical}
 .pill.ok,.pill.entregado{background:var(--okbg);color:var(--ok)}
 .pill.cancelado{background:var(--badbg);color:var(--bad)}
 .pill.pago_pendiente{background:#fff4d6;color:#8a6400}
+.mesatag{font-weight:800;font-size:17px;padding:6px 4px}
+.mesabox{margin-top:14px;border:2px solid var(--c,#f2542d)}
+.pill.mesapill{background:var(--infobg);color:var(--info);font-weight:700}
+.mesas .line{padding:10px 8px;border-radius:12px;margin-top:4px}
+.mesas .line.llama{background:var(--infobg)}
 .sound{display:flex;align-items:center;gap:8px;font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 12px;cursor:pointer}
 .sound.on{background:var(--okbg);border-color:#bfe5cf;color:var(--ok)}
 .login{max-width:420px;margin:30px auto 0}
@@ -698,13 +703,16 @@ async function cargarApp(force) {
 }
 const localDe = (slug) => APP?.locales.find((l) => l.slug === slug);
 let cart = ls.get("cart", { slug: "", items: [] });
-const guardarCart = () => { ls.set("cart", cart); pintarBarra(); };
+// En una mesa se arma un carrito aparte: no se mezcla con un pedido a domicilio a medio armar.
+let cartKey = "cart";
+function usarCarrito(k, slug) { cartKey = k; cart = ls.get(k, { slug: "", items: [] }); if (slug && cart.slug !== slug) cart = { slug, items: [] }; }
+const guardarCart = () => { ls.set(cartKey, cart); pintarBarra(); };
 const cartCant = () => cart.items.reduce((a, x) => a + x.q, 0);
 const cartSub = () => cart.items.reduce((a, x) => a + x.precio * x.q, 0);
 const cartAConfirmar = () => cart.items.some((x) => !(x.precio > 0));
 function pintarBarra() {
   const bar = $("#bar"), r = ruta();
-  const ver = r.v === "local-pub" && cart.slug === r.slug && cart.items.length;
+  const ver = (r.v === "local-pub" || r.v === "mesa") && cart.slug === r.slug && cart.items.length;
   bar.classList.toggle("hidden", !ver);
   if (!ver) { bar.innerHTML = ""; pintarBarra.n = undefined; return; }
   const n = cartCant(), sube = n > (pintarBarra.n ?? n); pintarBarra.n = n;
@@ -725,6 +733,7 @@ function ruta() {
   let m;
   if (p === "/") return { v: "home" };
   if ((m = p.match(/^\/r\/([a-z0-9-]+)$/))) return { v: "local-pub", slug: m[1] };
+  if ((m = p.match(/^\/m\/([a-z0-9-]+)\/(\d{1,2})$/))) return { v: "mesa", slug: m[1], n: Number(m[2]) };
   if ((m = p.match(/^\/pedido\/([0-9a-z]{15})$/))) return { v: "pedido", id: m[1], k: new URLSearchParams(location.search).get("k") || "" };
   if (p === "/repartidores") return { v: "inscripcion" };
   if (p === "/reparto") return { v: "reparto" };
@@ -802,14 +811,16 @@ async function render() {
   const r = ruta();
   pintarBarra();
   $("#fabq").classList.toggle("hidden", !RUTAS_FABQ.has(r.v));
-  const sk = setTimeout(() => { if (["home", "local-pub", "pedido"].includes(r.v)) app.innerHTML = esqueleto(); }, 120);
-  if (!app.firstChild) app.innerHTML = ["home", "local-pub", "pedido"].includes(r.v) ? esqueleto() : "";
+  const sk = setTimeout(() => { if (["home", "local-pub", "mesa", "pedido"].includes(r.v)) app.innerHTML = esqueleto(); }, 120);
+  if (!app.firstChild) app.innerHTML = ["home", "local-pub", "mesa", "pedido"].includes(r.v) ? esqueleto() : "";
   try {
     if (r.v === "home") await vHome();
     else if (r.v === "local-pub") await vLocal(r.slug);
+    else if (r.v === "mesa") await vLocal(r.slug, r.n);
     // En el inicio, primero el saludo de fiestas (una vez por día) y después la invitación a la cuenta.
     if (r.v === "home") NAV.splash().then(() => { if (ruta().v === "home") invitarCuenta(); });
     else if (r.v === "local-pub") invitarCuenta();
+    else if (r.v === "mesa") { /* la carta de la mesa ya se pintó arriba */ }
     else if (r.v === "pedido") await vPedido(r.id, r.k);
     else if (r.v === "inscripcion") await vInscripcion();
     else if (r.v === "reparto") await vReparto();
@@ -822,7 +833,7 @@ async function render() {
     else v404();
     clearTimeout(sk);
     if (!quieto) { app.classList.remove("enter"); void app.offsetWidth; app.classList.add("enter"); }
-    if (["home", "local-pub", "pedido", "inscripcion", "ingresar", "sumar-local", "404"].includes(r.v)) animar();
+    if (["home", "local-pub", "mesa", "pedido", "inscripcion", "ingresar", "sumar-local", "404"].includes(r.v)) animar();
   } catch (err) {
     clearTimeout(sk);
     app.innerHTML = `<div class="wrap"><div class="empty"><img class="duerme" src="${CAT_DUERME}" alt=""><h2>No pudimos cargar</h2><p>${E(err.message)}</p><button class="btn" onclick="render()">Reintentar</button></div></div>`;
@@ -1300,12 +1311,22 @@ async function vHome() {
 }
 
 // ---------------- página del local ----------------
-async function vLocal(slug) {
+async function vLocal(slug, mesa = 0) {
   await cargarApp(true);
   const l = localDe(slug);
   if (!l) return v404();
   document.title = `${l.nombre} · Seven`;
-  setTop(`<a class="iconbtn" href="/" data-link aria-label="Volver">${IC.back}<span>Locales</span></a>${cli() ? btnCuenta() : ""}`);
+  if (mesa) {
+    if (!(mesa <= (l.mesas || 0))) {
+      app.innerHTML = `<div class="wrap"><div class="empty"><img class="duerme" src="${CAT_DUERME}" alt=""><h2>Esta mesa no está en la app</h2><p>Pedile al mozo, o mirá la carta de ${E(l.nombre)}.</p><a class="btn" href="/r/${E(l.slug)}" data-link>Ver la carta</a></div></div>`;
+      return;
+    }
+    usarCarrito("cartMesa", slug); alSalir(() => usarCarrito("cart"));
+    // Vuelta de Mercado Pago: el estado del pago lo confirma el servidor.
+    if (location.search) history.replaceState(null, "", location.pathname);
+    document.title = `Mesa ${mesa} · ${l.nombre}`;
+    setTop(`<span class="mesatag">🍽️ Mesa ${mesa}</span>`);
+  } else setTop(`<a class="iconbtn" href="/" data-link aria-label="Volver">${IC.back}<span>Locales</span></a>${cli() ? btnCuenta() : ""}`);
   const otros = ordenLocales(APP.locales.filter((x) => x.slug !== slug));
   const zonas = APP.ajustes.zonas.map((z) => z.envio);
   const conPrecio = l.categorias.some((c) => c.items.some((x) => x.precio > 0 || x.opciones?.some((o) => o.p > 0)));
@@ -1318,7 +1339,8 @@ async function vLocal(slug) {
         <div class="meta">${estadoLocal(l)}<span>${E(l.tipo)}</span>${l.direccion ? `<span>📍 <a class="dir" target="_blank" rel="noopener" href="${buscarUrl(l.direccion)}">${E(l.direccion)}</a></span>` : ""}</div>
         ${l.descripcion ? `<p class="desc">${E(l.descripcion)}</p>` : ""}
       </div>
-      <div class="facts">
+      ${mesa ? `<div class="box mesabox" id="mesabox"><div class="muted small">Cargando tu mesa…</div></div>` : ""}
+      <div class="facts ${mesa ? "hidden" : ""}">
         ${horarioTxt(l) ? `<div class="fact"><b>Horario</b>${E(horarioTxt(l))}</div>` : ""}
         ${zonas.length ? `<div class="fact"><b>Envío ${$m(Math.min(...zonas))} a ${$m(Math.max(...zonas))}</b>Se paga al repartidor</div>` : ""}
         ${l.retiro ? `<div class="fact"><b>Retiro en el local</b>Sin costo</div>` : ""}
@@ -1329,8 +1351,8 @@ async function vLocal(slug) {
       ${!conPrecio ? `<div class="notice info">Los precios de esta carta se están cargando. Podés hacer el pedido y el local te confirma el total por WhatsApp.</div>` : ""}
       <nav class="tabs" id="ctabs">${l.categorias.map((c, i) => `<button class="tab ${i ? "" : "on"}" data-c="${E(c.id)}">${E(c.nombre)}</button>`).join("")}</nav>
       ${l.categorias.map((c) => `<section class="cat" id="c-${E(c.id)}"><h2>${E(c.nombre)}</h2><div class="items">${c.items.map((x) => itemCard(l, x)).join("")}</div></section>`).join("")}
-      ${otros.length ? `<section class="mas"><div class="sec"><h2>Más locales en Seven</h2></div>${listaLocales(otros)}</section>` : ""}
-      <div class="foot"><a href="/" data-link>Ver todos los locales</a></div>
+      ${otros.length && !mesa ? `<section class="mas"><div class="sec"><h2>Más locales en Seven</h2></div>${listaLocales(otros)}</section>` : ""}
+      ${mesa ? "" : `<div class="foot"><a href="/" data-link>Ver todos los locales</a></div>`}
     </div>`;
   app.addEventListener("click", clickItem);
   alSalir(() => app.removeEventListener("click", clickItem));
@@ -1352,6 +1374,7 @@ async function vLocal(slug) {
   }, { rootMargin: "-130px 0px -65% 0px" });
   $$(".cat").forEach((s) => io.observe(s));
   alSalir(() => io.disconnect());
+  if (mesa) mesaPanel(l, mesa);
   if (abrirAlEntrar) { abrirAlEntrar = false; if (cart.slug === l.slug && cart.items.length) setTimeout(abrirCarrito, 200); }
   const pedir = new URLSearchParams(location.search).get("i");
   if (pedir) {
@@ -1581,7 +1604,94 @@ async function navegar({ destino, nombre, emoji, vehiculo, gmaps }) {
 }
 
 // ---------------- carrito y confirmación ----------------
+let mesaRecargar = null;
+/** Panel «Tu mesa»: los pedidos de la mesa, llamar al mozo y pagar la cuenta. Se actualiza cada 10 segundos. */
+function mesaPanel(l, n) {
+  const box = $("#mesabox"); let v = null;
+  const pintar = () => {
+    if (!v || !box.isConnected) return;
+    const vivos = v.pedidos.filter((p) => p.estado !== "cancelado");
+    box.innerHTML = `
+      <div class="row between"><h2 style="margin:0">🍽️ Mesa ${n}</h2>${vivos.length ? `<b>Cuenta ${$m(v.subtotal)}</b>` : ""}</div>
+      ${v.pagada ? `<div class="notice ok" style="margin:10px 0 0">✅ Cuenta pagada${v.pagada.via === "mp" ? " con Mercado Pago" : ""}: ${$m(v.pagada.total)}. ¡Gracias por venir!</div>` : ""}
+      ${v.pedidos.length ? `<div class="lines" style="margin-top:8px">${v.pedidos.map((p, i) => `<div class="line"><div class="grow"><b>Pedido ${i + 1}</b> <span class="pill ${p.estado}">${E(p.estadoTxt)}</span><small>${p.items.map((x) => `${x.q}× ${E(x.nombre)}`).join(" · ")}</small></div><span>${p.estado === "cancelado" ? "—" : p.subtotal ? $m(p.subtotal) : "a confirmar"}</span></div>`).join("")}</div>`
+        : v.pagada ? "" : `<p class="muted small" style="margin:6px 0 0">Elegí de la carta y mandalo a la cocina. Podés pedir varias veces: todo se suma a la cuenta de la mesa y pagás al final.</p>`}
+      ${v.llamado ? `<div class="notice info" style="margin:10px 0 0">${v.llamado.motivo === "cuenta" ? "🧾 Le avisamos al mozo que querés la cuenta." : "🙋 Le avisamos al mozo: ya viene."}</div>` : ""}
+      <div class="btns" style="margin-top:12px"><button class="btn ghost sm" data-m="mozo">🙋 Llamar al mozo</button>${vivos.length ? `<button class="btn ghost sm" data-m="cuenta">🧾 Pedir la cuenta</button>` : ""}</div>
+      ${v.mp && v.subtotal > 0 ? `<button class="btn acc block" id="mpagar" style="margin-top:10px" ${v.pendientes ? "disabled" : ""}>💳 Pagar ${$m(v.subtotal + v.tarifa)} con Mercado Pago</button>
+        <div class="hint">${v.pendientes ? "Esperá a que el local confirme tu último pedido y después pagá." : `${v.tarifa ? `Incluye la tarifa de servicio de Seven (${$m(v.tarifa)}). ` : ""}También podés pagarle al mozo.`}</div>` : ""}
+      <div class="hint" style="margin-top:8px">Las bebidas con alcohol se piden al mozo.</div>`;
+  };
+  const cargar = async () => {
+    try { v = await api(`mesa/${l.slug}/${n}`); pintar(); }
+    catch (e) { if (box.isConnected && !v) box.innerHTML = `<div class="notice warn" style="margin:0">${E(e.message)}</div>`; }
+  };
+  box.onclick = async (e) => {
+    const b = e.target.closest("[data-m], #mpagar"); if (!b || b.disabled) return;
+    b.disabled = true;
+    try {
+      if (b.id === "mpagar") { b.textContent = "Abriendo Mercado Pago…"; location.href = (await api(`mesa/${l.slug}/${n}/pagar`, { method: "POST", body: {} })).url; return; }
+      await api(`mesa/${l.slug}/${n}/llamar`, { method: "POST", body: { motivo: b.dataset.m } });
+      toast(b.dataset.m === "cuenta" ? "Le avisamos al mozo que querés la cuenta" : "Le avisamos al mozo");
+      await cargar();
+    } catch (err) { toast(err.message, 4500); b.disabled = false; await cargar(); }
+  };
+  mesaRecargar = cargar;
+  cargar();
+  const t = setInterval(cargar, 10000);
+  alSalir(() => { clearInterval(t); mesaRecargar = null; });
+}
+
+/** Pedido desde la mesa: sin envío ni datos obligatorios. Se suma a la cuenta de la mesa. */
+function abrirCarritoMesa(n) {
+  const l = localDe(cart.slug); if (!l) return;
+  let nombre = ls.get("cliente", {}).nombre || "", nota = "";
+  const m = modal(`<div class="sh-in" style="padding-top:22px"><h2>Tu pedido · Mesa ${n}</h2><p class="muted" style="margin:4px 0 0">${E(l.nombre)}</p><div id="cbody"></div></div><div class="sh-foot" id="cfoot"></div>`);
+  const leer = () => { const a = $("#f-nombre", m.el), b = $("#f-nota", m.el); if (a) nombre = a.value.trim(); if (b) nota = b.value.trim(); };
+  const pintar = (msg = "") => {
+    if (!cart.items.length) { m.close(); refrescarItems(l); return; }
+    $("#cbody", m.el).innerHTML = `
+      <div class="box" style="margin-top:14px"><div class="lines">${cart.items.map((x, i) => `
+        <div class="line"><div class="grow"><b>${E(x.nombre)}</b>${x.nota ? `<small>“${E(x.nota)}”</small>` : ""}<small>${x.precio > 0 ? $m(x.precio * x.q) : "Precio a confirmar"}</small></div>
+          <div class="qty sm"><button data-i="${i}" data-d="-1" aria-label="Menos">−</button><b>${x.q}</b><button data-i="${i}" data-d="1" aria-label="Más">+</button></div></div>`).join("")}</div>
+        <button class="link small" id="seguir" style="margin-top:12px">+ Agregar más cosas</button></div>
+      <label class="f"><span>Tu nombre <i>(opcional)</i></span><input class="in" id="f-nombre" maxlength="60" autocomplete="given-name" placeholder="Así el mozo sabe de quién es" value="${E(nombre)}"></label>
+      <label class="f"><span>Nota para la cocina <i>(opcional)</i></span><textarea class="in" id="f-nota" maxlength="300" placeholder="Ej.: la carne bien cocida">${E(nota)}</textarea></label>
+      <div class="box" style="margin-top:14px"><div class="tot" style="margin:0;padding:0;border:0"><div class="big"><span>Este pedido</span><span>${cartAConfirmar() ? "A confirmar" : $m(cartSub())}</span></div></div>
+        <div class="notice info" style="margin-top:12px;font-size:13.5px">No pagás ahora: se suma a la cuenta de la mesa y la pagás al final.</div></div>
+      ${!l.abierto ? `<div class="notice warn">${E(l.nombre)} no está tomando pedidos por la app en este momento. Pedile al mozo.</div>` : ""}
+      ${msg ? `<div class="err-msg">${E(msg)}</div>` : ""}
+      <div style="height:6px"></div>`;
+    $("#cfoot", m.el).innerHTML = `<button class="btn block acc" id="enviar" ${!l.abierto ? "disabled" : ""}>👨‍🍳 Enviar pedido a la cocina</button>`;
+    $$(".qty button", m.el).forEach((b) => b.onclick = () => {
+      leer(); const it = cart.items[+b.dataset.i]; it.q += +b.dataset.d;
+      if (it.q < 1) cart.items.splice(+b.dataset.i, 1);
+      guardarCart(); pintar();
+    });
+    $("#seguir", m.el).onclick = () => { leer(); m.close(); refrescarItems(l); };
+    $("#enviar", m.el).onclick = enviar;
+  };
+  async function enviar() {
+    leer();
+    const b = $("#enviar", m.el); b.disabled = true; b.textContent = "Enviando…";
+    try {
+      await api("pedidos", { method: "POST", body: { slug: l.slug, mesa: n, items: cart.items.map(({ id, op, q, nota }) => ({ id, op, q, nota })), nota, cliente: { nombre } } });
+      if (nombre) ls.set("cliente", { ...ls.get("cliente", {}), nombre });
+      cart = { slug: l.slug, items: [] }; guardarCart();
+      m.close(); refrescarItems(l);
+      toast("¡Pedido enviado a la cocina!");
+      await mesaRecargar?.();
+      $("#mesabox")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    } catch (e) {
+      if (e.status === 409 || e.status === 404) await cargarApp(true).catch(() => {});
+      pintar(e.message);
+    }
+  }
+  pintar();
+}
+
 function abrirCarrito() {
+  if (ruta().v === "mesa") return abrirCarritoMesa(ruta().n);
   const l = localDe(cart.slug); if (!l) return;
   const aj = APP.ajustes;
   const datos = ls.get("cliente", {});
@@ -2679,25 +2789,59 @@ function cardPedidoLocal(p) {
   if (p.estado === "nuevo") acc = `<button class="btn acc" data-a="aceptar" data-id="${p.id}">Aceptar y preparar</button><button class="btn bad sm" data-a="cancelar" data-id="${p.id}">Rechazar</button>`;
   else if (p.estado === "preparando") acc = p.entrega === "envio"
     ? `<button class="btn" data-a="propio" data-id="${p.id}">🛵 Lo llevo con mi cadete</button><button class="btn acc" data-a="buscar" data-id="${p.id}">Pedir repartidor</button><button class="btn bad sm" data-a="cancelar" data-id="${p.id}">Cancelar</button>`
+    : p.entrega === "mesa" ? `<button class="btn ok" data-a="servido" data-id="${p.id}">🍽️ Servido en la mesa</button><button class="btn bad sm" data-a="cancelar" data-id="${p.id}">Cancelar</button>`
     : `<button class="btn ok" data-a="listo" data-id="${p.id}">Listo para retirar</button><button class="btn bad sm" data-a="cancelar" data-id="${p.id}">Cancelar</button>`;
   else if (p.estado === "buscando") acc = `<button class="btn ghost" data-a="propio" data-id="${p.id}">Lo llevo yo igual</button><button class="btn bad sm" data-a="cancelar" data-id="${p.id}">Cancelar</button>`;
   else if (["asignado", "en_camino", "listo"].includes(p.estado)) acc = `<button class="btn ok" data-a="entregado" data-id="${p.id}">${p.estado === "listo" ? "Ya lo retiró" : "Entregado"}</button><button class="btn bad sm" data-a="cancelar" data-id="${p.id}">Cancelar</button>`;
   else if (p.estado === "pago_pendiente") acc = `<button class="btn bad sm" data-a="cancelar" data-id="${p.id}">Cancelar</button>`;
   return `<div class="ord s-${p.estado}">
     <div class="row between"><h3>#${corto(p.id)} · ${E(p.cliente.nombre)}</h3><span class="pill ${p.estado}">${E(p.estadoTxt)}</span></div>
-    <div class="muted small" style="margin-top:2px">${hora(p.creado)} · ${hace(p.creado)}</div>
+    <div class="muted small" style="margin-top:2px">${p.mesa ? `<span class="pill mesapill">🍽️ Mesa ${p.mesa}</span> ` : ""}${hora(p.creado)} · ${hace(p.creado)}</div>
     <div class="its">${p.items.map((x) => `<div><b>${x.q}×</b><span class="grow">${E(x.nombre)}</span><span>${x.precio > 0 ? $m(x.precio * x.q) : "a confirmar"}</span></div>${x.nota ? `<small>“${E(x.nota)}”</small>` : ""}`).join("")}${p.nota ? `<small style="padding:6px 0 0">📝 ${E(p.nota)}</small>` : ""}</div>
     <div class="kv">
-      <div><span>Entrega</span><b>${p.entrega === "envio" ? `Envío · ${E(p.zona)}` : "Retira en el local"}</b></div>
+      <div><span>Entrega</span><b>${p.entrega === "envio" ? `Envío · ${E(p.zona)}` : p.entrega === "mesa" ? `🍽️ En la mesa ${p.mesa}` : "Retira en el local"}</b></div>
       ${p.entrega === "envio" ? `<div><span>Dirección</span><b>${E(p.direccion)}${p.referencia ? ` <span class="muted">(${E(p.referencia)})</span>` : ""}</b></div>` : ""}
-      <div><span>Comida</span><b>${p.aConfirmar ? "Precio a confirmar con el cliente" : $m(p.subtotal)} ${p.pagado ? '<span class="pill ok">Pagado con MP</span>' : p.estado === "pago_pendiente" ? '<span class="pill pago_pendiente">Esperando pago</span>' : '<span class="pill">Cobrar al entregar</span>'}</b></div>
+      <div><span>Comida</span><b>${p.aConfirmar ? "Precio a confirmar con el cliente" : $m(p.subtotal)} ${p.pagado ? `<span class="pill ok">${p.entrega === "mesa" ? "Pagado" : "Pagado con MP"}</span>` : p.estado === "pago_pendiente" ? '<span class="pill pago_pendiente">Esperando pago</span>' : p.entrega === "mesa" ? '<span class="pill">Va a la cuenta de la mesa</span>' : '<span class="pill">Cobrar al entregar</span>'}</b></div>
       ${p.entrega === "envio" ? `<div><span>Envío</span><b>${$m(envio)} <span class="muted">(lo cobra quien entrega · ${p.pagoEnvio === "transferencia" ? "por transferencia" : "en efectivo"})</span></b></div>` : ""}
       ${p.rep ? `<div><span>Repartidor${p.rep2 ? "es" : ""}</span><b>${[p.rep, p.rep2].filter(Boolean).map((r) => `${E(r.nombre)} · <a href="${wa(r.wa)}" target="_blank" rel="noopener">WhatsApp</a>`).join("<br>")}</b></div>` : ""}
       ${p.cupos === 2 && p.entrega === "envio" && p.reparto !== "propio" ? `<div><span>Pedido grande</span><b>👥 Lo llevan 2 repartidores${p.estado === "buscando" && p.rep ? " · falta uno" : ""}</b></div>` : ""}
       ${p.reparto === "propio" ? `<div><span>Reparto</span><b>Tu cadete${!p.pagado && !p.aConfirmar ? ` cobra ${$m(cobrar + envio)}` : ""}</b></div>` : ""}
     </div>
-    <div class="btns"><a class="btn wa sm" target="_blank" rel="noopener" href="${wa(p.cliente.wa, `Hola ${p.cliente.nombre.split(" ")[0]}! Te escribimos de ${p.local.nombre} por tu pedido #${corto(p.id)} de Seven.`)}">${IC.wa} WhatsApp del cliente</a></div>
+    ${p.cliente.wa ? `<div class="btns"><a class="btn wa sm" target="_blank" rel="noopener" href="${wa(p.cliente.wa, `Hola ${p.cliente.nombre.split(" ")[0]}! Te escribimos de ${p.local.nombre} por tu pedido #${corto(p.id)} de Seven.`)}">${IC.wa} WhatsApp del cliente</a></div>` : ""}
     ${acc ? `<div class="btns">${acc}</div>` : ""}</div>`;
+}
+/** Mesas con cuenta abierta o que llaman al mozo, arriba de los pedidos. */
+function mesasHtml(ms) {
+  if (!ms.length) return "";
+  return `<div class="box mesas"><h3 style="margin:0 0 6px">🍽️ Mesas</h3>${ms.map((x) => `
+    <div class="line ${x.llamado ? "llama" : ""}"><div class="grow"><b>Mesa ${x.n}</b>${x.llamado ? ` <span class="pill nuevo">${x.llamado.motivo === "cuenta" ? "🧾 Pide la cuenta" : "🙋 Llama al mozo"} · ${hace(new Date(x.llamado.t).toISOString())}</span>` : ""}
+      <small>${x.pagada ? `✅ Pagó ${$m(x.pagada.total)}${x.pagada.via === "mp" ? " con Mercado Pago" : " al mozo"}` : `${x.pedidos} pedido${x.pedidos === 1 ? "" : "s"} · cuenta ${$m(x.total)}`}</small></div>
+      <div class="row" style="gap:6px;flex:none">${x.llamado ? `<button class="btn sm" data-mesa="atendido" data-n="${x.n}">Ya fui</button>` : ""}${x.pedidos ? `<button class="btn ok sm" data-mesa="cobrada" data-n="${x.n}">Cobrada</button>` : ""}</div></div>`).join("")}</div>`;
+}
+const cargarQr = () => window.qrcode ? Promise.resolve() : new Promise((ok, mal) => {
+  const s = document.createElement("script"); s.src = "/vendor/qrcode/qrcode.js";
+  s.onload = ok; s.onerror = () => mal(new Error("No se pudo cargar el generador de QR. Probá de nuevo."));
+  document.head.append(s);
+});
+/** Hoja para imprimir con un QR por mesa (cada uno abre la carta de esa mesa). */
+async function imprimirQrMesas(l) {
+  const w = window.open("", "_blank");
+  if (!w) return toast("Tu navegador bloqueó la ventana. Permití ventanas emergentes y probá de nuevo.", 5000);
+  try { await cargarQr(); } catch (e) { w.close(); return toast(e.message, 4000); }
+  const tarjetas = Array.from({ length: l.mesas }, (_, i) => i + 1).map((n) => {
+    const q = qrcode(0, "M"); q.addData(`${location.origin}/m/${l.slug}/${n}`); q.make();
+    return `<div class="t"><div class="loc">${E(l.nombre)}</div><div class="n">Mesa ${n}</div>${q.createSvgTag({ cellSize: 6, margin: 2, scalable: true })}<div class="tx">Escaneá para ver la carta, pedir, llamar al mozo y pagar</div><div class="sv">Seven</div></div>`;
+  }).join("");
+  w.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QR de mesas · ${E(l.nombre)}</title><style>
+    @page{size:A4;margin:10mm}body{font-family:system-ui,-apple-system,sans-serif;margin:0;padding:10px;background:#fff;color:#111}
+    .bar{text-align:center;margin-bottom:12px}.bar button{font:inherit;font-size:17px;font-weight:700;padding:12px 22px;border-radius:12px;border:0;background:#111;color:#fff}.bar p{color:#555;margin:8px 0 0}
+    .g{display:grid;grid-template-columns:repeat(2,1fr);gap:6mm}
+    .t{border:1.5px dashed #999;border-radius:5mm;padding:4mm;text-align:center;break-inside:avoid;page-break-inside:avoid}
+    .t svg{width:48mm;height:48mm;display:block;margin:2mm auto}
+    .loc{font-weight:700;font-size:13pt}.n{font-size:24pt;font-weight:800;line-height:1.1}.tx{font-size:10pt}.sv{font-size:8.5pt;color:#777;margin-top:1.5mm}
+    @media print{.bar{display:none}body{padding:0}}
+  </style></head><body><div class="bar"><button onclick="print()">🖨️ Imprimir</button><p>Recortá por la línea punteada y pegá cada QR en su mesa.</p></div><div class="g">${tarjetas}</div></body></html>`);
+  w.document.close();
 }
 let avisoMpRef = null;
 async function vPanelLocal() {
@@ -2739,7 +2883,7 @@ async function vPanelLocal() {
     history.replaceState(null, "", "/local");
   }
   if (q.get("nuevo")) { setTimeout(() => toast("¡Listo! Tu local quedó creado. Ahora armá tu carta.", 5000), 300); history.replaceState(null, "", "/local"); }
-  let tab = mpVuelta ? "cobros" : "pedidos", data = null, vistos = null, carta = null, pushOn = null;
+  let tab = mpVuelta ? "cobros" : "pedidos", data = null, vistos = null, llamados = null, carta = null, pushOn = null;
   pushSub().then((s) => { pushOn = Boolean(s); if (s) api("local/push", { method: "POST", token: tok, body: { sub: s.toJSON() } }).catch(() => {}); if (tab === "pedidos" && data) pintar(); }).catch(() => { pushOn = false; });
   const alMensaje = (e) => { if (e.data === "seven:recargar") cargar().catch(() => {}); };
   navigator.serviceWorker?.addEventListener("message", alMensaje);
@@ -2750,6 +2894,9 @@ async function vPanelLocal() {
     const nuevos = new Set(data.pedidos.filter((p) => p.estado === "nuevo").map((p) => p.id));
     if (vistos && [...nuevos].some((i) => !vistos.has(i))) { ding(); if (document.hidden) avisarTitulo("🔔 Pedido nuevo"); }
     vistos = nuevos;
+    const llam = new Set((data.mesas || []).filter((x) => x.llamado).map((x) => `${x.n}-${x.llamado.t}`));
+    if (llamados && [...llam].some((i) => !llamados.has(i))) { ding(); if (document.hidden) avisarTitulo("🙋 Te llama una mesa"); }
+    llamados = llam;
     if (tab !== "carta") pintar();
   };
   const pintar = () => {
@@ -2791,6 +2938,7 @@ async function vPanelLocal() {
         ${pushOn === null ? "" : pushOn ? `<div class="notice ok row between" style="gap:8px"><span>🔔 Notificaciones activadas en este celular.</span><span class="row" style="gap:6px;flex:none"><button class="btn sm" id="pprobar">Probar</button><button class="btn ghost sm" id="poff">Quitar</button></span></div>`
           : `<div class="box pushbox"><img src="${CAT_ANOTA}" alt=""><div><b>Recibí los pedidos como notificación</b><p class="small muted">Te avisa aunque tengas el celular bloqueado, y podés aceptar o cancelar desde la notificación.</p><button class="btn acc sm" id="pon">🔔 Activar notificaciones</button></div></div>`}
         ${!pushOn && (!audioCtx || audioCtx.state !== "running") ? `<div class="notice info">Tocá <b>Activar sonido</b> para que suene cuando entra un pedido. Dejá esta pantalla abierta.</div>` : ""}
+        ${mesasHtml(data.mesas || [])}
         ${act.length ? act.map(cardPedidoLocal).join("") : `<div class="empty"><img class="duerme" src="${CAT_DUERME}" alt=""><p>No hay pedidos en curso.<br>Cuando entre uno, aparece acá y suena.</p></div>`}`;
       $("#pon")?.addEventListener("click", async (e) => {
         e.target.disabled = true;
@@ -2831,14 +2979,34 @@ async function vPanelLocal() {
           : `<div class="notice warn">💳 <b>Obligatorio.</b> Conectá tu Mercado Pago: ahí se depositan automáticamente los pagos de tus pedidos.</div><p class="small">Conectá tu cuenta para cobrar los pedidos online. La plata entra directo a tu Mercado Pago${data.comision ? `; Seven se queda con el ${data.comision}% de la comida` : " y recibís el total de la comida: Seven no te cobra comisión"}. No nos pasás ninguna contraseña: autorizás desde Mercado Pago.</p>
             ${data.oauth ? `<button class="btn acc block" id="mpon" style="margin-top:8px">Conectar Mercado Pago</button>` : `<div class="notice warn">La conexión con Mercado Pago todavía no está habilitada. Mientras tanto, los pedidos se pagan al recibir.</div>`}`}
       </div>
+      <div class="box"><h3>🍽️ Pedidos desde la mesa</h3><p class="small muted">Poné un QR en cada mesa: el cliente escanea, pide desde el celular, llama al mozo y paga la cuenta al final${l.mp ? " con Mercado Pago (o al mozo, como siempre)" : " (al mozo)"}. Los pedidos te llegan acá con el número de mesa. La bebida con alcohol se sigue pidiendo al mozo.</p>
+        <label class="f"><span>¿Cuántas mesas tenés? <i>(0 = apagado, hasta 80)</i></span><div class="row"><input class="in grow" type="number" inputmode="numeric" min="0" max="80" id="nmesas" value="${l.mesas || 0}"><button class="btn sm" id="gmesas">Guardar</button></div></label>
+        ${l.mesas ? `<button class="btn acc block" id="qrmesas">🖨️ Imprimir los QR de las ${l.mesas} mesas</button><p class="small" style="margin:8px 0 0"><a href="/m/${E(l.slug)}/1" target="_blank" rel="noopener">Ver cómo lo ve el cliente (mesa 1)</a></p>` : ""}</div>
       <div class="box"><h3>Tu link</h3><p class="small muted">Compartilo en Instagram y WhatsApp: abre directo tu carta.</p>
         <div class="row"><input class="in grow" readonly value="${E(location.origin + "/r/" + l.slug)}" id="milink"><button class="btn sm" id="copiar">Copiar</button></div></div>`;
       $("#mpon")?.addEventListener("click", async (e) => { e.target.disabled = true; try { const d = await api("local/mp/conectar", { method: "POST", token: tok }); location.href = d.url; } catch (err) { toast(err.message, 4000); e.target.disabled = false; } });
       $("#mpoff")?.addEventListener("click", async () => { if (!confirm(l.propio ? "¿Desconectar Mercado Pago? Es obligatorio: tu local deja de aparecer en Seven hasta que conectes una cuenta." : "¿Desconectar Mercado Pago? Los pedidos pasan a pagarse al recibir.")) return; await api("local/mp/desconectar", { method: "POST", token: tok }).catch((e) => toast(e.message)); await cargar(); });
+      $("#gmesas").onclick = async (e) => {
+        const n = Number($("#nmesas").value);
+        if (!Number.isInteger(n) || n < 0 || n > 80) return toast("Poné un número de mesas entre 0 y 80.");
+        e.target.disabled = true;
+        try { await api("local/carta", { method: "PUT", token: tok, body: { mesas: n } }); toast(n ? `Listo: ${n} mesas con QR` : "Pedidos desde la mesa apagados"); await cargar(); }
+        catch (err) { toast(err.message, 4000); e.target.disabled = false; }
+      };
+      $("#qrmesas")?.addEventListener("click", () => imprimirQrMesas(l));
       $("#copiar").onclick = () => { navigator.clipboard?.writeText($("#milink").value).then(() => toast("Link copiado"), () => { $("#milink").select(); }); };
     }
   };
   app.onclick = async (e) => {
+    const bm = e.target.closest("[data-mesa]");
+    if (bm) {
+      const n = Number(bm.dataset.n), x = data?.mesas?.find((y) => y.n === n);
+      if (bm.dataset.mesa === "cobrada" && !confirm(`¿Ya cobraste la cuenta de la mesa ${n}${x ? ` (${$m(x.total)})` : ""}? Se cierra y la mesa queda libre.`)) return;
+      bm.disabled = true;
+      try { await api("local/mesa", { method: "POST", token: tok, body: { n, accion: bm.dataset.mesa } }); toast(bm.dataset.mesa === "cobrada" ? `Mesa ${n} cobrada` : "Listo"); }
+      catch (err) { toast(err.message, 4000); }
+      return cargar().catch(() => {});
+    }
     const b = e.target.closest("[data-a]"); if (!b) return;
     const a = b.dataset.a;
     const ped = data?.pedidos.find((x) => x.id === b.dataset.id);
@@ -2848,7 +3016,7 @@ async function vPanelLocal() {
     try {
       const r = await api(a === "devolver" ? "local/devolver" : "local/pedido", { method: "POST", token: tok, body: { id: b.dataset.id, accion: a } });
       toast(r.devolucion ? (r.devolucion.estado === "ok" ? `Pedido cancelado. Le devolvimos ${$m(r.devolucion.monto)} al cliente.` : `Pedido cancelado, pero no se pudo devolver el pago: ${r.devolucion.motivo} Reintentá desde Historial.`)
-        : ({ aceptar: ped?.entrega === "envio" ? "Pedido aceptado. Ya avisamos a los repartidores." : "Pedido aceptado", buscar: "Avisamos a los repartidores", propio: "Marcado en camino con tu cadete", listo: "Le avisamos al cliente", entregado: "¡Entregado!", cancelar: "Pedido cancelado" }[a] || "Listo"), r.devolucion ? 6000 : 2500);
+        : ({ aceptar: ped?.entrega === "envio" ? "Pedido aceptado. Ya avisamos a los repartidores." : "Pedido aceptado", buscar: "Avisamos a los repartidores", propio: "Marcado en camino con tu cadete", listo: "Le avisamos al cliente", entregado: "¡Entregado!", servido: "¡Servido!", cancelar: "Pedido cancelado" }[a] || "Listo"), r.devolucion ? 6000 : 2500);
     } catch (err) { toast(err.message, 4000); }
     await cargar().catch(() => {});
   };
