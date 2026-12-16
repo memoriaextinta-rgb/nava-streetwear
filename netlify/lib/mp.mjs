@@ -87,6 +87,10 @@ export async function preferencia(p, c, origin) {
     back_urls: ["success", "pending", "failure"].reduce((o, k) => ({ ...o, [k]: `${origin}/pedido/${p.id}?k=${p.k}` }), {}),
     auto_return: "approved",
     statement_descriptor: "SEVEN",
+    // Pago en dos toques: sin cuotas ni efectivo por ticket (tarda horas y la comida no puede esperar),
+    // y aprobado o rechazado en el momento (sin quedar «pendiente»).
+    payment_methods: { excluded_payment_types: [{ id: "ticket" }, { id: "atm" }], installments: 1 },
+    binary_mode: true,
   };
   const fee = tarifa + Math.round((p.subtotal * comisionPct()) / 100);
   if (fee) pref.marketplace_fee = fee;
