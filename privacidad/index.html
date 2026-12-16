@@ -12,7 +12,7 @@
 <header><a href="/"><img src="/img/icon-192.png" alt="" width="40" height="40"> Seven</a></header>
 <main>
 <h1>Política de privacidad</h1>
-<p class="fecha">Última actualización: 10 de diciembre de 2026</p>
+<p class="fecha">Última actualización: 16 de diciembre de 2026</p>
 
 <p>Seven es una app de pedidos para locales de Curuzú Cuatiá, Corrientes (Argentina). Esta política explica qué datos guardamos, para qué los usamos y qué podés hacer con ellos.</p>
 
@@ -65,6 +65,11 @@
 <h2>Cuánto tiempo los guardamos</h2>
 <p>Guardamos los pedidos el tiempo necesario para atender reclamos, devoluciones y obligaciones legales. Si tenés cuenta, la podés borrar cuando quieras desde <b>Mi cuenta → Datos → Borrar mi cuenta</b>: se borran tus datos guardados, tus direcciones, tus favoritos y la lista de pedidos de la cuenta.</p>
 
+<section id="resp" hidden>
+<h2>Responsable de tus datos</h2>
+<ul></ul>
+</section>
+
 <h2>Tus derechos</h2>
 <p>Podés pedirnos acceso a tus datos, que los corrijamos o que los borremos, en forma gratuita, escribiéndonos por el <b>Buzón de quejas</b> de la app (el botón del gatito, abajo a la derecha).</p>
 <p>La AGENCIA DE ACCESO A LA INFORMACIÓN PÚBLICA, en su carácter de Órgano de Control de la Ley N° 25.326, tiene la atribución de atender las denuncias y reclamos que interpongan quienes resulten afectados en sus derechos por incumplimiento de las normas vigentes en materia de protección de datos personales.</p>
@@ -74,5 +79,14 @@
 
 <p class="volver"><a href="/terminos">Términos y condiciones</a> · <a href="/">Volver a Seven</a></p>
 </main>
+<script>
+fetch("/api/app").then((r) => r.json()).then(({ ajustes: a }) => {
+  const r = a && a.responsable; if (!r || !r.nombre) return;
+  const c = r.cuit, lis = [["Nombre o razón social", r.nombre], ["CUIT/CUIL", c.slice(0, 2) + "-" + c.slice(2, 10) + "-" + c.slice(10)], ["Contacto", r.contacto], ["Domicilio", r.domicilio]];
+  const ul = document.querySelector("#resp ul");
+  lis.filter(([, v]) => v).forEach(([k, v]) => { const li = document.createElement("li"); li.append(k + ": "); const b = document.createElement("b"); b.textContent = v; li.append(b); ul.append(li); });
+  document.getElementById("resp").hidden = false;
+}).catch(() => {});
+</script>
 </body>
 </html>

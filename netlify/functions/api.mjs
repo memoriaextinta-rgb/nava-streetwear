@@ -4,7 +4,7 @@ import crypto from "node:crypto";
 import {
   HttpError, adminPassword, body, checkPw, db, fail, fotos, hashPw, json, makeToken, pause, readToken, safeEqual, str, verToken,
 } from "../lib/base.mjs";
-import { abierto, ajustes, guardarLocales, limpiarAjustes, limpiarLocal, locales, publico, visible } from "../lib/datos.mjs";
+import { abierto, ajustes, cuitValido, guardarLocales, limpiarAjustes, limpiarLocal, locales, publico, visible } from "../lib/datos.mjs";
 import * as altas from "../lib/altas.mjs";
 import { callback, comisionPct, cuenta, desconectar, linkConectar, oauthListo, preferencia } from "../lib/mp.mjs";
 import { accion, conFee, crear, devolverPago, esDelRep, leer, listar, verificarPago, vistaCliente, vistaRep } from "../lib/pedidos.mjs";
@@ -220,8 +220,12 @@ async function rutas(req, partes) {
       return json({ pedidos: ps.map((p) => ({ ...vistaCliente(p), slug: p.slug, cliente: p.cliente, direccion: p.direccion, rep: p.rep, rep2: p.rep2 || null, mpFee: p.mpFee })) });
     }
     if (b === "ajustes" && m === "PUT") {
-      const aj = limpiarAjustes(await body(req));
+      const crudo = await body(req), aj = limpiarAjustes(crudo), r = crudo?.responsable || {};
       if (!aj.zonas.length) fail(400, "Cargá al menos una zona de envío.");
+      const algo = [r.nombre, r.cuit, r.contacto, r.domicilio].some((x) => String(x || "").trim());
+      if (algo && !aj.responsable.nombre) fail(400, "Responsable: falta el nombre o la razón social.");
+      if (algo && !cuitValido(String(r.cuit || "").replace(/\D/g, ""))) fail(400, "Responsable: el CUIT/CUIL no es válido (11 números).");
+      if (algo && !aj.responsable.contacto) fail(400, "Responsable: falta un mail o teléfono de contacto.");
       await db().setJSON("ajustes", aj); return json({ ok: true });
     }
     if (b === "locales" && m === "PUT") {

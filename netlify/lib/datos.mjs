@@ -21,8 +21,23 @@ export function tarifaDe(aj, sub) {
 /** Repartidores que lleva un envío: 2 si la comida llega al monto de «pedido grande» (0 = apagado). */
 export const repartidoresPara = (aj, sub) => (aj.pedidoGrande > 0 && sub >= aj.pedidoGrande ? 2 : 1);
 
+/** CUIT/CUIL válido: 11 dígitos con dígito verificador (módulo 11). */
+export function cuitValido(c) {
+  if (!/^\d{11}$/.test(c)) return false;
+  const r = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2].reduce((s, p, i) => s + p * Number(c[i]), 0) % 11;
+  const dv = r === 0 ? 0 : 11 - r;
+  return dv !== 10 && dv === Number(c[10]);
+}
+
+/** Responsable del servicio (lo pide Defensa del Consumidor). Se muestra en términos, privacidad y el pie. */
+export function limpiarResponsable(r) {
+  const cuit = String(r?.cuit || "").replace(/\D/g, "");
+  return { nombre: str(r?.nombre, 80), cuit: cuitValido(cuit) ? cuit : "", contacto: str(r?.contacto, 80), domicilio: str(r?.domicilio, 120) };
+}
+
 export function limpiarAjustes(a) {
   return {
+    responsable: limpiarResponsable(a?.responsable),
     nombre: str(a?.nombre, 60) || "Seven",
     ciudad: str(a?.ciudad, 60) || "Curuzú Cuatiá",
     whatsapp: str(a?.whatsapp, 20).replace(/\D/g, ""),

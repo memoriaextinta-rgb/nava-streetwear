@@ -49,7 +49,7 @@ export const SEMILLA = {
        "nombre": "Promo Bajón",
        "detalle": "2 Burger Bajón + 2 papas + 2 bebidas línea Pepsi",
        "precio": 26000,
-       "foto": "/img/rb-promo.jpg",
+       "foto": "",
        "ref": true
       }
      ]
@@ -63,7 +63,7 @@ export const SEMILLA = {
        "nombre": "Rocky x4",
        "detalle": "Cuádruple. Pan de papa de elaboración propia.",
        "precio": 18500,
-       "foto": "/img/rb-rocky4.jpg",
+       "foto": "",
        "ref": true
       },
       {
@@ -71,7 +71,7 @@ export const SEMILLA = {
        "nombre": "Classic Burger",
        "detalle": "Pan de papa de elaboración propia.",
        "precio": 13500,
-       "foto": "/img/rb-classic.jpg",
+       "foto": "",
        "ref": true
       },
       {
@@ -79,7 +79,7 @@ export const SEMILLA = {
        "nombre": "Rocky Burger",
        "detalle": "Pan de papa de elaboración propia.",
        "precio": 13500,
-       "foto": "/img/rb-rocky.jpg",
+       "foto": "",
        "ref": true
       },
       {
@@ -87,7 +87,7 @@ export const SEMILLA = {
        "nombre": "Burger Mexicana",
        "detalle": "Pan de papa de elaboración propia.",
        "precio": 13500,
-       "foto": "/img/rb-mexicana.jpg",
+       "foto": "",
        "ref": true
       },
       {
@@ -95,7 +95,7 @@ export const SEMILLA = {
        "nombre": "Crispy Burger",
        "detalle": "Pan de papa de elaboración propia.",
        "precio": 13500,
-       "foto": "/img/rb-crispy.jpg",
+       "foto": "",
        "ref": true
       },
       {
@@ -103,7 +103,7 @@ export const SEMILLA = {
        "nombre": "Big Bajón",
        "detalle": "Pan de papa de elaboración propia.",
        "precio": 13000,
-       "foto": "/img/rb-big.jpg",
+       "foto": "",
        "ref": true
       },
       {
@@ -111,7 +111,7 @@ export const SEMILLA = {
        "nombre": "Burger Bajón",
        "detalle": "Pan de papa de elaboración propia.",
        "precio": 12500,
-       "foto": "/img/rb-bajon.jpg",
+       "foto": "",
        "ref": true
       },
       {
@@ -119,7 +119,7 @@ export const SEMILLA = {
        "nombre": "American Burger",
        "detalle": "Pan de papa de elaboración propia.",
        "precio": 12500,
-       "foto": "/img/rb-american.jpg",
+       "foto": "",
        "ref": true
       },
       {
@@ -127,7 +127,7 @@ export const SEMILLA = {
        "nombre": "Cabala Burger",
        "detalle": "Pan de papa de elaboración propia.",
        "precio": 12000,
-       "foto": "/img/rb-cabala.jpg",
+       "foto": "",
        "ref": true
       },
       {
@@ -135,7 +135,7 @@ export const SEMILLA = {
        "nombre": "Cheese Burger",
        "detalle": "Pan de papa de elaboración propia.",
        "precio": 11000,
-       "foto": "/img/rb-cheese.jpg",
+       "foto": "",
        "ref": true
       }
      ]
@@ -149,7 +149,7 @@ export const SEMILLA = {
        "nombre": "Papas Bajón",
        "detalle": "Papas fritas McCain con cheddar y toppings",
        "precio": 10500,
-       "foto": "/img/rb-papasch.jpg",
+       "foto": "",
        "ref": true,
        "opciones": [
         {
@@ -167,7 +167,7 @@ export const SEMILLA = {
        "nombre": "Papas con cheddar",
        "detalle": "Papas fritas McCain con cheddar",
        "precio": 9000,
-       "foto": "/img/rb-papasch.jpg",
+       "foto": "",
        "ref": true,
        "opciones": [
         {
@@ -185,7 +185,7 @@ export const SEMILLA = {
        "nombre": "Papas fritas",
        "detalle": "Papas fritas McCain",
        "precio": 8000,
-       "foto": "/img/rb-papas.jpg",
+       "foto": "",
        "ref": true,
        "opciones": [
         {
@@ -217,7 +217,7 @@ export const SEMILLA = {
        "nombre": "Bastones de muzzarella",
        "detalle": "10 unidades + 2 aderezos a elección",
        "precio": 10000,
-       "foto": "/img/rb-bastones.jpg",
+       "foto": "",
        "ref": true,
        "nota": "¿Qué aderezos?"
       },
@@ -226,7 +226,7 @@ export const SEMILLA = {
        "nombre": "Nuggets de pollo",
        "detalle": "10 unidades + 2 aderezos a elección",
        "precio": 10000,
-       "foto": "/img/rb-nuggets.jpg",
+       "foto": "",
        "ref": true,
        "nota": "¿Qué aderezos?"
       }
@@ -282,7 +282,7 @@ export const SEMILLA = {
        "nombre": "Pepsi / Mirinda / Seven Up",
        "detalle": "",
        "precio": 2500,
-       "foto": "/img/rb-pepsi.jpg",
+       "foto": "",
        "ref": true,
        "opciones": [
         {
@@ -304,7 +304,7 @@ export const SEMILLA = {
        "nombre": "Coca-Cola / Sprite",
        "detalle": "",
        "precio": 3000,
-       "foto": "/img/rb-coca.jpg",
+       "foto": "",
        "ref": true,
        "opciones": [
         {
@@ -653,7 +653,7 @@ export const SEMILLA = {
        "nombre": "Pizza",
        "detalle": "Especial: jamón, queso, tomate, huevos picados, aceitunas. Capresse: queso, tomate y albahaca. Tropical: jamón, queso y ananá",
        "precio": 0,
-       "foto": "/img/dg-pizza.jpg",
+       "foto": "",
        "ref": true,
        "opciones": [
         {
@@ -701,7 +701,7 @@ export const SEMILLA = {
        "nombre": "Empanadas",
        "detalle": "Fritas o al horno",
        "precio": 0,
-       "foto": "/img/dg-empanadas.jpg",
+       "foto": "",
        "ref": true,
        "opciones": [
         {
@@ -836,7 +836,7 @@ export const SEMILLA = {
        "nombre": "Papas fritas",
        "detalle": "",
        "precio": 0,
-       "foto": "/img/dg-papas.jpg",
+       "foto": "",
        "ref": true,
        "opciones": [
         {

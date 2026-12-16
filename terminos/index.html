@@ -12,7 +12,7 @@
 <header><a href="/"><img src="/img/icon-192.png" alt="" width="40" height="40"> Seven</a></header>
 <main>
 <h1>Términos y condiciones</h1>
-<p class="fecha">Última actualización: 10 de diciembre de 2026</p>
+<p class="fecha">Última actualización: 16 de diciembre de 2026</p>
 
 <p>Seven es una app de Curuzú Cuatiá, Corrientes (Argentina), que conecta a clientes con locales de comida, kioscos y almacenes, y con repartidores independientes. Al usar Seven aceptás estos términos.</p>
 
@@ -55,10 +55,24 @@
 <h2>Cambios y ley aplicable</h2>
 <p>Podemos actualizar estos términos; la versión vigente es la que está en esta página, con su fecha. Se rigen por las leyes de la República Argentina, incluida la Ley de Defensa del Consumidor N° 24.240.</p>
 
+<section id="resp" hidden>
+<h2>Quién presta el servicio</h2>
+<ul></ul>
+</section>
+
 <h2>Contacto</h2>
 <p>Escribinos por el <b>Buzón de quejas</b> de la app: el botón del gatito, abajo a la derecha.</p>
 
 <p class="volver"><a href="/privacidad">Política de privacidad</a> · <a href="/">Volver a Seven</a></p>
 </main>
+<script>
+fetch("/api/app").then((r) => r.json()).then(({ ajustes: a }) => {
+  const r = a && a.responsable; if (!r || !r.nombre) return;
+  const c = r.cuit, lis = [["Nombre o razón social", r.nombre], ["CUIT/CUIL", c.slice(0, 2) + "-" + c.slice(2, 10) + "-" + c.slice(10)], ["Contacto", r.contacto], ["Domicilio", r.domicilio]];
+  const ul = document.querySelector("#resp ul");
+  lis.filter(([, v]) => v).forEach(([k, v]) => { const li = document.createElement("li"); li.append(k + ": "); const b = document.createElement("b"); b.textContent = v; li.append(b); ul.append(li); });
+  document.getElementById("resp").hidden = false;
+}).catch(() => {});
+</script>
 </body>
 </html>

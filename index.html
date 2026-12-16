@@ -522,6 +522,13 @@ const E = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<"
 const $m = (n) => "$" + Math.round(Number(n) || 0).toLocaleString("es-AR");
 const CAT = "/img/seven.svg", CAT_SALUDA = "/img/seven-saluda.svg", CAT_DUERME = "/img/seven-duerme.svg", CAT_FESTEJA = "/img/seven-festeja.svg", CAT_ANOTA = "/img/seven-anota.svg";
 const DIAS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+/** CUIT/CUIL válido: igual que en el servidor (netlify/lib/datos.mjs). */
+const cuitValido = (c) => {
+  if (!/^\d{11}$/.test(c)) return false;
+  const r = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2].reduce((s, p, i) => s + p * Number(c[i]), 0) % 11, dv = r === 0 ? 0 : 11 - r;
+  return dv !== 10 && dv === Number(c[10]);
+};
+const cuitLindo = (c) => `${c.slice(0, 2)}-${c.slice(2, 10)}-${c.slice(10)}`;
 const ls = {
   get(k, d = null) { try { const v = localStorage.getItem("seven-" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem("seven-" + k, JSON.stringify(v)); } catch {} },
@@ -1259,7 +1266,7 @@ async function vHome() {
     <div class="sec"><h2>Locales</h2><span class="muted small"><span class="live"></span>${locales.filter((l) => l.abierto).length} abiertos ahora</span></div>
     <div id="lista"></div>
     ${cuentaOn() && !cli() ? `<a class="cuenta-cta" href="/cuenta" data-link><img src="${CAT_ANOTA}" alt=""><span class="grow"><b>Guardá tus pedidos</b>Entrá con Google y repetí tus pedidos con un toque.</span>${IC.chev}</a>` : ""}
-    <div class="foot">Seven · ${E(aj.ciudad)}<br><a href="/repartidores" data-link>Repartidores</a>·<a href="/sumar-local" data-link>Sumá tu local</a>·<a href="/ingresar" data-link>Ingresar</a><br><a href="/terminos">Términos</a>·<a href="/privacidad">Privacidad</a>${enApp() ? "" : `<br><a href="#" data-instalar>📲 Instalar la app</a>`}</div>
+    <div class="foot">Seven · ${E(aj.ciudad)}<br><a href="/repartidores" data-link>Repartidores</a>·<a href="/sumar-local" data-link>Sumá tu local</a>·<a href="/ingresar" data-link>Ingresar</a><br><a href="/terminos">Términos</a>·<a href="/privacidad">Privacidad</a>${aj.responsable?.nombre ? `<br><small>Responsable: ${E(aj.responsable.nombre)} · CUIT ${cuitLindo(aj.responsable.cuit)}</small>` : ""}${enApp() ? "" : `<br><a href="#" data-instalar>📲 Instalar la app</a>`}</div>
   </div>`;
   let tipo = "";
   const filtrar = () => {
@@ -3183,6 +3190,12 @@ async function vAdmin() {
         <label class="f"><span>Pedido grande desde $ <i>(desde ese monto de comida lo llevan 2 repartidores y el cliente paga 2 envíos; 0 = apagado)</i></span><input class="in" id="a-grande" inputmode="numeric" value="${aj.pedidoGrande || 0}"></label>
         <label class="f"><span>Cómo se paga el envío</span><input class="in" id="a-pago" value="${E(aj.pagoEnvio)}"></label>
         <label class="chk"><input type="checkbox" id="a-muestra" ${aj.muestra ? "checked" : ""}> Vista previa (muestra un aviso arriba y no aparece en Google). Sacalo cuando lances.</label></div>
+      <div class="box"><h3>Responsable del servicio</h3>
+        <p class="hint" style="margin:0 0 10px">La persona mayor de edad o la empresa que responde por Seven ante los clientes. Se muestra en Términos, Privacidad y al pie de la app. Si cargás algo, son obligatorios nombre, CUIT/CUIL y contacto.</p>
+        <label class="f"><span>Nombre o razón social <i>(obligatorio)</i></span><input class="in" id="a-rnom" maxlength="80" value="${E(aj.responsable?.nombre || "")}"></label>
+        <div class="grid2"><label class="f"><span>CUIT/CUIL <i>(obligatorio, 11 números)</i></span><input class="in" id="a-rcuit" inputmode="numeric" maxlength="13" value="${E(aj.responsable?.cuit || "")}" placeholder="20-12345678-9"></label>
+          <label class="f"><span>Mail o teléfono <i>(obligatorio)</i></span><input class="in" id="a-rcon" maxlength="80" value="${E(aj.responsable?.contacto || "")}"></label></div>
+        <label class="f" style="margin-bottom:0"><span>Domicilio <i>(opcional)</i></span><input class="in" id="a-rdom" maxlength="120" value="${E(aj.responsable?.domicilio || "")}"></label></div>
       <div class="box"><h3>Zonas de envío</h3>${aj.zonas.map((z, i) => `<div class="grid3"><label class="f"><span>Zona</span><input class="in" data-z="${i}" data-k="nombre" value="${E(z.nombre)}"></label><label class="f"><span>Envío</span><input class="in" inputmode="numeric" data-z="${i}" data-k="envio" value="${z.envio}"></label><label class="f"><span>&nbsp;</span><button class="btn bad sm block" data-zdel="${i}" style="min-height:48px">Quitar</button></label></div>`).join("")}
         <button class="btn ghost block" id="zadd" style="margin-top:12px">+ Agregar zona</button></div>
       <div class="box"><h3>Mercado Pago</h3><div class="kv small">
@@ -3203,7 +3216,12 @@ async function vAdmin() {
       $$("[data-zdel]", pb).forEach((b) => b.onclick = () => { aj.zonas.splice(+b.dataset.zdel, 1); leer(); pint(); });
       $("#zadd").onclick = () => { leer(); aj.zonas.push({ id: "z" + Math.random().toString(36).slice(2, 7), nombre: "", envio: 0 }); pint(); };
       $("#gaj").onclick = async (e) => {
-        leer(); e.target.disabled = true;
+        leer();
+        const r = aj.responsable, algo = [r.nombre, r.cuit, r.contacto, r.domicilio].some((x) => x.trim());
+        if (algo && !r.nombre.trim()) return toast("Responsable: falta el nombre o la razón social.", 4500);
+        if (algo && !cuitValido(r.cuit.replace(/\D/g, ""))) return toast("Responsable: el CUIT/CUIL no es válido (11 números).", 4500);
+        if (algo && !r.contacto.trim()) return toast("Responsable: falta un mail o teléfono de contacto.", 4500);
+        e.target.disabled = true;
         try { admins = (await A("admin/admins", { method: "PUT", body: { admins } })).admins; await A("admin/ajustes", { method: "PUT", body: aj }); toast("Ajustes guardados"); await cargar(); await cargarApp(true); }
         catch (err) { toast(err.message, 4500); }
         e.target.disabled = false;
@@ -3212,6 +3230,7 @@ async function vAdmin() {
     const leer = () => {
       admins = $("#a-admins").value.split(/[\s,;]+/).filter(Boolean); aj.nombre = $("#a-nombre").value; aj.ciudad = $("#a-ciudad").value; aj.whatsapp = $("#a-wa").value;
       aj.cupo = Number($("#a-cupo").value) || 25; aj.pagoEnvio = $("#a-pago").value; aj.googleClientId = $("#a-gid").value.trim(); aj.tarifaPct = Number($("#a-tpct").value.replace(",", ".")) || 0; aj.tarifaMin = Number($("#a-tmin").value.replace(/\D/g, "")) || 0; aj.tarifaMax = Number($("#a-tmax").value.replace(/\D/g, "")) || 0; aj.muestra = $("#a-muestra").checked; aj.pedidoGrande = Number($("#a-grande").value.replace(/\D/g, "")) || 0;
+      aj.responsable = { nombre: $("#a-rnom").value, cuit: $("#a-rcuit").value, contacto: $("#a-rcon").value, domicilio: $("#a-rdom").value };
     };
     pint();
   }
