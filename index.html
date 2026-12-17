@@ -49,15 +49,26 @@ a{color:var(--am)}
 .hint{font-size:13px;color:var(--mu);margin-top:6px}
 .pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--s2);color:var(--mu);vertical-align:middle}
 .pill.nuevo{background:#4a2a12;color:#ffc48a}.pill.preparando{background:var(--infobg);color:var(--info)}.pill.servido,.pill.ok{background:var(--okbg);color:var(--ok)}.pill.cancelado{background:var(--badbg);color:var(--bad)}
-/* carta */
+/* carta tipo libro */
+.hero{background:linear-gradient(180deg,rgba(18,13,10,.55),rgba(18,13,10,.35) 40%,rgba(18,13,10,.92)),radial-gradient(120% 90% at 50% 120%,rgba(232,98,44,.55),transparent 70%),url(/img/local-noche.jpg) center 30%/cover,var(--bg);padding:70px 0 40px}
 .cats{position:sticky;top:0;z-index:5;background:rgba(18,13,10,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin:0 -18px;padding:10px 18px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 .cats::-webkit-scrollbar{display:none}
 .cats button{flex:none;border:1px solid var(--line);background:transparent;border-radius:99px;padding:7px 14px;font-weight:600;font-size:14px;cursor:pointer;color:var(--mu)}
 .cats button.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
-.cat{padding-top:26px;scroll-margin-top:60px}
-.cat h2{font-family:var(--serif);font-size:28px;margin:0 0 4px;display:flex;align-items:center;gap:14px}
-.cat h2:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--em),transparent)}
-.it{display:block;width:100%;text-align:left;border:0;background:none;padding:14px 0;border-bottom:1px dashed var(--line);cursor:pointer;color:inherit}
+.libro-w{position:relative;margin:18px -18px 0}
+.libro{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;padding:6px 0 10px;perspective:1200px;overscroll-behavior-x:contain}
+.libro::-webkit-scrollbar{display:none}
+.hoja{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;padding:0 18px;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s}
+.hoja.lejos{transform:scale(.94) rotateY(var(--gy,0deg));opacity:.45}
+.papel{height:100%;position:relative;border-radius:20px;overflow:hidden;background:linear-gradient(180deg,#1e1611,#160f0b);border:1px solid #4a3828;box-shadow:0 20px 50px -25px rgba(0,0,0,.9),inset 0 0 0 6px #1a120d,inset 0 0 0 7px rgba(242,163,58,.25)}
+.foto{position:relative;height:210px;background:center 35%/cover no-repeat;border-bottom:1px solid #4a3828}
+.foto:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 40%,rgba(22,15,11,.95))}
+.foto h2,.orn h2{position:absolute;left:22px;right:22px;bottom:12px;z-index:1;margin:0;font-family:var(--serif);font-size:32px;line-height:1.05;text-shadow:0 2px 14px rgba(0,0,0,.8)}
+.orn{position:relative;height:110px;display:flex;align-items:flex-end;background:radial-gradient(90% 120% at 50% 130%,rgba(232,98,44,.35),transparent 70%)}
+.orn:before{content:"✦ ✦ ✦";position:absolute;top:22px;left:0;right:0;text-align:center;color:var(--am);letter-spacing:.6em;font-size:12px;opacity:.7}
+.pag{position:absolute;top:14px;right:16px;z-index:2;font-size:12px;font-weight:700;letter-spacing:.12em;background:rgba(0,0,0,.55);border:1px solid rgba(242,163,58,.35);padding:3px 10px;border-radius:99px;color:var(--am)}
+.items{padding:6px 22px 22px}
+.it{display:block;width:100%;text-align:left;border:0;background:none;padding:14px 0;border-bottom:1px dashed var(--line);color:inherit}
 .it:last-child{border-bottom:0}
 .it .l{display:flex;align-items:baseline;gap:8px}
 .it .n{font-family:var(--serif);font-weight:700;font-size:19px}
@@ -65,9 +76,25 @@ a{color:var(--am)}
 .it .p{font-weight:700;color:var(--am);white-space:nowrap}
 .it .d{color:var(--mu);font-size:14px;margin-top:2px}
 .it .casa{display:inline-block;margin-left:6px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--em);vertical-align:middle}
-.it .q{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;border-radius:99px;background:var(--em);color:#fff;font-size:13px;font-weight:700;margin-left:6px}
-.it.agotado{opacity:.45;cursor:default}.it.agotado .p{text-decoration:line-through}
-.it .add{flex:none;align-self:center;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:19px;color:var(--am);margin-left:4px}
+.it.agotado{opacity:.45}.it.agotado .p{text-decoration:line-through}
+.tapa{min-height:440px;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;padding:26px 22px;background:linear-gradient(180deg,rgba(18,13,10,.15),rgba(18,13,10,.6) 45%,rgba(18,13,10,.97)),url(/img/local-dia.jpg) center/cover}
+.tapa small{text-transform:uppercase;letter-spacing:.35em;color:var(--am);font-weight:700;font-size:12px}
+.tapa h2{font-family:var(--serif);font-size:46px;margin:6px 0 4px;line-height:1}
+.tapa p{margin:0 0 18px;color:#e6d6bf}
+.flecha{position:absolute;top:80px;z-index:6;width:46px;height:46px;border-radius:50%;border:1px solid rgba(242,163,58,.5);background:rgba(18,13,10,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:var(--am);font-size:26px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 8px 24px -8px #000;transition:opacity .2s,transform .2s}
+.flecha:active{transform:scale(.92)}.flecha:disabled{opacity:0;pointer-events:none}
+.flecha.izq{left:6px}.flecha.der{right:6px}
+.flecha.der.llama{animation:llama 1.6s ease-in-out 3}
+@keyframes llama{50%{transform:translateX(6px);box-shadow:0 0 0 6px rgba(232,98,44,.25)}}
+.puntos{display:flex;justify-content:center;align-items:center;gap:7px;margin-top:6px}
+.puntos button{width:8px;height:8px;padding:0;border-radius:99px;border:0;background:#4a3a2c;cursor:pointer;transition:width .3s,background .3s}
+.puntos button.on{width:26px;background:var(--em)}
+.desliza{text-align:center;color:var(--mu);font-size:13px;margin-top:8px}
+.fotos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:30px}
+.fotos div{aspect-ratio:4/5;border-radius:14px;background:center/cover;border:1px solid var(--line)}
+.fotos div.an{grid-column:1/-1;aspect-ratio:16/9}
+@media (min-width:760px){.flecha.izq{left:-58px}.flecha.der{right:-58px}.libro-w{margin:18px 0 0}.hoja{padding:0 4px}}
+@media (prefers-reduced-motion:reduce){.libro{scroll-behavior:auto}.hoja,.flecha{transition:none}.flecha.der.llama{animation:none}}
 .pie{text-align:center;color:var(--mu);font-size:13.5px;padding:34px 0 120px}
 /* barra del pedido */
 #bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(18,13,10,.95) 35%);z-index:10}
@@ -153,16 +180,25 @@ const G = `<svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><p
 function brasas() { return Array.from({ length: 14 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-duration:${4 + (i % 5)}s;animation-delay:${(i * .7) % 5}s;--dx:${(i % 2 ? 1 : -1) * (10 + (i * 7) % 30)}px"></i>`).join(""); }
 
 // ---------------- carta ----------------
+const FOTOS = [[/espeto|parrill|carne|asado|corte|churrasc/i, "/img/espeto.jpg"], [/pasta|fideo|tenedor|libre|minuta|plato/i, "/img/pastas.jpg"]];
+const fotoDe = (k) => (FOTOS.find(([r]) => r.test(k.nombre)) || [])[1];
 function itemHtml(x) {
   const precio = x.agotado ? "Agotado" : x.precio ? $m(x.precio) : "";
   return `<div class="it ${x.agotado ? "agotado" : ""}">
     <div class="l"><span class="n">${E(x.nombre)}${x.destacado ? `<span class="casa">★ De la casa</span>` : ""}</span>${precio ? `<span class="dots"></span><span class="p">${precio}</span>` : ""}</div>
     ${x.detalle ? `<div class="d">${E(x.detalle)}</div>` : ""}</div>`;
 }
+function hojaHtml(k, i, n) {
+  const f = fotoDe(k), pag = `<span class="pag">${i} / ${n}</span>`;
+  const cab = f ? `<div class="foto" style="background-image:url(${f})">${pag}<h2>${E(k.nombre)}</h2></div>` : `<div class="orn">${pag}<h2>${E(k.nombre)}</h2></div>`;
+  return `<section class="hoja" id="c-${E(k.id)}" aria-label="${E(k.nombre)}"><div class="papel">${cab}<div class="items">${k.items.map(itemHtml).join("")}</div></div></section>`;
+}
 async function vCarta() {
   const { config: c, carta } = await api("carta");
   document.title = `${c.nombre}${c.lema ? " · " + c.lema : ""}`;
   const resena = `<a class="resena" href="${E(c.resena)}" target="_blank" rel="noopener">${G}<span class="grow"><b>¿Te gustó? Dejanos tu reseña</b><span class="est">${ESTRELLAS}</span></span><span aria-hidden="true">›</span></a>`;
+  const n = carta.length;
+  const tapa = `<section class="hoja" id="c-tapa" aria-label="Portada"><div class="papel tapa"><small>${E(c.lema || "Carta")}</small><h2>Nuestra carta</h2><p>${E(c.nombre)}</p><button class="btn em" id="abrir">Abrir la carta →</button></div></section>`;
   app.innerHTML = `
     <header class="hero"><div class="brasas">${brasas()}</div>
       <h1>${E(c.nombre)}</h1>${c.lema ? `<div class="lema">${E(c.lema)}</div>` : ""}
@@ -171,17 +207,37 @@ async function vCarta() {
     </header>
     <div class="wrap">
       ${c.ejemplo ? `<div class="notice warn">Carta de ejemplo: los platos y precios reales se cargan pronto.</div>` : ""}
-      <nav class="cats" id="cats">${carta.map((k, i) => `<button class="${i ? "" : "on"}" data-c="${E(k.id)}">${E(k.nombre)}</button>`).join("")}</nav>
-      ${carta.map((k) => `<section class="cat" id="c-${E(k.id)}"><h2>${E(k.nombre)}</h2>${k.items.map(itemHtml).join("")}</section>`).join("")}
-      <div style="margin-top:34px">${resena}</div>
+      <nav class="cats" id="cats"><button class="on" data-i="0">Portada</button>${carta.map((k, i) => `<button data-i="${i + 1}">${E(k.nombre)}</button>`).join("")}</nav>
+      <div class="libro-w">
+        <button class="flecha izq" id="ant" aria-label="Página anterior" disabled>‹</button>
+        <div class="libro" id="libro" tabindex="0" aria-roledescription="carrusel">${tapa}${carta.map((k, i) => hojaHtml(k, i + 1, n)).join("")}</div>
+        <button class="flecha der llama" id="sig" aria-label="Página siguiente">›</button>
+      </div>
+      <div class="puntos" id="puntos">${Array.from({ length: n + 1 }, (_, i) => `<button class="${i ? "" : "on"}" data-i="${i}" aria-label="Página ${i + 1}"></button>`).join("")}</div>
+      <div class="desliza">Deslizá o tocá las flechas para pasar de página</div>
+      <div class="fotos"><div class="an" style="background-image:url(/img/local-noche.jpg)" role="img" aria-label="Frente del local"></div><div style="background-image:url(/img/espeto.jpg)" role="img" aria-label="Carne al espeto"></div><div style="background-image:url(/img/pastas.jpg)" role="img" aria-label="Pastas"></div></div>
+      <div style="margin-top:24px">${resena}</div>
       <div class="pie">${c.direccion ? `📍 ${E(c.direccion)}<br>` : ""}${c.instagram ? `<a href="https://instagram.com/${E(c.instagram)}" target="_blank" rel="noopener">@${E(c.instagram)}</a>` : ""}</div>
     </div>`;
-  $("#cats").onclick = (e) => { const b = e.target.closest("button"); if (b) $("#c-" + CSS.escape(b.dataset.c)).scrollIntoView({ behavior: "smooth" }); };
-  const io = new IntersectionObserver((ents) => ents.forEach((en) => {
-    if (!en.isIntersecting) return;
-    $$("#cats button").forEach((b) => { const on = "c-" + b.dataset.c === en.target.id; b.classList.toggle("on", on); if (on) b.scrollIntoView({ block: "nearest", inline: "center" }); });
-  }), { rootMargin: "-80px 0px -65% 0px" });
-  $$(".cat").forEach((s) => io.observe(s));
+  const libro = $("#libro"), hojas = $$(".hoja", libro), total = hojas.length;
+  let actual = 0;
+  const ir = (i) => { i = Math.max(0, Math.min(total - 1, i)); libro.scrollTo({ left: hojas[i].offsetLeft - libro.offsetLeft }); };
+  const marcar = () => {
+    const i = Math.round(libro.scrollLeft / libro.clientWidth);
+    if (i === actual && libro.dataset.ok) return;
+    actual = i; libro.dataset.ok = 1;
+    hojas.forEach((h, j) => { h.classList.toggle("lejos", j !== i); h.style.setProperty("--gy", j < i ? "8deg" : "-8deg"); });
+    $$("#puntos button").forEach((b, j) => b.classList.toggle("on", j === i));
+    $$("#cats button").forEach((b, j) => { b.classList.toggle("on", j === i); if (j === i) b.scrollIntoView({ block: "nearest", inline: "center" }); });
+    $("#ant").disabled = i === 0; $("#sig").disabled = i === total - 1;
+  };
+  let raf; libro.addEventListener("scroll", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(marcar); }, { passive: true });
+  $("#ant").onclick = () => ir(actual - 1);
+  $("#sig").onclick = () => { $("#sig").classList.remove("llama"); ir(actual + 1); };
+  $("#abrir").onclick = () => ir(1);
+  $("#puntos").onclick = $("#cats").onclick = (e) => { const b = e.target.closest("button"); if (b) ir(+b.dataset.i); };
+  libro.onkeydown = (e) => { if (e.key === "ArrowRight") { e.preventDefault(); ir(actual + 1); } else if (e.key === "ArrowLeft") { e.preventDefault(); ir(actual - 1); } };
+  marcar();
 }
 
 // ---------------- panel ----------------
