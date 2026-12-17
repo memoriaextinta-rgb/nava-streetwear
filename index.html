@@ -27,6 +27,7 @@ a{color:var(--am)}
 .hero .brasas{position:absolute;inset:0;pointer-events:none}
 .hero .brasas i{position:absolute;bottom:-8px;width:4px;height:4px;border-radius:50%;background:var(--am);box-shadow:0 0 8px 2px rgba(242,163,58,.7);animation:sube linear infinite;opacity:0}
 @keyframes sube{0%{transform:translateY(0) translateX(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-260px) translateX(var(--dx,20px));opacity:0}}
+.hero .logo{position:relative;display:block;width:min(130px,34vw);height:auto;margin:0 auto 10px;filter:drop-shadow(0 0 18px rgba(242,163,58,.45)) drop-shadow(0 2px 6px rgba(0,0,0,.6))}
 .hero h1{position:relative;font-family:var(--serif);font-weight:800;font-size:clamp(46px,13vw,76px);line-height:.95;margin:0;letter-spacing:-.02em;text-shadow:0 2px 30px rgba(232,98,44,.35)}
 .hero .lema{position:relative;margin-top:10px;text-transform:uppercase;letter-spacing:.32em;font-size:13px;color:var(--am);font-weight:600}
 .hero .lema:before,.hero .lema:after{content:"";display:inline-block;width:26px;height:1px;background:currentColor;vertical-align:middle;margin:0 12px;opacity:.6}
@@ -50,7 +51,7 @@ a{color:var(--am)}
 .pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--s2);color:var(--mu);vertical-align:middle}
 .pill.nuevo{background:#4a2a12;color:#ffc48a}.pill.preparando{background:var(--infobg);color:var(--info)}.pill.servido,.pill.ok{background:var(--okbg);color:var(--ok)}.pill.cancelado{background:var(--badbg);color:var(--bad)}
 /* carta tipo libro */
-.hero{background:linear-gradient(180deg,rgba(18,13,10,.55),rgba(18,13,10,.35) 40%,rgba(18,13,10,.92)),radial-gradient(120% 90% at 50% 120%,rgba(232,98,44,.55),transparent 70%),url(/img/local-noche.jpg) center 30%/cover,var(--bg);padding:70px 0 40px}
+.hero{background:linear-gradient(180deg,rgba(18,13,10,.55),rgba(18,13,10,.35) 40%,rgba(18,13,10,.92)),radial-gradient(120% 90% at 50% 120%,rgba(232,98,44,.55),transparent 70%),url(/img/local-noche.jpg) center 80%/cover,var(--bg);padding:70px 0 40px}
 .cats{position:sticky;top:0;z-index:5;background:rgba(18,13,10,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin:0 -18px;padding:10px 18px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 .cats::-webkit-scrollbar{display:none}
 .cats button{flex:none;border:1px solid var(--line);background:transparent;border-radius:99px;padding:7px 14px;font-weight:600;font-size:14px;cursor:pointer;color:var(--mu)}
@@ -198,9 +199,10 @@ async function vCarta() {
   document.title = `${c.nombre}${c.lema ? " · " + c.lema : ""}`;
   const resena = `<a class="resena" href="${E(c.resena)}" target="_blank" rel="noopener">${G}<span class="grow"><b>¿Te gustó? Dejanos tu reseña</b><span class="est">${ESTRELLAS}</span></span><span aria-hidden="true">›</span></a>`;
   const n = carta.length;
-  const tapa = `<section class="hoja" id="c-tapa" aria-label="Portada"><div class="papel tapa"><small>${E(c.lema || "Carta")}</small><h2>Nuestra carta</h2><p>${E(c.nombre)}</p><button class="btn em" id="abrir">Abrir la carta →</button></div></section>`;
+  const tapa = `<section class="hoja" id="c-tapa" aria-label="Portada"><div class="papel tapa"><img src="/img/logo.png" alt="" width="96" style="display:block;margin:0 auto 10px;filter:drop-shadow(0 2px 8px rgba(0,0,0,.8))"><small>${E(c.lema || "Carta")}</small><h2>Nuestra carta</h2><p>${E(c.nombre)}</p><button class="btn em" id="abrir">Abrir la carta →</button></div></section>`;
   app.innerHTML = `
     <header class="hero"><div class="brasas">${brasas()}</div>
+      <img class="logo" src="/img/logo.png" alt="" width="480" height="252">
       <h1>${E(c.nombre)}</h1>${c.lema ? `<div class="lema">${E(c.lema)}</div>` : ""}
       ${c.direccion ? `<div class="dir">📍 ${E(c.direccion)}</div>` : ""}
       <a class="chipres" href="${E(c.resena)}" target="_blank" rel="noopener">${G} Reseñanos en Google</a>
@@ -348,14 +350,14 @@ async function imprimirQr(c, cant) {
   try { await cargarQr(); } catch (e) { w.close(); return toast(e.message); }
   const q = qrcode(0, "M"); q.addData(location.origin + "/"); q.make();
   const svg = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
-  const tarjeta = `<div class="t"><div class="loc">${E(c.nombre)}</div>${c.lema ? `<div class="lema">${E(c.lema)}</div>` : ""}${svg}<div class="n">Nuestra carta</div><div class="tx">Escaneá con la cámara del celular</div></div>`;
+  const tarjeta = `<div class="t"><img class="lg" src="${location.origin}/img/logo.png" alt=""><div class="loc">${E(c.nombre)}</div>${c.lema ? `<div class="lema">${E(c.lema)}</div>` : ""}${svg}<div class="n">Nuestra carta</div><div class="tx">Escaneá con la cámara del celular</div></div>`;
   w.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QR de la carta · ${E(c.nombre)}</title>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,800&family=Inter:wght@400;600&display=swap" rel="stylesheet"><style>
     @page{size:A4;margin:10mm}body{font-family:Inter,system-ui,sans-serif;margin:0;padding:10px;background:#fff;color:#120d0a}
     .bar{text-align:center;margin-bottom:12px}.bar button{font:inherit;font-weight:700;font-size:17px;padding:12px 22px;border-radius:12px;border:0;background:#e8622c;color:#fff}.bar p{color:#555;margin:8px 0 0}
     .g{display:grid;grid-template-columns:repeat(2,1fr);gap:6mm}
     .t{border:1.5px dashed #b9a99a;border-radius:5mm;padding:5mm 4mm;text-align:center;break-inside:avoid;page-break-inside:avoid}
-    .t svg{width:46mm;height:46mm;display:block;margin:2.5mm auto}
+    .lg{display:block;width:22mm;margin:0 auto 1.5mm;filter:brightness(0)}.t svg{width:46mm;height:46mm;display:block;margin:2.5mm auto}
     .loc{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:20pt;line-height:1}.lema{font-size:8pt;letter-spacing:.3em;text-transform:uppercase;color:#e8622c;font-weight:600;margin-top:1mm}
     .n{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:17pt;line-height:1}.tx{font-size:9.5pt;margin-top:1.5mm;color:#333}
     @media print{.bar{display:none}body{padding:0}}
