@@ -51,7 +51,7 @@ a{color:var(--am)}
 .pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--s2);color:var(--mu);vertical-align:middle}
 .pill.nuevo{background:#4a2a12;color:#ffc48a}.pill.preparando{background:var(--infobg);color:var(--info)}.pill.servido,.pill.ok{background:var(--okbg);color:var(--ok)}.pill.cancelado{background:var(--badbg);color:var(--bad)}
 /* carta tipo libro */
-.hero{background:linear-gradient(180deg,rgba(18,13,10,.55),rgba(18,13,10,.35) 40%,rgba(18,13,10,.92)),radial-gradient(120% 90% at 50% 120%,rgba(232,98,44,.55),transparent 70%),url(/img/local-noche.jpg) center 80%/cover,var(--bg);padding:70px 0 40px}
+.hero{background:linear-gradient(180deg,rgba(18,13,10,.55),rgba(18,13,10,.35) 40%,rgba(18,13,10,.92)),radial-gradient(120% 90% at 50% 120%,rgba(232,98,44,.55),transparent 70%),url(/img/local-dia.jpg) center 100%/cover,var(--bg);padding:70px 0 40px}
 .cats{position:sticky;top:0;z-index:5;background:rgba(18,13,10,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin:0 -18px;padding:10px 18px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 .cats::-webkit-scrollbar{display:none}
 .cats button{flex:none;border:1px solid var(--line);background:transparent;border-radius:99px;padding:7px 14px;font-weight:600;font-size:14px;cursor:pointer;color:var(--mu)}
@@ -217,7 +217,7 @@ async function vCarta() {
       </div>
       <div class="puntos" id="puntos">${Array.from({ length: n + 1 }, (_, i) => `<button class="${i ? "" : "on"}" data-i="${i}" aria-label="Página ${i + 1}"></button>`).join("")}</div>
       <div class="desliza">Deslizá o tocá las flechas para pasar de página</div>
-      <div class="fotos"><div class="an" style="background-image:url(/img/local-noche.jpg)" role="img" aria-label="Frente del local"></div><div style="background-image:url(/img/espeto.jpg)" role="img" aria-label="Carne al espeto"></div><div style="background-image:url(/img/pastas.jpg)" role="img" aria-label="Pastas"></div></div>
+      <div class="fotos"><div style="background-image:url(/img/espeto.jpg)" role="img" aria-label="Carne al espeto"></div><div style="background-image:url(/img/pastas.jpg)" role="img" aria-label="Pastas"></div></div>
       <div style="margin-top:24px">${resena}</div>
       <div class="pie">${c.direccion ? `📍 ${E(c.direccion)}<br>` : ""}${c.instagram ? `<a href="https://instagram.com/${E(c.instagram)}" target="_blank" rel="noopener">@${E(c.instagram)}</a>` : ""}</div>
     </div>`;
