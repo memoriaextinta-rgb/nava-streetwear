@@ -817,8 +817,7 @@ async function render() {
     if (r.v === "home") await vHome();
     else if (r.v === "local-pub") await vLocal(r.slug);
     else if (r.v === "mesa") await vLocal(r.slug, r.n);
-    // En el inicio, primero el saludo de fiestas (una vez por día) y después la invitación a la cuenta.
-    if (r.v === "home") NAV.splash().then(() => { if (ruta().v === "home") invitarCuenta(); });
+    if (r.v === "home") invitarCuenta();
     else if (r.v === "local-pub") invitarCuenta();
     else if (r.v === "mesa") { /* la carta de la mesa ya se pintó arriba */ }
     else if (r.v === "pedido") await vPedido(r.id, r.k);
