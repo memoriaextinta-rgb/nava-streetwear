@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#120d0a">
+<title>Churrasquería Brasaleña</title>
+<meta name="description" content="Carta de Churrasquería Brasaleña, Curuzú Cuatiá.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23120d0a'/%3E%3Cpath d='M32 10c6 10-6 14 2 24 3-6 8-6 8-6 4 10-1 22-10 22S16 44 20 34c2-6 8-8 6-16 3 1 5 4 6 8 2-6-2-10 0-16z' fill='%23e8622c'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#120d0a;--s1:#1b1410;--s2:#241b15;--line:#33281f;--tx:#f4ead9;--mu:#b5a38c;--em:#e8622c;--am:#f2a33a;--ok:#5fbf7f;--okbg:#17301f;--bad:#ef6b5b;--badbg:#3a1a16;--info:#9cc3ff;--infobg:#172438;--r:16px;--serif:"Fraunces",Georgia,serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--am)}
+.hidden{display:none!important}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px}
+.muted{color:var(--mu)}.small{font-size:13.5px}
+/* portada */
+.hero{position:relative;overflow:hidden;padding:54px 0 34px;text-align:center;border-bottom:1px solid var(--line);
+  background:radial-gradient(120% 90% at 50% 120%,rgba(232,98,44,.55),rgba(232,98,44,.12) 45%,transparent 70%),radial-gradient(60% 50% at 20% 0%,rgba(242,163,58,.08),transparent 70%),var(--bg)}
+.hero:after{content:"";position:absolute;inset:auto 0 0 0;height:46px;opacity:.35;
+  background:repeating-linear-gradient(90deg,transparent 0 22px,#000 22px 26px),linear-gradient(transparent,rgba(0,0,0,.6))}
+.hero .brasas{position:absolute;inset:0;pointer-events:none}
+.hero .brasas i{position:absolute;bottom:-8px;width:4px;height:4px;border-radius:50%;background:var(--am);box-shadow:0 0 8px 2px rgba(242,163,58,.7);animation:sube linear infinite;opacity:0}
+@keyframes sube{0%{transform:translateY(0) translateX(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-260px) translateX(var(--dx,20px));opacity:0}}
+.hero h1{position:relative;font-family:var(--serif);font-weight:800;font-size:clamp(46px,13vw,76px);line-height:.95;margin:0;letter-spacing:-.02em;text-shadow:0 2px 30px rgba(232,98,44,.35)}
+.hero .lema{position:relative;margin-top:10px;text-transform:uppercase;letter-spacing:.32em;font-size:13px;color:var(--am);font-weight:600}
+.hero .lema:before,.hero .lema:after{content:"";display:inline-block;width:26px;height:1px;background:currentColor;vertical-align:middle;margin:0 12px;opacity:.6}
+.hero .mesachip{position:relative;display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:8px 16px;border-radius:99px;background:rgba(0,0,0,.45);border:1px solid rgba(242,163,58,.35);font-weight:700}
+.hero .dir{position:relative;margin-top:12px;font-size:14px;color:var(--mu)}
+/* avisos y cajas */
+.notice{border-radius:12px;padding:12px 14px;margin:14px 0;background:var(--s2);font-size:14.5px}
+.notice.warn{background:#3a2c12;color:#f6d58e}.notice.ok{background:var(--okbg);color:#bfeccd}.notice.info{background:var(--infobg);color:var(--info)}
+.box{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:16px 0}
+.box h2,.box h3{margin:0;font-family:var(--serif)}
+.mesabox{border-color:rgba(232,98,44,.55);box-shadow:0 0 0 1px rgba(232,98,44,.15),0 10px 40px -18px rgba(232,98,44,.6)}
+.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.grow{flex:1;min-width:0}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer;background:var(--s2);color:var(--tx);text-decoration:none;min-height:46px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.em{background:linear-gradient(180deg,#f0743c,var(--em));color:#fff;box-shadow:0 6px 20px -8px rgba(232,98,44,.8)}
+.btn.ok{background:#2f8a52;color:#fff}.btn.bad{background:transparent;border:1px solid #6a2a22;color:var(--bad)}
+.btn.ghost{background:transparent;border:1px solid var(--line)}
+.btn.block{display:flex;width:100%}.btn.sm{padding:8px 12px;min-height:38px;font-size:14px}
+.hint{font-size:13px;color:var(--mu);margin-top:6px}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--s2);color:var(--mu);vertical-align:middle}
+.pill.nuevo{background:#4a2a12;color:#ffc48a}.pill.preparando{background:var(--infobg);color:var(--info)}.pill.servido,.pill.ok{background:var(--okbg);color:var(--ok)}.pill.cancelado{background:var(--badbg);color:var(--bad)}
+/* carta */
+.cats{position:sticky;top:0;z-index:5;background:rgba(18,13,10,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin:0 -18px;padding:10px 18px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cats button{flex:none;border:1px solid var(--line);background:transparent;border-radius:99px;padding:7px 14px;font-weight:600;font-size:14px;cursor:pointer;color:var(--mu)}
+.cats button.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.cat{padding-top:26px;scroll-margin-top:60px}
+.cat h2{font-family:var(--serif);font-size:28px;margin:0 0 4px;display:flex;align-items:center;gap:14px}
+.cat h2:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--em),transparent)}
+.it{display:block;width:100%;text-align:left;border:0;background:none;padding:14px 0;border-bottom:1px dashed var(--line);cursor:pointer;color:inherit}
+.it:last-child{border-bottom:0}
+.it .l{display:flex;align-items:baseline;gap:8px}
+.it .n{font-family:var(--serif);font-weight:700;font-size:19px}
+.it .dots{flex:1;border-bottom:2px dotted #5a4a3c;transform:translateY(-5px);min-width:20px}
+.it .p{font-weight:700;color:var(--am);white-space:nowrap}
+.it .d{color:var(--mu);font-size:14px;margin-top:2px}
+.it .casa{display:inline-block;margin-left:6px;font-family:Inter,sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--em);vertical-align:middle}
+.it .q{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;border-radius:99px;background:var(--em);color:#fff;font-size:13px;font-weight:700;margin-left:6px}
+.it.agotado{opacity:.45;cursor:default}.it.agotado .p{text-decoration:line-through}
+.it .add{flex:none;align-self:center;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:19px;color:var(--am);margin-left:4px}
+.pie{text-align:center;color:var(--mu);font-size:13.5px;padding:34px 0 120px}
+/* barra del pedido */
+#bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(18,13,10,.95) 35%);z-index:10}
+#bar .btn{max-width:688px;margin:0 auto;justify-content:space-between}
+#bar .n{background:rgba(0,0,0,.3);border-radius:8px;padding:2px 9px}
+/* hoja */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:flex;align-items:flex-end;justify-content:center;animation:fd .2s}
+.sh{background:var(--s1);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;width:100%;max-width:640px;max-height:92vh;overflow:auto;padding:22px 18px calc(18px + env(safe-area-inset-bottom));animation:up .25s cubic-bezier(.2,.8,.2,1)}
+.sh h2{font-family:var(--serif);margin:0 0 4px;font-size:26px}
+@keyframes up{from{transform:translateY(40px);opacity:0}}@keyframes fd{from{opacity:0}}
+.x{float:right;border:0;background:var(--s2);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:18px}
+.f{display:block;margin-top:14px}.f>span{display:block;font-weight:600;font-size:14px;margin-bottom:6px}.f>span i{font-style:normal;color:var(--mu);font-weight:400}
+.in{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 13px;outline:none}
+.in:focus{border-color:var(--am)}
+textarea.in{min-height:70px;resize:vertical}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.qty button{border:0;background:none;width:40px;height:40px;font-size:20px;cursor:pointer;color:var(--am)}
+.qty b{min-width:26px;text-align:center}
+.lines .line{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.lines .line:last-child{border-bottom:0}
+.lines small{display:block;color:var(--mu);font-size:13px}
+.tot{display:flex;justify-content:space-between;font-weight:800;font-size:20px;margin-top:12px;font-family:var(--serif)}
+.err{background:var(--badbg);color:#ffb3a8;border-radius:10px;padding:10px 12px;margin-top:12px;font-size:14px}
+#toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;z-index:40;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:90vw;transition:opacity .25s;opacity:0;pointer-events:none}
+#toast.on{opacity:1}
+/* panel */
+.top{display:flex;align-items:center;justify-content:space-between;padding:16px 0}
+.top h1{font-family:var(--serif);margin:0;font-size:26px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.tabs button{flex:none;border:1px solid var(--line);background:transparent;border-radius:99px;padding:8px 14px;font-weight:600;cursor:pointer;color:var(--mu)}
+.tabs button.on{background:var(--tx);color:var(--bg)}
+.tabs .cnt{background:var(--em);color:#fff;border-radius:99px;padding:0 7px;margin-left:6px;font-size:12px}
+.ord{background:var(--s1);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.ord.nuevo{border-left-color:var(--em)}.ord.preparando{border-left-color:var(--info)}
+.ord .mesa{font-family:var(--serif);font-size:24px;font-weight:800}
+.ord .its div{display:flex;gap:8px;padding:3px 0}
+.ord small{display:block;color:var(--mu)}
+.mline{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;margin-top:6px;background:var(--s2)}
+.mline.llama{background:#4a2a12;animation:late 1.2s ease-in-out infinite}
+@keyframes late{50%{box-shadow:0 0 0 3px rgba(232,98,44,.45)}}
+.chk{display:flex;align-items:center;gap:8px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--em)}
+.ed-cat{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:12px;margin:14px 0}
+.ed-it{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:1fr 110px;gap:8px}
+.ed-it .full{grid-column:1/-1}
+.ed-it .ops{grid-column:1/-1;display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:14px}
+.link{border:0;background:none;color:var(--am);cursor:pointer;padding:0;font-weight:600}
+.link.bad{color:var(--bad)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.login{max-width:380px;margin:12vh auto 0;text-align:center}
+.login h1{font-family:var(--serif);font-size:40px;margin:0}
+@media (prefers-reduced-motion:reduce){.hero .brasas,.mline.llama{animation:none!important}.hero .brasas i{display:none}}
+.chipres{position:relative;display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:8px 14px;border-radius:99px;background:rgba(0,0,0,.45);border:1px solid rgba(242,163,58,.35);color:var(--tx);text-decoration:none;font-weight:600;font-size:14px}
+.resena{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:var(--r);background:var(--s1);border:1px solid rgba(242,163,58,.4);color:var(--tx);text-decoration:none;font-size:17px}
+.resena b{display:block;font-family:var(--serif);font-size:19px}.resena .est{color:var(--am);letter-spacing:.15em;font-size:18px}
+.resena svg{width:34px;height:34px;flex:none}.resena>span:last-child{font-size:28px;color:var(--am)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="toast" role="status"></div>
+<script>
+"use strict";
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const E = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const $m = (n) => "$" + Math.round(n || 0).toLocaleString("es-AR");
+const app = $("#app");
+const ls = {
+  get: (k, d) => { try { const v = localStorage.getItem("bra-" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set: (k, v) => { try { localStorage.setItem("bra-" + k, JSON.stringify(v)); } catch {} },
+  del: (k) => { try { localStorage.removeItem("bra-" + k); } catch {} },
+};
+async function api(p, { method = "GET", body, token } = {}) {
+  const r = await fetch("/api/" + p, { method, headers: { "content-type": "application/json", ...(token ? { authorization: "Bearer " + token } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(d.error || "No pudimos conectarnos. Revisá tu internet."); e.status = r.status; throw e; }
+  return d;
+}
+let toastT;
+function toast(t, ms = 2600) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), ms); }
+const ESTRELLAS = "★★★★★";
+const G = `<svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
+function brasas() { return Array.from({ length: 14 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-duration:${4 + (i % 5)}s;animation-delay:${(i * .7) % 5}s;--dx:${(i % 2 ? 1 : -1) * (10 + (i * 7) % 30)}px"></i>`).join(""); }
+
+// ---------------- carta ----------------
+function itemHtml(x) {
+  const precio = x.agotado ? "Agotado" : x.precio ? $m(x.precio) : "";
+  return `<div class="it ${x.agotado ? "agotado" : ""}">
+    <div class="l"><span class="n">${E(x.nombre)}${x.destacado ? `<span class="casa">★ De la casa</span>` : ""}</span>${precio ? `<span class="dots"></span><span class="p">${precio}</span>` : ""}</div>
+    ${x.detalle ? `<div class="d">${E(x.detalle)}</div>` : ""}</div>`;
+}
+async function vCarta() {
+  const { config: c, carta } = await api("carta");
+  document.title = `${c.nombre}${c.lema ? " · " + c.lema : ""}`;
+  const resena = `<a class="resena" href="${E(c.resena)}" target="_blank" rel="noopener">${G}<span class="grow"><b>¿Te gustó? Dejanos tu reseña</b><span class="est">${ESTRELLAS}</span></span><span aria-hidden="true">›</span></a>`;
+  app.innerHTML = `
+    <header class="hero"><div class="brasas">${brasas()}</div>
+      <h1>${E(c.nombre)}</h1>${c.lema ? `<div class="lema">${E(c.lema)}</div>` : ""}
+      ${c.direccion ? `<div class="dir">📍 ${E(c.direccion)}</div>` : ""}
+      <a class="chipres" href="${E(c.resena)}" target="_blank" rel="noopener">${G} Reseñanos en Google</a>
+    </header>
+    <div class="wrap">
+      ${c.ejemplo ? `<div class="notice warn">Carta de ejemplo: los platos y precios reales se cargan pronto.</div>` : ""}
+      <nav class="cats" id="cats">${carta.map((k, i) => `<button class="${i ? "" : "on"}" data-c="${E(k.id)}">${E(k.nombre)}</button>`).join("")}</nav>
+      ${carta.map((k) => `<section class="cat" id="c-${E(k.id)}"><h2>${E(k.nombre)}</h2>${k.items.map(itemHtml).join("")}</section>`).join("")}
+      <div style="margin-top:34px">${resena}</div>
+      <div class="pie">${c.direccion ? `📍 ${E(c.direccion)}<br>` : ""}${c.instagram ? `<a href="https://instagram.com/${E(c.instagram)}" target="_blank" rel="noopener">@${E(c.instagram)}</a>` : ""}</div>
+    </div>`;
+  $("#cats").onclick = (e) => { const b = e.target.closest("button"); if (b) $("#c-" + CSS.escape(b.dataset.c)).scrollIntoView({ behavior: "smooth" }); };
+  const io = new IntersectionObserver((ents) => ents.forEach((en) => {
+    if (!en.isIntersecting) return;
+    $$("#cats button").forEach((b) => { const on = "c-" + b.dataset.c === en.target.id; b.classList.toggle("on", on); if (on) b.scrollIntoView({ block: "nearest", inline: "center" }); });
+  }), { rootMargin: "-80px 0px -65% 0px" });
+  $$(".cat").forEach((s) => io.observe(s));
+}
+
+// ---------------- panel ----------------
+async function vPanel() {
+  document.title = "Panel · Brasaleña";
+  const tok = ls.get("panel");
+  if (!tok) {
+    app.innerHTML = `<div class="wrap login"><h1>Panel</h1><p class="muted">Editá la carta, los datos del local e imprimí el QR.</p>
+      <form id="lf"><label class="f" style="text-align:left"><span>Contraseña</span><input class="in" type="password" id="pw" autocomplete="current-password" required></label>
+      <div id="lerr"></div><button class="btn em block" style="margin-top:14px">Entrar</button></form></div>`;
+    $("#lf").onsubmit = async (e) => {
+      e.preventDefault();
+      try { ls.set("panel", (await api("login", { method: "POST", body: { password: $("#pw").value } })).token); vPanel(); }
+      catch (err) { $("#lerr").innerHTML = `<div class="err">${E(err.message)}</div>`; }
+    };
+    return;
+  }
+  let d;
+  try { d = await api("panel", { token: tok }); }
+  catch (e) { if (e.status === 401) { ls.del("panel"); return vPanel(); } throw e; }
+  const P = (p, o = {}) => api(p, { ...o, token: tok });
+  let tab = "carta";
+  const pintar = () => {
+    app.innerHTML = `<div class="wrap" style="padding-bottom:40px">
+      <div class="top"><div><h1>${E(d.config.nombre)}</h1><a class="small" href="/" target="_blank" rel="noopener">Ver la carta ↗</a></div><button class="btn ghost sm" id="salir">Salir</button></div>
+      <div class="tabs">${[["carta", "Carta"], ["ajustes", "Datos y QR"]].map(([k, t]) => `<button class="${tab === k ? "on" : ""}" data-t="${k}">${t}</button>`).join("")}</div>
+      <div id="pb"></div></div>`;
+    $("#salir").onclick = () => { if (confirm("¿Salir del panel en este celular?")) { ls.del("panel"); vPanel(); } };
+    $$(".tabs button").forEach((b) => b.onclick = () => { tab = b.dataset.t; pintar(); });
+    if (tab === "carta") editorCarta($("#pb")); else ajustes($("#pb"));
+  };
+
+  function editorCarta(pb) {
+    const ed = structuredClone(d.carta);
+    const nid = () => Math.random().toString(36).slice(2, 9);
+    const dibujar = () => {
+      pb.innerHTML = `<p class="muted small" style="margin:14px 0 0">${d.config.ejemplo ? "Esta es una carta de ejemplo: reemplazala por la real y guardá. " : ""}Cambiá precios, marcá lo agotado o sumá platos. Sin precio, el plato se muestra sin precio (por ejemplo, los cortes incluidos en el tenedor libre).</p>
+        ${ed.map((k, ci) => `<div class="ed-cat"><div class="row"><input class="in" data-c="${ci}" data-k="nombre" value="${E(k.nombre)}" placeholder="Categoría" aria-label="Nombre de la categoría"><button class="link bad" data-delc="${ci}">Borrar</button></div>
+          ${k.items.map((x, ii) => `<div class="ed-it"><input class="in" data-c="${ci}" data-i="${ii}" data-k="nombre" value="${E(x.nombre)}" placeholder="Plato" aria-label="Plato"><input class="in" inputmode="numeric" data-c="${ci}" data-i="${ii}" data-k="precio" value="${x.precio || ""}" placeholder="Precio (opcional)" aria-label="Precio">
+            <input class="in full" data-c="${ci}" data-i="${ii}" data-k="detalle" value="${E(x.detalle)}" placeholder="Descripción (opcional)" aria-label="Descripción">
+            <div class="ops"><label class="chk"><input type="checkbox" data-c="${ci}" data-i="${ii}" data-k="agotado" ${x.agotado ? "checked" : ""}> Agotado</label><label class="chk"><input type="checkbox" data-c="${ci}" data-i="${ii}" data-k="destacado" ${x.destacado ? "checked" : ""}> ★ De la casa</label><button class="link bad" data-deli="${ci}.${ii}">Quitar</button></div></div>`).join("")}
+          <button class="link" data-addi="${ci}" style="margin-top:8px">+ Agregar plato</button></div>`).join("")}
+        <button class="btn ghost block" id="addc">+ Agregar categoría</button>
+        <div id="cerr"></div>
+        <div style="position:sticky;bottom:0;padding:14px 0;background:linear-gradient(transparent,var(--bg) 30%)"><button class="btn em block" id="gcarta">Guardar carta</button></div>`;
+    };
+    dibujar();
+    pb.oninput = (e) => {
+      const t = e.target, ci = t.dataset.c; if (ci == null) return;
+      const obj = t.dataset.i != null ? ed[ci].items[t.dataset.i] : ed[ci];
+      obj[t.dataset.k] = t.type === "checkbox" ? t.checked : t.dataset.k === "precio" ? Number(t.value.replace(/\D/g, "")) || 0 : t.value;
+    };
+    pb.onclick = async (e) => {
+      const t = e.target;
+      if (t.dataset.addi != null) { ed[t.dataset.addi].items.push({ id: nid(), nombre: "", detalle: "", precio: 0 }); dibujar(); }
+      else if (t.dataset.deli) { const [c, i] = t.dataset.deli.split(".").map(Number); ed[c].items.splice(i, 1); dibujar(); }
+      else if (t.dataset.delc != null) { if (confirm(`¿Borrar la categoría «${ed[t.dataset.delc].nombre}» con todos sus platos?`)) { ed.splice(+t.dataset.delc, 1); dibujar(); } }
+      else if (t.id === "addc") { ed.push({ id: nid(), nombre: "", items: [{ id: nid(), nombre: "", detalle: "", precio: 0 }] }); dibujar(); }
+      else if (t.id === "gcarta") {
+        const vacia = ed.some((k) => !k.nombre.trim() && k.items.some((x) => x.nombre.trim()));
+        if (vacia) { $("#cerr").innerHTML = `<div class="err">Hay una categoría con platos pero sin nombre.</div>`; return; }
+        t.disabled = true;
+        try { d.carta = (await P("panel/carta", { method: "PUT", body: { carta: ed } })).carta; d.config.ejemplo = false; toast("Carta guardada"); editorCarta(pb); }
+        catch (err) { $("#cerr").innerHTML = `<div class="err">${E(err.message)}</div>`; t.disabled = false; }
+      }
+    };
+  }
+
+  function ajustes(pb) {
+    const c = d.config;
+    pb.oninput = null; pb.onclick = null;
+    pb.innerHTML = `
+      <div class="box"><h3>Datos del local</h3>
+        <label class="f"><span>Nombre</span><input class="in" id="a-nombre" maxlength="50" value="${E(c.nombre)}"></label>
+        <label class="f"><span>Debajo del nombre <i>(opcional)</i></span><input class="in" id="a-lema" maxlength="60" value="${E(c.lema)}" placeholder="Churrasquería"></label>
+        <label class="f"><span>Dirección <i>(opcional)</i></span><input class="in" id="a-direccion" maxlength="120" value="${E(c.direccion)}"></label>
+        <label class="f"><span>Instagram <i>(opcional)</i></span><input class="in" id="a-instagram" maxlength="40" value="${E(c.instagram)}" placeholder="usuario, sin @"></label>
+        <label class="f"><span>Link para dejar reseña en Google <i>(recomendado)</i></span><input class="in" id="a-resena" inputmode="url" maxlength="400" value="${E(c.resena)}" placeholder="https://g.page/r/…/review">
+          <div class="hint">Sacalo de tu Perfil de Empresa de Google: «Pedir reseñas» → copiar link. Si lo dejás vacío, el botón abre el local en Google Maps.</div></label>
+        <div id="aerr"></div><button class="btn em block" id="gaj" style="margin-top:14px">Guardar</button></div>
+      <div class="box"><h3>QR para las mesas</h3><p class="muted small">Es un solo QR que abre esta carta: imprimí cuantos necesites, uno por mesa.</p>
+        <label class="f"><span>¿Cuántos imprimir?</span><input class="in" type="number" inputmode="numeric" min="1" max="80" id="nqr" value="${ls.get("nqr", 12)}"></label>
+        <button class="btn block" id="qr" style="margin-top:12px">🖨️ Imprimir QR</button></div>`;
+    $("#gaj").onclick = async (e) => {
+      if (!$("#a-nombre").value.trim()) { $("#aerr").innerHTML = `<div class="err">Poné el nombre del local.</div>`; return; }
+      e.target.disabled = true;
+      try {
+        d.config = (await P("panel/config", { method: "PUT", body: { nombre: $("#a-nombre").value, lema: $("#a-lema").value, direccion: $("#a-direccion").value, instagram: $("#a-instagram").value, resena: $("#a-resena").value.trim() } })).config;
+        toast("Guardado"); pintar();
+      } catch (er) { $("#aerr").innerHTML = `<div class="err">${E(er.message)}</div>`; e.target.disabled = false; }
+    };
+    $("#qr").onclick = () => {
+      const n = Number($("#nqr").value);
+      if (!Number.isInteger(n) || n < 1 || n > 80) return toast("Poné un número entre 1 y 80.");
+      ls.set("nqr", n); imprimirQr(c, n);
+    };
+  }
+  pintar();
+}
+
+const cargarQr = () => window.qrcode ? Promise.resolve() : new Promise((ok, mal) => {
+  const s = document.createElement("script"); s.src = "/vendor/qrcode/qrcode.js"; s.onload = ok; s.onerror = () => mal(new Error("No se pudo cargar el generador de QR."));
+  document.head.append(s);
+});
+async function imprimirQr(c, cant) {
+  const w = window.open("", "_blank");
+  if (!w) return toast("Tu navegador bloqueó la ventana. Permití ventanas emergentes y probá de nuevo.", 5000);
+  try { await cargarQr(); } catch (e) { w.close(); return toast(e.message); }
+  const q = qrcode(0, "M"); q.addData(location.origin + "/"); q.make();
+  const svg = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+  const tarjeta = `<div class="t"><div class="loc">${E(c.nombre)}</div>${c.lema ? `<div class="lema">${E(c.lema)}</div>` : ""}${svg}<div class="n">Nuestra carta</div><div class="tx">Escaneá con la cámara del celular</div></div>`;
+  w.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QR de la carta · ${E(c.nombre)}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,800&family=Inter:wght@400;600&display=swap" rel="stylesheet"><style>
+    @page{size:A4;margin:10mm}body{font-family:Inter,system-ui,sans-serif;margin:0;padding:10px;background:#fff;color:#120d0a}
+    .bar{text-align:center;margin-bottom:12px}.bar button{font:inherit;font-weight:700;font-size:17px;padding:12px 22px;border-radius:12px;border:0;background:#e8622c;color:#fff}.bar p{color:#555;margin:8px 0 0}
+    .g{display:grid;grid-template-columns:repeat(2,1fr);gap:6mm}
+    .t{border:1.5px dashed #b9a99a;border-radius:5mm;padding:5mm 4mm;text-align:center;break-inside:avoid;page-break-inside:avoid}
+    .t svg{width:46mm;height:46mm;display:block;margin:2.5mm auto}
+    .loc{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:20pt;line-height:1}.lema{font-size:8pt;letter-spacing:.3em;text-transform:uppercase;color:#e8622c;font-weight:600;margin-top:1mm}
+    .n{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:17pt;line-height:1}.tx{font-size:9.5pt;margin-top:1.5mm;color:#333}
+    @media print{.bar{display:none}body{padding:0}}
+  </style></head><body><div class="bar"><button onclick="print()">🖨️ Imprimir</button><p>Recortá por la línea punteada y poné un QR en cada mesa.</p></div><div class="g">${tarjeta.repeat(cant)}</div></body></html>`);
+  w.document.close();
+}
+
+// ---------------- ruteo ----------------
+async function render() {
+  const p = location.pathname.replace(/\/+$/, "") || "/";
+  try {
+    if (p === "/panel") await vPanel();
+    else { if (p !== "/") history.replaceState(null, "", "/"); await vCarta(); }
+  } catch (e) {
+    app.innerHTML = `<div class="wrap" style="padding-top:20vh;text-align:center"><h2 style="font-family:var(--serif)">No pudimos cargar la carta</h2><p class="muted">${E(e.message)}</p><button class="btn em" onclick="render()">Reintentar</button></div>`;
+  }
+}
+render();
+</script>
+</body>
+</html>

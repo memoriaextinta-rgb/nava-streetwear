@@ -1,0 +1,13 @@
+# Carta digital de Brasaleña. Variable (scope Functions): ADMIN_PASSWORD (contraseña del panel).
+[build]
+  publish = "."
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# / y /panel las resuelve index.html.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

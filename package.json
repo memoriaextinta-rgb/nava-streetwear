@@ -1,0 +1,9 @@
+{
+  "name": "brasalena",
+  "private": true,
+  "type": "module",
+  "description": "Carta digital de Brasaleña (Netlify Functions + Blobs)",
+  "dependencies": {
+    "@netlify/blobs": "11.1.5"
+  }
+}
