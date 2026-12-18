@@ -144,8 +144,8 @@ img{display:block;max-width:100%}
 .qcard .qm{white-space:pre-wrap;margin:8px 0 2px}.qcard.res{opacity:.6}
 .stk{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .stk .box{margin:0;padding:14px}.stk .box+.box{margin:0}
-.stk .lbl{color:var(--muted);font-size:13px}.stk .val{font-size:24px;font-weight:800;letter-spacing:-.02em;margin-top:2px}
-.stk .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.stk .lbl,#cajavis .lbl{color:var(--muted);font-size:13px}.stk .val,#cajavis .val{font-size:24px;font-weight:800;letter-spacing:-.02em;margin-top:2px}
+.stk .sub,#cajavis .sub{color:var(--muted);font-size:12px;margin-top:2px}
 .stk .hero{grid-column:1/-1;background:#111;color:#fff}.stk .hero .lbl,.stk .hero .sub{color:#b5b5b5}.stk .hero .val{font-size:36px}
 .mesnav{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
 .mesnav b{font-size:18px;text-transform:capitalize}
@@ -805,10 +805,27 @@ function abrirQuejas() {
 }
 $("#fabq").onclick = abrirQuejas;
 
+// Contador anónimo de visitas: una por sesión del navegador y una por cada local abierto. No cuenta al equipo (admin, locales, repartidores).
+const contadas = new Set();
+function contarVisita(r) {
+  if (!["home", "local-pub", "mesa"].includes(r.v) || ls.get("admin") || ls.get("local") || ls.get("rep")) return;
+  const ss = { get: (k) => { try { return sessionStorage.getItem("seven-" + k); } catch { return "1"; } }, set: (k) => { try { sessionStorage.setItem("seven-" + k, "1"); } catch {} } };
+  const enviar = (d) => fetch("/api/visita", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(d), keepalive: true }).catch(() => {});
+  const d = {};
+  if (!ss.get("vis")) {
+    ss.set("vis"); d.visita = true;
+    const hoy = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires" }).format(new Date());
+    d.nuevo = ls.get("visDia") !== hoy; ls.set("visDia", hoy);
+  }
+  if (r.slug && !contadas.has(r.slug) && !ss.get("vis-" + r.slug)) { contadas.add(r.slug); ss.set("vis-" + r.slug); d.local = r.slug; }
+  if (d.visita || d.local) enviar(d); // una sola llamada: el mismo celular no compite consigo mismo
+}
+
 async function render() {
   limpiar.forEach((f) => f()); limpiar = [];
   closeModal(); setTop("");
   const r = ruta();
+  contarVisita(r);
   pintarBarra();
   $("#fabq").classList.toggle("hidden", !RUTAS_FABQ.has(r.v));
   const sk = setTimeout(() => { if (["home", "local-pub", "mesa", "pedido"].includes(r.v)) app.innerHTML = esqueleto(); }, 120);
@@ -3271,9 +3288,28 @@ async function vAdmin() {
       if (tab !== "numeros") return;
     }
     const t = stats.totales, st = stats;
+    const vis = st.visitas || { visitas: 0, personas: 0, porDia: [], locales: [] };
+    const hoyD = +new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires", day: "2-digit" }).format(new Date());
+    const visHoy = statsMes === hoyMes ? vis.porDia[hoyD - 1] : null;
+    const maxV = Math.max(1, ...vis.porDia.map((d) => d.personas));
+    const cajaVis = `<div class="box" style="margin-top:12px" id="cajavis"><h3>Visitas a la app</h3>
+        <div class="row" style="gap:22px;margin:8px 0 4px;flex-wrap:wrap">
+          ${visHoy ? `<div><div class="lbl">Hoy</div><div class="val">${visHoy.personas}</div><div class="sub">personas · ${visHoy.visitas} visitas</div></div>` : ""}
+          <div><div class="lbl">En ${MESES[mm - 1]}</div><div class="val">${vis.personas}</div><div class="sub">personas · ${vis.visitas} visitas</div></div></div>
+        <div class="chart"><div class="tip" id="tipv">Tocá una barra para ver el día.</div>
+        <div class="bars" id="bv" style="height:80px">${vis.porDia.map((d) => `<div class="b ${d.personas ? "" : "z"}" data-i="${d.dia - 1}" role="img" aria-label="${d.dia} de ${MESES[mm - 1]}: ${d.personas} personas"><i style="height:${(d.personas / maxV) * 100}%"></i></div>`).join("")}</div>
+        <div class="bx"><span>1</span><span>${Math.ceil(vis.porDia.length / 2)}</span><span>${vis.porDia.length}</span></div></div>
+        ${vis.locales.length ? `<div style="margin-top:10px">${vis.locales.map((l) => `<div class="lrow"><div class="t"><span>${E(l.nombre)}</span><b>${l.vistas}</b></div></div>`).join("")}</div><p class="hint">Veces que abrieron la carta de cada local.</p>` : ""}
+        <p class="hint">«Personas»: celulares distintos en el día. No guarda nombres ni datos de nadie. Las visitas de admin, locales y repartidores no cuentan.</p></div>`;
+    const tocarVis = () => {
+      const cont = $("#bv", pb), tip = $("#tipv", pb); if (!cont) return;
+      const sel = (b) => { $$(".b", cont).forEach((x) => x.classList.toggle("sel", x === b)); const d = vis.porDia[+b.dataset.i]; tip.innerHTML = `<b>${d.dia} de ${MESES[mm - 1]}</b> · ${d.personas} persona${d.personas === 1 ? "" : "s"} · ${d.visitas} visita${d.visitas === 1 ? "" : "s"}`; };
+      cont.addEventListener("pointerover", (e) => { const b = e.target.closest(".b"); if (b) sel(b); });
+      cont.addEventListener("click", (e) => { const b = e.target.closest(".b"); if (b) sel(b); });
+    };
     if (!t.entregados && !t.cancelados && !t.enCurso) {
-      pb.innerHTML = nav + `<div class="empty"><img class="duerme" src="${CAT_DUERME}" alt=""><p>No hubo pedidos en ${MESES[mm - 1]}.<br>Cuando se entreguen, los números aparecen acá.</p></div>`;
-      bindNav(); return;
+      pb.innerHTML = nav + cajaVis + `<div class="empty"><img class="duerme" src="${CAT_DUERME}" alt=""><p>No hubo pedidos en ${MESES[mm - 1]}.<br>Cuando se entreguen, los números aparecen acá.</p></div>`;
+      bindNav(); tocarVis(); return;
     }
     const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
     const maxD = Math.max(1, ...st.porDia.map((d) => d.pedidos));
@@ -3290,6 +3326,7 @@ async function vAdmin() {
         <div class="box"><div class="lbl">Ticket promedio</div><div class="val">${$m(t.ticket)}</div><div class="sub">Solo comida, sin envío</div></div>
         <div class="box"><div class="lbl">Envíos</div><div class="val">${t.envios}</div><div class="sub">${$m(t.montoEnvios)} para repartidores · ${t.retiros} retiros</div></div>
       </div>
+      ${cajaVis}
       ${t.aConfirmar ? `<p class="hint" style="margin-top:8px">${t.aConfirmar} pedido${t.aConfirmar > 1 ? "s" : ""} con precio «a confirmar» no suman a las ventas.</p>` : ""}
       <div class="box" style="margin-top:12px"><h3>Pedidos por día</h3>
         <div class="chart"><div class="tip" id="tipd">Tocá una barra para ver el día.</div>
@@ -3304,7 +3341,7 @@ async function vAdmin() {
         <div class="bars" id="bh" style="height:90px">${st.porHora.map((h) => `<div class="b ${h.pedidos ? "" : "z"}" data-i="${h.hora}" role="img" aria-label="De ${h.hora} a ${(h.hora + 1) % 24} h: ${h.pedidos} pedidos"><i style="height:${(h.pedidos / maxH) * 100}%"></i></div>`).join("")}</div>
         <div class="bx"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>23 h</span></div></div></div>
       ${st.productos.length ? `<div class="box" style="margin-top:12px"><h3>Lo más pedido</h3>${st.productos.map((x, i) => `<div class="lrow"><div class="t"><span><b>${i + 1}.</b> ${E(x.nombre)} <span class="muted small">· ${E(x.local)}</span></span><b>${x.cantidad}</b></div></div>`).join("")}</div>` : ""}`;
-    bindNav();
+    bindNav(); tocarVis();
     const tocar = (id, tipId, txt) => {
       const cont = $(id, pb), tip = $(tipId, pb);
       const sel = (b) => { $$(".b", cont).forEach((x) => x.classList.toggle("sel", x === b)); tip.innerHTML = txt(+b.dataset.i); };

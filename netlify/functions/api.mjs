@@ -13,6 +13,7 @@ import * as clientes from "../lib/clientes.mjs";
 import { esAdmin, guardarAdmins, leerAdmins } from "../lib/admins.mjs";
 import { rangoDe } from "../lib/rangos.mjs";
 import { delMes } from "../lib/estadisticas.mjs";
+import * as visitas from "../lib/visitas.mjs";
 import * as quejas from "../lib/quejas.mjs";
 import * as reps from "../lib/repartidores.mjs";
 import * as mesas from "../lib/mesas.mjs";
@@ -165,6 +166,7 @@ async function rutas(req, partes) {
   }
   if (a === "repartidores" && m === "POST") return json(await reps.inscribir(await body(req)));
   if (a === "quejas" && m === "POST") return json(await quejas.crear(await body(req)));
+  if (a === "visita" && m === "POST") { await visitas.sumar(req, await body(req)); return json({ ok: true }); }
   if (a === "foto" && b && m === "GET") {
     if (!/^[0-9a-f]{32}$/.test(b)) fail(404, "Foto no encontrada.");
     const e = await fotos().getWithMetadata(b, { type: "arrayBuffer" }); if (!e) fail(404, "Foto no encontrada.");
@@ -281,7 +283,9 @@ async function rutas(req, partes) {
     if (b === "admins" && m === "PUT") return json({ admins: await guardarAdmins((await body(req)).admins) });
     if (b === "estadisticas" && m === "GET") {
       const nombres = Object.fromEntries((await locales()).map((l) => [l.slug, l.nombre]));
-      return json(await delMes(new URL(req.url).searchParams.get("mes"), nombres));
+      const st = await delMes(new URL(req.url).searchParams.get("mes"), nombres);
+      st.visitas = await visitas.delMes(st.mes, st.porDia.length, nombres);
+      return json(st);
     }
     if (b === "queja" && m === "POST") {
       const d = await body(req); return json(await quejas.cambiar(str(d.id, 20), str(d.accion, 20)));
