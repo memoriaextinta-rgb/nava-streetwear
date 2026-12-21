@@ -197,6 +197,10 @@ a.dir{color:inherit;text-decoration:underline;text-decoration-color:#b5b5b5;text
 .beneficios{list-style:none;padding:0;margin:14px 0 18px;text-align:left;display:grid;gap:8px}.beneficios li{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14.5px}
 .gbtn{display:flex;justify-content:center;min-height:44px}
 .cuenta-cta{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--soft);color:inherit;text-decoration:none}
+.mitienda{display:flex;align-items:center;gap:12px;margin:12px 0 4px;padding:12px 14px;border-radius:16px;background:#111;color:#fff;text-decoration:none;border:1px solid #3d3d3d}
+.mitienda .ico{width:42px;height:42px;border-radius:12px;background:#fff;color:#111;display:grid;place-items:center;font-size:22px;flex:none;overflow:hidden}
+.mitienda .ico img{width:100%;height:100%;object-fit:cover}
+.mitienda b{display:block;font-size:15px}.mitienda span{font-size:12.5px;color:#cfcfcf}
 .cuenta-cta img{width:44px;flex:none}.cuenta-cta b{display:block}.cuenta-cta span{font-size:13.5px;color:var(--muted)}.cuenta-cta b{color:var(--ink);font-size:15px}
 .transf{margin-top:10px;padding:12px 14px;border-radius:14px;background:#eef4ff;border:1px solid #cfe0ff}
 .transf code.alias{font-size:17px;font-weight:800;letter-spacing:.01em;word-break:break-all;font-family:var(--fh, inherit)}
@@ -1278,6 +1282,7 @@ async function vHome() {
     ${NAV.bannerHtml()}
     <div class="heroband">
       ${curso ? `<a class="curso" href="/pedido/${E(curso.id)}?k=${E(curso.k)}" data-link><img src="${CAT}" width="40" alt=""><span class="grow"><b>Tenés un pedido en ${E(curso.local)}</b>Tocá para ver cómo va</span>${IC.chev}</a>` : ""}
+    <div id="mitienda"></div>
     <section class="hero">
       <h1>Pedí <span class="rot" id="rot">hamburguesas</span><br>en ${E(aj.ciudad)}</h1>
       <p>Elegí, pedí y recibí en tu casa${isFinite(envMin) ? ` · envíos desde ${$m(envMin)}` : ""}. O retiralo vos.</p>
@@ -1309,6 +1314,7 @@ async function vHome() {
   filtrar();
   NAV.montar();
   alCambiarFav = filtrar;
+  pintarMiTienda();
   alSalir(() => { alCambiarFav = null; });
   // palabra que va cambiando en la portada
   const pal = ["hamburguesas", "pizzas", "empanadas", "helados", "sándwiches", "lo que quieras"];
@@ -1324,6 +1330,19 @@ async function vHome() {
     const b = e.target.closest(".chip"); if (!b) return;
     $$("#tipos .chip").forEach((c) => c.classList.toggle("on", c === b)); tipo = b.dataset.t; filtrar();
   });
+}
+
+/** "Mi tienda" en el inicio para quien ya tiene un local: con la sesión del panel abierta, o con su cuenta de Google. */
+async function pintarMiTienda() {
+  const box = $("#mitienda"); if (!box) return;
+  const tarjeta = (l) => `<a class="mitienda" href="/local" data-link><span class="ico">${l?.logo ? `<img src="${E(l.logo)}" alt="">` : "🏪"}</span><span class="grow"><b>Mi tienda</b><span>${l ? `${E(l.nombre)}${l.pendiente ? " · ⏳ En revisión" : ""}` : "Pedidos, carta y horarios de tu local"}</span></span>${IC.chev}</a>`;
+  if (ls.get("local")) { box.innerHTML = tarjeta(); return; }
+  if (!cli()) return;
+  try {
+    const mis = (await api("cliente/locales", { token: cli() })).locales;
+    if (!mis.length || !document.body.contains(box)) return;
+    box.innerHTML = tarjeta(mis.length === 1 ? mis[0] : null);
+  } catch {}
 }
 
 // ---------------- página del local ----------------
