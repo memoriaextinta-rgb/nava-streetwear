@@ -211,6 +211,7 @@ a.dir{color:inherit;text-decoration:underline;text-decoration-color:#b5b5b5;text
 .etapa b{display:block;font-size:15px}.etapa small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
 .etapa.ok{background:#eef8f0}.etapa.ok .ic{color:#1d6b33;font-weight:800}
 .etapa.now{background:#fff4e0}
+html.oscuro .etapa.ok{background:var(--okbg)}html.oscuro .etapa.ok .ic{color:#8fd9ad}html.oscuro .etapa.now{background:#3a2f10}
 .mins{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}.mins .btn{padding-left:0;padding-right:0;justify-content:center}
 .big-state img.fest{width:76px}
 .empty img.duerme{width:150px;opacity:1}.empty img.saluda{width:110px;opacity:1}
@@ -593,8 +594,11 @@ function horarioTxt(l) {
   return `${d} de ${h.abre} a ${h.cierra}`;
 }
 const abreTxt = (l) => (l.horario && !l.turnos?.length ? l.horario.abre : "");
+/** Se puede pedir online: solo con Mercado Pago conectado, porque todo se paga antes. */
+const vende = (l) => l.mp === true;
 function estadoLocal(l) {
   if (l.pendiente) return `<span class="badge pa">En revisión</span>`;
+  if (l.mp === false) return `<span class="badge off">Solo carta por ahora</span>`;
   if (l.abierto) return `<span class="badge on">Abierto</span>`;
   if (l.pausado) return `<span class="badge pa">Pausado</span>`;
   return `<span class="badge off">Cerrado${abreTxt(l) ? ` · abre ${E(abreTxt(l))}` : ""}</span>`;
@@ -602,11 +606,11 @@ function estadoLocal(l) {
 function precioItem(x) {
   if (x.opciones?.length) {
     const ps = x.opciones.map((o) => o.p).filter((p) => p > 0);
-    if (!ps.length) return `<small>Precio a confirmar</small>`;
+    if (!ps.length) return `<small>Sin precio todavía</small>`;
     const min = Math.min(...ps);
     return ps.length === x.opciones.length && ps.every((p) => p === min) ? $m(min) : `<small>desde</small> ${$m(min)}`;
   }
-  return x.precio > 0 ? $m(x.precio) : `<small>Precio a confirmar</small>`;
+  return x.precio > 0 ? $m(x.precio) : `<small>Sin precio todavía</small>`;
 }
 const fotoHtml = (x, cls = "") => x.foto
   ? `<img src="${E(x.foto)}" alt="" loading="lazy">${x.ref ? `<span class="ilus">Foto ilustrativa</span>` : ""}`
@@ -1259,13 +1263,13 @@ const NAV = (() => {
 function listaLocales(locs) {
   if (!locs.length) return `<div class="empty"><img class="duerme" src="${CAT_DUERME}" alt=""><p>No encontramos locales con esa búsqueda.</p></div>`;
   return `<div class="locs">${locs.map((l) => `
-    <a class="loc ${l.abierto ? "" : "off"}" href="/r/${E(l.slug)}" data-link>
+    <a class="loc ${l.abierto && vende(l) ? "" : "off"}" href="/r/${E(l.slug)}" data-link>
       ${logoHtml(l)}
       <div class="grow"><h3>${E(l.nombre)}</h3>
         <div class="meta"><span>${E(l.tipo)}</span>${horarioTxt(l) ? `<span>${E(horarioTxt(l))}</span>` : ""}</div>
         <div style="margin-top:6px">${estadoLocal(l)}</div></div>${favHtml(l.slug)}</a>`).join("")}</div>`;
 }
-const ordenLocales = (locs) => [...locs].sort((a, b) => (b.abierto - a.abierto) || a.nombre.localeCompare(b.nombre));
+const ordenLocales = (locs) => [...locs].sort((a, b) => ((b.abierto && vende(b)) - (a.abierto && vende(a))) || (vende(b) - vende(a)) || a.nombre.localeCompare(b.nombre));
 function pedidosEnCurso() {
   const ps = ls.get("pedidos", []);
   return ps.filter((p) => Date.now() - new Date(p.creado) < 6 * 3600e3);
@@ -1295,7 +1299,7 @@ async function vHome() {
     </section></div>
     ${bannerInstalar()}
     <div id="favsec" class="favsec"></div>
-    <div class="sec"><h2>Locales</h2><span class="muted small"><span class="live"></span>${locales.filter((l) => l.abierto).length} abiertos ahora</span></div>
+    <div class="sec"><h2>Locales</h2><span class="muted small"><span class="live"></span>${locales.filter((l) => l.abierto && vende(l)).length} abiertos ahora</span></div>
     <div id="lista"></div>
     ${cuentaOn() && !cli() ? `<a class="cuenta-cta" href="/cuenta" data-link><img src="${CAT_ANOTA}" alt=""><span class="grow"><b>Guardá tus pedidos</b>Entrá con Google y repetí tus pedidos con un toque.</span>${IC.chev}</a>` : ""}
     <div class="foot">Seven · ${E(aj.ciudad)}<br><a href="/repartidores" data-link>Repartidores</a>·<a href="/sumar-local" data-link>Sumá tu local</a>·<a href="/ingresar" data-link>Ingresar</a><br><a href="/terminos">Términos</a>·<a href="/privacidad">Privacidad</a>${aj.responsable?.nombre ? `<br><small>Responsable: ${E(aj.responsable.nombre)} · CUIT ${cuitLindo(aj.responsable.cuit)}</small>` : ""}${enApp() ? "" : `<br><a href="#" data-instalar>📲 Instalar la app</a>`}</div>
@@ -1377,13 +1381,13 @@ async function vLocal(slug, mesa = 0) {
       ${mesa ? `<div class="box mesabox" id="mesabox"><div class="muted small">Cargando tu mesa…</div></div>` : ""}
       <div class="facts ${mesa ? "hidden" : ""}">
         ${horarioTxt(l) ? `<div class="fact"><b>Horario</b>${E(horarioTxt(l))}</div>` : ""}
-        ${zonas.length ? `<div class="fact"><b>Envío ${$m(Math.min(...zonas))} a ${$m(Math.max(...zonas))}</b>Se paga al repartidor</div>` : ""}
+        ${zonas.length ? `<div class="fact"><b>Envío ${$m(Math.min(...zonas))} a ${$m(Math.max(...zonas))}</b>Por transferencia al repartidor</div>` : ""}
         ${l.retiro ? `<div class="fact"><b>Retiro en el local</b>Sin costo</div>` : ""}
         ${l.pedidoMinimo ? `<div class="fact"><b>Mínimo ${$m(l.pedidoMinimo)}</b>Sin contar envío</div>` : ""}
         ${l.instagram ? `<a class="fact" href="https://instagram.com/${E(l.instagram)}" target="_blank" rel="noopener"><b>Instagram</b>@${E(l.instagram)}</a>` : ""}
       </div>
-      ${!l.abierto ? `<div class="notice warn">${l.pausado ? "El local no está tomando pedidos en este momento." : `Ahora está cerrado.${horarioTxt(l) ? " Horario: " + E(horarioTxt(l)) + "." : ""}`} Podés mirar la carta igual.</div>` : ""}
-      ${!conPrecio ? `<div class="notice info">Los precios de esta carta se están cargando. Podés hacer el pedido y el local te confirma el total por WhatsApp.</div>` : ""}
+      ${!mesa && !vende(l) ? `<div class="notice warn">${E(l.nombre)} todavía no toma pedidos por Seven. Podés mirar la carta.</div>` : !l.abierto ? `<div class="notice warn">${l.pausado ? "El local no está tomando pedidos en este momento." : `Ahora está cerrado.${horarioTxt(l) ? " Horario: " + E(horarioTxt(l)) + "." : ""}`} Podés mirar la carta igual.</div>` : ""}
+      ${!conPrecio ? `<div class="notice info">Los precios de esta carta se están cargando. Vas a poder pedir cuando estén.</div>` : ""}
       <nav class="tabs" id="ctabs">${l.categorias.map((c, i) => `<button class="tab ${i ? "" : "on"}" data-c="${E(c.id)}">${E(c.nombre)}</button>`).join("")}</nav>
       ${l.categorias.map((c) => `<section class="cat" id="c-${E(c.id)}"><h2>${E(c.nombre)}</h2><div class="items">${c.items.map((x) => itemCard(l, x)).join("")}</div></section>`).join("")}
       ${otros.length && !mesa ? `<section class="mas"><div class="sec"><h2>Más locales en Seven</h2></div>${listaLocales(otros)}</section>` : ""}
@@ -1430,16 +1434,19 @@ function refrescarItems(l) {
 }
 function abrirItem(l, x) {
   let op = 0, q = 1;
+  const enMesa = ruta().v === "mesa";
   const precio = () => (x.opciones.length ? x.opciones[op].p : x.precio);
+  // Se paga antes de que el local acepte: sin precio o sin Mercado Pago no hay nada que pagar. En la mesa se paga al final.
+  const sePuede = () => enMesa || (vende(l) && precio() > 0);
   const m = modal(`
     <div class="sh-img">${fotoHtml(x)}</div>
     <div class="sh-in">
       <h2>${E(x.nombre)}</h2>
       ${x.detalle ? `<p class="muted" style="margin:6px 0 0">${E(x.detalle)}</p>` : ""}
       ${x.opciones.length ? `<div style="margin-top:16px;font-weight:700">Elegí una opción</div><div class="opts">${x.opciones.map((o, i) => `
-        <label class="opt ${i ? "" : "on"}"><input type="radio" name="op" value="${i}" ${i ? "" : "checked"}><span>${E(o.n)}</span><b>${o.p > 0 ? $m(o.p) : '<small class="muted">a confirmar</small>'}</b></label>`).join("")}</div>` : ""}
+        <label class="opt ${i ? "" : "on"}"><input type="radio" name="op" value="${i}" ${i ? "" : "checked"}><span>${E(o.n)}</span><b>${o.p > 0 ? $m(o.p) : '<small class="muted">sin precio</small>'}</b></label>`).join("")}</div>` : ""}
       <label class="f"><span>Aclaraciones <i>(opcional)</i></span><input class="in" id="nota" maxlength="120" placeholder="${E(x.nota || "Ej.: sin cebolla")}"></label>
-      ${!l.abierto ? `<div class="notice warn">${E(l.nombre)} está cerrado ahora. Podés armar el pedido y enviarlo cuando abra.</div>` : ""}
+      ${!enMesa && !vende(l) ? `<div class="notice warn">${E(l.nombre)} todavía no toma pedidos por Seven.</div>` : !l.abierto ? `<div class="notice warn">${E(l.nombre)} está cerrado ahora. Podés armar el pedido y enviarlo cuando abra.</div>` : ""}
     </div>
     <div class="sh-foot">
       <div class="qty"><button id="menos" aria-label="Menos">−</button><b id="qq">1</b><button id="mas" aria-label="Más">+</button></div>
@@ -1447,7 +1454,8 @@ function abrirItem(l, x) {
     </div>`);
   const pint = () => {
     $("#qq", m.el).textContent = q;
-    $("#agregar", m.el).innerHTML = `Agregar <span style="opacity:.8">${precio() > 0 ? $m(precio() * q) : ""}</span>`;
+    $("#agregar", m.el).disabled = !sePuede();
+    $("#agregar", m.el).innerHTML = !sePuede() ? (vende(l) ? "Todavía sin precio" : "No disponible") : `Agregar <span style="opacity:.8">${precio() > 0 ? $m(precio() * q) : ""}</span>`;
   };
   pint();
   $$('input[name="op"]', m.el).forEach((r) => r.addEventListener("change", () => {
@@ -1731,7 +1739,7 @@ function abrirCarrito() {
   const aj = APP.ajustes;
   const datos = ls.get("cliente", {});
   const f = {
-    entrega: l.retiro ? (datos.entrega || "envio") : "envio", zona: datos.zona || "", direccion: datos.direccion || "", pagoEnvio: datos.pagoEnvio || "efectivo",
+    entrega: l.retiro ? (datos.entrega || "envio") : "envio", zona: datos.zona || "", direccion: datos.direccion || "",
     referencia: datos.referencia || "", nombre: datos.nombre || "", wa: datos.wa || "", nota: "",
     ubic: enZona(datos.ubic) ? datos.ubic : null,
   };
@@ -1746,7 +1754,7 @@ function abrirCarrito() {
     // Pedido grande: lo llevan 2 repartidores y cada uno cobra su envío (igual que el servidor).
     const dosReps = f.entrega === "envio" && !aConf && aj.pedidoGrande > 0 && sub >= aj.pedidoGrande;
     const envio = f.entrega === "envio" && zona ? zona.envio * (dosReps ? 2 : 1) : 0;
-    const pagaMp = l.mp && !aConf, tarifa = pagaMp ? tarifaDe(aj, sub) : 0;
+    const sePaga = vende(l) && !aConf, tarifa = sePaga ? tarifaDe(aj, sub) : 0;
     const minimoFalta = !aConf && l.pedidoMinimo && sub < l.pedidoMinimo;
     $("#cbody", m.el).innerHTML = `
       <div class="box" style="margin-top:14px"><div class="lines">${cart.items.map((x, i) => `
@@ -1765,9 +1773,6 @@ function abrirCarrito() {
         <div class="mrow"><button type="button" class="btn ghost sm" id="f-gps">📍 Usar mi ubicación</button><span class="hint ${f.ubic ? "ok" : ""}" id="f-ubtxt">${f.ubic ? "✓ Marcada. Podés mover el pin." : "Tocá el mapa donde está tu casa."}</span></div>
         <div class="hint">Así el repartidor llega sin perderse.</div>`
         : `<div class="notice" style="margin-top:12px">Lo retirás en <b>${E(l.direccion || l.nombre)}</b>. Te avisamos cuando esté listo.</div>`}
-      ${f.entrega === "envio" ? `<div style="margin-top:20px;font-weight:700">¿Cómo le pagás al repartidor?</div>
-        <div class="seg" style="margin-top:8px" id="f-pe"><button type="button" data-pe="efectivo" class="${f.pagoEnvio === "efectivo" ? "on" : ""}">💵 Efectivo</button><button type="button" data-pe="transferencia" class="${f.pagoEnvio === "transferencia" ? "on" : ""}">📲 Transferencia</button></div>
-        <div class="hint">${f.pagoEnvio === "transferencia" ? "Cuando un repartidor tome tu pedido, te mostramos su alias de Mercado Pago para transferirle." : "Le pagás en efectivo cuando te entrega."}</div>` : ""}
       <div style="margin-top:20px;font-weight:700">Tus datos</div>
       <label class="f"><span>Nombre</span><input class="in ${errores.nombre ? "err" : ""}" id="f-nombre" maxlength="60" autocomplete="name" value="${E(f.nombre)}"></label>
       <label class="f"><span>WhatsApp</span><input class="in ${errores.wa ? "err" : ""}" id="f-wa" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="3774 123456" value="${E(f.wa)}"><div class="hint">Con característica, sin 0 ni 15. El local te escribe si hace falta.</div></label>
@@ -1780,16 +1785,16 @@ function abrirCarrito() {
           <div class="big"><span>Total</span><span>${aConf ? "A confirmar" : $m(sub + tarifa + envio)}</span></div>
           ${dosReps ? `<div class="notice" id="f-dos" style="margin-top:10px;font-size:13.5px">📦 <b>Pedido grande:</b> lo llevan 2 repartidores para que llegue todo bien, por eso son 2 envíos${zona ? ` de ${$m(zona.envio)}` : ""}.</div>` : ""}
         </div>
-        <div class="notice ${pagaMp ? "info" : ""}" style="margin-top:12px;font-size:13.5px">
-          ${pagaMp ? `<b>${tarifa ? `La comida y la tarifa (${$m(sub + tarifa)})` : `La comida (${$m(sub)})`} se pagan ahora con Mercado Pago.</b><br>` : `<b>Pagás la comida al recibir</b>${aConf ? ": el local te confirma el total por WhatsApp" : ""}.<br>`}
-          ${f.entrega === "envio" ? E(aj.pagoEnvio) : ""}
+        <div class="notice ${sePaga ? "info" : "warn"}" style="margin-top:12px;font-size:13.5px">
+          ${sePaga ? `<b>Pagás ahora ${$m(sub + tarifa)} con Mercado Pago.</b> El local recibe tu pedido cuando se aprueba el pago. Si no lo acepta, te devolvemos la plata.${f.entrega === "envio" ? `<br>El envío va aparte: cuando un repartidor tome tu pedido, te mostramos su alias para transferirle.` : ""}`
+            : !vende(l) ? `${E(l.nombre)} todavía no toma pedidos por Seven.` : `Hay productos sin precio: sacalos para poder pagar y pedir.`}
         </div>
       </div>
       ${minimoFalta ? `<div class="notice warn">El pedido mínimo es ${$m(l.pedidoMinimo)}. Te faltan ${$m(l.pedidoMinimo - sub)}.</div>` : ""}
       ${!l.abierto ? `<div class="notice warn">${E(l.nombre)} está cerrado ahora${abreTxt(l) ? `: abre a las ${E(abreTxt(l))}` : ""}. Vas a poder enviar el pedido cuando abra.</div>` : ""}
       ${msg ? `<div class="err-msg">${E(msg)}</div>` : ""}
       <div style="height:6px"></div>`;
-    $("#cfoot", m.el).innerHTML = `<button class="btn block acc" id="enviar" ${!l.abierto || minimoFalta ? "disabled" : ""}>${pagaMp ? "Ir a pagar con Mercado Pago" : "Hacer el pedido"}</button>`;
+    $("#cfoot", m.el).innerHTML = `<button class="btn block acc" id="enviar" ${!l.abierto || minimoFalta || !sePaga ? "disabled" : ""}>${sePaga ? `Pagar ${$m(sub + tarifa)} con Mercado Pago` : "No se puede pedir todavía"}</button>`;
     // eventos
     $$(".qty button", m.el).forEach((b) => b.onclick = () => {
       const it = cart.items[+b.dataset.i]; it.q += +b.dataset.d;
@@ -1799,7 +1804,6 @@ function abrirCarrito() {
     });
     $("#seguir", m.el).onclick = () => { leer(); m.close(); refrescarItems(l); };
     $$(".seg button[data-e]", m.el).forEach((b) => b.onclick = () => { leer(); f.entrega = b.dataset.e; pintar(); });
-    $$("[data-pe]", m.el).forEach((b) => b.onclick = () => { leer(); f.pagoEnvio = b.dataset.pe; pintar(); });
     $$("[data-dir]", m.el).forEach((b) => b.onclick = () => {
       leer(); const x = dirs[+b.dataset.dir];
       Object.assign(f, { zona: aj.zonas.some((z) => z.id === x.zona) ? x.zona : "", direccion: x.direccion, referencia: x.referencia, ubic: enZona(x.ubic) ? x.ubic : null });
@@ -1836,12 +1840,12 @@ function abrirCarrito() {
     if (f.nombre.length < 2) err.nombre = 1;
     if (f.wa.replace(/\D/g, "").length < 8) err.wa = 1;
     if (Object.keys(err).length) { pintar(err, "Completá los datos marcados en rojo."); $(".err", m.el)?.focus(); return; }
-    ls.set("cliente", { entrega: f.entrega, zona: f.zona, direccion: f.direccion, referencia: f.referencia, nombre: f.nombre, wa: f.wa, ubic: f.ubic, pagoEnvio: f.pagoEnvio });
+    ls.set("cliente", { entrega: f.entrega, zona: f.zona, direccion: f.direccion, referencia: f.referencia, nombre: f.nombre, wa: f.wa, ubic: f.ubic });
     const b = $("#enviar", m.el); b.disabled = true; b.textContent = "Enviando…";
     try {
       const d = await api("pedidos", { method: "POST", token: cli() || undefined, body: {
         slug: l.slug, items: cart.items.map(({ id, op, q, nota }) => ({ id, op, q, nota })), entrega: f.entrega,
-        zona: f.zona, direccion: f.direccion, ubic: f.entrega === "envio" ? f.ubic : null, referencia: f.referencia, nota: f.nota, pagoEnvio: f.pagoEnvio, cliente: { nombre: f.nombre, wa: f.wa },
+        zona: f.zona, direccion: f.direccion, ubic: f.entrega === "envio" ? f.ubic : null, referencia: f.referencia, nota: f.nota, cliente: { nombre: f.nombre, wa: f.wa },
       } });
       const ps = ls.get("pedidos", []); ps.unshift({ id: d.id, k: d.k, local: l.nombre, creado: new Date().toISOString() }); ls.set("pedidos", ps.slice(0, 20));
       cart = { slug: "", items: [] }; guardarCart();
@@ -1904,7 +1908,7 @@ async function vPedido(id, k) {
     const envio = p.entrega === "envio" ? p.envio : 0;
     app.innerHTML = `<div class="wrap" style="padding-top:18px;padding-bottom:60px">
       <div class="box"><div class="big-state"><img class="${p.estado === "entregado" ? "fest" : ""}" src="${p.estado === "entregado" ? CAT_FESTEJA : CAT_SALUDA}" alt=""><div><div class="muted small">Pedido #${corto(p.id)} · ${E(p.local.nombre)}</div><h1>${E(titulo)}</h1></div></div>
-      ${p.estado === "pago_pendiente" ? `<div class="notice warn">Tu pedido se envía al local cuando se aprueba el pago con Mercado Pago. Si ya pagaste, esperá unos segundos.</div><button class="btn acc block" id="pagar" style="margin-top:12px">Pagar ${$m(p.subtotal + (p.tarifa || 0))} con Mercado Pago</button>` : ""}
+      ${p.estado === "pago_pendiente" ? `<div class="notice warn"><b>Pagá para que ${E(p.local.nombre)} reciba tu pedido.</b> El local lo ve recién cuando se aprueba el pago. Si ya pagaste, esperá unos segundos.</div><button class="btn acc block" id="pagar" style="margin-top:12px">💳 Pagar ${$m(p.subtotal + (p.tarifa || 0))} con Mercado Pago</button>` : ""}
       ${["pago_pendiente", "nuevo"].includes(p.estado) ? `<button class="btn bad sm block" id="ccancelar" style="margin-top:12px">Cancelar pedido</button>
         <div class="hint" style="text-align:center">Podés cancelar mientras el local no lo acepte.${p.pagado ? " Te devolvemos el pago automáticamente." : ""}</div>` : ""}
       ${p.estado === "cancelado" ? `<div class="notice bad">${p.canceladoPor === "cliente" ? "Cancelaste este pedido." : p.canceladoPor === "admin" ? "Seven canceló este pedido." : p.canceladoPor === "auto" ? "El local no respondió a tiempo, así que cancelamos el pedido." : "El local canceló este pedido."}</div>
@@ -1935,7 +1939,7 @@ async function vPedido(id, k) {
             ? `<div class="big"><span>${envio ? (p.cupos === 2 ? "Le pagás a los repartidores (envíos)" : "Le pagás al repartidor (envío)") : "Ya está todo pago"}</span><span>${envio ? $m(envio) : "✓"}</span></div>`
             : `<div class="big"><span>Total</span><span>${p.aConfirmar ? "A confirmar" : $m(p.subtotal + (p.tarifa || 0) + envio)}</span></div>`}
         </div>
-        ${p.entrega === "envio" ? `<div class="hint" style="margin-top:8px">${E(APP?.ajustes?.pagoEnvio || "El envío se paga al repartidor al recibir.")}</div>` : ""}
+        ${p.entrega === "envio" ? `<div class="hint" style="margin-top:8px">${E(APP?.ajustes?.pagoEnvio || "El envío se paga aparte, por transferencia al alias del repartidor.")}</div>` : ""}
       </div>
       ${p.local.whatsapp ? `<a class="btn wa block" style="margin-top:12px" target="_blank" rel="noopener" href="${wa(p.local.whatsapp, `Hola! Te escribo por mi pedido #${corto(p.id)} de Seven.`)}">${IC.wa} Escribirle al local</a>` : ""}
       <a class="btn ghost block" style="margin-top:10px" href="/" data-link>Volver a los locales</a>
@@ -1975,7 +1979,7 @@ async function vInscripcion() {
   const pintar = (err = {}, msg = "") => {
     app.innerHTML = `<div class="wrap" style="padding-bottom:60px">
       <div class="heroband"><section class="hero"><img class="gatito-rep" src="${CAT_SALUDA}" alt=""><h1>Repartí con <em>Seven</em></h1>
-        <p>Llevá pedidos de los locales de ${E(aj.ciudad)} cuando quieras. Ganás ${zs.length ? `entre ${$m(Math.min(...zs))} y ${$m(Math.max(...zs))}` : "el envío"} por viaje: lo paga el cliente al recibir, en efectivo o por transferencia a tu Mercado Pago.</p></section></div>
+        <p>Llevá pedidos de los locales de ${E(aj.ciudad)} cuando quieras. Ganás ${zs.length ? `entre ${$m(Math.min(...zs))} y ${$m(Math.max(...zs))}` : "el envío"} por viaje: lo paga el cliente por transferencia a tu alias de Mercado Pago.</p></section></div>
       <div class="box" style="margin-top:14px"><div class="lines small">
         <div class="line">🛵 <div class="grow"><b>Moto o bici</b><small>En bici también podés, ideal para el centro.</small></div></div>
         <div class="line">⏰ <div class="grow"><b>Vos elegís cuándo</b><small>Entrás a la app y tomás los pedidos que te convienen.</small></div></div>
@@ -2374,6 +2378,7 @@ async function vReparto() {
 function editorCarta(cats, token) {
   const ED = structuredClone(cats);
   const el = document.createElement("div");
+  const sinPrecio = (x) => (x.opciones.length ? x.opciones.some((o) => !(o.p > 0)) : x.nombre && !(x.precio > 0));
   const opsTxt = (x) => x.opciones.map((o) => `${o.n} = ${o.p}`).join("\n");
   const pint = () => {
     el.innerHTML = ED.map((c, ci) => `<details class="ed" ${c._open ? "open" : ""} data-ci="${ci}"><summary>${E(c.nombre || "Sin nombre")} <span class="muted small">${c.items.length} productos</span></summary>
@@ -2383,9 +2388,10 @@ function editorCarta(cats, token) {
         <div class="row"><div class="ph">${x.foto ? `<img src="${E(x.foto)}" alt="">` : E(x.emoji || "🍽️")}</div>
           <div class="grow"><input class="in" data-c="${ci}" data-i="${ii}" data-f="nombre" value="${E(x.nombre)}" placeholder="Nombre del producto"></div></div>
         <label class="f"><span>Descripción <i>(opcional)</i></span><input class="in" data-c="${ci}" data-i="${ii}" data-f="detalle" value="${E(x.detalle)}"></label>
-        <div class="grid2"><label class="f"><span>Precio</span><input class="in" inputmode="numeric" data-c="${ci}" data-i="${ii}" data-f="precio" value="${x.precio || ""}" placeholder="0 = a confirmar"></label>
+        <div class="grid2"><label class="f"><span>Precio</span><input class="in" inputmode="numeric" data-c="${ci}" data-i="${ii}" data-f="precio" value="${x.precio || ""}" placeholder="Ej.: 9000"></label>
           <label class="f"><span>Emoji <i>(sin foto)</i></span><input class="in" data-c="${ci}" data-i="${ii}" data-f="emoji" value="${E(x.emoji)}" maxlength="8"></label></div>
-        <label class="f"><span>Opciones <i>(una por línea: Nombre = precio)</i></span><textarea class="in" data-c="${ci}" data-i="${ii}" data-f="opciones" placeholder="Chica = 9000&#10;Grande = 14000">${E(opsTxt(x))}</textarea><div class="hint">Si cargás opciones, se usa el precio de cada opción.</div></label>
+        <label class="f"><span>Opciones <i>(una por línea: Nombre = precio)</i></span><textarea class="in" data-c="${ci}" data-i="${ii}" data-f="opciones" placeholder="Chica = 9000&#10;Grande = 14000">${E(opsTxt(x))}</textarea><div class="hint">Si cargás opciones, se usa el precio de cada opción. Escribí siempre el nombre, el signo = y el precio.</div></label>
+        ${sinPrecio(x) ? `<div class="notice warn">⚠️ Falta el precio${x.opciones.length ? " de una opción" : ""}: así no se puede pedir.</div>` : ""}
         <div class="btns" style="margin-top:10px">
           <label class="btn ghost sm">📷 ${x.foto ? "Cambiar foto" : "Subir foto"}<input type="file" accept="image/jpeg,image/png,image/webp" hidden data-act="foto" data-c="${ci}" data-i="${ii}"></label>
           ${x.foto ? `<button class="btn ghost sm" data-act="sinfoto" data-c="${ci}" data-i="${ii}">Quitar foto</button>` : ""}
@@ -3012,7 +3018,7 @@ async function vPanelLocal() {
             <p class="small muted">${data.comision ? `Seven descuenta automáticamente una comisión del ${data.comision}% de la comida por cada venta.` : "Recibís el total de la comida: Seven no te cobra comisión (cobra una tarifa de servicio al cliente)."} El envío no pasa por Mercado Pago: lo cobra quien entrega.</p>
             <button class="btn bad sm" id="mpoff" style="margin-top:6px">Desconectar</button>`
           : `<div class="notice warn">💳 <b>Obligatorio.</b> Conectá tu Mercado Pago: ahí se depositan automáticamente los pagos de tus pedidos.</div><p class="small">Conectá tu cuenta para cobrar los pedidos online. La plata entra directo a tu Mercado Pago${data.comision ? `; Seven se queda con el ${data.comision}% de la comida` : " y recibís el total de la comida: Seven no te cobra comisión"}. No nos pasás ninguna contraseña: autorizás desde Mercado Pago.</p>
-            ${data.oauth ? `<button class="btn acc block" id="mpon" style="margin-top:8px">Conectar Mercado Pago</button>` : `<div class="notice warn">La conexión con Mercado Pago todavía no está habilitada. Mientras tanto, los pedidos se pagan al recibir.</div>`}`}
+            ${data.oauth ? `<button class="btn acc block" id="mpon" style="margin-top:8px">Conectar Mercado Pago</button>` : `<div class="notice warn">La conexión con Mercado Pago todavía no está habilitada. Hasta que la conectes no te entran pedidos: todos se pagan antes.</div>`}`}
       </div>
       <div class="box"><h3>🍽️ Pedidos desde la mesa</h3><p class="small muted">Poné un QR en cada mesa: el cliente escanea, pide desde el celular, llama al mozo y paga la cuenta al final${l.mp ? " con Mercado Pago (o al mozo, como siempre)" : " (al mozo)"}. Los pedidos te llegan acá con el número de mesa. La bebida con alcohol se sigue pidiendo al mozo.</p>
         <label class="f"><span>¿Cuántas mesas tenés? <i>(0 = apagado, hasta 80)</i></span><div class="row"><input class="in grow" type="number" inputmode="numeric" min="0" max="80" id="nmesas" value="${l.mesas || 0}"><button class="btn sm" id="gmesas">Guardar</button></div></label>
@@ -3020,7 +3026,7 @@ async function vPanelLocal() {
       <div class="box"><h3>Tu link</h3><p class="small muted">Compartilo en Instagram y WhatsApp: abre directo tu carta.</p>
         <div class="row"><input class="in grow" readonly value="${E(location.origin + "/r/" + l.slug)}" id="milink"><button class="btn sm" id="copiar">Copiar</button></div></div>`;
       $("#mpon")?.addEventListener("click", async (e) => { e.target.disabled = true; try { const d = await api("local/mp/conectar", { method: "POST", token: tok }); location.href = d.url; } catch (err) { toast(err.message, 4000); e.target.disabled = false; } });
-      $("#mpoff")?.addEventListener("click", async () => { if (!confirm(l.propio ? "¿Desconectar Mercado Pago? Es obligatorio: tu local deja de aparecer en Seven hasta que conectes una cuenta." : "¿Desconectar Mercado Pago? Los pedidos pasan a pagarse al recibir.")) return; await api("local/mp/desconectar", { method: "POST", token: tok }).catch((e) => toast(e.message)); await cargar(); });
+      $("#mpoff")?.addEventListener("click", async () => { if (!confirm(l.propio ? "¿Desconectar Mercado Pago? Es obligatorio: tu local deja de aparecer en Seven hasta que conectes una cuenta." : "¿Desconectar Mercado Pago? Dejás de recibir pedidos por Seven hasta que conectes una cuenta: todos se pagan antes.")) return; await api("local/mp/desconectar", { method: "POST", token: tok }).catch((e) => toast(e.message)); await cargar(); });
       $("#gmesas").onclick = async (e) => {
         const n = Number($("#nmesas").value);
         if (!Number.isInteger(n) || n < 0 || n > 80) return toast("Poné un número de mesas entre 0 y 80.");

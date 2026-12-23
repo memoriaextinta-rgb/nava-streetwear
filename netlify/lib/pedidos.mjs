@@ -29,8 +29,9 @@ export async function crear(b) {
   const [locs, aj] = await Promise.all([locales(), ajustes()]);
   const l = locs.find((x) => x.slug === str(b.slug, 40) && visible(x));
   if (!l) fail(404, "Ese local ya no está en la app.");
-  // Los locales que se sumaron desde la app solo venden con su Mercado Pago conectado.
-  if (l.dueno && !(await cuenta(l.slug))) fail(409, `${l.nombre} no está tomando pedidos en este momento.`);
+  // Todo pedido se paga antes con Mercado Pago: sin cuenta conectada el local no vende (salvo desde la mesa).
+  const mp = await cuenta(l.slug);
+  if (!mp && (l.dueno || b.mesa == null)) fail(409, `${l.nombre} no está tomando pedidos en este momento.`);
   if (!abierto(l)) fail(409, l.pausado ? `${l.nombre} no está tomando pedidos en este momento.` : `${l.nombre} está cerrado ahora.`);
   const lines = Array.isArray(b.items) ? b.items.slice(0, 40) : [];
   if (!lines.length) fail(400, "Agregá al menos un producto.");
@@ -39,7 +40,8 @@ export async function crear(b) {
   const aConfirmar = items.some((x) => !(x.precio > 0));
   const subtotal = items.reduce((a, x) => a + x.precio * x.q, 0);
   if (b.mesa != null) return crearMesa(b, l, items, aConfirmar, subtotal);
-  if (!aConfirmar && l.pedidoMinimo && subtotal < l.pedidoMinimo) fail(400, `El pedido mínimo en ${l.nombre} es de $${l.pedidoMinimo.toLocaleString("es-AR")}.`);
+  if (aConfirmar) fail(400, `«${items.find((x) => !(x.precio > 0)).nombre}» todavía no tiene precio, así que no se puede pagar ni pedir. Sacalo del pedido para seguir.`);
+  if (l.pedidoMinimo && subtotal < l.pedidoMinimo) fail(400, `El pedido mínimo en ${l.nombre} es de $${l.pedidoMinimo.toLocaleString("es-AR")}.`);
   const c = b.cliente || {};
   const nombre = str(c.nombre, 60), wa = str(c.wa, 20).replace(/\D/g, "");
   if (nombre.length < 2) fail(400, "Escribí tu nombre.");
@@ -53,24 +55,22 @@ export async function crear(b) {
     direccion = str(b.direccion, 140);
     if (direccion.length < 4) fail(400, "Escribí la dirección de entrega.");
   }
-  const mp = aConfirmar ? null : await cuenta(l.slug);
   // Pedido grande: van 2 repartidores y cada uno cobra el envío de la zona.
-  const cupos = zona && !aConfirmar ? repartidoresPara(aj, subtotal) : 1;
+  const cupos = zona ? repartidoresPara(aj, subtotal) : 1;
   const p = {
     id: timeId(), k: randomId(10), slug: l.slug,
     local: { nombre: l.nombre, direccion: l.direccion, whatsapp: l.whatsapp, ubic: l.ubic || null, kiosco: l.kiosco === true },
     creado: new Date().toISOString(), items, subtotal, aConfirmar,
     entrega: retiro ? "retiro" : "envio", zona, envio: zona ? zona.envio * cupos : 0, envioRep: zona ? zona.envio : 0, cupos,
     cliente: { nombre, wa }, direccion, ubic: retiro ? null : ubicacion(b.ubic), referencia: str(b.referencia, 140), nota: str(b.nota, 300),
-    // Si el local cobra con Mercado Pago, la comida se paga siempre online (así sale la comisión).
-    // Cómo le paga el cliente al repartidor lo que queda al recibir (el envío, y la comida si no pagó online).
-    pagoEnvio: b.pagoEnvio === "transferencia" ? "transferencia" : "efectivo",
-    pago: mp ? "mp" : "recibir", pagado: false, mpFee: 0, tarifa: mp ? tarifaDe(aj, subtotal) : 0,
-    estado: mp ? "pago_pendiente" : "nuevo", reparto: null, rep: null, rep2: null,
-    historial: [{ e: mp ? "pago_pendiente" : "nuevo", t: Date.now() }],
+    // La comida se paga siempre antes, con Mercado Pago; el envío, por transferencia al alias del repartidor.
+    pagoEnvio: "transferencia",
+    pago: "mp", pagado: false, mpFee: 0, tarifa: tarifaDe(aj, subtotal),
+    estado: "pago_pendiente", reparto: null, rep: null, rep2: null,
+    historial: [{ e: "pago_pendiente", t: Date.now() }],
   };
+  // Al local se le avisa recién cuando el pago está aprobado (verificarPago).
   await guardar(p, null);
-  if (p.estado === "nuevo") await avisarPedido(p);
   return { p, mp };
 }
 
