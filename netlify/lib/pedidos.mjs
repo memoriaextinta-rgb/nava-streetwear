@@ -160,7 +160,6 @@ export const vistaCliente = (p) => ({
   mesa: p.mesa || null, pagoEnvio: p.pagoEnvio || "efectivo", canceladoPor: p.canceladoPor || "", eta: p.eta || null, etaFalta: p.eta ? Math.round((p.eta - Date.now()) / 60000) : null, etaMin: p.etaMin || null, reparto: p.reparto || null,
   rep: repCliente(p, p.rep), rep2: repCliente(p, p.rep2), cupos: p.cupos || 1, envioRep: p.envioRep ?? p.envio,
   creado: p.creado, historial: p.historial,
-  cancelacion: p.cancelacion ? { estado: p.cancelacion.estado, motivo: p.cancelacion.motivo, t: p.cancelacion.t } : null,
   devolucion: p.devolucion ? { estado: p.devolucion.estado, monto: p.devolucion.monto || 0, motivo: p.devolucion.motivo || "", real: p.devolucion.real || "", medio: p.devolucion.medio || "", tarjeta: p.devolucion.tarjeta || "", id: p.devolucion.id || "" } : null,
 });
 
@@ -202,7 +201,7 @@ const LOCAL = {
   // El local puede cancelar hasta la entrega, también con el repartidor asignado o en camino.
   cancelar: [["pago_pendiente", "nuevo", "preparando", "buscando", "asignado", "en_camino", "listo"], "cancelado"],
 };
-// El cliente solo mientras el local no lo aceptó (después ya lo están preparando). El admin, siempre antes de la entrega.
+// El cliente solo antes de pagar: un pedido pagado no se cancela ni se devuelve por arrepentimiento. El admin, siempre antes de la entrega.
 const CLIENTE = { cancelar: [["pago_pendiente", "nuevo"], "cancelado"] };
 const ADMIN = { cancelar: [["pago_pendiente", "nuevo", "preparando", "buscando", "asignado", "en_camino", "listo"], "cancelado"] };
 const REP = {
@@ -213,45 +212,6 @@ const REP = {
   // Pedido grande sin segundo repartidor: el que ya lo tomó lo lleva solo (el cliente paga un envío).
   solo: [["buscando"], "asignado"],
 };
-/** El cliente pidió cancelar un pedido pagado y el local todavía no respondió. */
-export const cancelacionPendiente = (p) => p.cancelacion?.estado === "pendiente";
-/** Solicitudes de cancelación sin responder; las revisa vigia.mjs cada minuto. */
-export const VIGIA_CANC = "vigiacanc/";
-const PUEDE_PEDIR = ["nuevo", "preparando", "buscando", "asignado", "listo"];
-
-/**
- * El cliente cancela. Si no pagó, se cancela en el momento. Si pagó, queda una solicitud que el local
- * responde: al aceptarla (acción «cancelar») se devuelve todo, con la tarifa incluida.
- */
-export async function cancelarCliente(id, motivo) {
-  // Por si pagó recién y el aviso de Mercado Pago todavía no llegó.
-  const visto = await verificarPago(id); if (!visto) fail(404, "No encontramos ese pedido.");
-  if (!visto.pagado) return accion(id, "cliente", "cancelar");
-  const r = await leer(id), p = r.data;
-  if (cancelacionPendiente(p)) return p;
-  if (p.entrega === "mesa") fail(409, "Los pedidos de la mesa se cancelan con el mozo.");
-  if (p.cancelacion) fail(409, "El local ya respondió tu pedido de cancelación. Escribile por WhatsApp.");
-  if (!PUEDE_PEDIR.includes(p.estado)) fail(409, p.estado === "en_camino" ? "Tu pedido ya está en camino: no se puede cancelar desde la app. Escribile al local por WhatsApp." : `El pedido está «${ESTADOS[p.estado]}» y ya no se puede cancelar.`);
-  p.cancelacion = { estado: "pendiente", motivo: str(motivo, 200), t: Date.now() };
-  p.oferta = null;
-  await guardar(p, r.etag);
-  await db().setJSON(VIGIA_CANC + id, { t: Date.now() });
-  return p;
-}
-
-/** El local no acepta la cancelación: el pedido sigue. Si todavía no lo había aceptado, no puede negarse. */
-export async function rechazarCancelacion(id, slug) {
-  const r = await leer(id); if (!r || r.data.slug !== slug) fail(404, "No encontramos ese pedido.");
-  const p = r.data;
-  if (!cancelacionPendiente(p)) fail(409, "Este pedido no tiene una cancelación para responder. Actualizá la pantalla.");
-  if (p.estado === "nuevo") fail(409, "Todavía no aceptaste este pedido: tenés que aceptar la cancelación.");
-  p.cancelacion = { ...p.cancelacion, estado: "rechazada", respondida: Date.now() };
-  await guardar(p, r.etag);
-  // Vuelve a la búsqueda de repartidor con el reloj en cero.
-  if (p.estado === "buscando") await db().setJSON(VIGIA_REP + p.id, { t: Date.now(), ofrecidos: [p.rep?.id].filter(Boolean) });
-  return p;
-}
-
 /** Pasa un pedido grande a uno de un solo repartidor: un solo envío. */
 function unSolo(p) { if (p.cupos === 2) { p.cupos = 1; p.envio = p.envioRep ?? p.envio; } }
 // «auto»: el revisor de cada minuto (vigia.mjs), con los mismos permisos que el admin.
@@ -275,17 +235,12 @@ export async function accion(id, quien, acc, actor, extra = {}) {
   if (quien === "local" && acc === "servido" && p.entrega !== "mesa") fail(400, "Este pedido no es de una mesa.");
   if (quien === "local" && acc === "listo" && p.entrega !== "retiro") fail(400, "Este pedido es con envío.");
   if (quien === "local" && (acc === "buscar" || acc === "propio") && p.entrega !== "envio") fail(400, "Este pedido es para retirar en el local.");
+  if (quien === "cliente" && acc === "cancelar" && p.pagado) fail(409, "Este pedido ya está pagado, así que no se puede cancelar. Si tenés un problema, escribile al local por WhatsApp.");
   if (!t[0].includes(p.estado)) fail(409, quien === "cliente" && acc === "cancelar"
     ? "El local ya aceptó tu pedido y lo está preparando: para cancelarlo, escribile por WhatsApp."
     : `El pedido está «${ESTADOS[p.estado]}». Actualizá la pantalla.`);
-  const pide = cancelacionPendiente(p);
-  if (pide && quien === "local" && acc !== "cancelar") fail(409, "El cliente pidió cancelar este pedido. Primero respondé la cancelación.");
-  if (pide && quien === "rep" && acc === "tomar") fail(409, "El cliente pidió cancelar este pedido. Elegí otro.");
   p.estado = t[1]; t[2]?.(p);
-  if (p.estado === "cancelado") p.canceladoPor = pide && quien === "local" ? "cliente" : quien;
-  // Cancelado = solicitud aceptada; si el repartidor lo entregó igual, la solicitud queda cerrada.
-  if (pide && p.estado === "cancelado") p.cancelacion = { ...p.cancelacion, estado: "aceptada", respondida: Date.now() };
-  if (pide && p.estado === "entregado") p.cancelacion = { ...p.cancelacion, estado: "vencida", respondida: Date.now() };
+  if (p.estado === "cancelado") p.canceladoPor = quien;
   if (quien === "rep" && acc === "tomar" && !actor.alias) fail(400, "Antes de tomar pedidos cargá tu alias de Mercado Pago (arriba en tu pantalla).");
   if (quien === "rep" && acc === "tomar") {
     const yo = { id: actor.id, nombre: actor.nombre, wa: actor.wa, alias: actor.alias };
