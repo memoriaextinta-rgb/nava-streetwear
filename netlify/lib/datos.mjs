@@ -18,9 +18,6 @@ export function tarifaDe(aj, sub) {
   return Math.min(max, Math.max(min, Math.round((sub * aj.tarifaPct) / 100 / 50) * 50));
 }
 
-/** Tarifa de un pedido en efectivo: la normal, con su propio tope. */
-export const tarifaEfectivo = (aj, sub) => Math.min(tarifaDe(aj, sub), aj.tarifaMaxEfectivo);
-
 /** Repartidores que lleva un envío: 2 si la comida llega al monto de «pedido grande» (0 = apagado). */
 export const repartidoresPara = (aj, sub) => (aj.pedidoGrande > 0 && sub >= aj.pedidoGrande ? 2 : 1);
 
@@ -56,7 +53,6 @@ export function limpiarAjustes(a) {
     tarifaPct: Math.min(30, Math.max(0, Math.round((a?.tarifaPct == null ? 6 : Number(a.tarifaPct) || 0) * 10) / 10)),
     tarifaMin: Math.min(20000, a?.tarifaMin == null ? 800 : N(a.tarifaMin)),
     tarifaMax: Math.min(50000, a?.tarifaMax == null ? 3000 : N(a.tarifaMax)),
-    tarifaMaxEfectivo: Math.min(50000, a?.tarifaMaxEfectivo == null ? 1500 : N(a.tarifaMaxEfectivo)),
     // Pedido grande: desde este monto de comida lo llevan 2 repartidores (cada uno cobra su envío). 0 = apagado.
     pedidoGrande: Math.min(5000000, a?.pedidoGrande == null ? 70000 : N(a.pedidoGrande)),
     zonas: (Array.isArray(a?.zonas) ? a.zonas : []).slice(0, 40).map((z, i) => ({

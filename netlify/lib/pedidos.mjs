@@ -1,6 +1,6 @@
 // Pedidos: creación con precios del servidor, vistas según quién mira (cliente, local, repartidor) y cambios de estado.
 import { db, fail, randomId, str, timeId } from "./base.mjs";
-import { abierto, ajustes, linea, locales, repartidoresPara, tarifaDe, tarifaEfectivo, ubicacion, visible } from "./datos.mjs";
+import { abierto, ajustes, linea, locales, repartidoresPara, tarifaDe, ubicacion, visible } from "./datos.mjs";
 import { avisarPedido } from "./avisos.mjs";
 import { cuenta, devolver, pagoAprobado, verDevolucion } from "./mp.mjs";
 
@@ -67,7 +67,7 @@ export async function crear(b) {
     // Con Mercado Pago, la comida se paga antes y el envío va por transferencia al alias del repartidor.
     // En efectivo, todo se paga al recibir: la tarifa la cobra el local y se la debe a Seven.
     pagoEnvio: efectivo ? "efectivo" : "transferencia",
-    pago: efectivo ? "efectivo" : "mp", pagado: false, mpFee: 0, tarifa: (efectivo ? tarifaEfectivo : tarifaDe)(aj, subtotal),
+    pago: efectivo ? "efectivo" : "mp", pagado: false, mpFee: 0, tarifa: tarifaDe(aj, subtotal),
     estado: inicial, reparto: null, rep: null, rep2: null,
     historial: [{ e: inicial, t: Date.now() }],
   };

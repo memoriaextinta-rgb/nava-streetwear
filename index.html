@@ -1755,7 +1755,7 @@ function abrirCarrito() {
     // Pedido grande: lo llevan 2 repartidores y cada uno cobra su envío (igual que el servidor).
     const dosReps = f.entrega === "envio" && !aConf && aj.pedidoGrande > 0 && sub >= aj.pedidoGrande;
     const envio = f.entrega === "envio" && zona ? zona.envio * (dosReps ? 2 : 1) : 0;
-    const sePaga = vende(l) && !aConf, efvo = f.pago === "efectivo", tarifa = !sePaga ? 0 : efvo ? Math.min(tarifaDe(aj, sub), aj.tarifaMaxEfectivo) : tarifaDe(aj, sub);
+    const sePaga = vende(l) && !aConf, tarifa = sePaga ? tarifaDe(aj, sub) : 0, efvo = f.pago === "efectivo";
     const minimoFalta = !aConf && l.pedidoMinimo && sub < l.pedidoMinimo;
     $("#cbody", m.el).innerHTML = `
       <div class="box" style="margin-top:14px"><div class="lines">${cart.items.map((x, i) => `
@@ -3431,7 +3431,6 @@ async function vAdmin() {
         <div class="grid3"><label class="f"><span>% de la comida</span><input class="in" id="a-tpct" inputmode="decimal" value="${aj.tarifaPct}"></label>
           <label class="f"><span>Mínimo $</span><input class="in" id="a-tmin" inputmode="numeric" value="${aj.tarifaMin}"></label>
           <label class="f"><span>Máximo $</span><input class="in" id="a-tmax" inputmode="numeric" value="${aj.tarifaMax}"></label></div>
-        <label class="f"><span>Máximo en efectivo $ <i>(la tarifa de los pedidos en efectivo nunca pasa de este monto)</i></span><input class="in" id="a-tmaxe" inputmode="numeric" value="${aj.tarifaMaxEfectivo}"></label>
         <div class="hint" id="a-tej"></div>
         <label class="f"><span>Pedido grande desde $ <i>(desde ese monto de comida lo llevan 2 repartidores y el cliente paga 2 envíos; 0 = apagado)</i></span><input class="in" id="a-grande" inputmode="numeric" value="${aj.pedidoGrande || 0}"></label>
         <label class="f"><span>Cómo se paga el envío</span><input class="in" id="a-pago" value="${E(aj.pagoEnvio)}"></label>
@@ -3475,7 +3474,7 @@ async function vAdmin() {
     };
     const leer = () => {
       admins = $("#a-admins").value.split(/[\s,;]+/).filter(Boolean); aj.nombre = $("#a-nombre").value; aj.ciudad = $("#a-ciudad").value; aj.whatsapp = $("#a-wa").value;
-      aj.cupo = Number($("#a-cupo").value) || 25; aj.pagoEnvio = $("#a-pago").value; aj.googleClientId = $("#a-gid").value.trim(); aj.tarifaPct = Number($("#a-tpct").value.replace(",", ".")) || 0; aj.tarifaMin = Number($("#a-tmin").value.replace(/\D/g, "")) || 0; aj.tarifaMax = Number($("#a-tmax").value.replace(/\D/g, "")) || 0; aj.tarifaMaxEfectivo = Number($("#a-tmaxe").value.replace(/\D/g, "")) || 0; aj.muestra = $("#a-muestra").checked; aj.pedidoGrande = Number($("#a-grande").value.replace(/\D/g, "")) || 0;
+      aj.cupo = Number($("#a-cupo").value) || 25; aj.pagoEnvio = $("#a-pago").value; aj.googleClientId = $("#a-gid").value.trim(); aj.tarifaPct = Number($("#a-tpct").value.replace(",", ".")) || 0; aj.tarifaMin = Number($("#a-tmin").value.replace(/\D/g, "")) || 0; aj.tarifaMax = Number($("#a-tmax").value.replace(/\D/g, "")) || 0; aj.muestra = $("#a-muestra").checked; aj.pedidoGrande = Number($("#a-grande").value.replace(/\D/g, "")) || 0;
       aj.responsable = { nombre: $("#a-rnom").value, cuit: $("#a-rcuit").value, contacto: $("#a-rcon").value, domicilio: $("#a-rdom").value };
     };
     pint();
