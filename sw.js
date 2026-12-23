@@ -23,7 +23,7 @@ self.addEventListener("push", (e) => {
   e.waitUntil(self.registration.showNotification(d.title || "Seven", {
     body: d.body || "", icon: ICONO, badge: ICONO, tag: d.id || d.tag || "seven", renotify: true,
     requireInteraction: Boolean(d.id || d.fijo), vibrate: [300, 120, 300, 120, 300], data: d,
-    actions: d.id ? [{ action: "aceptar", title: "✅ Aceptar" }, { action: "cancelar", title: d.pagado ? "❌ Cancelar y devolver" : "❌ Cancelar" }] : [],
+    actions: d.cancelacion ? [{ action: "cancelar", title: "↩️ Aceptar y devolver" }] : d.id ? [{ action: "aceptar", title: "✅ Aceptar" }, { action: "cancelar", title: d.pagado ? "❌ Cancelar y devolver" : "❌ Cancelar" }] : [],
   }));
 });
 

@@ -80,6 +80,29 @@ export async function avisarMesa(slug, n, motivo) {
   } catch (err) { console.error("aviso de mesa", err); }
 }
 
+/** Avisa al local que el cliente pidió cancelar un pedido pagado, con el botón para aceptar y devolver. */
+export async function avisarSolicitud(p, recordatorio = false) {
+  try {
+    await enviar(p.slug, {
+      title: `${recordatorio ? "⏰ Sin responder: cancelación" : "↩️ Piden cancelar el pedido"} #${p.id.slice(-4).toUpperCase()}`,
+      body: `${p.cliente.nombre} quiere cancelar.${p.cancelacion?.motivo ? ` «${p.cancelacion.motivo}».` : ""} Si aceptás, le devolvemos ${$m(p.subtotal + (p.tarifa || 0))}.`,
+      id: p.id, corto: p.id.slice(-4).toUpperCase(), pagado: true, cancelacion: true,
+      token: makeToken("notif", p.id, p.slug),
+    });
+  } catch (err) { console.error("aviso de solicitud de cancelación", err); }
+}
+
+/** Avisa al admin que un local no responde una cancelación. */
+export async function avisarSolicitudDemorada(p, min) {
+  try {
+    await enviar(ADMIN_PUSH, {
+      title: `⚠️ ${p.local?.nombre || p.slug} no responde una cancelación`,
+      body: `${p.cliente.nombre} pidió cancelar el pedido #${p.id.slice(-4).toUpperCase()} hace ${min} minutos. Llamá al local o cancelalo desde el panel.`,
+      tag: "canc-" + p.id, url: "/admin", fijo: true,
+    });
+  } catch (err) { console.error("aviso de cancelación demorada", err); }
+}
+
 /** Avisa al local que se canceló un pedido (sin botones): lo canceló el cliente o, con `auto`, se canceló solo. */
 export async function avisarCancelado(p, auto = false) {
   try {

@@ -7,7 +7,7 @@ import {
 import { abierto, ajustes, cuitValido, guardarLocales, limpiarAjustes, limpiarLocal, locales, publico, visible } from "../lib/datos.mjs";
 import * as altas from "../lib/altas.mjs";
 import { callback, comisionPct, cuenta, desconectar, linkConectar, oauthListo, preferencia } from "../lib/mp.mjs";
-import { accion, conFee, crear, devolverPago, esDelRep, leer, listar, verificarPago, vistaCliente, vistaRep } from "../lib/pedidos.mjs";
+import { accion, cancelacionPendiente, cancelarCliente, conFee, crear, devolverPago, esDelRep, leer, listar, rechazarCancelacion, verificarPago, vistaCliente, vistaRep } from "../lib/pedidos.mjs";
 import * as avisos from "../lib/avisos.mjs";
 import * as clientes from "../lib/clientes.mjs";
 import { esAdmin, guardarAdmins, leerAdmins } from "../lib/admins.mjs";
@@ -79,10 +79,11 @@ async function rutas(req, partes) {
     return json(vistaCliente(p));
   }
   if (a === "pedidos" && b && c === "cancelar" && m === "POST") {
-    const r = await leer(b); const k = (await body(req)).k || "";
-    if (!r || !safeEqual(k, r.data.k)) fail(404, "No encontramos ese pedido.");
-    const p = await accion(b, "cliente", "cancelar");
-    await avisos.avisarCancelado(p);
+    const r = await leer(b), d = await body(req);
+    if (!r || !safeEqual(d.k || "", r.data.k)) fail(404, "No encontramos ese pedido.");
+    const repetida = cancelacionPendiente(r.data), p = await cancelarCliente(b, d.motivo);
+    if (p.estado === "cancelado") await avisos.avisarCancelado(p);
+    else if (!repetida) await avisos.avisarSolicitud(p);
     return json(vistaCliente(p));
   }
   if (a === "pedidos" && b && c === "pagar" && m === "POST") {
@@ -328,7 +329,9 @@ async function rutas(req, partes) {
       });
     }
     if (b === "pedido" && m === "POST") {
-      const d = await body(req); const p = await accion(str(d.id, 20), "local", str(d.accion, 20), l.slug);
+      const d = await body(req);
+      if (d.accion === "rechazar_cancelacion") { const p = await rechazarCancelacion(str(d.id, 20), l.slug); return json({ ok: true, estado: p.estado }); }
+      const p = await accion(str(d.id, 20), "local", str(d.accion, 20), l.slug);
       if (p.estado === "entregado") for (const x of [p.rep, p.rep2]) if (x) await reps.sumarEntrega(x.id);
       return json({ ok: true, estado: p.estado, devolucion: vistaCliente(p).devolucion });
     }
@@ -378,7 +381,7 @@ async function rutas(req, partes) {
   if (a === "rep") {
     const r = await sesion(req, "rep");
     if (!b && m === "GET") {
-      const ps = await listar((p) => p.estado === "buscando" || (esDelRep(p, r.id) && (ACTIVOS.has(p.estado)
+      const ps = await listar((p) => (p.estado === "buscando" && !cancelacionPendiente(p)) || (esDelRep(p, r.id) && (ACTIVOS.has(p.estado)
         || (p.estado === "cancelado" && Date.now() - (p.historial.at(-1)?.t || 0) < 3600e3))), 60);
       // Sesión que se renueva sola: si ya pasó un día desde la última, le damos una nueva de 30 días.
       const t = readToken(req), renovar = t.exp - Date.now() < (REP_DIAS - 1) * 864e5 ? makeToken("rep", r.id, r.v, REP_DIAS * 24) : undefined;

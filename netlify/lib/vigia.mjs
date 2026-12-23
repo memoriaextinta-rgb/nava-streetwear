@@ -1,11 +1,12 @@
 // Revisor de cada minuto.
 // Pedidos sin aceptar: le repite el aviso al local cada 2 minutos, avisa al admin a los 5 y a los 15 lo
 // cancela solo (con devolución si estaba pagado).
+// Cancelaciones sin responder: le repite el aviso al local cada 2 minutos y avisa al admin a los 5.
 // Pedidos sin repartidor: a los 3 minutos se lo ofrece al repartidor activo con menos viajes del día, y
 // cada 2 minutos al siguiente, hasta que alguien lo tome.
 import { db } from "./base.mjs";
-import { avisarAutoCancel, avisarCancelado, avisarDemora, avisarPedido, ofrecerPedido, VIGIA } from "./avisos.mjs";
-import { accion, guardar, leer, listar, VIGIA_REP } from "./pedidos.mjs";
+import { avisarAutoCancel, avisarCancelado, avisarDemora, avisarPedido, avisarSolicitud, avisarSolicitudDemorada, ofrecerPedido, VIGIA } from "./avisos.mjs";
+import { accion, cancelacionPendiente, guardar, leer, listar, VIGIA_CANC, VIGIA_REP } from "./pedidos.mjs";
 import { todos } from "./repartidores.mjs";
 
 const MIN = 60e3;
@@ -30,8 +31,25 @@ async function sinAceptar(ahora) {
       continue;
     }
     const tocan = Math.floor(edad / CADA);
+    // Si el cliente pidió cancelar, los avisos los manda sinResponder.
+    if (cancelacionPendiente(p)) continue;
     if (tocan > (v.avisos || 0)) { await avisarPedido(p, true); v.avisos = tocan; n++; }
     if (edad >= DEMORA && !v.admin) { await avisarDemora(p, Math.floor(edad / MIN)); v.admin = true; n++; }
+    await db().setJSON(b.key, v);
+  }
+  return n;
+}
+
+async function sinResponder(ahora) {
+  const { blobs } = await db().list({ prefix: VIGIA_CANC });
+  let n = 0;
+  for (const b of blobs) {
+    const [v, r] = await Promise.all([db().get(b.key, { type: "json" }), leer(b.key.slice(VIGIA_CANC.length))]);
+    const p = r?.data, edad = ahora - (v?.t || 0);
+    if (!v || !p || !cancelacionPendiente(p) || edad > OLVIDAR) { await db().delete(b.key); continue; }
+    const tocan = Math.floor(edad / CADA);
+    if (tocan > (v.avisos || 0)) { await avisarSolicitud(p, true); v.avisos = tocan; n++; }
+    if (edad >= DEMORA && !v.admin) { await avisarSolicitudDemorada(p, Math.floor(edad / MIN)); v.admin = true; n++; }
     await db().setJSON(b.key, v);
   }
   return n;
@@ -53,6 +71,7 @@ async function sinRepartidor(ahora) {
     const [v, r] = await Promise.all([db().get(b.key, { type: "json" }), leer(id)]);
     const edad = ahora - (v?.t || 0);
     if (!v || !r?.data || r.data.estado !== "buscando" || edad > OLVIDAR) { await db().delete(b.key); continue; }
+    if (cancelacionPendiente(r.data)) continue;
     const tocan = edad < OFRECER ? 0 : 1 + Math.floor((edad - OFRECER) / SIGUIENTE);
     if (tocan <= (v.ofrecidos || []).length) continue;
     viajes ??= await viajesDeHoy(ahora);
@@ -72,5 +91,5 @@ async function sinRepartidor(ahora) {
 
 /** Una pasada (corre cada minuto). Devuelve cuántos avisos o acciones hizo. */
 export async function revisar(ahora = Date.now()) {
-  return (await sinAceptar(ahora)) + (await sinRepartidor(ahora));
+  return (await sinAceptar(ahora)) + (await sinResponder(ahora)) + (await sinRepartidor(ahora));
 }
