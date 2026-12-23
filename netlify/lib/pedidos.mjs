@@ -1,12 +1,16 @@
 // Pedidos: creación con precios del servidor, vistas según quién mira (cliente, local, repartidor) y cambios de estado.
 import { db, fail, randomId, str, timeId } from "./base.mjs";
 import { abierto, ajustes, linea, locales, repartidoresPara, tarifaDe, ubicacion, visible } from "./datos.mjs";
-import { avisarCancelado, avisarPedido } from "./avisos.mjs";
+import { avisarCancelado, avisarCliente, avisarPagado, avisarPedido } from "./avisos.mjs";
 import { cuenta, pagoAprobado } from "./mp.mjs";
 
 const key = (id) => `pedidos/${id}`;
 /** Pedidos que esperan repartidor; los revisa vigia.mjs cada minuto. */
 export const VIGIA_REP = "vigiarep/";
+/** Pedidos aceptados que esperan el pago; también los revisa vigia.mjs. */
+export const VIGIA_PAGO = "vigiapago/";
+/** Cuánto tiene el cliente para pagar desde que el local acepta. */
+export const PLAZO_PAGO = 10 * 60e3;
 export const ESTADOS = {
   pago_pendiente: "Esperando el pago", nuevo: "Pedido recibido", preparando: "En preparación",
   buscando: "Buscando repartidor", asignado: "Repartidor asignado", listo: "Listo para retirar",
@@ -63,15 +67,15 @@ export async function crear(b) {
     creado: new Date().toISOString(), items, subtotal, aConfirmar,
     entrega: retiro ? "retiro" : "envio", zona, envio: zona ? zona.envio * cupos : 0, envioRep: zona ? zona.envio : 0, cupos,
     cliente: { nombre, wa }, direccion, ubic: retiro ? null : ubicacion(b.ubic), referencia: str(b.referencia, 140), nota: str(b.nota, 300),
-    // La comida se paga siempre antes, con Mercado Pago; el envío, por transferencia al alias del repartidor.
+    // La comida se paga con Mercado Pago cuando el local acepta (nadie paga un pedido que no le van a hacer); el envío, por transferencia al alias del repartidor.
     pagoEnvio: "transferencia",
     pago: "mp", pagado: false, mpFee: 0, tarifa: tarifaDe(aj, subtotal),
-    estado: "pago_pendiente", reparto: null, rep: null, rep2: null,
-    historial: [{ e: "pago_pendiente", t: Date.now() }],
+    estado: "nuevo", reparto: null, rep: null, rep2: null,
+    historial: [{ e: "nuevo", t: Date.now() }],
   };
-  // Al local se le avisa recién cuando el pago está aprobado (verificarPago).
   await guardar(p, null);
-  return { p, mp };
+  await avisarPedido(p);
+  return p;
 }
 
 /** Pedido desde una mesa del local: sin envío ni datos obligatorios; se paga al final, con toda la cuenta. */
@@ -92,12 +96,12 @@ async function crearMesa(b, l, items, aConfirmar, subtotal) {
   };
   await guardar(p, null);
   await avisarPedido(p);
-  return { p, mp: null };
+  return p;
 }
 
-export const conFee = async (p, fee) => { const r = await leer(p.id); r.data.mpFee = fee; await guardar(r.data, r.etag); };
+export const conFee = async (p, fee) => { const r = await leer(p.id); if (r.data.mpFee === fee) return; r.data.mpFee = fee; await guardar(r.data, r.etag); };
 
-/** Si el pedido espera el pago, consulta a Mercado Pago y lo pasa a «nuevo» cuando está aprobado. */
+/** Si el pedido (ya aceptado) espera el pago, consulta a Mercado Pago y lo pasa a preparación cuando está aprobado. */
 export async function verificarPago(id) {
   const r = await leer(id); if (!r) return null;
   let p = r.data;
@@ -107,11 +111,13 @@ export async function verificarPago(id) {
   const c = await cuenta(p.slug); if (!c) return p;
   const pago = await pagoAprobado(p, c);
   if (!pago) return p;
+  const estado = p.entrega === "envio" ? "buscando" : "preparando";
   p = tarde ? { ...p, pagado: true, pagoId: String(pago.id), devolucion: reembolso(p) }
-    : { ...p, pagado: true, pagoId: String(pago.id), estado: "nuevo", historial: [...p.historial, { e: "nuevo", t: Date.now() }] };
+    : { ...p, pagado: true, pagoId: String(pago.id), estado, reparto: p.entrega === "envio" ? "app" : null, historial: [...p.historial, { e: estado, t: Date.now() }] };
   try { await guardar(p, r.etag); } catch { return (await leer(id)).data; }
   if (tarde) { await avisarCancelado(p, "tarde"); return p; }
-  await avisarPedido(p);
+  if (estado === "buscando") await vigilarRep(p);
+  await avisarPagado(p);
   return p;
 }
 
@@ -140,7 +146,7 @@ export const esDelRep = (p, repId) => Boolean(repId) && (p.rep?.id === repId || 
 export const vistaCliente = (p) => ({
   id: p.id, estado: p.estado, estadoTxt: ESTADOS[p.estado], local: p.local, items: p.items, subtotal: p.subtotal,
   aConfirmar: p.aConfirmar, entrega: p.entrega, envio: p.envio, zona: p.zona?.nombre || "", pago: p.pago, pagado: p.pagado, tarifa: p.tarifa || 0,
-  mesa: p.mesa || null, pagoEnvio: p.pagoEnvio || "efectivo", canceladoPor: p.canceladoPor || "", eta: p.eta || null, etaFalta: p.eta ? Math.round((p.eta - Date.now()) / 60000) : null, etaMin: p.etaMin || null, reparto: p.reparto || null,
+  mesa: p.mesa || null, pagoEnvio: p.pagoEnvio || "efectivo", canceladoPor: p.canceladoPor || "", pagoFalta: p.estado === "pago_pendiente" && p.pagarAntes ? Math.max(0, Math.ceil((p.pagarAntes - Date.now()) / 60e3)) : null, eta: p.eta || null, etaFalta: p.eta ? Math.round((p.eta - Date.now()) / 60000) : null, etaMin: p.etaMin || null, reparto: p.reparto || null,
   rep: repCliente(p, p.rep), rep2: repCliente(p, p.rep2), cupos: p.cupos || 1, envioRep: p.envioRep ?? p.envio,
   creado: p.creado, historial: p.historial,
   devolucion: p.devolucion ? { estado: p.devolucion.estado, via: p.devolucion.via || "mp", monto: p.devolucion.monto || 0, id: p.devolucion.id || "" } : null,
@@ -171,13 +177,17 @@ export async function listar(filtro = () => true, max = 120) {
   return out.slice(0, max);
 }
 
+/** Pedido esperando repartidor: lo anota para que el revisor se lo ofrezca a alguien si nadie lo toma. */
+const vigilarRep = (p) => db().setJSON(VIGIA_REP + p.id, { t: Date.now(), ofrecidos: [p.rep?.id].filter(Boolean) });
+
 // Qué puede hacer cada uno según el estado. Cada entrada: estados de origen → estado nuevo.
 const LOCAL = {
-  // Con envío, al aceptarlo ya se buscan repartidores (van al local mientras se prepara).
-  aceptar: [["nuevo"], "preparando", (p) => { if (p.entrega === "envio") { p.estado = "buscando"; p.reparto = "app"; } }],
-  propio: [["nuevo", "preparando", "buscando"], "en_camino", (p) => { p.reparto = "propio"; p.rep = null; p.rep2 = null; unSolo(p); }],
-  buscar: [["nuevo", "preparando"], "buscando", (p) => { p.reparto = "app"; }],
-  listo: [["nuevo", "preparando"], "listo"],
+  // Al aceptarlo se le pide el pago al cliente; recién pagado se prepara y se buscan repartidores (verificarPago).
+  // Las mesas pagan al final: pasan derecho a preparación.
+  aceptar: [["nuevo"], "preparando", (p) => { if (p.pago === "mp") { p.estado = "pago_pendiente"; p.pagarAntes = Date.now() + PLAZO_PAGO; } }],
+  propio: [["preparando", "buscando"], "en_camino", (p) => { p.reparto = "propio"; p.rep = null; p.rep2 = null; unSolo(p); }],
+  buscar: [["preparando"], "buscando", (p) => { p.reparto = "app"; }],
+  listo: [["preparando"], "listo"],
   // Mesa: el mozo lo llevó a la mesa.
   servido: [["nuevo", "preparando"], "entregado"],
   entregado: [["en_camino", "listo", "asignado"], "entregado"],
@@ -185,7 +195,7 @@ const LOCAL = {
   cancelar: [["pago_pendiente", "nuevo", "preparando", "buscando", "asignado", "en_camino", "listo"], "cancelado"],
 };
 // El cliente solo antes de pagar: un pedido pagado no se cancela ni se devuelve por arrepentimiento. El admin, siempre antes de la entrega.
-const CLIENTE = { cancelar: [["pago_pendiente", "nuevo"], "cancelado"] };
+const CLIENTE = { cancelar: [["nuevo"], "cancelado"] };
 const ADMIN = { cancelar: [["pago_pendiente", "nuevo", "preparando", "buscando", "asignado", "en_camino", "listo"], "cancelado"] };
 const REP = {
   tomar: [["buscando"], "asignado"],
@@ -197,8 +207,8 @@ const REP = {
 };
 /** Pasa un pedido grande a uno de un solo repartidor: un solo envío. */
 function unSolo(p) { if (p.cupos === 2) { p.cupos = 1; p.envio = p.envioRep ?? p.envio; } }
-// «auto»: el revisor de cada minuto (vigia.mjs), con los mismos permisos que el admin.
-const TABLAS = { local: LOCAL, rep: REP, cliente: CLIENTE, admin: ADMIN, auto: ADMIN };
+// «auto»: el revisor de cada minuto (vigia.mjs), con los mismos permisos que el admin. «pago»: el revisor, cuando el cliente no pagó a tiempo.
+const TABLAS = { local: LOCAL, rep: REP, cliente: CLIENTE, admin: ADMIN, auto: ADMIN, pago: { cancelar: [["pago_pendiente"], "cancelado"] } };
 
 const MINUTOS = new Set([15, 20, 30, 45]);
 
@@ -220,7 +230,8 @@ export async function accion(id, quien, acc, actor, extra = {}) {
   if (quien === "local" && (acc === "buscar" || acc === "propio") && p.entrega !== "envio") fail(400, "Este pedido es para retirar en el local.");
   if (quien === "cliente" && acc === "cancelar" && p.pagado) fail(409, "Este pedido ya está pagado, así que no se puede cancelar. Si tenés un problema, escribile al local por WhatsApp.");
   if (!t[0].includes(p.estado)) fail(409, quien === "cliente" && acc === "cancelar"
-    ? "El local ya aceptó tu pedido y lo está preparando: para cancelarlo, escribile por WhatsApp."
+    ? p.estado === "pago_pendiente" ? "El local ya aceptó tu pedido, así que no se puede cancelar desde acá. Si no lo vas a querer, no lo pagues: se cancela solo."
+    : "El local ya aceptó tu pedido y lo está preparando: para cancelarlo, escribile por WhatsApp."
     : `El pedido está «${ESTADOS[p.estado]}». Actualizá la pantalla.`);
   p.estado = t[1]; t[2]?.(p);
   if (p.estado === "cancelado") p.canceladoPor = quien;
@@ -246,8 +257,9 @@ export async function accion(id, quien, acc, actor, extra = {}) {
   if (p.estado === "cancelado" && p.pagado) p.devolucion = reembolso(p);
   p.historial.push({ e: p.estado, t: Date.now() });
   await guardar(p, r.etag);
-  // Pedido esperando repartidor: lo anota para que el revisor se lo ofrezca a alguien si nadie lo toma.
-  if (p.estado === "buscando") await db().setJSON(VIGIA_REP + p.id, { t: Date.now(), ofrecidos: [p.rep?.id].filter(Boolean) });
+  if (p.estado === "buscando") await vigilarRep(p);
+  if (p.estado === "pago_pendiente") { await db().setJSON(VIGIA_PAGO + p.id, { t: Date.now() }); await avisarCliente(p); }
+  if (p.estado === "cancelado" && quien !== "cliente") await avisarCliente(p);
   return p;
 }
 

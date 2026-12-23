@@ -70,6 +70,32 @@ export async function avisarPedido(p, recordatorio = false) {
   } catch (err) { console.error("aviso de pedido", err); }
 }
 
+/** Avisos de un pedido al cliente que los activó en el seguimiento: se guardan como un «local» propio. */
+export const pedPush = (id) => "_ped_" + id;
+export async function avisarCliente(p) {
+  try {
+    const n = `#${p.id.slice(-4).toUpperCase()}`, url = `/pedido/${p.id}?k=${p.k}`, tag = "mipedido-" + p.id;
+    await enviar(pedPush(p.id), p.estado === "pago_pendiente"
+      ? { title: `✅ ${p.local.nombre} aceptó tu pedido`, body: `Pagá ${$m(p.subtotal + (p.tarifa || 0))} ahora para que lo empiecen a preparar. Tenés 10 minutos.`, tag, url, fijo: true }
+      : { title: `❌ Tu pedido ${n} se canceló`, body: "Tocá para ver el detalle.", tag, url });
+  } catch (err) { console.error("aviso al cliente", err); }
+}
+/** Borra los avisos de un pedido que ya no los necesita. */
+export async function olvidarCliente(id) {
+  for (const b of (await db().list({ prefix: `push/${pedPush(id)}/` })).blobs) await db().delete(b.key);
+}
+
+/** Avisa al local que el cliente pagó: recién ahí se prepara. */
+export async function avisarPagado(p) {
+  try {
+    await enviar(p.slug, {
+      title: `💳 Pagado: prepará el pedido #${p.id.slice(-4).toUpperCase()}`,
+      body: `${p.cliente.nombre} ya pagó ${$m(p.subtotal)}. ${p.entrega === "envio" ? "Estamos buscando un repartidor." : "Lo retira en el local."}`,
+      tag: "pagado-" + p.id, url: "/local", fijo: true,
+    });
+  } catch (err) { console.error("aviso de pago", err); }
+}
+
 /** Avisa al local que una mesa llama al mozo o pide la cuenta. */
 export async function avisarMesa(slug, n, motivo) {
   try {
@@ -80,13 +106,13 @@ export async function avisarMesa(slug, n, motivo) {
   } catch (err) { console.error("aviso de mesa", err); }
 }
 
-/** Avisa al local que se canceló un pedido (sin botones): lo canceló el cliente, se canceló solo (`auto`) o lo pagaron ya cancelado (`auto` = "tarde"). */
+/** Avisa al local que se canceló un pedido (sin botones): lo canceló el cliente, se canceló solo (`auto`), el cliente no pagó (`auto` = "pago") o lo pagaron ya cancelado (`auto` = "tarde"). */
 export async function avisarCancelado(p, auto = false) {
   try {
     const dev = p.devolucion ? ` Ya estaba pagado: transferile ${$m(p.devolucion.monto)} al cliente (entrá al panel).` : "";
     await enviar(p.slug, {
       title: `❌ Pedido #${p.id.slice(-4).toUpperCase()} cancelado`,
-      body: auto === "tarde" ? `${p.cliente.nombre} pagó un pedido que ya estaba cancelado.${dev} No lo prepares.` : auto ? `Se canceló solo porque no lo aceptaste en 15 minutos.${dev} No lo prepares.` : `${p.cliente.nombre} canceló su pedido.${dev} No lo prepares.`,
+      body: auto === "tarde" ? `${p.cliente.nombre} pagó un pedido que ya estaba cancelado.${dev} No lo prepares.` : auto === "pago" ? `${p.cliente.nombre} no pagó en 10 minutos. No lo prepares.` : auto ? `Se canceló solo porque no lo aceptaste en 15 minutos.${dev} No lo prepares.` : `${p.cliente.nombre} canceló su pedido.${dev} No lo prepares.`,
     });
   } catch (err) { console.error("aviso de cancelación", err); }
 }

@@ -1,11 +1,12 @@
 // Revisor de cada minuto.
 // Pedidos sin aceptar: le repite el aviso al local cada 2 minutos, avisa al admin a los 5 y a los 15 lo
 // cancela solo (si estaba pagado, el local le debe el reembolso).
+// Pedidos aceptados sin pagar: a los 12 minutos (2 más que el plazo del cliente) los cancela.
 // Pedidos sin repartidor: a los 3 minutos se lo ofrece al repartidor activo con menos viajes del día, y
 // cada 2 minutos al siguiente, hasta que alguien lo tome.
 import { db } from "./base.mjs";
-import { avisarAutoCancel, avisarCancelado, avisarDemora, avisarPedido, ofrecerPedido, VIGIA } from "./avisos.mjs";
-import { accion, guardar, leer, listar, VIGIA_REP } from "./pedidos.mjs";
+import { avisarAutoCancel, avisarCancelado, avisarDemora, avisarPedido, ofrecerPedido, olvidarCliente, VIGIA } from "./avisos.mjs";
+import { accion, guardar, leer, listar, PLAZO_PAGO, verificarPago, VIGIA_PAGO, VIGIA_REP } from "./pedidos.mjs";
 import { todos } from "./repartidores.mjs";
 
 const MIN = 60e3;
@@ -33,6 +34,26 @@ async function sinAceptar(ahora) {
     if (tocan > (v.avisos || 0)) { await avisarPedido(p, true); v.avisos = tocan; n++; }
     if (edad >= DEMORA && !v.admin) { await avisarDemora(p, Math.floor(edad / MIN)); v.admin = true; n++; }
     await db().setJSON(b.key, v);
+  }
+  return n;
+}
+
+async function sinPagar(ahora) {
+  const { blobs } = await db().list({ prefix: VIGIA_PAGO });
+  let n = 0;
+  for (const b of blobs) {
+    const id = b.key.slice(VIGIA_PAGO.length);
+    try {
+      const v = await db().get(b.key, { type: "json" });
+      // Por si pagó y el aviso de Mercado Pago no llegó.
+      const p = await verificarPago(id);
+      if (p?.estado === "pago_pendiente") {
+        if (ahora - (v?.t || 0) < PLAZO_PAGO + 2 * MIN) continue;
+        await avisarCancelado(await accion(id, "pago", "cancelar"), "pago"); n++;
+      }
+      await db().delete(b.key);
+      await olvidarCliente(id);
+    } catch (err) { console.error("pedido sin pagar", id, err.message); }
   }
   return n;
 }
@@ -72,5 +93,5 @@ async function sinRepartidor(ahora) {
 
 /** Una pasada (corre cada minuto). Devuelve cuántos avisos o acciones hizo. */
 export async function revisar(ahora = Date.now()) {
-  return (await sinAceptar(ahora)) + (await sinRepartidor(ahora));
+  return (await sinAceptar(ahora)) + (await sinPagar(ahora)) + (await sinRepartidor(ahora));
 }

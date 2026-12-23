@@ -61,16 +61,12 @@ async function rutas(req, partes) {
   }
   if (a === "pedidos" && !b && m === "POST") {
     const d = await body(req);
-    const { p, mp } = await crear(d);
+    const p = await crear(d);
     if (p.entrega === "mesa") { await mesas.agregar(p); return json({ id: p.id, k: p.k, mesa: p.mesa }); }
     // Con la cuenta de Google abierta, el pedido queda en «Mis pedidos». Sin sesión válida, se pide igual.
     const tc = readToken(req);
     if (tc?.r === "cli") await clientes.anotarPedido(tc.id, p, { ...d.cliente, entrega: d.entrega, zona: d.zona, direccion: d.direccion, referencia: d.referencia, ubic: d.ubic });
-    if (!mp) return json({ id: p.id, k: p.k });
-    const pref = await preferencia(p, mp, origen(req));
-    if (!pref?.url) return json({ id: p.id, k: p.k, error: "Mercado Pago no respondió. Probá pagar de nuevo desde el seguimiento." }, 502);
-    await conFee(p, pref.fee);
-    return json({ id: p.id, k: p.k, url: pref.url });
+    return json({ id: p.id, k: p.k });
   }
   if (a === "pedidos" && b && !c && m === "GET") {
     const r = await leer(b); const k = new URL(req.url).searchParams.get("k") || "";
@@ -87,13 +83,24 @@ async function rutas(req, partes) {
     await avisos.avisarCancelado(p);
     return json(vistaCliente(p));
   }
+  if (a === "pedidos" && b && c === "push" && m === "POST") {
+    const r = await leer(b); const k = new URL(req.url).searchParams.get("k") || "";
+    if (!r || !safeEqual(k, r.data.k)) fail(404, "No encontramos ese pedido.");
+    if (!["nuevo", "pago_pendiente"].includes(r.data.estado)) fail(409, "Este pedido ya no necesita avisos.");
+    await avisos.suscribir(avisos.pedPush(b), (await body(req)).sub);
+    return json({ ok: true });
+  }
   if (a === "pedidos" && b && c === "pagar" && m === "POST") {
     const r = await leer(b); const k = (await body(req)).k || "";
     if (!r || !safeEqual(k, r.data.k)) fail(404, "No encontramos ese pedido.");
-    if (r.data.estado !== "pago_pendiente") fail(409, "Este pedido ya no espera un pago.");
+    // Primero mira si ya pagó: no se cobra dos veces.
+    const p = await verificarPago(b);
+    if (p.estado !== "pago_pendiente") fail(409, p.pagado ? "Este pedido ya está pagado." : p.estado === "nuevo" ? "Todavía no hay que pagar: esperá a que el local acepte." : "Este pedido ya no espera un pago.");
+    if (p.pagarAntes <= Date.now()) fail(409, "Se pasó el tiempo para pagar este pedido. Hacelo de nuevo.");
     const mp = await cuenta(r.data.slug); if (!mp) fail(503, "El local desconectó Mercado Pago. Escribile por WhatsApp.");
-    const pref = await preferencia(r.data, mp, origen(req));
+    const pref = await preferencia(p, mp, origen(req));
     if (!pref?.url) fail(502, "Mercado Pago no respondió. Probá de nuevo en un momento.");
+    await conFee(p, pref.fee);
     return json({ url: pref.url });
   }
   // Modo mesa: /api/mesa/{local}/{n}[/llamar|/pagar]

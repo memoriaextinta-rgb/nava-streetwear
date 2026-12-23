@@ -36,7 +36,7 @@ async function responder(accion, d) {
     const r = await fetch("/api/notif", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + d.token }, body: JSON.stringify({ accion }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) { titulo = `#${d.corto} · No se pudo`; cuerpo = j.error || "Abrí el panel para ver el pedido."; }
-    else if (accion === "aceptar") { titulo = `#${d.corto} · Pedido aceptado ✅`; cuerpo = "Ya figura «En preparación». Abrí el panel para pedir repartidor."; }
+    else if (accion === "aceptar") { titulo = `#${d.corto} · Pedido aceptado ✅`; cuerpo = j.estado === "pago_pendiente" ? "Ahora paga el cliente. No lo prepares todavía: te avisamos cuando pague." : "Ya figura «En preparación»."; }
     else {
       titulo = `#${d.corto} · Pedido cancelado`;
       const dv = j.devolucion;
@@ -53,8 +53,8 @@ self.addEventListener("notificationclick", (e) => {
   n.close();
   if ((e.action === "aceptar" || e.action === "cancelar") && d.token) return e.waitUntil(responder(e.action, d));
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((cs) => {
-    const destino = ["/admin", "/reparto"].includes(d.url) ? d.url : "/local";
-    const c = cs.find((x) => new URL(x.url).pathname === destino);
+    const destino = ["/admin", "/reparto"].includes(d.url) || /^\/pedido\/[0-9a-z]{15}\?k=[\w-]+$/.test(d.url) ? d.url : "/local";
+    const c = cs.find((x) => { const u = new URL(x.url); return u.pathname === destino || u.pathname + u.search === destino; });
     return c ? c.focus() : self.clients.openWindow(destino);
   }));
 });

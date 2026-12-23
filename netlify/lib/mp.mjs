@@ -94,9 +94,14 @@ export async function preferencia(p, c, origin, urls = {}) {
   };
   const fee = tarifa + Math.round((p.subtotal * comisionPct()) / 100);
   if (fee) pref.marketplace_fee = fee;
-  const r = await fetch(`${MP_API}/checkout/preferences`, {
-    method: "POST", headers: { authorization: `Bearer ${c.access_token}`, "content-type": "application/json" }, body: JSON.stringify(pref),
+  const crear = (x) => fetch(`${MP_API}/checkout/preferences`, {
+    method: "POST", headers: { authorization: `Bearer ${c.access_token}`, "content-type": "application/json" }, body: JSON.stringify(x),
   });
+  // El link vence con el plazo para pagar: así nadie paga un pedido que ya se canceló. Hora de Argentina (UTC-3).
+  const vence = p.pagarAntes ? { expires: true, expiration_date_to: new Date(p.pagarAntes - 3 * 3600e3).toISOString().replace("Z", "-03:00") } : {};
+  let r = await crear({ ...pref, ...vence });
+  // Si Mercado Pago rechaza el vencimiento, es mejor cobrar sin él que no poder cobrar.
+  if (r.status === 400 && vence.expires) { console.error("Mercado Pago vencimiento", (await r.text()).slice(0, 300)); r = await crear(pref); }
   if (!r.ok) { console.error("Mercado Pago", r.status, (await r.text()).slice(0, 500)); return null; }
   const d = await r.json();
   return { url: d.init_point || d.sandbox_init_point || "", fee: pref.marketplace_fee || 0 };
