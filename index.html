@@ -1893,6 +1893,16 @@ function etapaCliente(p) {
   if (p.estado === "listo") filas.push(fila("🛍️", "¡Tu pedido está listo!", "Ya podés pasar a retirarlo.", "ok"));
   return filas.length ? `<div class="etapas">${filas.join("")}</div>` : "";
 }
+/** Estado real de la devolución, y dónde la ve según con qué pagó. */
+function devolucionCliente(d) {
+  const tarj = d.tarjeta ? ` terminada en ${E(d.tarjeta)}` : "";
+  const donde = d.medio === "account_money" ? "Vuelve a tu cuenta de Mercado Pago: mirá en la app, en «Actividad»."
+    : d.medio === "credit_card" ? `Pagaste con la tarjeta de crédito${tarj}: no vuelve a tu cuenta de Mercado Pago, la ves en el resumen de la tarjeta. Según el banco puede tardar varios días o aparecer en el resumen siguiente.`
+    : ["debit_card", "prepaid_card"].includes(d.medio) ? `Pagaste con la tarjeta${tarj}: vuelve a la cuenta de esa tarjeta, no a Mercado Pago. Según el banco puede tardar varios días.`
+    : "Vuelve al mismo medio con el que pagaste. Con dinero en cuenta la ves en Mercado Pago; con tarjeta puede tardar varios días según el banco.";
+  const listo = d.real === "aprobada";
+  return `<div class="notice ${listo ? "ok" : "warn"}" id="devol" style="margin-top:8px">${listo ? `↩️ <b>Mercado Pago aprobó la devolución de ${$m(d.monto)}.</b>` : `⏳ <b>Mercado Pago está procesando la devolución de ${$m(d.monto)}.</b>`} ${donde}${d.id ? `<br><small>N.º de devolución: ${E(d.id)}</small>` : ""}</div>`;
+}
 async function vPedido(id, k) {
   setTop(`<a class="iconbtn" href="/" data-link>Locales</a>`);
   document.title = "Tu pedido · Seven";
@@ -1929,7 +1939,7 @@ async function vPedido(id, k) {
       ${p.estado === "pago_pendiente" || (!p.cancelacion && p.entrega !== "mesa" && (p.pagado ? ["nuevo", "preparando", "buscando", "asignado", "listo"] : ["nuevo"]).includes(p.estado)) ? `<button class="btn bad sm block" id="ccancelar" style="margin-top:12px">Cancelar pedido</button>
         ${p.pagado ? `<div class="hint" style="text-align:center">El local tiene que aceptar la cancelación. Te devolvemos todo lo que pagaste acá, con la tarifa incluida.</div>` : ""}` : ""}
       ${p.estado === "cancelado" ? `<div class="notice bad">${p.canceladoPor === "cliente" ? "Cancelaste este pedido." : p.canceladoPor === "admin" ? "Seven canceló este pedido." : p.canceladoPor === "auto" ? "El local no respondió a tiempo, así que cancelamos el pedido." : "El local canceló este pedido."}</div>
-        ${p.pagado ? p.devolucion?.estado === "ok" ? `<div class="notice ok" style="margin-top:8px">↩️ Te devolvimos <b>${$m(p.devolucion.monto)}</b> por Mercado Pago. Si pagaste con dinero en cuenta lo ves al instante; con tarjeta puede tardar unos días según tu banco.</div>`
+        ${p.pagado ? p.devolucion?.estado === "ok" ? devolucionCliente(p.devolucion)
           : `<div class="notice warn" style="margin-top:8px">Estamos gestionando la devolución de tu pago. Si en 48 horas no la ves, escribile al local.</div>` : ""}` : ""}
       ${etapaCliente(p)}
 
@@ -1979,7 +1989,7 @@ async function vPedido(id, k) {
   };
   cargarApp().catch(() => {});
   await cargar().catch((e) => { throw e.status === 404 ? new Error("No encontramos ese pedido. Revisá el link.") : e; });
-  const t = setInterval(() => { if (!["entregado", "cancelado"].includes(p.estado) && !document.hidden) cargar().catch(() => {}); }, 12000);
+  const t = setInterval(() => { if ((!["entregado", "cancelado"].includes(p.estado) || (p.devolucion?.estado === "ok" && p.devolucion.real !== "aprobada")) && !document.hidden) cargar().catch(() => {}); }, 12000);
   alSalir(() => clearInterval(t));
 }
 
@@ -2839,7 +2849,7 @@ async function desactivarPush(tok) {
   await api("local/push/quitar", { method: "POST", token: tok, body: { endpoint: sub.endpoint } }).catch(() => {});
   await sub.unsubscribe().catch(() => {});
 }
-const textoDevolucion = (dv) => !dv ? "" : dv.estado === "ok" ? `Devuelto ${$m(dv.monto)} al cliente` : `No se pudo devolver: ${dv.motivo || "probá de nuevo"}`;
+const textoDevolucion = (dv) => !dv ? "" : dv.estado === "ok" && dv.real === "proceso" ? `Mercado Pago está procesando la devolución de ${$m(dv.monto)}` : dv.estado === "ok" ? `Devuelto ${$m(dv.monto)} al cliente` : `No se pudo devolver: ${dv.motivo || "probá de nuevo"}`;
 
 // ---------------- panel del local ----------------
 const ACTIVOS = ["pago_pendiente", "nuevo", "preparando", "buscando", "asignado", "listo", "en_camino"];

@@ -110,7 +110,7 @@ export async function devolver(p, c) {
   const h = { authorization: `Bearer ${c.access_token}` };
   const url = `${MP_API}/v1/payments/${encodeURIComponent(p.pagoId)}`;
   const r = await fetch(`${url}/refunds`, {
-    method: "POST", headers: { ...h, "content-type": "application/json", "x-idempotency-key": `seven-devolucion-${p.id}` }, body: "{}",
+    method: "POST", headers: { ...h, "content-type": "application/json", "x-idempotency-key": `seven-devolucion-${p.id}${p.devolucion?.rechazos ? `-${p.devolucion.rechazos}` : ""}` }, body: "{}",
   });
   if (r.ok) { const d = await r.json(); return { id: String(d.id || ""), monto: Number(d.amount) || p.subtotal + (p.tarifa || 0) }; }
   console.error("Mercado Pago devolución", r.status, (await r.text()).slice(0, 300));
@@ -118,6 +118,20 @@ export async function devolver(p, c) {
   const g = await fetch(url, { headers: h });
   if (g.ok) { const x = await g.json(); if (x.status === "refunded") return { id: "", monto: Number(x.transaction_amount_refunded) || p.subtotal + (p.tarifa || 0) }; }
   return null;
+}
+
+/**
+ * Cómo está de verdad la devolución en Mercado Pago: {estado: "aprobada" | "proceso" | "rechazada", medio, tarjeta}.
+ * Que Mercado Pago reciba el pedido de devolución no alcanza: puede quedar en proceso o rechazarse. null si no respondió.
+ */
+export async function verDevolucion(p, c) {
+  const r = await fetch(`${MP_API}/v1/payments/${encodeURIComponent(p.pagoId)}`, { headers: { authorization: `Bearer ${c.access_token}` } });
+  if (!r.ok) { console.error("Mercado Pago consulta de devolución", r.status); return null; }
+  const x = await r.json(), rs = x.refunds || [];
+  const mia = rs.find((y) => String(y.id) === p.devolucion?.id) || rs.at(-1);
+  const estado = x.status === "refunded" || mia?.status === "approved" ? "aprobada"
+    : ["rejected", "cancelled"].includes(mia?.status) ? "rechazada" : "proceso";
+  return { estado, medio: String(x.payment_type_id || ""), tarjeta: String(x.card?.last_four_digits || "").slice(0, 4) };
 }
 
 /** ¿El pedido tiene un pago aprobado? Busca en la cuenta del local por la referencia del pedido. */

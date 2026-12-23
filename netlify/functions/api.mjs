@@ -7,7 +7,7 @@ import {
 import { abierto, ajustes, cuitValido, guardarLocales, limpiarAjustes, limpiarLocal, locales, publico, visible } from "../lib/datos.mjs";
 import * as altas from "../lib/altas.mjs";
 import { callback, comisionPct, cuenta, desconectar, linkConectar, oauthListo, preferencia } from "../lib/mp.mjs";
-import { accion, cancelacionPendiente, cancelarCliente, conFee, crear, devolverPago, esDelRep, leer, listar, rechazarCancelacion, verificarPago, vistaCliente, vistaRep } from "../lib/pedidos.mjs";
+import { accion, cancelacionPendiente, cancelarCliente, conFee, crear, devolverPago, esDelRep, leer, listar, rechazarCancelacion, revisarDevolucion, verificarPago, vistaCliente, vistaRep } from "../lib/pedidos.mjs";
 import * as avisos from "../lib/avisos.mjs";
 import * as clientes from "../lib/clientes.mjs";
 import { esAdmin, guardarAdmins, leerAdmins } from "../lib/admins.mjs";
@@ -75,7 +75,7 @@ async function rutas(req, partes) {
   if (a === "pedidos" && b && !c && m === "GET") {
     const r = await leer(b); const k = new URL(req.url).searchParams.get("k") || "";
     if (!r || !safeEqual(k, r.data.k)) fail(404, "No encontramos ese pedido.");
-    const p = await verificarPago(b);
+    const p = await revisarDevolucion(await verificarPago(b));
     return json(vistaCliente(p));
   }
   if (a === "pedidos" && b && c === "cancelar" && m === "POST") {
@@ -320,6 +320,12 @@ async function rutas(req, partes) {
       const pend = ps.filter((p) => p.estado === "pago_pendiente" && Date.now() - new Date(p.creado) < 3600e3).slice(0, 5);
       if (pend.length) {
         const ok = new Map((await Promise.all(pend.map((p) => verificarPago(p.id)))).filter(Boolean).map((p) => [p.id, p]));
+        ps = ps.map((p) => ok.get(p.id) || p);
+      }
+      // Devoluciones de los últimos 3 días que Mercado Pago todavía no dio por aprobadas.
+      const dev = ps.filter((p) => p.devolucion?.estado === "ok" && p.devolucion.real !== "aprobada" && Date.now() - p.devolucion.t < 3 * 864e5).slice(0, 5);
+      if (dev.length) {
+        const ok = new Map((await Promise.all(dev.map(revisarDevolucion))).map((p) => [p.id, p]));
         ps = ps.map((p) => ok.get(p.id) || p);
       }
       return json({

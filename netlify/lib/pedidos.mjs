@@ -2,7 +2,7 @@
 import { db, fail, randomId, str, timeId } from "./base.mjs";
 import { abierto, ajustes, linea, locales, repartidoresPara, tarifaDe, ubicacion, visible } from "./datos.mjs";
 import { avisarPedido } from "./avisos.mjs";
-import { cuenta, devolver, pagoAprobado } from "./mp.mjs";
+import { cuenta, devolver, pagoAprobado, verDevolucion } from "./mp.mjs";
 
 const key = (id) => `pedidos/${id}`;
 /** Pedidos que esperan repartidor; los revisa vigia.mjs cada minuto. */
@@ -126,11 +126,26 @@ export async function devolverPago(id) {
     if (p.estado !== "cancelado" || !p.pagado || !p.pagoId || p.devolucion?.estado === "ok") return p;
     const c = await cuenta(p.slug);
     const d = c ? await devolver(p, c) : null;
-    p.devolucion = d ? { estado: "ok", monto: d.monto, id: d.id, t: Date.now() }
-      : { estado: "error", t: Date.now(), motivo: c ? "Mercado Pago no aceptó la devolución." : "El local desconectó Mercado Pago." };
+    p.devolucion = d ? { estado: "ok", monto: d.monto, id: d.id, t: Date.now(), rechazos: p.devolucion?.rechazos || 0 }
+      : { estado: "error", rechazos: p.devolucion?.rechazos || 0, t: Date.now(), motivo: c ? "Mercado Pago no aceptó la devolución." : "El local desconectó Mercado Pago." };
     try { await guardar(p, r.etag); return p; } catch (err) { if (err.status !== 409) throw err; }
   }
   return (await leer(id)).data;
+}
+
+/** Consulta cómo quedó la devolución en Mercado Pago (hasta que figure aprobada) y lo anota en el pedido. */
+export async function revisarDevolucion(p) {
+  const d = p?.devolucion;
+  if (p?.estado !== "cancelado" || d?.estado !== "ok" || !p.pagoId || d.real === "aprobada" || Date.now() - (d.visto || 0) < 10e3) return p;
+  try {
+    const c = await cuenta(p.slug), v = c && await verDevolucion(p, c); if (!v) return p;
+    const r = await leer(p.id), q = r.data; if (q.devolucion?.estado !== "ok") return q;
+    q.devolucion = v.estado === "rechazada"
+      ? { estado: "error", t: Date.now(), rechazos: (q.devolucion.rechazos || 0) + 1, motivo: "Mercado Pago rechazó la devolución." }
+      : { ...q.devolucion, real: v.estado, medio: v.medio, tarjeta: v.tarjeta, visto: Date.now() };
+    await guardar(q, r.etag);
+    return q;
+  } catch (err) { console.error("consulta de devolución", err.message); return p; }
 }
 
 // Con transferencia, el cliente ve el alias del repartidor y su nombre completo para confirmar a quién le transfiere.
@@ -146,7 +161,7 @@ export const vistaCliente = (p) => ({
   rep: repCliente(p, p.rep), rep2: repCliente(p, p.rep2), cupos: p.cupos || 1, envioRep: p.envioRep ?? p.envio,
   creado: p.creado, historial: p.historial,
   cancelacion: p.cancelacion ? { estado: p.cancelacion.estado, motivo: p.cancelacion.motivo, t: p.cancelacion.t } : null,
-  devolucion: p.devolucion ? { estado: p.devolucion.estado, monto: p.devolucion.monto || 0, motivo: p.devolucion.motivo || "" } : null,
+  devolucion: p.devolucion ? { estado: p.devolucion.estado, monto: p.devolucion.monto || 0, motivo: p.devolucion.motivo || "", real: p.devolucion.real || "", medio: p.devolucion.medio || "", tarjeta: p.devolucion.tarjeta || "", id: p.devolucion.id || "" } : null,
 });
 
 /** Lo que ve un repartidor: los datos del cliente solo cuando el pedido es suyo. */
