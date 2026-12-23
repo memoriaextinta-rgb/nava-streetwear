@@ -80,13 +80,13 @@ export async function avisarMesa(slug, n, motivo) {
   } catch (err) { console.error("aviso de mesa", err); }
 }
 
-/** Avisa al local que se canceló un pedido (sin botones): lo canceló el cliente o, con `auto`, se canceló solo. */
+/** Avisa al local que se canceló un pedido (sin botones): lo canceló el cliente, se canceló solo (`auto`) o lo pagaron ya cancelado (`auto` = "tarde"). */
 export async function avisarCancelado(p, auto = false) {
   try {
-    const dev = p.devolucion?.estado === "ok" ? ` Le devolvimos ${$m(p.devolucion.monto)} por Mercado Pago.` : "";
+    const dev = p.devolucion ? ` Ya estaba pagado: transferile ${$m(p.devolucion.monto)} al cliente (entrá al panel).` : "";
     await enviar(p.slug, {
       title: `❌ Pedido #${p.id.slice(-4).toUpperCase()} cancelado`,
-      body: auto ? `Se canceló solo porque no lo aceptaste en 15 minutos.${dev} No lo prepares.` : `${p.cliente.nombre} canceló su pedido.${dev} No lo prepares.`,
+      body: auto === "tarde" ? `${p.cliente.nombre} pagó un pedido que ya estaba cancelado.${dev} No lo prepares.` : auto ? `Se canceló solo porque no lo aceptaste en 15 minutos.${dev} No lo prepares.` : `${p.cliente.nombre} canceló su pedido.${dev} No lo prepares.`,
     });
   } catch (err) { console.error("aviso de cancelación", err); }
 }
@@ -132,7 +132,7 @@ export async function avisarAutoCancel(p) {
   try {
     await enviar(ADMIN_PUSH, {
       title: `❌ Se canceló solo un pedido de ${p.local?.nombre || p.slug}`,
-      body: `El pedido #${p.id.slice(-4).toUpperCase()} no fue aceptado en 15 minutos.${p.devolucion?.estado === "ok" ? " La plata se devolvió sola." : p.pagado ? " Revisá la devolución en el panel." : ""}`,
+      body: `El pedido #${p.id.slice(-4).toUpperCase()} no fue aceptado en 15 minutos.${p.devolucion ? ` El local le tiene que transferir ${$m(p.devolucion.monto)} al cliente.` : ""}`,
       tag: "auto-" + p.id, url: "/admin",
     });
   } catch (err) { console.error("aviso de cancelación automática", err); }

@@ -1,6 +1,6 @@
 // Revisor de cada minuto.
 // Pedidos sin aceptar: le repite el aviso al local cada 2 minutos, avisa al admin a los 5 y a los 15 lo
-// cancela solo (con devolución si estaba pagado).
+// cancela solo (si estaba pagado, el local le debe el reembolso).
 // Pedidos sin repartidor: a los 3 minutos se lo ofrece al repartidor activo con menos viajes del día, y
 // cada 2 minutos al siguiente, hasta que alguien lo tome.
 import { db } from "./base.mjs";

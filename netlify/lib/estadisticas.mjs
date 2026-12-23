@@ -32,7 +32,12 @@ export async function delMes(mesTxt, nombres = {}) {
     if (p.estado === "pago_pendiente") continue; // nunca se pagó: no es un pedido real
     const L = locs.get(p.slug) || { slug: p.slug, nombre: nombres[p.slug] || p.local?.nombre || p.slug, pedidos: 0, ventas: 0, pagadoMp: 0, comision: 0, cancelados: 0 };
     locs.set(p.slug, L);
-    if (p.estado === "cancelado") { t.cancelados++; L.cancelados++; continue; }
+    if (p.estado === "cancelado") {
+      t.cancelados++; L.cancelados++;
+      // La tarifa no se devuelve: si el reembolso lo hizo el local, sigue siendo ganancia de Seven.
+      if (p.devolucion?.via === "local") { t.tarifas += p.tarifa || 0; t.comision += p.mpFee || 0; L.comision += p.mpFee || 0; }
+      continue;
+    }
     if (p.estado !== "entregado") { t.enCurso++; continue; }
     const comida = p.aConfirmar ? 0 : p.subtotal;
     t.entregados++; t.ventas += comida; L.pedidos++; L.ventas += comida;

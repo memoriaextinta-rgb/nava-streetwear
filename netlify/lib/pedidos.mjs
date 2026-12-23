@@ -1,8 +1,8 @@
 // Pedidos: creación con precios del servidor, vistas según quién mira (cliente, local, repartidor) y cambios de estado.
 import { db, fail, randomId, str, timeId } from "./base.mjs";
 import { abierto, ajustes, linea, locales, repartidoresPara, tarifaDe, ubicacion, visible } from "./datos.mjs";
-import { avisarPedido } from "./avisos.mjs";
-import { cuenta, devolver, pagoAprobado, verDevolucion } from "./mp.mjs";
+import { avisarCancelado, avisarPedido } from "./avisos.mjs";
+import { cuenta, pagoAprobado } from "./mp.mjs";
 
 const key = (id) => `pedidos/${id}`;
 /** Pedidos que esperan repartidor; los revisa vigia.mjs cada minuto. */
@@ -101,51 +101,34 @@ export const conFee = async (p, fee) => { const r = await leer(p.id); r.data.mpF
 export async function verificarPago(id) {
   const r = await leer(id); if (!r) return null;
   let p = r.data;
-  // Pagó después de que el local canceló: se le devuelve solo.
+  // Pagó después de que el pedido se canceló: el local le debe el reembolso.
   const tarde = p.estado === "cancelado" && p.pago === "mp" && !p.pagado && Date.now() - new Date(p.creado) < 6 * 3600e3;
   if (p.estado !== "pago_pendiente" && !tarde) return p;
   const c = await cuenta(p.slug); if (!c) return p;
   const pago = await pagoAprobado(p, c);
   if (!pago) return p;
-  p = tarde ? { ...p, pagado: true, pagoId: String(pago.id) }
+  p = tarde ? { ...p, pagado: true, pagoId: String(pago.id), devolucion: reembolso(p) }
     : { ...p, pagado: true, pagoId: String(pago.id), estado: "nuevo", historial: [...p.historial, { e: "nuevo", t: Date.now() }] };
   try { await guardar(p, r.etag); } catch { return (await leer(id)).data; }
-  if (tarde) return devolverPago(id);
+  if (tarde) { await avisarCancelado(p, "tarde"); return p; }
   await avisarPedido(p);
   return p;
 }
 
 /**
- * Devuelve el pago de un pedido cancelado y deja anotado el resultado en `devolucion`
- * ({estado: "ok" | "error", monto, motivo}). Si ya se devolvió, no hace nada.
+ * Un pedido pagado que se cancela lo reembolsa el local, por transferencia y hablándolo por WhatsApp: solo la
+ * comida. La tarifa de Seven no se devuelve (se avisa antes de pagar). Acá queda anotado cuánto debe el local.
  */
-export async function devolverPago(id) {
-  for (let i = 0; i < 3; i++) {
-    const r = await leer(id); if (!r) fail(404, "No encontramos ese pedido.");
-    const p = r.data;
-    if (p.estado !== "cancelado" || !p.pagado || !p.pagoId || p.devolucion?.estado === "ok") return p;
-    const c = await cuenta(p.slug);
-    const d = c ? await devolver(p, c) : null;
-    p.devolucion = d ? { estado: "ok", monto: d.monto, id: d.id, t: Date.now(), rechazos: p.devolucion?.rechazos || 0 }
-      : { estado: "error", rechazos: p.devolucion?.rechazos || 0, t: Date.now(), motivo: c ? "Mercado Pago no aceptó la devolución." : "El local desconectó Mercado Pago." };
-    try { await guardar(p, r.etag); return p; } catch (err) { if (err.status !== 409) throw err; }
-  }
-  return (await leer(id)).data;
-}
+const reembolso = (p) => ({ estado: "pendiente", via: "local", monto: p.subtotal, t: Date.now() });
 
-/** Consulta cómo quedó la devolución en Mercado Pago (hasta que figure aprobada) y lo anota en el pedido. */
-export async function revisarDevolucion(p) {
-  const d = p?.devolucion;
-  if (p?.estado !== "cancelado" || d?.estado !== "ok" || !p.pagoId || (d.real === "aprobada" && d.detalle) || Date.now() - (d.visto || 0) < 10e3) return p;
-  try {
-    const c = await cuenta(p.slug), v = c && await verDevolucion(p, c); if (!v) return p;
-    const r = await leer(p.id), q = r.data; if (q.devolucion?.estado !== "ok") return q;
-    q.devolucion = v.estado === "rechazada"
-      ? { estado: "error", t: Date.now(), rechazos: (q.devolucion.rechazos || 0) + 1, motivo: "Mercado Pago rechazó la devolución." }
-      : { ...q.devolucion, real: v.estado, detalle: v.detalle, medio: v.medio, tarjeta: v.tarjeta, visto: Date.now() };
-    await guardar(q, r.etag);
-    return q;
-  } catch (err) { console.error("consulta de devolución", err.message); return p; }
+/** El local marca que ya le transfirió el reembolso al cliente. */
+export async function reembolsado(id, slug) {
+  const r = await leer(id); if (!r || r.data.slug !== slug) fail(404, "No encontramos ese pedido.");
+  const p = r.data;
+  if (p.devolucion?.via !== "local" || p.devolucion.estado !== "pendiente") fail(409, "Este pedido no tiene un reembolso pendiente. Actualizá la pantalla.");
+  p.devolucion = { ...p.devolucion, estado: "ok", hecho: Date.now() };
+  await guardar(p, r.etag);
+  return p;
 }
 
 // Con transferencia, el cliente ve el alias del repartidor y su nombre completo para confirmar a quién le transfiere.
@@ -160,7 +143,7 @@ export const vistaCliente = (p) => ({
   mesa: p.mesa || null, pagoEnvio: p.pagoEnvio || "efectivo", canceladoPor: p.canceladoPor || "", eta: p.eta || null, etaFalta: p.eta ? Math.round((p.eta - Date.now()) / 60000) : null, etaMin: p.etaMin || null, reparto: p.reparto || null,
   rep: repCliente(p, p.rep), rep2: repCliente(p, p.rep2), cupos: p.cupos || 1, envioRep: p.envioRep ?? p.envio,
   creado: p.creado, historial: p.historial,
-  devolucion: p.devolucion ? { estado: p.devolucion.estado, monto: p.devolucion.monto || 0, motivo: p.devolucion.motivo || "", real: p.devolucion.real || "", medio: p.devolucion.medio || "", tarjeta: p.devolucion.tarjeta || "", id: p.devolucion.id || "" } : null,
+  devolucion: p.devolucion ? { estado: p.devolucion.estado, via: p.devolucion.via || "mp", monto: p.devolucion.monto || 0, id: p.devolucion.id || "" } : null,
 });
 
 /** Lo que ve un repartidor: los datos del cliente solo cuando el pedido es suyo. */
@@ -260,10 +243,11 @@ export async function accion(id, quien, acc, actor, extra = {}) {
     if (!p.rep) { p.eta = null; p.etaMin = null; }
   }
   if (p.estado !== "buscando") p.oferta = null;
+  if (p.estado === "cancelado" && p.pagado) p.devolucion = reembolso(p);
   p.historial.push({ e: p.estado, t: Date.now() });
   await guardar(p, r.etag);
   // Pedido esperando repartidor: lo anota para que el revisor se lo ofrezca a alguien si nadie lo toma.
   if (p.estado === "buscando") await db().setJSON(VIGIA_REP + p.id, { t: Date.now(), ofrecidos: [p.rep?.id].filter(Boolean) });
-  return p.estado === "cancelado" && p.pagado ? devolverPago(p.id) : p;
+  return p;
 }
 

@@ -23,7 +23,7 @@ self.addEventListener("push", (e) => {
   e.waitUntil(self.registration.showNotification(d.title || "Seven", {
     body: d.body || "", icon: ICONO, badge: ICONO, tag: d.id || d.tag || "seven", renotify: true,
     requireInteraction: Boolean(d.id || d.fijo), vibrate: [300, 120, 300, 120, 300], data: d,
-    actions: d.id ? [{ action: "aceptar", title: "✅ Aceptar" }, { action: "cancelar", title: d.pagado ? "❌ Cancelar y devolver" : "❌ Cancelar" }] : [],
+    actions: d.id ? [{ action: "aceptar", title: "✅ Aceptar" }, { action: "cancelar", title: "❌ Cancelar" }] : [],
   }));
 });
 
@@ -40,8 +40,7 @@ async function responder(accion, d) {
     else {
       titulo = `#${d.corto} · Pedido cancelado`;
       const dv = j.devolucion;
-      cuerpo = dv?.estado === "ok" ? `Le devolvimos ${$m(dv.monto)} al cliente por Mercado Pago.`
-        : dv?.estado === "error" ? `No se pudo devolver el pago (${dv.motivo}) Entrá al panel para reintentar.`
+      cuerpo = dv ? `Transferile ${$m(dv.monto)} al cliente. Entrá al panel para escribirle por WhatsApp.`
         : "Avisale al cliente por WhatsApp.";
     }
   } catch { titulo = `#${d.corto} · Sin conexión`; cuerpo = "No se pudo hacer. Abrí el panel para ver el pedido."; }
