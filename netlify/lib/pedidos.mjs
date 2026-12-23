@@ -2,6 +2,7 @@
 import { db, fail, randomId, str, timeId } from "./base.mjs";
 import { abierto, ajustes, linea, locales, repartidoresPara, tarifaDe, ubicacion, visible } from "./datos.mjs";
 import { avisarPedido } from "./avisos.mjs";
+import { anotar } from "./deudas.mjs";
 import { cuenta, devolver, pagoAprobado, verDevolucion } from "./mp.mjs";
 
 const key = (id) => `pedidos/${id}`;
@@ -265,6 +266,8 @@ export async function accion(id, quien, acc, actor, extra = {}) {
   if (p.estado !== "buscando") p.oferta = null;
   p.historial.push({ e: p.estado, t: Date.now() });
   await guardar(p, r.etag);
+  // La entrega ya quedó guardada: si falla la anotación, no se le muestra un error a quien entregó.
+  if (p.estado === "entregado") await anotar(p).catch((err) => console.error("deuda sin anotar", p.id, err.message));
   // Pedido esperando repartidor: lo anota para que el revisor se lo ofrezca a alguien si nadie lo toma.
   if (p.estado === "buscando") await db().setJSON(VIGIA_REP + p.id, { t: Date.now(), ofrecidos: [p.rep?.id].filter(Boolean) });
   return p.estado === "cancelado" && p.pagado ? devolverPago(p.id) : p;
