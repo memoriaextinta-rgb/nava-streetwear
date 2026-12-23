@@ -27,10 +27,10 @@ export async function delMes(mesTxt, nombres = {}) {
   const porDia = Array.from({ length: r.dias }, (_, i) => ({ dia: i + 1, pedidos: 0, ventas: 0 }));
   const porHora = Array.from({ length: 24 }, (_, h) => ({ hora: h, pedidos: 0 }));
   const locs = new Map(), prods = new Map();
-  const t = { entregados: 0, cancelados: 0, enCurso: 0, ventas: 0, pagadoMp: 0, comision: 0, envios: 0, montoEnvios: 0, retiros: 0, aConfirmar: 0, tarifas: 0, tarifasEfectivo: 0 };
+  const t = { entregados: 0, cancelados: 0, enCurso: 0, ventas: 0, pagadoMp: 0, comision: 0, envios: 0, montoEnvios: 0, retiros: 0, aConfirmar: 0, tarifas: 0 };
   for (const p of ps) {
     if (p.estado === "pago_pendiente") continue; // nunca se pagó: no es un pedido real
-    const L = locs.get(p.slug) || { slug: p.slug, nombre: nombres[p.slug] || p.local?.nombre || p.slug, pedidos: 0, ventas: 0, pagadoMp: 0, comision: 0, tarifasEfectivo: 0, cancelados: 0 };
+    const L = locs.get(p.slug) || { slug: p.slug, nombre: nombres[p.slug] || p.local?.nombre || p.slug, pedidos: 0, ventas: 0, pagadoMp: 0, comision: 0, cancelados: 0 };
     locs.set(p.slug, L);
     if (p.estado === "cancelado") { t.cancelados++; L.cancelados++; continue; }
     if (p.estado !== "entregado") { t.enCurso++; continue; }
@@ -38,8 +38,6 @@ export async function delMes(mesTxt, nombres = {}) {
     t.entregados++; t.ventas += comida; L.pedidos++; L.ventas += comida;
     if (p.aConfirmar) t.aConfirmar++;
     if (p.pagado) { t.tarifas += p.tarifa || 0; t.pagadoMp += comida; t.comision += p.mpFee || 0; L.pagadoMp += comida; L.comision += p.mpFee || 0; }
-    // En efectivo la tarifa la tiene el local: es plata por cobrarle, no una ganancia ya cobrada.
-    if (p.pago === "efectivo") { t.tarifasEfectivo += p.tarifa || 0; L.tarifasEfectivo += p.tarifa || 0; }
     if (p.entrega === "envio") { t.envios++; t.montoEnvios += p.envio || 0; } else t.retiros++;
     const f = new Date(p.creado), d = +fechaAR.format(f).slice(8, 10);
     porDia[d - 1].pedidos++; porDia[d - 1].ventas += comida;

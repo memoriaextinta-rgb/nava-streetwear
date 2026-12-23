@@ -13,7 +13,6 @@ import * as clientes from "../lib/clientes.mjs";
 import { esAdmin, guardarAdmins, leerAdmins } from "../lib/admins.mjs";
 import { rangoDe } from "../lib/rangos.mjs";
 import { delMes } from "../lib/estadisticas.mjs";
-import * as deudas from "../lib/deudas.mjs";
 import * as visitas from "../lib/visitas.mjs";
 import * as quejas from "../lib/quejas.mjs";
 import * as reps from "../lib/repartidores.mjs";
@@ -290,13 +289,6 @@ async function rutas(req, partes) {
       st.visitas = await visitas.delMes(st.mes, st.porDia.length, nombres);
       return json(st);
     }
-    if (b === "deudas" && m === "GET") return json(await deudas.todas());
-    if (b === "deudas" && m === "POST") {
-      const d = await body(req), slug = str(d.slug, 40), ids = (Array.isArray(d.ids) ? d.ids : []).slice(0, 1000).map((x) => str(x, 20));
-      if (!/^[a-z0-9-]+$/.test(slug) || !ids.length || ids.some((x) => !/^[0-9a-z]{15}$/.test(x))) fail(400, "Faltan datos del cobro.");
-      await deudas.marcar(slug, ids, d.pagada === true);
-      return json(await deudas.todas());
-    }
     if (b === "queja" && m === "POST") {
       const d = await body(req); return json(await quejas.cambiar(str(d.id, 20), str(d.accion, 20)));
     }
@@ -339,7 +331,7 @@ async function rutas(req, partes) {
       }
       return json({
         local: { ...publico(l, await mpEstado(l.slug)), categorias: l.categorias, abierto: abierto(l), propio: Boolean(l.dueno) },
-        oauth: oauthListo(), comision: comisionPct(), mesas: l.mesas ? await mesas.delLocal(l) : [], deuda: (await deudas.delLocal(l.slug)).map(({ dia, monto, ids }) => ({ dia, monto, pedidos: ids.length })),
+        oauth: oauthListo(), comision: comisionPct(), mesas: l.mesas ? await mesas.delLocal(l) : [],
         pedidos: ps.map((p) => ({ ...vistaCliente(p), cliente: p.cliente, direccion: p.direccion, referencia: p.referencia, nota: p.nota, zona: p.zona?.nombre || "", rep: p.rep, rep2: p.rep2 || null, reparto: p.reparto })),
       });
     }

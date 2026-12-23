@@ -2,7 +2,6 @@
 import { db, fail, randomId, str, timeId } from "./base.mjs";
 import { abierto, ajustes, linea, locales, repartidoresPara, tarifaDe, ubicacion, visible } from "./datos.mjs";
 import { avisarPedido } from "./avisos.mjs";
-import { anotar } from "./deudas.mjs";
 import { cuenta, devolver, pagoAprobado, verDevolucion } from "./mp.mjs";
 
 const key = (id) => `pedidos/${id}`;
@@ -30,7 +29,7 @@ export async function crear(b) {
   const [locs, aj] = await Promise.all([locales(), ajustes()]);
   const l = locs.find((x) => x.slug === str(b.slug, 40) && visible(x));
   if (!l) fail(404, "Ese local ya no está en la app.");
-  // Sin cuenta de Mercado Pago conectada el local no vende, ni en efectivo (salvo desde la mesa).
+  // Todo pedido se paga antes con Mercado Pago: sin cuenta conectada el local no vende (salvo desde la mesa).
   const mp = await cuenta(l.slug);
   if (!mp && (l.dueno || b.mesa == null)) fail(409, `${l.nombre} no está tomando pedidos en este momento.`);
   if (!abierto(l)) fail(409, l.pausado ? `${l.nombre} no está tomando pedidos en este momento.` : `${l.nombre} está cerrado ahora.`);
@@ -56,7 +55,6 @@ export async function crear(b) {
     direccion = str(b.direccion, 140);
     if (direccion.length < 4) fail(400, "Escribí la dirección de entrega.");
   }
-  const efectivo = b.pago === "efectivo", inicial = efectivo ? "nuevo" : "pago_pendiente";
   // Pedido grande: van 2 repartidores y cada uno cobra el envío de la zona.
   const cupos = zona ? repartidoresPara(aj, subtotal) : 1;
   const p = {
@@ -65,17 +63,15 @@ export async function crear(b) {
     creado: new Date().toISOString(), items, subtotal, aConfirmar,
     entrega: retiro ? "retiro" : "envio", zona, envio: zona ? zona.envio * cupos : 0, envioRep: zona ? zona.envio : 0, cupos,
     cliente: { nombre, wa }, direccion, ubic: retiro ? null : ubicacion(b.ubic), referencia: str(b.referencia, 140), nota: str(b.nota, 300),
-    // Con Mercado Pago, la comida se paga antes y el envío va por transferencia al alias del repartidor.
-    // En efectivo, todo se paga al recibir: la tarifa la cobra el local y se la debe a Seven.
-    pagoEnvio: efectivo ? "efectivo" : "transferencia",
-    pago: efectivo ? "efectivo" : "mp", pagado: false, mpFee: 0, tarifa: tarifaDe(aj, subtotal),
-    estado: inicial, reparto: null, rep: null, rep2: null,
-    historial: [{ e: inicial, t: Date.now() }],
+    // La comida se paga siempre antes, con Mercado Pago; el envío, por transferencia al alias del repartidor.
+    pagoEnvio: "transferencia",
+    pago: "mp", pagado: false, mpFee: 0, tarifa: tarifaDe(aj, subtotal),
+    estado: "pago_pendiente", reparto: null, rep: null, rep2: null,
+    historial: [{ e: "pago_pendiente", t: Date.now() }],
   };
-  // Con Mercado Pago, al local se le avisa recién cuando el pago está aprobado (verificarPago).
+  // Al local se le avisa recién cuando el pago está aprobado (verificarPago).
   await guardar(p, null);
-  if (efectivo) await avisarPedido(p);
-  return { p, mp: efectivo ? null : mp };
+  return { p, mp };
 }
 
 /** Pedido desde una mesa del local: sin envío ni datos obligatorios; se paga al final, con toda la cuenta. */
@@ -176,7 +172,7 @@ export function vistaRep(p, repId) {
     // Pedido grande: van 2. El primero que lo toma es el principal (cobra la comida si no está pagada).
     dos: p.cupos === 2, faltaUno: p.cupos === 2 && !p.rep2, yaVa: p.cupos === 2 && p.rep ? p.rep.nombre.split(" ")[0] : "",
     principal: p.rep?.id === repId, companero: mio && otro ? { nombre: otro.nombre, wa: otro.wa } : null,
-    ...(mio ? { cliente: p.cliente, direccion: p.direccion, ubic: p.ubic || null, referencia: p.referencia, nota: p.nota, items: p.items, pago: p.pago, pagado: p.pagado, subtotal: p.subtotal, tarifa: p.tarifa || 0, aConfirmar: p.aConfirmar, pagoEnvio: p.pagoEnvio || "efectivo" } : {}),
+    ...(mio ? { cliente: p.cliente, direccion: p.direccion, ubic: p.ubic || null, referencia: p.referencia, nota: p.nota, items: p.items, pago: p.pago, pagado: p.pagado, subtotal: p.subtotal, aConfirmar: p.aConfirmar, pagoEnvio: p.pagoEnvio || "efectivo" } : {}),
   };
 }
 
@@ -266,8 +262,6 @@ export async function accion(id, quien, acc, actor, extra = {}) {
   if (p.estado !== "buscando") p.oferta = null;
   p.historial.push({ e: p.estado, t: Date.now() });
   await guardar(p, r.etag);
-  // La entrega ya quedó guardada: si falla la anotación, no se le muestra un error a quien entregó.
-  if (p.estado === "entregado") await anotar(p).catch((err) => console.error("deuda sin anotar", p.id, err.message));
   // Pedido esperando repartidor: lo anota para que el revisor se lo ofrezca a alguien si nadie lo toma.
   if (p.estado === "buscando") await db().setJSON(VIGIA_REP + p.id, { t: Date.now(), ofrecidos: [p.rep?.id].filter(Boolean) });
   return p.estado === "cancelado" && p.pagado ? devolverPago(p.id) : p;
