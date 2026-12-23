@@ -7,7 +7,7 @@ import {
 import { abierto, ajustes, cuitValido, guardarLocales, limpiarAjustes, limpiarLocal, locales, publico, visible } from "../lib/datos.mjs";
 import * as altas from "../lib/altas.mjs";
 import { callback, comisionPct, cuenta, desconectar, linkConectar, oauthListo, preferencia } from "../lib/mp.mjs";
-import { accion, conFee, crear, devolverPago, esDelRep, leer, listar, revisarDevolucion, verificarPago, vistaCliente, vistaRep } from "../lib/pedidos.mjs";
+import { accion, conFee, crear, esDelRep, leer, listar, reembolsado, verificarPago, vistaCliente, vistaRep } from "../lib/pedidos.mjs";
 import * as avisos from "../lib/avisos.mjs";
 import * as clientes from "../lib/clientes.mjs";
 import { esAdmin, guardarAdmins, leerAdmins } from "../lib/admins.mjs";
@@ -75,7 +75,7 @@ async function rutas(req, partes) {
   if (a === "pedidos" && b && !c && m === "GET") {
     const r = await leer(b); const k = new URL(req.url).searchParams.get("k") || "";
     if (!r || !safeEqual(k, r.data.k)) fail(404, "No encontramos ese pedido.");
-    const p = await revisarDevolucion(await verificarPago(b));
+    const p = await verificarPago(b);
     return json(vistaCliente(p));
   }
   if (a === "pedidos" && b && c === "cancelar" && m === "POST") {
@@ -305,10 +305,6 @@ async function rutas(req, partes) {
       const p = await accion(str((await body(req)).id, 20), "admin", "cancelar");
       return json({ ok: true, estado: p.estado, devolucion: vistaCliente(p).devolucion });
     }
-    if (b === "devolver" && m === "POST") {
-      const p = await devolverPago(str((await body(req)).id, 20));
-      return json({ ok: true, devolucion: vistaCliente(p).devolucion });
-    }
     fail(404, "No encontrado.");
   }
 
@@ -323,12 +319,6 @@ async function rutas(req, partes) {
         const ok = new Map((await Promise.all(pend.map((p) => verificarPago(p.id)))).filter(Boolean).map((p) => [p.id, p]));
         ps = ps.map((p) => ok.get(p.id) || p);
       }
-      // Devoluciones de los últimos 3 días que Mercado Pago todavía no dio por aprobadas.
-      const dev = ps.filter((p) => p.devolucion?.estado === "ok" && p.devolucion.real !== "aprobada" && Date.now() - p.devolucion.t < 3 * 864e5).slice(0, 5);
-      if (dev.length) {
-        const ok = new Map((await Promise.all(dev.map(revisarDevolucion))).map((p) => [p.id, p]));
-        ps = ps.map((p) => ok.get(p.id) || p);
-      }
       return json({
         local: { ...publico(l, await mpEstado(l.slug)), categorias: l.categorias, abierto: abierto(l), propio: Boolean(l.dueno) },
         oauth: oauthListo(), comision: comisionPct(), mesas: l.mesas ? await mesas.delLocal(l) : [],
@@ -340,10 +330,8 @@ async function rutas(req, partes) {
       if (p.estado === "entregado") for (const x of [p.rep, p.rep2]) if (x) await reps.sumarEntrega(x.id);
       return json({ ok: true, estado: p.estado, devolucion: vistaCliente(p).devolucion });
     }
-    if (b === "devolver" && m === "POST") {
-      const id = str((await body(req)).id, 20), r = await leer(id);
-      if (!r || r.data.slug !== l.slug) fail(404, "No encontramos ese pedido.");
-      const p = await devolverPago(id);
+    if (b === "reembolsado" && m === "POST") {
+      const p = await reembolsado(str((await body(req)).id, 20), l.slug);
       return json({ ok: true, devolucion: vistaCliente(p).devolucion });
     }
     if (b === "push" && !c && m === "POST") { await avisos.suscribir(l.slug, (await body(req)).sub); return json({ ok: true }); }
