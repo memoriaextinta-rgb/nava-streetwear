@@ -324,7 +324,7 @@ async function rutas(req, partes) {
         ps = ps.map((p) => ok.get(p.id) || p);
       }
       // Devoluciones de los últimos 3 días que Mercado Pago todavía no dio por aprobadas.
-      const dev = ps.filter((p) => p.devolucion?.estado === "ok" && p.devolucion.real !== "aprobada" && Date.now() - p.devolucion.t < 3 * 864e5).slice(0, 5);
+      const dev = ps.filter((p) => p.devolucion?.estado === "ok" && (p.devolucion.real !== "aprobada" || !p.devolucion.detalle) && Date.now() - p.devolucion.t < 3 * 864e5).slice(0, 5);
       if (dev.length) {
         const ok = new Map((await Promise.all(dev.map(revisarDevolucion))).map((p) => [p.id, p]));
         ps = ps.map((p) => ok.get(p.id) || p);

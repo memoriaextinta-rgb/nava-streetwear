@@ -129,9 +129,16 @@ export async function verDevolucion(p, c) {
   if (!r.ok) { console.error("Mercado Pago consulta de devolución", r.status); return null; }
   const x = await r.json(), rs = x.refunds || [];
   const mia = rs.find((y) => String(y.id) === p.devolucion?.id) || rs.at(-1);
-  const estado = x.status === "refunded" || mia?.status === "approved" ? "aprobada"
-    : ["rejected", "cancelled"].includes(mia?.status) ? "rechazada" : "proceso";
-  return { estado, medio: String(x.payment_type_id || ""), tarjeta: String(x.card?.last_four_digits || "").slice(0, 4) };
+  // Manda el estado de la devolución; el del pago solo se usa si Mercado Pago no la detalla.
+  const st = mia?.status || (x.status === "refunded" ? "approved" : "");
+  const estado = st === "approved" ? "aprobada" : ["rejected", "cancelled"].includes(st) ? "rechazada" : "proceso";
+  // Lo que informa Mercado Pago, sin interpretar: sirve para un reclamo si la plata no aparece.
+  const detalle = {
+    pago: String(x.status || ""), pagoDetalle: String(x.status_detail || ""), cobrado: x.transaction_amount ?? null, devuelto: x.transaction_amount_refunded ?? null,
+    devolucion: String(mia?.status || ""), alPagador: mia?.amount_refunded_to_payer ?? null, ajuste: mia?.adjustment_amount ?? null,
+    modo: String(mia?.refund_mode || ""), motivo: String(mia?.reason || ""), origen: String(mia?.source?.type || ""), fecha: String(mia?.date_created || ""), cantidad: rs.length,
+  };
+  return { estado, detalle, medio: String(x.payment_type_id || ""), tarjeta: String(x.card?.last_four_digits || "").slice(0, 4) };
 }
 
 /** ¿El pedido tiene un pago aprobado? Busca en la cuenta del local por la referencia del pedido. */

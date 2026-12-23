@@ -136,13 +136,13 @@ export async function devolverPago(id) {
 /** Consulta cómo quedó la devolución en Mercado Pago (hasta que figure aprobada) y lo anota en el pedido. */
 export async function revisarDevolucion(p) {
   const d = p?.devolucion;
-  if (p?.estado !== "cancelado" || d?.estado !== "ok" || !p.pagoId || d.real === "aprobada" || Date.now() - (d.visto || 0) < 10e3) return p;
+  if (p?.estado !== "cancelado" || d?.estado !== "ok" || !p.pagoId || (d.real === "aprobada" && d.detalle) || Date.now() - (d.visto || 0) < 10e3) return p;
   try {
     const c = await cuenta(p.slug), v = c && await verDevolucion(p, c); if (!v) return p;
     const r = await leer(p.id), q = r.data; if (q.devolucion?.estado !== "ok") return q;
     q.devolucion = v.estado === "rechazada"
       ? { estado: "error", t: Date.now(), rechazos: (q.devolucion.rechazos || 0) + 1, motivo: "Mercado Pago rechazó la devolución." }
-      : { ...q.devolucion, real: v.estado, medio: v.medio, tarjeta: v.tarjeta, visto: Date.now() };
+      : { ...q.devolucion, real: v.estado, detalle: v.detalle, medio: v.medio, tarjeta: v.tarjeta, visto: Date.now() };
     await guardar(q, r.etag);
     return q;
   } catch (err) { console.error("consulta de devolución", err.message); return p; }
