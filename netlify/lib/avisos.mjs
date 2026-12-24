@@ -30,8 +30,9 @@ export async function suscribir(slug, s) {
 }
 export const desuscribir = (slug, endpoint) => db().delete(subKey(slug, str(endpoint, 1000)));
 
-async function enviar(slug, datos) {
-  const { blobs } = await db().list({ prefix: `push/${slug}/` });
+/** Manda `datos` a los celulares de `slug` (con `endpoint`, solo a ese). Devuelve cuántos servicios de avisos lo aceptaron. */
+async function enviar(slug, datos, endpoint = "") {
+  const { blobs } = await db().list({ prefix: endpoint ? subKey(slug, endpoint) : `push/${slug}/` });
   if (!blobs.length) return 0;
   const v = await claves();
   const opts = { vapidDetails: { subject: process.env.URL || "https://seven-curuzu.netlify.app", publicKey: v.publicKey, privateKey: v.privateKey }, TTL: 3600, urgency: "high", timeout: 8000 };
@@ -39,8 +40,8 @@ async function enviar(slug, datos) {
     const s = await db().get(b.key, { type: "json" }); if (!s) return 0;
     try { await webpush.sendNotification(s, JSON.stringify(datos), opts); return 1; }
     catch (err) {
-      // 404/410: el celular ya no acepta avisos (se desinstaló o se quitó el permiso).
-      if (err.statusCode === 404 || err.statusCode === 410) await db().delete(b.key);
+      // 404/410: el celular ya no acepta avisos (se desinstaló o se quitó el permiso). 403: se registró con otra clave.
+      if ([403, 404, 410].includes(err.statusCode)) await db().delete(b.key);
       else console.error("push", err.statusCode || err.message);
       return 0;
     }
@@ -168,8 +169,8 @@ export async function avisarAutoCancel(p) {
 }
 
 /** Aviso de prueba para que el dueño vea que le llegan. */
-export const probar = (slug) => enviar(slug, slug.startsWith("_rep_")
-  ? { title: "Seven · aviso de prueba", body: "¡Listo! Te vamos a avisar cuando te ofrezcamos un pedido.", url: "/reparto" }
+export const probar = (slug, endpoint = "") => enviar(slug, slug.startsWith("_rep_")
+  ? { tag: "prueba-" + Date.now(), title: "Seven · aviso de prueba", body: "¡Listo! Te vamos a avisar cuando te ofrezcamos un pedido.", url: "/reparto" }
   : slug === ADMIN_PUSH
   ? { title: "Seven · aviso de prueba", body: "¡Listo! Te vamos a avisar si un local tarda más de 5 minutos en aceptar un pedido.", url: "/admin" }
-  : { title: "Seven · aviso de prueba", body: "¡Listo! Así te van a llegar los pedidos nuevos." });
+  : { title: "Seven · aviso de prueba", body: "¡Listo! Así te van a llegar los pedidos nuevos." }, endpoint);

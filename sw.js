@@ -20,6 +20,8 @@ const $m = (n) => "$" + Math.round(n).toLocaleString("es-AR");
 self.addEventListener("push", (e) => {
   let d = {};
   try { d = e.data.json(); } catch { d = { title: "Seven", body: e.data ? e.data.text() : "" }; }
+  // Las pantallas abiertas se enteran de que el aviso llegó a este celular (lo usa «Mandar aviso de prueba»).
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((cs) => cs.forEach((c) => c.postMessage("seven:llego"))).catch(() => {}));
   e.waitUntil(self.registration.showNotification(d.title || "Seven", {
     body: d.body || "", icon: ICONO, badge: ICONO, tag: d.id || d.tag || "seven", renotify: true,
     requireInteraction: Boolean(d.id || d.fijo), vibrate: [300, 120, 300, 120, 300], data: d,
