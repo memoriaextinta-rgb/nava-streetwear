@@ -2293,11 +2293,11 @@ async function vReparto() {
       ${yo.alias ? `<div class="muted small" style="margin-top:-4px">Tu alias de Mercado Pago: <b>${E(yo.alias)}</b> · <button class="link small" id="alias-cambiar">Cambiar</button></div>`
         : `<div class="box aliasbox"><b>Cargá tu alias de Mercado Pago</b><p class="small muted">Es obligatorio para tomar pedidos: los clientes que pagan por transferencia te mandan el envío ahí.</p>
           <div class="row" style="gap:8px"><input class="in grow" id="alias-in" placeholder="ej.: juan.perez.mp" autocapitalize="off" spellcheck="false"><button class="btn acc sm" id="alias-ok">Guardar</button></div></div>`}
+      <div id="reppush"></div>
       ${canc.map((p) => `<div class="notice bad canc"><b>❌ Pedido #${corto(p.id)} de ${E(p.local.nombre)} cancelado</b><br>${p.canceladoPor === "cliente" ? "Lo canceló el cliente." : p.canceladoPor === "admin" ? "Lo canceló Seven." : p.canceladoPor === "auto" ? "El local no lo aceptó a tiempo." : "Lo canceló el local."} No lo lleves${p.estado === "cancelado" ? "; si ya lo retiraste, devolvelo al local" : ""}.
         <div class="btns" style="margin-top:8px"><button class="btn sm" data-canc="${p.id}">Entendido</button></div></div>`).join("")}
       ${mios.length ? `<div class="sec"><h2>Mis pedidos</h2></div>${mios.map(cardMio).join("")}` : ""}
       ${!yo.conGoogle && cuentaOn() ? `<div class="box" id="rvinc" style="margin-top:12px"><b>🔓 Entrá siempre sin código</b><p class="small muted" style="margin:4px 0 10px">Vinculá tu cuenta de Google: la próxima vez entrás con un toque, desde cualquier celular o navegador.</p>${cli() ? `<button class="btn acc block" id="rvinc-ok">Vincular mi Google${ls.get("cliPerfil")?.email ? ` (${E(ls.get("cliPerfil").email)})` : ""}</button>` : `<div id="rvinc-g" class="gbtn"></div>`}</div>` : ""}
-      <div id="reppush"></div>
       <div class="sec"><h2>Disponibles</h2><span class="muted small">Se actualiza solo</span></div>
       ${disp.length ? disp.map((p) => `<div class="ord s-buscando ${p.ofrecido ? "ofrecido" : ""}">${p.ofrecido ? `<div class="oferta">⭐ Te lo ofrecemos a vos: nadie lo tomó todavía</div>` : ""}<div class="row between"><h3>${E(p.local.nombre)}</h3><span class="pill buscando">${hace(p.creado)}</span></div>
         <div class="kv"><div><span>Retirás en</span><b>${E(p.local.direccion || p.local.nombre)}</b></div><div><span>Zona</span><b>${E(p.zona)}</b></div><div><span>Productos</span><b>${p.cantidad}</b></div></div>
@@ -2321,14 +2321,28 @@ async function vReparto() {
   let pushOn = null;
   const pintarPush = () => {
     const box = $("#reppush"); if (!box || pushOn === null) return;
-    box.innerHTML = pushOn ? "" : `<div class="box" style="margin-top:12px"><b>🔔 Activá las notificaciones</b><p class="small muted" style="margin:4px 0 10px">Si un pedido no lo toma nadie, se lo ofrecemos al repartidor con menos viajes del día. Con esto te llega aunque tengas el celular bloqueado.</p><button class="btn acc block" id="rp-on" style="justify-content:center">Activar notificaciones</button></div>`;
+    box.innerHTML = pushOn
+      ? `<div class="box" style="margin-top:12px"><b>🔔 Notificaciones</b><p class="small" style="margin:4px 0 10px;color:var(--ok)">✓ Activadas en este celular</p><div class="row" style="gap:8px"><button class="btn ghost sm" id="rp-probar">Mandar aviso de prueba</button><button class="btn ghost sm" id="rp-off">Desactivar</button></div></div>`
+      : `<div class="box" style="margin-top:12px"><b>🔔 Activá las notificaciones</b><p class="small muted" style="margin:4px 0 10px">Te avisamos cuando te ofrecemos un pedido que nadie tomó o cuando Seven te manda un mensaje, aunque tengas el celular bloqueado.</p><button class="btn acc block" id="rp-on" style="justify-content:center">Activar notificaciones</button></div>`;
     $("#rp-on")?.addEventListener("click", async (e) => {
       e.target.disabled = true;
-      try { await activarPush(tok, "rep/push"); pushOn = true; await api("rep/push/probar", { method: "POST", token: tok }).catch(() => {}); toast("¡Listo! Te mandamos un aviso de prueba."); pintarPush(); }
+      try { await activarPush(tok, "rep/push"); ls.del("repPushOff"); pushOn = true; await api("rep/push/probar", { method: "POST", token: tok }).catch(() => {}); toast("¡Listo! Te mandamos un aviso de prueba."); pintarPush(); }
       catch (err) { toast(err.message, 6000); e.target.disabled = false; }
     });
+    $("#rp-probar")?.addEventListener("click", async (e) => {
+      e.target.disabled = true;
+      try { await api("rep/push/probar", { method: "POST", token: tok }); toast("Te mandamos un aviso de prueba."); } catch (err) { toast(err.message, 5000); }
+      e.target.disabled = false;
+    });
+    $("#rp-off")?.addEventListener("click", async (e) => {
+      if (!confirm("¿Dejar de recibir notificaciones de repartidor en este celular?")) return;
+      e.target.disabled = true;
+      // La suscripción del navegador queda: la pueden estar usando los avisos de un pedido, un local o el admin.
+      try { const sb = await pushSub(); if (sb) await api("rep/push/quitar", { method: "POST", token: tok, body: { endpoint: sb.endpoint } }); ls.set("repPushOff", true); pushOn = false; toast("Desactivaste las notificaciones."); pintarPush(); }
+      catch (err) { toast(err.message, 5000); e.target.disabled = false; }
+    });
   };
-  pushSub().then((sb) => { pushOn = Boolean(sb); if (sb) api("rep/push", { method: "POST", token: tok, body: { sub: sb.toJSON() } }).catch(() => {}); pintarPush(); }).catch(() => { pushOn = false; pintarPush(); });
+  pushSub().then((sb) => { pushOn = Boolean(sb) && !ls.get("repPushOff"); if (pushOn) api("rep/push", { method: "POST", token: tok, body: { sub: sb.toJSON() } }).catch(() => {}); pintarPush(); }).catch(() => { pushOn = false; pintarPush(); });
   const cardMio = (p) => `<div class="ord s-${p.estado}">
     <div class="row between"><h3>#${corto(p.id)} · ${E(p.local.nombre)}</h3><span class="pill">${p.estado === "buscando" ? "Falta 1 repartidor" : E(p.estadoTxt)}</span></div>
     ${p.dos ? `<div class="notice dos" style="margin-top:10px">👥 <b>Pedido grande: lo llevan 2 repartidores.</b> ${p.companero ? `Vas con <b>${E(p.companero.nombre)}</b>: repártanse las bolsas en el local y vayan juntos.` : "Estamos buscando al segundo. Si no aparece, podés llevarlo vos solo."}
