@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "description": "Seven: app de pedidos de Curuzú Cuatiá: varios locales, repartidores y Mercado Pago (Netlify Functions + Blobs)",
+  "scripts": { "test": "node --test netlify/pruebas/*.test.mjs" },
   "dependencies": {
     "@netlify/blobs": "11.1.5",
     "web-push": "3.6.7"

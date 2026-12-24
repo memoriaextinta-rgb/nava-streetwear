@@ -2,7 +2,7 @@
 // panel general (admin), panel de cada local y pantalla de repartidores.
 import crypto from "node:crypto";
 import {
-  HttpError, adminPassword, body, checkPw, db, fail, fotos, hashPw, json, makeToken, pause, readToken, safeEqual, str, verToken,
+  HttpError, adminPassword, body, checkPw, db, esTokenAdmin, fail, fotos, hashPw, json, makeToken, pause, readToken, safeEqual, str, tokenAdmin, verToken,
 } from "../lib/base.mjs";
 import { abierto, ajustes, cuitValido, guardarLocales, limpiarAjustes, limpiarLocal, locales, publico, visible } from "../lib/datos.mjs";
 import * as altas from "../lib/altas.mjs";
@@ -17,6 +17,7 @@ import * as visitas from "../lib/visitas.mjs";
 import * as quejas from "../lib/quejas.mjs";
 import * as reps from "../lib/repartidores.mjs";
 import * as mesas from "../lib/mesas.mjs";
+import { intentar } from "../lib/intentos.mjs";
 
 const origen = (req) => process.env.URL || new URL(req.url).origin;
 const FOTO_TIPOS = new Set(["image/jpeg", "image/png", "image/webp"]);
@@ -28,6 +29,7 @@ const REP_DIAS = 90;
 async function sesion(req, rol) {
   const t = readToken(req);
   if (!t || t.r !== rol) fail(401, "La sesión venció. Volvé a entrar.");
+  if (rol === "admin" && !esTokenAdmin(t)) fail(401, "La sesión venció. Volvé a entrar.");
   if (rol === "local") {
     const l = (await locales()).find((x) => x.slug === t.id);
     if (!l?.pw || l.pw.hash.slice(0, 12) !== t.v) fail(401, "La sesión venció. Volvé a entrar.");
@@ -47,7 +49,7 @@ const versionLocal = (l) => l.pw?.hash.slice(0, 12) || "sin-clave";
 /** Los links para conectar Mercado Pago valen 7 días. */
 const MP_LINK_HORAS = 7 * 24;
 
-async function rutas(req, partes) {
+async function rutas(req, partes, ip) {
   const [a, b, c] = partes, m = req.method;
 
   // ---------- público ----------
@@ -156,7 +158,7 @@ async function rutas(req, partes) {
     // Una cuenta de Google de la lista de administradores entra al panel sin contraseña.
     if (b === "admin" && m === "POST") {
       if (!(await esAdmin(await clientes.leer(t.id)))) fail(403, "Esta cuenta no es de administrador.");
-      return json({ token: makeToken("admin") });
+      return json({ token: tokenAdmin() });
     }
     if (b === "direcciones" && m === "PUT") return json({ perfil: await clientes.guardarDirecciones(t.id, (await body(req)).direcciones) });
     if (b === "favs" && m === "PUT") return json({ perfil: await clientes.guardarFavs(t.id, (await body(req)).favs) });
@@ -186,17 +188,23 @@ async function rutas(req, partes) {
   if (a === "login" && m === "POST") {
     const d = await body(req);
     if (d.tipo === "admin") {
+      const entro = await intentar(ip, "admin", { porCuenta: false });
       if (!safeEqual(str(d.password), adminPassword())) { await pause(); fail(401, "Contraseña incorrecta."); }
-      return json({ token: makeToken("admin") });
+      await entro();
+      return json({ token: tokenAdmin() });
     }
     if (d.tipo === "local") {
-      const l = (await locales()).find((x) => x.slug === str(d.slug, 40));
+      const slug = str(d.slug, 40), entro = await intentar(ip, `local:${slug}`);
+      const l = (await locales()).find((x) => x.slug === slug);
       if (!l?.pw || !checkPw(str(d.password), l.pw)) { await pause(); fail(401, "Local o contraseña incorrectos."); }
+      await entro();
       return json({ token: makeToken("local", l.slug, l.pw.hash.slice(0, 12)), slug: l.slug });
     }
     if (d.tipo === "rep") {
-      const r = await reps.buscarPorWa(d.wa);
+      const wa = str(d.wa, 40).replace(/\D/g, ""), entro = await intentar(ip, `rep:${wa}`);
+      const r = await reps.buscarPorWa(wa);
       if (!r?.codigo || !checkPw(str(d.codigo), r.codigo)) { await pause(); fail(401, "WhatsApp o código incorrectos. Si no tenés código, pedíselo al administrador."); }
+      await entro();
       return json({ token: makeToken("rep", r.id, r.v, REP_DIAS * 24) });
     }
     // Con la cuenta de Google que el repartidor vinculó: entra sin código.
@@ -217,7 +225,7 @@ async function rutas(req, partes) {
   // ---------- fotos (admin o local) ----------
   if (a === "foto" && !b && m === "POST") {
     const t = readToken(req); if (!t || !["admin", "local"].includes(t.r)) fail(401, "La sesión venció. Volvé a entrar.");
-    if (t.r === "local") await sesion(req, "local");
+    await sesion(req, t.r);
     const type = (req.headers.get("content-type") || "").split(";")[0].trim();
     if (!FOTO_TIPOS.has(type)) fail(415, "Subí una foto en JPG, PNG o WEBP.");
     const buf = await req.arrayBuffer();
@@ -409,10 +417,10 @@ async function rutas(req, partes) {
   fail(404, "No encontrado.");
 }
 
-export default async (req) => {
+export default async (req, context) => {
   try {
     const partes = new URL(req.url).pathname.replace(/^\/api\/?/, "").split("/").filter(Boolean);
-    return await rutas(req, partes);
+    return await rutas(req, partes, context?.ip);
   } catch (err) {
     if (err instanceof HttpError) return json({ error: err.message }, err.status);
     console.error(err);

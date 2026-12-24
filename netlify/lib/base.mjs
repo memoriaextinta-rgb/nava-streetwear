@@ -34,7 +34,25 @@ export const timeId = () => Date.now().toString(36).padStart(9, "0") + crypto.ra
 
 const SESSION_HOURS = 12;
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
-const sign = (payload) => crypto.createHmac("sha256", adminPassword()).update(payload).digest("base64url");
+
+/**
+ * Clave que firma las sesiones: SESSION_SECRET (al azar, 32 caracteres o más). Si falta, se deriva de la contraseña
+ * de admin con scrypt, que es lento a propósito: nadie puede probar contraseñas en masa contra su propia sesión.
+ */
+let derivada = { pw: null, k: null };
+function claveFirma() {
+  const s = String(process.env.SESSION_SECRET || "").trim();
+  if (s.length >= 32) return s;
+  const pw = adminPassword();
+  if (derivada.pw !== pw) derivada = { pw, k: crypto.scryptSync(pw, "seven-sesiones-v1", 32, { N: 2 ** 16, r: 8, p: 1, maxmem: 128 * 1024 * 1024 }) };
+  return derivada.k;
+}
+export const firma = (payload) => crypto.createHmac("sha256", claveFirma()).update(payload).digest("base64url");
+const sign = firma;
+/** Versión de la contraseña de admin: al cambiarla en Netlify se cierran las sesiones de admin. */
+const versionAdmin = () => firma(`admin:${adminPassword()}`).slice(0, 16);
+export const tokenAdmin = () => makeToken("admin", "", versionAdmin());
+export const esTokenAdmin = (t) => t?.r === "admin" && safeEqual(t.v, versionAdmin());
 
 /**
  * Sesión firmada: { r: "admin" | "local" | "rep", id, v }. `v` es la versión de la clave de ese usuario:
@@ -62,4 +80,4 @@ export async function body(req) {
 }
 
 export const str = (v, max = 200) => String(v ?? "").trim().slice(0, max);
-export const pause = () => new Promise((r) => setTimeout(r, 600)); // frena intentos repetidos de contraseña
+export const pause = () => new Promise((r) => setTimeout(r, 600)); // demora cada ingreso fallido; el límite de intentos está en intentos.mjs
