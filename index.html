@@ -2606,6 +2606,9 @@ async function vCuenta() {
   app.innerHTML = `<div class="wrap" style="padding-bottom:60px">
     <div class="ptop row" style="gap:14px">${d.perfil.foto ? `<img class="avatar-g" src="${E(d.perfil.foto)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}<div><h1>Hola, ${E((d.perfil.nombre || "").split(" ")[0])}</h1><div class="muted small">${E(d.perfil.email)}</div>${esAdm ? `<span class="pill adminpill">👑 Administrador</span>` : ""}${d.perfil.rango ? `<span class="pill rangopill">${E(d.perfil.rango.texto)}</span>` : ""}</div></div>
     ${d.perfil.rango?.emblema === "hoja" ? `<div class="emblema">${hojaSVG()}</div>` : ""}
+    ${d.perfil.repartidor || ls.get("rep")
+      ? `<a class="cuenta-cta" id="crep" href="/reparto" data-link style="margin-top:12px"><img src="${CAT_ANOTA}" alt=""><span class="grow"><b>🛵 Mi pantalla de repartidor</b>Tus pedidos para llevar y 🔔 activar las notificaciones.</span>${IC.chev}</a>`
+      : `<p class="muted small" style="margin:10px 0 0">¿Repartís con Seven? <a id="crep" href="/reparto" data-link><b>Entrá a tu pantalla de repartidor</b></a></p>`}
     <nav class="ptabs" id="ctabs">${TABS.map(([k, t]) => `<button class="tab" data-tab="${k}">${t}</button>`).join("")}</nav>
     <div id="csec"></div>
   </div>`;

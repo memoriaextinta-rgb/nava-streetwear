@@ -140,7 +140,7 @@ async function rutas(req, partes) {
       const c = await clientes.leer(t.id);
       const ps = (await Promise.all(c.pedidos.slice(0, 30).map((x) => leer(x.id)))).filter(Boolean).map((r) => r.data);
       return json({
-        perfil: { ...clientes.perfil(c), admin: await esAdmin(c), rango: await rangoDe(c) },
+        perfil: { ...clientes.perfil(c), admin: await esAdmin(c), rango: await rangoDe(c), repartidor: Boolean(await reps.buscarPorGoogle(t.id)) },
         pedidos: ps.map((p) => ({ ...vistaCliente(p), k: p.k, slug: p.slug, items: p.items.map(({ id, op, q, nota, nombre, precio }) => ({ id, op, q, nota, nombre, precio })) })),
       });
     }
