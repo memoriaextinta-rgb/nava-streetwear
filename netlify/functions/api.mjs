@@ -306,6 +306,13 @@ async function rutas(req, partes) {
         if (!r || r.estado !== "activo") fail(400, "Primero aprobalo.");
         return json({ rep: reps.vista(r), link: `${new URL(req.url).origin}/reparto?entrar=${makeToken("replink", r.id, r.v, 7 * 24)}` });
       }
+      if (d.accion === "aviso") {
+        const r = await reps.leer(str(d.id, 20)), texto = str(d.texto, 300);
+        if (!r || r.estado !== "activo") fail(400, "Primero aprobalo.");
+        if (!texto) fail(400, "Escribí el mensaje.");
+        if (!(await avisos.avisarRep(r.id, texto))) fail(409, `No le llegó: ${r.nombre} no tiene las notificaciones activadas. Escribile por WhatsApp.`);
+        return json({ ok: true });
+      }
       return json(await reps.cambiar(str(d.id, 20), str(d.accion, 20)));
     }
     if (b === "cancelar" && m === "POST") {

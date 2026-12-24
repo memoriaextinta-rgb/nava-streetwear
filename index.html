@@ -3298,12 +3298,23 @@ async function vAdmin() {
           ${r.vehiculo !== "Bici" ? `<div><span>Papeles</span><b>${r.carnet ? "Carnet ✓" : "Sin carnet"} · ${r.seguro ? "Seguro ✓" : "Sin seguro"}</b></div>` : ""}
           <div><span>Entregas</span><b>${r.entregas || 0}</b></div><div><span>Anotado</span><b>${new Date(r.creado).toLocaleDateString("es-AR")}</b></div></div>
         <div class="btns">${k === "espera" ? `<button class="btn ok sm" data-r="aprobar" data-id="${r.id}">Aprobar</button><button class="btn bad sm" data-r="rechazar" data-id="${r.id}">Rechazar</button>` : ""}
-          ${k === "activo" ? `<button class="btn ok sm" data-r="link" data-id="${r.id}">🔗 Link de acceso directo</button><button class="btn ghost sm" data-r="codigo" data-id="${r.id}">Nuevo código</button><button class="btn ghost sm" data-r="espera" data-id="${r.id}">Pasar a espera</button><button class="btn bad sm" data-r="baja" data-id="${r.id}">Dar de baja</button>` : ""}
+          ${k === "activo" ? `<button class="btn ok sm" data-r="link" data-id="${r.id}">🔗 Link de acceso directo</button><button class="btn ghost sm" data-r="aviso" data-id="${r.id}">🔔 Mandar aviso</button><button class="btn ghost sm" data-r="codigo" data-id="${r.id}">Nuevo código</button><button class="btn ghost sm" data-r="espera" data-id="${r.id}">Pasar a espera</button><button class="btn bad sm" data-r="baja" data-id="${r.id}">Dar de baja</button>` : ""}
           ${k === "baja" || k === "rechazado" ? `<button class="btn ghost sm" data-r="aprobar" data-id="${r.id}">Aprobar</button>` : ""}</div></div>`).join("") : ""; }).join("") +
       (data.repartidores.length ? "" : `<div class="empty"><img class="duerme" src="${CAT_DUERME}" alt=""><p>Todavía no se anotó nadie. Compartí el link de inscripción.</p></div>`);
+    const avisoRep = (r) => {
+      modal(`<div class="sh-in" style="padding-top:22px"><h2>Aviso para ${E(r.nombre)}</h2><p class="muted small">Le llega como notificación de Seven, aunque tenga el celular bloqueado.</p>
+        <label class="f"><span>Mensaje</span><textarea class="in" id="av-t" maxlength="300" rows="4">Aviso de prueba: ¡funciona! 🛵</textarea></label>
+        <div id="av-msg"></div><button class="btn block acc" id="av-ok" style="justify-content:center">🔔 Mandar aviso</button><div style="height:16px"></div></div>`);
+      $("#av-ok").onclick = async (ev) => {
+        const ok = ev.target; ok.disabled = true; $("#av-msg").innerHTML = "";
+        try { await A("admin/repartidor", { method: "POST", body: { id: r.id, accion: "aviso", texto: $("#av-t").value } }); closeModal(); toast("¡Listo! Aviso enviado."); }
+        catch (err) { ok.disabled = false; $("#av-msg").innerHTML = `<div class="err-msg">${E(err.message)}</div>`; }
+      };
+    };
     pb.onclick = async (e) => {
       const b = e.target.closest("[data-r]"); if (!b) return;
       if (["rechazar", "baja"].includes(b.dataset.r) && !confirm("¿Seguro?")) return;
+      if (b.dataset.r === "aviso") return avisoRep(data.repartidores.find((r) => r.id === b.dataset.id));
       b.disabled = true;
       try {
         const d = await A("admin/repartidor", { method: "POST", body: { id: b.dataset.id, accion: b.dataset.r } });

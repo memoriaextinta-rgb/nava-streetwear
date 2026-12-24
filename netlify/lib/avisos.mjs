@@ -131,6 +131,9 @@ export async function ofrecerPedido(p, repId) {
   } catch (err) { console.error("oferta a repartidor", err); return 0; }
 }
 
+/** Mensaje escrito por el admin para un repartidor. Devuelve a cuántos celulares llegó. */
+export const avisarRep = (repId, texto) => enviar(repPush(repId), { title: "🐈‍⬛ Mensaje de Seven", body: texto, tag: "mensaje-" + Date.now(), url: "/reparto", fijo: true });
+
 /** Avisa al admin que un local lleva `min` minutos sin aceptar un pedido. */
 export async function avisarDemora(p, min) {
   try {
