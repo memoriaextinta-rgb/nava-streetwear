@@ -3,15 +3,17 @@
 // cancela solo (si estaba pagado, el local le debe el reembolso).
 // Pedidos aceptados sin pagar: a los 12 minutos (2 más que el plazo del cliente) los cancela.
 // Pedidos sin repartidor: a los 3 minutos se lo ofrece al repartidor activo con menos viajes del día, y
-// cada 2 minutos al siguiente, hasta que alguien lo tome.
+// cada 2 minutos al siguiente, hasta que alguien lo tome. Si a los 10 minutos sigue sin nadie, avisa al local y al
+// admin; repite a los 30, a los 60 y después cada hora, hasta las 6 horas.
 import { db } from "./base.mjs";
-import { avisarAutoCancel, avisarCancelado, avisarDemora, avisarPedido, ofrecerPedido, olvidarCliente, VIGIA } from "./avisos.mjs";
+import { avisarAutoCancel, avisarCancelado, avisarDemora, avisarPedido, avisarSinRepartidor, ofrecerPedido, olvidarCliente, VIGIA } from "./avisos.mjs";
 import { accion, guardar, leer, listar, PLAZO_PAGO, verificarPago, VIGIA_PAGO, VIGIA_REP } from "./pedidos.mjs";
 import { todos } from "./repartidores.mjs";
 
 const MIN = 60e3;
 const CADA = 2 * MIN, DEMORA = 5 * MIN, CANCELAR = 15 * MIN;
 const OFRECER = 3 * MIN, SIGUIENTE = 2 * MIN, OLVIDAR = 60 * MIN;
+const SIN_REP = [10, 30, 60, 120, 180, 240, 300, 360].map((m) => m * MIN);
 const fechaAR = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires" });
 
 async function sinAceptar(ahora) {
@@ -73,7 +75,14 @@ async function sinRepartidor(ahora) {
     const id = b.key.slice(VIGIA_REP.length);
     const [v, r] = await Promise.all([db().get(b.key, { type: "json" }), leer(id)]);
     const edad = ahora - (v?.t || 0);
-    if (!v || !r?.data || r.data.estado !== "buscando" || edad > OLVIDAR) { await db().delete(b.key); continue; }
+    if (!v || !r?.data || r.data.estado !== "buscando") { await db().delete(b.key); continue; }
+    const avisosRep = SIN_REP.filter((t) => edad >= t).length;
+    if (avisosRep > (v.avisos || 0)) {
+      const ultimo = avisosRep === SIN_REP.length;
+      await avisarSinRepartidor(r.data, Math.floor(edad / MIN), ultimo); n++;
+      if (ultimo) { await db().delete(b.key); continue; }
+      v.avisos = avisosRep; await db().setJSON(b.key, v);
+    }
     const tocan = edad < OFRECER ? 0 : 1 + Math.floor((edad - OFRECER) / SIGUIENTE);
     if (tocan <= (v.ofrecidos || []).length) continue;
     viajes ??= await viajesDeHoy(ahora);

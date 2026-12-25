@@ -686,7 +686,7 @@ document.addEventListener("keydown", (e) => {
 let APP = null;
 async function cargarApp(force) {
   if (APP && !force) return APP;
-  APP = await api("app");
+  APP = await api("app"); actualizarCart();
   $("#pv").classList.toggle("hidden", !APP.ajustes.muestra);
   if (APP.ajustes.muestra && !$('meta[name="robots"]')) document.head.insertAdjacentHTML("beforeend", '<meta name="robots" content="noindex">');
   return APP;
@@ -695,8 +695,25 @@ const localDe = (slug) => APP?.locales.find((l) => l.slug === slug);
 let cart = ls.get("cart", { slug: "", items: [] });
 // En una mesa se arma un carrito aparte: no se mezcla con un pedido a domicilio a medio armar.
 let cartKey = "cart";
-function usarCarrito(k, slug) { cartKey = k; cart = ls.get(k, { slug: "", items: [] }); if (slug && cart.slug !== slug) cart = { slug, items: [] }; }
-const guardarCart = () => { ls.set(cartKey, cart); pintarBarra(); };
+function usarCarrito(k, slug) { cartKey = k; cart = ls.get(k, { slug: "", items: [] }); if (slug && cart.slug !== slug) cart = { slug, items: [] }; actualizarCart(); }
+/** Pone los precios de hoy en lo que quedó en el carrito y saca lo que ya no se vende. Devuelve si cambió algo. */
+function actualizarCart() {
+  const l = localDe(cart.slug); if (!l || !cart.items.length) return false;
+  const antes = JSON.stringify(cart.items);
+  cart.items = cart.items.map((c) => {
+    const x = itemDe(l, c.id); if (!x) return null;
+    if (!x.opciones?.length) return { ...c, op: 0, nombre: x.nombre, precio: x.precio };
+    // Por el nombre de la opción: el local pudo cambiarlas de orden.
+    const op = x.opciones.findIndex((o) => c.nombre.endsWith(` · ${o.n}`));
+    return op < 0 ? null : { ...c, op, nombre: `${x.nombre} · ${x.opciones[op].n}`, precio: x.opciones[op].p };
+  }).filter(Boolean);
+  if (JSON.stringify(cart.items) === antes) return false;
+  guardarCart(); cart.cambio = true;
+  if (!cart.items.length) toast("Lo que tenías en el carrito ya no está en la carta.", 4500);
+  return true;
+}
+const avisoCambio = () => cart.cambio ? `<div class="notice warn" id="cambio">El local actualizó su carta: revisá los productos y el total de tu pedido.</div>` : "";
+const guardarCart = () => { ls.set(cartKey, { slug: cart.slug, items: cart.items }); pintarBarra(); };
 const cartCant = () => cart.items.reduce((a, x) => a + x.q, 0);
 const cartSub = () => cart.items.reduce((a, x) => a + x.precio * x.q, 0);
 const cartAConfirmar = () => cart.items.some((x) => !(x.precio > 0));
@@ -1283,7 +1300,7 @@ function abrirCarritoMesa(n) {
   const leer = () => { const a = $("#f-nombre", m.el), b = $("#f-nota", m.el); if (a) nombre = a.value.trim(); if (b) nota = b.value.trim(); };
   const pintar = (msg = "") => {
     if (!cart.items.length) { m.close(); refrescarItems(l); return; }
-    $("#cbody", m.el).innerHTML = `
+    $("#cbody", m.el).innerHTML = `${avisoCambio()}
       <div class="box" style="margin-top:14px"><div class="lines">${cart.items.map((x, i) => `
         <div class="line"><div class="grow"><b>${E(x.nombre)}</b>${x.nota ? `<small>“${E(x.nota)}”</small>` : ""}<small>${x.precio > 0 ? $m(x.precio * x.q) : "Precio a confirmar"}</small></div>
           <div class="qty sm"><button data-i="${i}" data-d="-1" aria-label="Menos">−</button><b>${x.q}</b><button data-i="${i}" data-d="1" aria-label="Más">+</button></div></div>`).join("")}</div>
@@ -1297,7 +1314,7 @@ function abrirCarritoMesa(n) {
       <div style="height:6px"></div>`;
     $("#cfoot", m.el).innerHTML = `<button class="btn block acc" id="enviar" ${!l.abierto ? "disabled" : ""}>👨‍🍳 Enviar pedido a la cocina</button>`;
     $$(".qty button", m.el).forEach((b) => b.onclick = () => {
-      leer(); const it = cart.items[+b.dataset.i]; it.q += +b.dataset.d;
+      leer(); const it = cart.items[+b.dataset.i]; it.q = Math.min(30, it.q + +b.dataset.d);
       if (it.q < 1) cart.items.splice(+b.dataset.i, 1);
       guardarCart(); pintar();
     });
@@ -1308,7 +1325,7 @@ function abrirCarritoMesa(n) {
     leer();
     const b = $("#enviar", m.el); b.disabled = true; b.textContent = "Enviando…";
     try {
-      await api("pedidos", { method: "POST", body: { slug: l.slug, mesa: n, items: cart.items.map(({ id, op, q, nota }) => ({ id, op, q, nota })), nota, cliente: { nombre } } });
+      await api("pedidos", { method: "POST", body: { slug: l.slug, mesa: n, items: cart.items.map(({ id, op, q, nota }) => ({ id, op, q, nota })), visto: cartSub(), nota, cliente: { nombre } } });
       if (nombre) ls.set("cliente", { ...ls.get("cliente", {}), nombre });
       cart = { slug: l.slug, items: [] }; guardarCart();
       m.close(); refrescarItems(l);
@@ -1346,7 +1363,7 @@ function abrirCarrito() {
     const envio = f.entrega === "envio" && zona ? zona.envio * (dosReps ? 2 : 1) : 0;
     const sePaga = vende(l) && !aConf, tarifa = sePaga ? tarifaDe(aj, sub) : 0;
     const minimoFalta = !aConf && l.pedidoMinimo && sub < l.pedidoMinimo;
-    $("#cbody", m.el).innerHTML = `
+    $("#cbody", m.el).innerHTML = `${avisoCambio()}
       <div class="box" style="margin-top:14px"><div class="lines">${cart.items.map((x, i) => `
         <div class="line"><div class="grow"><b>${E(x.nombre)}</b>${x.nota ? `<small>“${E(x.nota)}”</small>` : ""}<small>${x.precio > 0 ? $m(x.precio * x.q) : "Precio a confirmar"}</small></div>
           <div class="qty sm"><button data-i="${i}" data-d="-1" aria-label="Menos">−</button><b>${x.q}</b><button data-i="${i}" data-d="1" aria-label="Más">+</button></div></div>`).join("")}</div>
@@ -1387,7 +1404,7 @@ function abrirCarrito() {
     $("#cfoot", m.el).innerHTML = `<button class="btn block acc" id="enviar" ${!l.abierto || minimoFalta || !sePaga ? "disabled" : ""}>${sePaga ? `Hacer el pedido · ${$m(sub + tarifa)}` : "No se puede pedir todavía"}</button>`;
     // eventos
     $$(".qty button", m.el).forEach((b) => b.onclick = () => {
-      const it = cart.items[+b.dataset.i]; it.q += +b.dataset.d;
+      const it = cart.items[+b.dataset.i]; it.q = Math.min(30, it.q + +b.dataset.d);
       if (it.q < 1) cart.items.splice(+b.dataset.i, 1);
       if (!cart.items.length) cart.slug = "";
       guardarCart(); leer(); pintar();
@@ -1435,7 +1452,7 @@ function abrirCarrito() {
     const b = $("#enviar", m.el); b.disabled = true; b.textContent = "Enviando…";
     try {
       const d = await api("pedidos", { method: "POST", token: cli() || undefined, body: {
-        slug: l.slug, items: cart.items.map(({ id, op, q, nota }) => ({ id, op, q, nota })), entrega: f.entrega,
+        slug: l.slug, items: cart.items.map(({ id, op, q, nota }) => ({ id, op, q, nota })), visto: cartSub(), entrega: f.entrega,
         zona: f.zona, direccion: f.direccion, ubic: f.entrega === "envio" ? f.ubic : null, referencia: f.referencia, nota: f.nota, cliente: { nombre: f.nombre, wa: f.wa },
       } });
       const ps = ls.get("pedidos", []); ps.unshift({ id: d.id, k: d.k, local: l.nombre, creado: new Date().toISOString() }); ls.set("pedidos", ps.slice(0, 20));
@@ -2290,7 +2307,7 @@ async function resumenAdmin(el) {
     <div class="muted small" style="margin:8px 2px 0">Este mes: ${T.entregados} entregados · ${T.cancelados} cancelados · ventas de los locales ${$m(T.ventas)}</div>
     <div class="box" style="margin-top:12px"><h3>Para revisar</h3>${alertas.length ? alertas.map((a) => `<div class="admalert">${a}</div>`).join("") : `<p class="muted" style="margin:0">Todo en orden ✓</p>`}</div>
     <div class="box"><h3>Pedidos en curso</h3>${enCurso.length ? enCurso.slice(0, 8).map((p) => `<div class="dirrow"><div class="grow"><b>#${corto(p.id)} · ${E(p.local.nombre)}</b><div class="muted small">${E(p.estadoTxt)} · ${p.entrega === "envio" ? "envío" : "retira"} · ${new Date(p.creado).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })}</div></div></div>`).join("") : `<p class="muted" style="margin:0">No hay pedidos en curso.</p>`}</div>
-    <div class="box"><h3>Avisos de demora</h3><p class="small" style="margin:0 0 10px">Si un local tarda más de 5 minutos en aceptar un pedido, te llega una notificación a este celular (aunque tengas la app cerrada). Al local le repetimos el aviso cada 2 minutos, y si a los 15 no lo aceptó se cancela solo (si estaba pagado, el local le tiene que reembolsar la comida). Si nadie toma un envío en 3 minutos, se lo ofrecemos al repartidor con menos viajes del día.</p><div id="admpush"></div></div>
+    <div class="box"><h3>Avisos de demora</h3><p class="small" style="margin:0 0 10px">Si un local tarda más de 5 minutos en aceptar un pedido, te llega una notificación a este celular (aunque tengas la app cerrada). Al local le repetimos el aviso cada 2 minutos, y si a los 15 no lo aceptó se cancela solo (si estaba pagado, el local le tiene que reembolsar la comida). Si nadie toma un envío en 3 minutos, se lo ofrecemos al repartidor con menos viajes del día; si a los 10 sigue sin repartidor, te avisamos.</p><div id="admpush"></div></div>
     <a class="btn acc block" href="/admin" data-link style="justify-content:center;margin-top:4px">Abrir panel completo</a>
     <p class="hint" style="text-align:center">Solo vos ves esta pestaña: tu cuenta de Google está en la lista de administradores.</p>`;
   const botonesPush = (on) => {
@@ -2809,7 +2826,7 @@ async function vAdmin() {
         <div class="box" style="margin:0"><div class="muted small">Comisión cobrada</div><h3 style="font-size:26px">${$m(fee)}</h3></div></div>
       <div class="chips" id="fil" style="margin-top:6px">${[["activos", "En curso"], ["entregado", "Entregados"], ["cancelado", "Cancelados"], ["todos", "Todos"]].map(([k, t]) => `<button class="chip ${filtro === k ? "on" : ""}" data-f="${k}">${t}</button>`).join("")}</div>
       ${lista.length ? lista.map((p) => `<div class="ord s-${p.estado}" style="margin-top:10px"><div class="row between"><h3>${E(nombreLocal(p.slug))} · #${corto(p.id)}</h3><span class="pill ${p.estado}">${E(p.estadoTxt)}</span></div>
-        <div class="muted small">${hora(p.creado)} · ${hace(p.creado)} · ${E(p.cliente.nombre)} · ${p.entrega === "envio" ? "Envío " + E(p.zona) : "Retiro"}</div>
+        <div class="muted small">${hora(p.creado)} · ${hace(p.creado)} · ${E(p.cliente.nombre)} · ${p.entrega === "envio" ? "Envío " + E(p.zona) : p.mesa ? "Mesa " + p.mesa : "Retiro"}</div>
         <div class="kv"><div><span>Comida</span><b>${p.aConfirmar ? "a confirmar" : $m(p.subtotal)} ${p.pagado ? `<span class="pill ok">MP · ganaste ${$m(p.mpFee || 0)}</span>` : ""}</b></div>
         ${p.rep ? `<div><span>Repartidor${p.rep2 ? "es" : ""}</span><b>${E(p.rep.nombre)}${p.rep2 ? " y " + E(p.rep2.nombre) : ""}</b></div>` : ""}
         ${p.estado === "cancelado" && p.canceladoPor ? `<div><span>Canceló</span><b>${{ cliente: "El cliente", local: "El local", admin: "Vos", auto: "Solo (el local no respondió en 15 min)", pago: "Solo (el cliente no pagó a tiempo)" }[p.canceladoPor] || ""}</b></div>` : ""}</div>
@@ -2817,7 +2834,7 @@ async function vAdmin() {
         ${p.devolucion ? `<div class="dev ${p.devolucion.estado}">${p.devolucion.estado === "ok" ? "↩️" : "⚠️"} ${E(textoDevolucion(p.devolucion))}</div>` : ""}</div>`).join("") : `<div class="empty"><p>No hay pedidos acá.</p></div>`}`;
     $$("[data-acanc]", pb).forEach((b) => b.onclick = async () => {
       const p = pedidos.find((x) => x.id === b.dataset.acanc);
-      if (!confirm(`¿Cancelar el pedido #${corto(p.id)} de ${nombreLocal(p.slug)}?${p.pagado ? ` El local le va a tener que transferir ${$m(p.subtotal)} al cliente.` : ""}${p.rep ? ` Avisale a ${p.rep.nombre}${p.rep2 ? " y a " + p.rep2.nombre : ""}.` : ""}`)) return;
+      if (!confirm(`¿Cancelar el pedido #${corto(p.id)} de ${nombreLocal(p.slug)}?${p.pagado ? ` El local le va a tener que transferir ${$m(p.subtotal)} al cliente.` : ""}${p.rep ? ` Le llega un aviso a ${p.rep.nombre}${p.rep2 ? " y a " + p.rep2.nombre : ""}.` : ""}`)) return;
       b.disabled = true;
       try { const r = await api("admin/cancelar", { method: "POST", token: tok, body: { id: p.id } }); toast(r.devolucion ? `Cancelado. El local le debe ${$m(r.devolucion.monto)} al cliente` : "Pedido cancelado", 4500); await cargar(); pintar(); }
       catch (err) { toast(err.message, 4000); b.disabled = false; }
@@ -2825,7 +2842,7 @@ async function vAdmin() {
     $("#fil").onclick = (e) => { const b = e.target.closest(".chip"); if (b) { filtro = b.dataset.f; pintar(); } };
   }
   function tLocales(pb) {
-    const LS = structuredClone(data.locales);
+    const LS = structuredClone(data.locales), base = structuredClone(data.locales); // base: para guardar solo lo que cambiaste acá
     const cartas = {};
     const pend = LS.filter((l) => l.pendiente).length;
     pb.innerHTML = `${pend ? `<div class="notice warn" style="margin-top:12px">🏪 ${pend === 1 ? "Hay 1 local nuevo" : `Hay ${pend} locales nuevos`} esperando tu aprobación.</div>` : ""}<p class="muted small" style="margin:12px 0 0">Cada local tiene su link <b>${E(location.origin)}/r/&lt;dirección&gt;</b>. Ocultá los que todavía no aceptaron.</p><div id="ll"></div>
@@ -2921,7 +2938,7 @@ async function vAdmin() {
       for (const l of LS) if (!l.slug && l.nombre) l.slug = l.nombre.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
       Object.entries(cartas).forEach(([i, c]) => { LS[+i].categorias = c.valor(); });
       e.target.disabled = true;
-      try { await A("admin/locales", { method: "PUT", body: { locales: LS.map(({ _open, mp, tieneClave, ...l }) => l) } }); toast("Locales guardados"); await cargar(); pintar(); }
+      try { await A("admin/locales", { method: "PUT", body: { locales: LS.map(({ _open, mp, tieneClave, ...l }) => l), base } }); toast("Locales guardados"); await cargar(); pintar(); }
       catch (err) { toast(err.message, 4500); e.target.disabled = false; }
     };
   }
@@ -3024,7 +3041,7 @@ async function vAdmin() {
         <div class="box"><div class="lbl">Ventas de comida</div><div class="val">${$m(t.ventas)}</div><div class="sub">${pct(t.pagadoMp, t.ventas)}% pagado con MP</div></div>
         <div class="box"><div class="lbl">Pedidos entregados</div><div class="val">${t.entregados}</div><div class="sub">${t.cancelados} cancelados${t.enCurso ? ` · ${t.enCurso} en curso` : ""}</div></div>
         <div class="box"><div class="lbl">Ticket promedio</div><div class="val">${$m(t.ticket)}</div><div class="sub">Solo comida, sin envío</div></div>
-        <div class="box"><div class="lbl">Envíos</div><div class="val">${t.envios}</div><div class="sub">${$m(t.montoEnvios)} para repartidores · ${t.retiros} retiros</div></div>
+        <div class="box"><div class="lbl">Envíos</div><div class="val">${t.envios}</div><div class="sub">${$m(t.montoEnvios)} para repartidores · ${t.retiros} retiros${t.mesas ? ` · ${t.mesas} en mesas` : ""}</div></div>
       </div>
       ${cajaVis}
       ${t.aConfirmar ? `<p class="hint" style="margin-top:8px">${t.aConfirmar} pedido${t.aConfirmar > 1 ? "s" : ""} con precio «a confirmar» no suman a las ventas.</p>` : ""}

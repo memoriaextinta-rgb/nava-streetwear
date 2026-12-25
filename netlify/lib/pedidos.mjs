@@ -1,7 +1,7 @@
 // Pedidos: creación con precios del servidor, vistas según quién mira (cliente, local, repartidor) y cambios de estado.
 import { db, fail, randomId, str, timeId } from "./base.mjs";
 import { abierto, ajustes, linea, locales, repartidoresPara, tarifaDe, ubicacion, visible } from "./datos.mjs";
-import { avisarCancelado, avisarCliente, avisarPagado, avisarPedido } from "./avisos.mjs";
+import { avisarCancelado, avisarCanceladoRep, avisarCliente, avisarPagado, avisarPedido } from "./avisos.mjs";
 import { cuenta, pagoAprobado } from "./mp.mjs";
 
 const key = (id) => `pedidos/${id}`;
@@ -43,6 +43,8 @@ export async function crear(b) {
   if (items.some((x) => !x)) fail(400, "Un producto del pedido ya no está disponible. Actualizá la página.");
   const aConfirmar = items.some((x) => !(x.precio > 0));
   const subtotal = items.reduce((a, x) => a + x.precio * x.q, 0);
+  // El cliente manda el total que vio: si el local cambió un precio mientras tanto, se le avisa antes de pedir.
+  if (b.visto != null && Number(b.visto) !== subtotal) fail(409, `${l.nombre} cambió un precio recién. Revisá el nuevo total y volvé a tocar el botón.`);
   if (b.mesa != null) return crearMesa(b, l, items, aConfirmar, subtotal);
   if (aConfirmar) fail(400, `«${items.find((x) => !(x.precio > 0)).nombre}» todavía no tiene precio, así que no se puede pagar ni pedir. Sacalo del pedido para seguir.`);
   if (l.pedidoMinimo && subtotal < l.pedidoMinimo) fail(400, `El pedido mínimo en ${l.nombre} es de $${l.pedidoMinimo.toLocaleString("es-AR")}.`);
@@ -259,7 +261,7 @@ export async function accion(id, quien, acc, actor, extra = {}) {
   await guardar(p, r.etag);
   if (p.estado === "buscando") await vigilarRep(p);
   if (p.estado === "pago_pendiente") { await db().setJSON(VIGIA_PAGO + p.id, { t: Date.now() }); await avisarCliente(p); }
-  if (p.estado === "cancelado" && quien !== "cliente") await avisarCliente(p);
+  if (p.estado === "cancelado" && quien !== "cliente") { await avisarCliente(p); await avisarCanceladoRep(p); }
   return p;
 }
 

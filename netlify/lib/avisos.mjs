@@ -107,13 +107,13 @@ export async function avisarMesa(slug, n, motivo) {
   } catch (err) { console.error("aviso de mesa", err); }
 }
 
-/** Avisa al local que se canceló un pedido (sin botones): lo canceló el cliente, se canceló solo (`auto`), el cliente no pagó (`auto` = "pago") o lo pagaron ya cancelado (`auto` = "tarde"). */
+/** Avisa al local que se canceló un pedido (sin botones): lo canceló el cliente, se canceló solo (`auto`), el cliente no pagó (`auto` = "pago"), lo canceló el admin (`auto` = "admin") o lo pagaron ya cancelado (`auto` = "tarde"). */
 export async function avisarCancelado(p, auto = false) {
   try {
     const dev = p.devolucion ? ` Ya estaba pagado: transferile ${$m(p.devolucion.monto)} al cliente (entrá al panel).` : "";
     await enviar(p.slug, {
       title: `❌ Pedido #${p.id.slice(-4).toUpperCase()} cancelado`,
-      body: auto === "tarde" ? `${p.cliente.nombre} pagó un pedido que ya estaba cancelado.${dev} No lo prepares.` : auto === "pago" ? `${p.cliente.nombre} no pagó en 10 minutos. No lo prepares.` : auto ? `Se canceló solo porque no lo aceptaste en 15 minutos.${dev} No lo prepares.` : `${p.cliente.nombre} canceló su pedido.${dev} No lo prepares.`,
+      body: auto === "tarde" ? `${p.cliente.nombre} pagó un pedido que ya estaba cancelado.${dev} No lo prepares.` : auto === "pago" ? `${p.cliente.nombre} no pagó en 10 minutos. No lo prepares.` : auto === "admin" ? `Lo canceló Seven.${dev} No lo prepares.` : auto ? `Se canceló solo porque no lo aceptaste en 15 minutos.${dev} No lo prepares.` : `${p.cliente.nombre} canceló su pedido.${dev} No lo prepares.`,
     });
   } catch (err) { console.error("aviso de cancelación", err); }
 }
@@ -130,6 +130,29 @@ export async function ofrecerPedido(p, repId) {
       tag: "oferta-" + p.id, url: "/reparto", fijo: true,
     });
   } catch (err) { console.error("oferta a repartidor", err); return 0; }
+}
+
+/** Avisa a los repartidores que tenían el pedido que se canceló. */
+export async function avisarCanceladoRep(p) {
+  try {
+    await Promise.all([p.rep, p.rep2].filter(Boolean).map((r) => enviar(repPush(r.id), {
+      title: `❌ Pedido #${p.id.slice(-4).toUpperCase()} cancelado`,
+      body: `${p.canceladoPor === "local" ? `Lo canceló ${p.local?.nombre || "el local"}` : "Lo canceló Seven"}. No lo lleves; si ya lo retiraste, devolvelo al local.`,
+      tag: "cancelado-" + p.id, url: "/reparto", fijo: true,
+    })));
+  } catch (err) { console.error("aviso de cancelación al repartidor", err); }
+}
+
+/** Avisa al local y al admin que un pedido pagado sigue sin repartidor (`ultimo`: no se avisa más). */
+export async function avisarSinRepartidor(p, min, ultimo = false) {
+  const n = `#${p.id.slice(-4).toUpperCase()}`, hace = min < 60 ? `${min} minutos` : min < 120 ? "1 hora" : `${Math.floor(min / 60)} horas`;
+  const falta = p.rep ? "le falta el segundo repartidor" : "no tiene repartidor", fin = ultimo ? " Es el último aviso." : "";
+  try {
+    await Promise.all([
+      enviar(p.slug, { title: `🛵 El pedido ${n} ${falta}`, body: `Hace ${hace} que está pagado. Podés llevarlo vos («Lo llevo yo igual») o cancelarlo desde el panel.${fin}`, tag: "sinrep-" + p.id, url: "/local", fijo: true }),
+      enviar(ADMIN_PUSH, { title: `⚠️ Pedido ${n} de ${p.local?.nombre || p.slug}: ${falta}`, body: `Hace ${hace} que está pagado. Conseguí un repartidor o hablá con el local.${fin}`, tag: "sinrep-" + p.id, url: "/admin", fijo: true }),
+    ]);
+  } catch (err) { console.error("aviso sin repartidor", err); }
 }
 
 /** Mensaje escrito por el admin para un repartidor. Devuelve a cuántos celulares llegó. */

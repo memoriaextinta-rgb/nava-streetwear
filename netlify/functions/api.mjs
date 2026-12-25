@@ -4,7 +4,7 @@ import crypto from "node:crypto";
 import {
   HttpError, adminPassword, body, checkPw, db, fail, fotos, hashPw, json, makeToken, pause, readToken, safeEqual, str, verToken,
 } from "../lib/base.mjs";
-import { abierto, ajustes, cuitValido, guardarLocales, limpiarAjustes, limpiarLocal, locales, publico, visible } from "../lib/datos.mjs";
+import { abierto, ajustes, cambiarLocales, cuitValido, limpiarAjustes, limpiarLocal, locales, mezclarLocales, publico, visible } from "../lib/datos.mjs";
 import * as altas from "../lib/altas.mjs";
 import { callback, comisionPct, cuenta, desconectar, linkConectar, oauthListo, preferencia } from "../lib/mp.mjs";
 import { accion, conFee, crear, esDelRep, leer, listar, reembolsado, verificarPago, vistaCliente, vistaRep } from "../lib/pedidos.mjs";
@@ -240,7 +240,7 @@ async function rutas(req, partes) {
     }
     if (b === "pedidos" && m === "GET") {
       const ps = await listar(() => true, 150);
-      return json({ pedidos: ps.map((p) => ({ ...vistaCliente(p), slug: p.slug, cliente: p.cliente, direccion: p.direccion, rep: p.rep, rep2: p.rep2 || null, mpFee: p.mpFee })) });
+      return json({ pedidos: ps.map((p) => ({ ...vistaCliente(p), slug: p.slug, cliente: p.cliente, direccion: p.direccion, rep: p.rep, rep2: p.rep2 || null, mpFee: p.mesaCobro?.fee ?? p.mpFee, tarifa: p.mesaCobro?.tarifa ?? (p.tarifa || 0) })) });
     }
     if (b === "ajustes" && m === "PUT") {
       const crudo = await body(req), aj = limpiarAjustes(crudo), r = crudo?.responsable || {};
@@ -252,21 +252,22 @@ async function rutas(req, partes) {
       await db().setJSON("ajustes", aj); return json({ ok: true });
     }
     if (b === "locales" && m === "PUT") {
-      const prev = await locales();
-      // La clave y el dueño nunca vienen del navegador: se conservan los guardados.
-      const nuevos = ((await body(req)).locales || []).slice(0, 200).map((l) => {
-        const v = prev.find((x) => x.slug === l.slug);
-        return limpiarLocal({ ...l, pw: v?.pw || null, dueno: v?.dueno || "" });
-      });
-      const slugs = nuevos.map((l) => l.slug);
-      // Conectar Mercado Pago es obligatorio para publicar un local que se sumó desde la app.
-      for (const l of nuevos) {
-        if (!l.dueno || l.pendiente || !prev.find((x) => x.slug === l.slug)?.pendiente) continue;
-        if (!(await mpEstado(l.slug))) fail(400, `${l.nombre} todavía no conectó su Mercado Pago: es obligatorio para publicarlo.`);
-      }
-      if (nuevos.some((l) => !l.slug || !l.nombre)) fail(400, "Cada local necesita nombre y dirección web (slug).");
+      const d = await body(req);
+      // `base` es la lista como estaba al abrir el panel. Sin ella (una pestaña vieja) no se puede saber qué cambió.
+      if (!Array.isArray(d.locales) || !Array.isArray(d.base)) fail(409, "Hay una versión nueva del panel. Actualizá la página y volvé a guardar.");
+      const enviados = d.locales.slice(0, 200).map(limpiarLocal), slugs = enviados.map((l) => l.slug);
+      if (enviados.some((l) => !l.slug || !l.nombre)) fail(400, "Cada local necesita nombre y dirección web (slug).");
       if (new Set(slugs).size !== slugs.length) fail(400, "Hay dos locales con la misma dirección web.");
-      await guardarLocales(nuevos); return json({ ok: true });
+      await cambiarLocales(async (prev) => {
+        const nuevos = mezclarLocales(prev, d.base.slice(0, 200), enviados);
+        // Conectar Mercado Pago es obligatorio para publicar un local que se sumó desde la app.
+        for (const l of nuevos) {
+          if (!l.dueno || l.pendiente || !prev.find((x) => x.slug === l.slug)?.pendiente) continue;
+          if (!(await mpEstado(l.slug))) fail(400, `${l.nombre} todavía no conectó su Mercado Pago: es obligatorio para publicarlo.`);
+        }
+        return nuevos;
+      });
+      return json({ ok: true });
     }
     if (b === "mp-link" && m === "POST") {
       const slug = str((await body(req)).slug, 40), l = (await locales()).find((x) => x.slug === slug);
@@ -277,8 +278,9 @@ async function rutas(req, partes) {
     if (b === "clave-local" && m === "POST") {
       const d = await body(req), pw = str(d.password, 100);
       if (pw.length < 6) fail(400, "La contraseña del local necesita al menos 6 caracteres.");
-      const ls = await locales(), l = ls.find((x) => x.slug === d.slug); if (!l) fail(404, "No existe ese local.");
-      l.pw = hashPw(pw); await guardarLocales(ls); return json({ ok: true });
+      const clave = hashPw(pw);
+      await cambiarLocales((ls) => { const l = ls.find((x) => x.slug === d.slug); if (!l) fail(404, "No existe ese local."); l.pw = clave; });
+      return json({ ok: true });
     }
     if (b === "quejas" && m === "GET") return json({ quejas: await quejas.todas() });
     if (b === "push" && !c && m === "POST") { await avisos.suscribir(avisos.ADMIN_PUSH, (await body(req)).sub); return json({ ok: true }); }
@@ -317,6 +319,7 @@ async function rutas(req, partes) {
     }
     if (b === "cancelar" && m === "POST") {
       const p = await accion(str((await body(req)).id, 20), "admin", "cancelar");
+      await avisos.avisarCancelado(p, "admin");
       return json({ ok: true, estado: p.estado, devolucion: vistaCliente(p).devolucion });
     }
     fail(404, "No encontrado.");
@@ -359,14 +362,16 @@ async function rutas(req, partes) {
     if (b === "logo" && m === "PUT") {
       const logo = str((await body(req)).logo, 300);
       if (logo && !/^\/api\/foto\/[0-9a-f]{32}$/.test(logo)) fail(400, "Subí el logo de nuevo.");
-      const ls = await locales(), i = ls.findIndex((x) => x.slug === l.slug);
-      ls[i] = limpiarLocal({ ...ls[i], logo });
-      await guardarLocales(ls); return json({ ok: true, logo });
+      await cambiarLocales((ls) => { const x = ls.find((y) => y.slug === l.slug); if (!x) fail(404, "Ese local ya no está en la app."); x.logo = logo; });
+      return json({ ok: true, logo });
     }
     if (b === "carta" && m === "PUT") {
-      const d = await body(req), ls = await locales(), i = ls.findIndex((x) => x.slug === l.slug);
-      ls[i] = limpiarLocal({ ...ls[i], categorias: d.categorias ?? ls[i].categorias, pausado: d.pausado ?? ls[i].pausado, mesas: d.mesas ?? ls[i].mesas });
-      await guardarLocales(ls); return json({ ok: true });
+      const d = await body(req);
+      await cambiarLocales((ls) => {
+        const x = ls.find((y) => y.slug === l.slug); if (!x) fail(404, "Ese local ya no está en la app.");
+        for (const k of ["categorias", "pausado", "mesas"]) if (d[k] != null) x[k] = d[k];
+      });
+      return json({ ok: true });
     }
     if (b === "mesa" && m === "POST") {
       const d = await body(req), n = Number(d.n);

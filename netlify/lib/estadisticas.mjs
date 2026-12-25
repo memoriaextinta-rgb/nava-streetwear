@@ -27,23 +27,28 @@ export async function delMes(mesTxt, nombres = {}) {
   const porDia = Array.from({ length: r.dias }, (_, i) => ({ dia: i + 1, pedidos: 0, ventas: 0 }));
   const porHora = Array.from({ length: 24 }, (_, h) => ({ hora: h, pedidos: 0 }));
   const locs = new Map(), prods = new Map();
-  const t = { entregados: 0, cancelados: 0, enCurso: 0, ventas: 0, pagadoMp: 0, comision: 0, envios: 0, montoEnvios: 0, retiros: 0, aConfirmar: 0, tarifas: 0 };
+  const t = { entregados: 0, cancelados: 0, enCurso: 0, ventas: 0, pagadoMp: 0, comision: 0, envios: 0, montoEnvios: 0, retiros: 0, mesas: 0, aConfirmar: 0, tarifas: 0 };
   for (const p of ps) {
     if (p.estado === "pago_pendiente") continue; // nunca se pagó: no es un pedido real
     const L = locs.get(p.slug) || { slug: p.slug, nombre: nombres[p.slug] || p.local?.nombre || p.slug, pedidos: 0, ventas: 0, pagadoMp: 0, comision: 0, cancelados: 0 };
     locs.set(p.slug, L);
+    // Mesa: la tarifa de la cuenta está anotada en uno de sus pedidos (mesas.mjs). Si la cobró el mozo, no hay tarifa.
+    const tarifa = p.mesaCobro?.tarifa ?? (p.tarifa || 0), fee = p.mesaCobro?.fee ?? (p.mpFee || 0);
     if (p.estado === "cancelado") {
       t.cancelados++; L.cancelados++;
       // La tarifa no se devuelve: si el reembolso lo hizo el local, sigue siendo ganancia de Seven.
-      if (p.devolucion?.via === "local") { t.tarifas += p.tarifa || 0; t.comision += p.mpFee || 0; L.comision += p.mpFee || 0; }
+      if (p.devolucion?.via === "local") { t.tarifas += tarifa; t.comision += fee; L.comision += fee; }
       continue;
     }
     if (p.estado !== "entregado") { t.enCurso++; continue; }
     const comida = p.aConfirmar ? 0 : p.subtotal;
     t.entregados++; t.ventas += comida; L.pedidos++; L.ventas += comida;
     if (p.aConfirmar) t.aConfirmar++;
-    if (p.pagado) { t.tarifas += p.tarifa || 0; t.pagadoMp += comida; t.comision += p.mpFee || 0; L.pagadoMp += comida; L.comision += p.mpFee || 0; }
-    if (p.entrega === "envio") { t.envios++; t.montoEnvios += p.envio || 0; } else t.retiros++;
+    if (p.pagado) {
+      t.tarifas += tarifa; t.comision += fee; L.comision += fee;
+      if (p.pagoVia !== "mozo") { t.pagadoMp += comida; L.pagadoMp += comida; }
+    }
+    if (p.entrega === "envio") { t.envios++; t.montoEnvios += p.envio || 0; } else if (p.entrega === "mesa") t.mesas++; else t.retiros++;
     const f = new Date(p.creado), d = +fechaAR.format(f).slice(8, 10);
     porDia[d - 1].pedidos++; porDia[d - 1].ventas += comida;
     porHora[+horaAR.format(f) % 24].pedidos++;

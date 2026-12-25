@@ -48,16 +48,18 @@ const sumar = (ps) => cuentan(ps).reduce((a, p) => a + p.subtotal, 0);
  * Cierra la cuenta: anota cómo se pagó, marca sus pedidos como pagados y pasa a una cuenta nueva
  * los pedidos que se sumaron después del link de pago (esos todavía se deben).
  */
-async function cerrar(slug, n, pagados, ultima) {
+async function cerrar(slug, n, pagados, ultima, cobro = null) {
   await cambiar(slug, n, (m) => {
     const resto = m.cuenta.pedidos.filter((id) => !pagados.includes(id));
     m.ultima = ultima; m.llamado = null;
     m.cuenta = { ...nuevaCuenta(), pedidos: resto };
   });
   // Sin pagoId: si el local cancela después un pedido de una cuenta pagada, no se devuelve la cuenta entera.
+  // La tarifa se cobra una vez por cuenta: queda anotada en uno solo de sus pedidos, para las estadísticas.
+  let mesaCobro = cobro ? { tarifa: cobro.tarifa || 0, fee: cobro.fee ?? cobro.tarifa ?? 0 } : null;
   for (const id of pagados) {
     const r = await leerPedido(id);
-    if (r && !r.data.pagado && r.data.estado !== "cancelado") { try { await guardarPedido({ ...r.data, pagado: true }, r.etag); } catch { /* lo cambió el local recién */ } }
+    if (r && !r.data.pagado && r.data.estado !== "cancelado") { try { await guardarPedido({ ...r.data, pagado: true, pagoVia: ultima.via, ...(mesaCobro ? { mesaCobro } : {}) }, r.etag); mesaCobro = null; } catch { /* lo cambió el local recién */ } }
   }
 }
 
@@ -71,7 +73,7 @@ export async function verificar(slug, n) {
     if (!pago) continue;
     // Otro celular de la misma mesa ya la cerró con este mismo pago.
     if (m.ultima?.pagoId === String(pago.id)) return m;
-    await cerrar(slug, n, cb.pedidos, { t: Date.now(), via: "mp", total: cb.subtotal + cb.tarifa, pagoId: String(pago.id) });
+    await cerrar(slug, n, cb.pedidos, { t: Date.now(), via: "mp", total: cb.subtotal + cb.tarifa, pagoId: String(pago.id) }, cb);
     return (await leer(slug, n)).data;
   }
   return m;
@@ -120,6 +122,7 @@ export async function pagar(l, n, origin) {
     volver: `${origin}/m/${l.slug}/${n}`, aviso: `${origin}/api/mp/webhook?m=${l.slug}.${n}`,
   });
   if (!pref?.url) fail(502, "Mercado Pago no respondió. Probá de nuevo en un momento.");
+  cb.fee = pref.fee;
   await cambiar(l.slug, n, (m) => { m.cuenta.cobros = [...(m.cuenta.cobros || []), cb].slice(-6); });
   return pref.url;
 }

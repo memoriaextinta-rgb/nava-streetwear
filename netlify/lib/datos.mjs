@@ -1,5 +1,5 @@
 // Lectura y validación de los datos de la app: ajustes (zonas, cupos), locales con su carta, y precios del lado del servidor.
-import { db, str } from "./base.mjs";
+import { db, fail, str } from "./base.mjs";
 import { SEMILLA } from "./semilla.mjs";
 
 const N = (v) => Math.max(0, Math.round(Number(v) || 0));
@@ -66,7 +66,50 @@ export async function locales() {
   const l = (await db().get("locales", { type: "json" })) || SEMILLA.locales;
   return l.map(limpiarLocal);
 }
-export const guardarLocales = (l) => db().setJSON("locales", l.map(limpiarLocal));
+
+/**
+ * Lee los locales, los cambia con `fn` y los guarda solo si nadie los tocó en el medio (si no, vuelve a empezar
+ * con lo último). Así dos locales que guardan a la vez no se borran los cambios. `fn` recibe la lista y devuelve
+ * la lista nueva (o nada, si la cambió ahí mismo).
+ */
+export async function cambiarLocales(fn) {
+  for (let i = 0; i < 6; i++) {
+    const r = await db().getWithMetadata("locales", { type: "json" });
+    const ls = (r?.data || SEMILLA.locales).map(limpiarLocal);
+    const nuevos = ((await fn(ls)) || ls).map(limpiarLocal);
+    const res = await db().setJSON("locales", nuevos, r ? (r.etag ? { onlyIfMatch: r.etag } : {}) : { onlyIfNew: true });
+    if (!res || res.modified !== false) return nuevos;
+  }
+  fail(409, "Otra persona está guardando cambios. Probá de nuevo en un momento.");
+}
+
+const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+/**
+ * Junta lo que guarda el admin con lo que cambió mientras tenía el panel abierto. `base` es lo que el admin vio al
+ * abrirlo: lo que no tocó queda como está ahora guardado, y los locales que se sumaron en el medio no se pierden.
+ * Si los dos cambiaron lo mismo, avisa en vez de elegir uno.
+ */
+export function mezclarLocales(actuales, base, enviados) {
+  const de = (l) => new Map(l.map((x) => { const y = limpiarLocal(x); return [y.slug, y]; }));
+  const act = de(actuales), ant = de(base), env = enviados.map(limpiarLocal);
+  const out = [];
+  for (const e of env) {
+    const a = act.get(e.slug), b = ant.get(e.slug);
+    if (!a && b) { if (igual({ ...e, pw: null, dueno: "" }, { ...b, pw: null, dueno: "" })) continue; fail(409, `${e.nombre} ya no está en la app. Actualizá la página.`); }
+    if (a && !b) fail(409, `Ya hay un local con la dirección web «${e.slug}». Actualizá la página.`);
+    // La clave y el dueño nunca vienen del navegador: se conservan los guardados.
+    if (!a) { out.push({ ...e, pw: null, dueno: "" }); continue; }
+    const m = { ...a };
+    for (const k of Object.keys(e)) {
+      if (k === "pw" || k === "dueno" || igual(e[k], b[k]) || igual(e[k], a[k])) continue;
+      if (!igual(a[k], b[k])) fail(409, `${a.nombre} cambió ${k === "categorias" ? "su carta" : "sus datos"} mientras tenías el panel abierto. Actualizá la página y hacé tu cambio de nuevo.`);
+      m[k] = e[k];
+    }
+    out.push(m);
+  }
+  const mandados = new Set(env.map((e) => e.slug));
+  return [...out, ...actuales.filter((a) => !ant.has(a.slug) && !mandados.has(a.slug))];
+}
 
 const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
 function limpiarItem(x, i) {

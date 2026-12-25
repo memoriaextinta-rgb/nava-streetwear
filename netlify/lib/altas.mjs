@@ -1,7 +1,7 @@
 // Alta de locales desde la app: el dueño entra con Google (sin contraseña), carga los datos y queda
 // adentro de su panel al instante. Los clientes no lo ven hasta que el admin lo aprueba.
 import { fail, hashPw, makeToken, randomId, str } from "./base.mjs";
-import { guardarLocales, locales } from "./datos.mjs";
+import { cambiarLocales, locales } from "./datos.mjs";
 
 /** Locales por cuenta de Google y locales esperando aprobación a la vez: frenan altas en masa. */
 const POR_CUENTA = 3;
@@ -24,21 +24,22 @@ export async function sumar(sub, d) {
   if (direccion.length < 4) fail(400, "Escribí la dirección del local.");
   if (whatsapp.length < 8) fail(400, "Escribí el WhatsApp del local, con característica.");
   if (d?.acepta !== true) fail(400, "Tenés que confirmar que sos el dueño o encargado.");
-  const ls = await locales();
-  if (ls.filter((l) => l.dueno === sub).length >= POR_CUENTA) fail(409, `Una cuenta puede sumar hasta ${POR_CUENTA} locales. Escribinos si tenés más.`);
-  if (ls.filter((l) => l.pendiente).length >= PENDIENTES_MAX) fail(429, "Hay muchos locales esperando revisión. Probá de nuevo en un rato.");
-  const base = slugDe(nombre), usados = new Set(ls.map((l) => l.slug));
-  let slug = base;
-  for (let i = 2; usados.has(slug); i++) slug = `${base}-${i}`;
-  const l = {
-    slug, nombre, tipo, direccion, whatsapp: whatsapp.length <= 10 ? "549" + whatsapp : whatsapp,
-    descripcion: str(d?.descripcion, 200), horarioTexto: str(d?.horarioTexto, 80), kiosco: d?.kiosco === true,
-    // Nadie conoce esta clave: solo hace falta para que el panel funcione igual que con los demás locales.
-    pw: hashPw(randomId(24)), dueno: sub, pendiente: true, oculto: false, retiro: true, categorias: [],
-  };
-  ls.push(l);
-  await guardarLocales(ls);
-  const guardado = (await locales()).find((x) => x.slug === slug);
+  let slug = "";
+  const guardados = await cambiarLocales((ls) => {
+    if (ls.filter((l) => l.dueno === sub).length >= POR_CUENTA) fail(409, `Una cuenta puede sumar hasta ${POR_CUENTA} locales. Escribinos si tenés más.`);
+    if (ls.filter((l) => l.pendiente).length >= PENDIENTES_MAX) fail(429, "Hay muchos locales esperando revisión. Probá de nuevo en un rato.");
+    const base = slugDe(nombre), usados = new Set(ls.map((l) => l.slug));
+    slug = base;
+    for (let i = 2; usados.has(slug); i++) slug = `${base}-${i}`;
+    const l = {
+      slug, nombre, tipo, direccion, whatsapp: whatsapp.length <= 10 ? "549" + whatsapp : whatsapp,
+      descripcion: str(d?.descripcion, 200), horarioTexto: str(d?.horarioTexto, 80), kiosco: d?.kiosco === true,
+      // Nadie conoce esta clave: solo hace falta para que el panel funcione igual que con los demás locales.
+      pw: hashPw(randomId(24)), dueno: sub, pendiente: true, oculto: false, retiro: true, categorias: [],
+    };
+    ls.push(l);
+  });
+  const guardado = guardados.find((x) => x.slug === slug);
   return { local: guardado, token: sesionLocal(guardado), slug };
 }
 
