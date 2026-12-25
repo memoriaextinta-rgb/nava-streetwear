@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Torre Ámbar</title>
+<meta name="description" content="Recorrido interactivo de Torre Ámbar, un edificio de muestra. Girá la torre, elegí un piso y entrá a los ambientes en 360 grados.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<main id="stage" aria-label="Vista interactiva de la torre">
+  <div id="world">
+    <img id="day" alt="Torre Ámbar al atardecer" draggable="false"><img id="night" alt="" draggable="false">
+    <canvas id="mday" class="mir" width="1400" height="113" hidden></canvas><canvas id="mnight" class="mir" width="1400" height="113" hidden></canvas>
+    <canvas id="spin" width="1120" height="790"></canvas>
+    <svg id="floors" preserveAspectRatio="none" viewBox="0 0 1600 1000"></svg>
+    <div id="pins"></div>
+  </div>
+  <div id="veil"></div>
+</main>
+<p id="load" role="status">Preparando la torre…</p>
+<header>
+  <button id="home" type="button"><b>Torre Ámbar</b><span id="sub">20 pisos frente al parque</span></button>
+  <nav aria-label="Secciones"><button type="button" data-go="torre" aria-pressed="true">Residencias</button><button type="button" data-go="penthouse">Penthouse</button><button type="button" data-go="llegada">Llegada</button></nav>
+  <button id="book" class="cta" type="button">Agendar visita</button>
+</header>
+<aside id="card" aria-live="polite"></aside>
+<div id="picker" hidden><button id="pick" type="button" aria-expanded="false"><span>Elegir piso</span><b id="pickv"></b></button><div id="list" hidden></div></div>
+<div id="cards" hidden></div>
+<div id="foot"><p id="hint"></p>
+  <label id="time"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><input id="hour" type="range" min="0" max="100" value="0" aria-label="Hora del día"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M20 14.5A8.5 8.5 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/></svg><output id="clock"></output></label>
+  <small>Proyecto conceptual con datos de muestra</small></div>
+<dialog id="room"><canvas id="pano" tabindex="0" aria-label="Vista de 360 grados. Arrastra o usa las flechas para girar."></canvas>
+  <div id="dial"><svg viewBox="-24 -24 48 48" aria-hidden="true"><circle r="22"/><path id="cone" d="M0 0L-9-18A20 20 0 0 1 9-18Z"/><circle class="d" r="2.5"/></svg><b id="deg">0°</b></div>
+  <button id="close" type="button" aria-label="Cerrar">×</button>
+  <footer><div><small id="rfloor"></small><h2 id="rname"></h2><p id="rtext"></p></div><div class="btns"><button id="prev" type="button" aria-label="Ambiente anterior">‹</button><button id="next" type="button" aria-label="Ambiente siguiente">›</button><button class="cta" type="button" data-book>Agendar visita</button></div></footer>
+</dialog>
+<dialog id="form"><form method="dialog"><h2>Agendar visita</h2><p>Completa los datos y copia el mensaje para enviarlo a tu asesor.</p>
+  <label>Nombre<input id="f-nombre" autocomplete="name" required></label>
+  <label>Residencia<select id="f-piso"></select></label>
+  <div class="two"><label>Día<input id="f-dia" type="date" required></label><label>Hora<input id="f-hora" type="time" value="17:00" required></label></div>
+  <p id="msg" role="status"></p><div class="btns"><button type="button" id="fclose">Cancelar</button><button class="cta" id="copy" type="submit">Copiar mensaje</button></div></form></dialog>
+<script src="app.js"></script>
+</body></html>
