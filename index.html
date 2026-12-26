@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es-AR"><head><meta charset="utf-8">
+<title>Astor Tower | Recorrido interactivo</title>
+<meta name="description" content="Recorrido interactivo de Astor Tower, Buenos Aires 1463, Corrientes. Girá el edificio, mirá los departamentos en 3D y entrá a los ambientes en 360 grados.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="tema.css">
+</head><body data-v="torre">
+<main id="stage" aria-label="Vista interactiva del edificio">
+  <div id="world">
+    <img id="day" alt="Astor Tower de día" draggable="false"><img id="night" alt="" draggable="false">
+    <canvas id="mday" class="mir" width="1400" height="113" hidden></canvas><canvas id="mnight" class="mir" width="1400" height="113" hidden></canvas>
+    <canvas id="spin" width="1120" height="790"></canvas>
+    <svg id="floors" preserveAspectRatio="none" viewBox="0 0 1600 1000"></svg>
+    <div id="pins"></div>
+  </div>
+</main>
+<p id="load" role="status">Preparando el edificio…</p>
+<header>
+  <button id="home" type="button"><b>Astor Tower</b><span>Buenos Aires 1463, Barrio La Cruz</span></button>
+  <nav aria-label="Secciones"><button type="button" data-go="torre">Edificio</button><button type="button" data-go="depto">Departamentos</button><button type="button" data-go="proyecto">Proyecto</button></nav>
+  <div class="acc"><a class="ig" href="https://www.instagram.com/centricaspropiedades/" target="_blank" rel="noopener" aria-label="Instagram de Céntricas Propiedades"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle class="p" cx="17.2" cy="6.8" r="1.1"/></svg><span>Instagram</span></a><a class="cta" data-wa target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.800 13.500L3 21l4.600-1.200A9 9 0 1 0 12 3z"/><path class="p" d="M9 7.800c-.9.300-1.400 1.200-1.200 2.200.5 2.800 3.400 5.700 6.200 6.200 1 .2 1.900-.300 2.200-1.200l-2-1.200-1 .9c-1.300-.5-2.400-1.600-2.900-2.900l.9-1z"/></svg>WhatsApp</a></div>
+</header>
+<aside id="card" aria-live="polite"></aside>
+<section id="info" hidden></section>
+<section id="proy" hidden><h1>Torre de diseño en Barrio La Cruz</h1><p>Departamentos en pozo de 1, 2 y 3 dormitorios con cochera, y oficinas.</p>
+  <dl><div><dt>Dirección</dt><dd>Buenos Aires 1463</dd></div><div><dt>Entrega inicial</dt><dd>30% o 40%</dd></div><div><dt>Saldo</dt><dd>Hasta en 50 cuotas</dd></div><div><dt>De contado</dt><dd>Precio exclusivo</dd></div></dl>
+  <div class="btns"><button class="cta" type="button" data-book>Coordinar visita</button><a class="sec" href="https://www.google.com/maps/search/?api=1&amp;query=Buenos%20Aires%201463%2C%20Corrientes%2C%20Argentina" target="_blank" rel="noopener">Ver en el mapa</a></div>
+  <address><b>Céntricas Propiedades</b><span>Misiones 903, Corrientes</span><a data-wa target="_blank" rel="noopener">Sergio: 3794 78-8649 (WhatsApp)</a><a href="tel:+543794034682">Juan: 3794 03-4682</a><a href="https://www.instagram.com/centricaspropiedades/" target="_blank" rel="noopener">@centricaspropiedades</a></address>
+</section>
+<div id="picker" hidden><button id="pick" type="button" aria-expanded="false"><span>Departamento</span><b id="pickv"></b></button><div id="list" hidden></div></div>
+<div id="foot"><p id="hint"></p>
+  <label id="time"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><input id="hour" type="range" min="0" max="100" value="0" aria-label="Hora del día"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M20 14.5A8.5 8.5 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/></svg><output id="clock"></output></label>
+  <small>Propuesta de muestra, no oficial. Imágenes ilustrativas.</small></div>
+<dialog id="room"><canvas id="pano" tabindex="0" aria-label="Vista de 360 grados. Arrastrá o usá las flechas para girar."></canvas>
+  <div id="dial"><svg viewBox="-24 -24 48 48" aria-hidden="true"><circle r="22"/><path id="cone" d="M0 0L-9-18A20 20 0 0 1 9-18Z"/><circle class="d" r="2.5"/></svg><b id="deg">0°</b></div>
+  <button id="close" type="button" aria-label="Cerrar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button>
+  <footer><div><small id="rfloor"></small><h2 id="rname"></h2><p id="rtext"></p></div><div class="btns"><button id="prev" type="button" aria-label="Ambiente anterior">‹</button><button id="next" type="button" aria-label="Ambiente siguiente">›</button><button class="cta" type="button" data-book>Coordinar visita</button></div></footer>
+</dialog>
+<dialog id="form"><form method="dialog"><h2>Coordinar visita</h2><p>Completá los datos y se abre WhatsApp con el mensaje listo para enviar a Sergio.</p>
+  <label>Nombre<input id="f-nombre" autocomplete="name" required></label>
+  <label>Departamento<select id="f-piso"></select></label>
+  <div class="two"><label>Día<input id="f-dia" type="date" required></label><label>Hora<input id="f-hora" type="time" value="17:00" required></label></div>
+  <div class="btns"><button type="button" id="fclose">Cancelar</button><button class="cta" type="submit">Abrir WhatsApp</button></div></form></dialog>
+<script src="config.js"></script><script src="app.js"></script>
+</body></html>
