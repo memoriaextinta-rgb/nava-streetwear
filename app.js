@@ -23,41 +23,47 @@ function box(){const W=innerWidth,H=innerHeight,w=Math.max(W,H*asp);return{w,h:w
 function place(){limit();world.style.transform=`translate(${cam.x}px,${cam.y}px) scale(${cam.s})`;$('pins').style.setProperty('--k',1/cam.s);$('pins').querySelectorAll('.pin span').forEach(e=>{const o=e._d||0,r=e.getBoundingClientRect(),l=r.left-o,x=r.right-o,d=x<0||l>innerWidth?0:l<8?8-l:x>innerWidth-8?innerWidth-8-x:0;if(d!==o){e._d=d;e.style.setProperty('--dx',d+'px')}})}
 function fit(){const b=box();world.style.width=b.w+'px';world.style.height=b.h+'px';cam.s=1;cam.x=(innerWidth-b.w)/2;cam.y=(innerHeight-b.h)/2;place();draw()}
 /* ---------- giro de la torre ---------- */
-/* 120 fotos reales por vuelta. Siempre se muestra una foto completa, la más cercana al ángulo: nada se deforma ni se mezcla. */
-const K=120,STEP=360/K,REST=STEP,mod=(a,b)=>((a%b)+b)%b,SP=[{im:{},tx:{},q:{}},{im:{},tx:{},q:{}}];
-const url=(k,j)=>`img/spin_${VV}${k}_${String(mod(j+DES,K)).padStart(3,'0')}.webp`;
+/* 120 fotos reales por vuelta. Entre una y la siguiente, cada punto se desliza hasta su lugar según la profundidad real del modelo (mapas mov_), así el giro es continuo. En reposo siempre queda una foto real. */
+const K=120,STEP=360/K,REST=STEP,mod=(a,b)=>((a%b)+b)%b,capa=()=>({im:{},tx:{},q:{},mal:{},n:0}),SP=[capa(),capa(),capa()];
+const url=(k,j)=>`img/${k===2?'mov_'+VV:'spin_'+VV+k}_${String(mod(j+DES,K)).padStart(3,'0')}.webp`;
 const sc=$('spin');sc.width=MOV?720:1280;sc.height=MOV?1440:800;let sg=null,su={},s2=null;
 const VS='attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
-const FS=`precision highp float;varying vec2 v;uniform float n;uniform sampler2D A,C;void main(){gl_FragColor=vec4(mix(texture2D(A,v),texture2D(C,v),n).rgb,1.);}`;
+const FS=`precision highp float;varying vec2 v;uniform float t,n;uniform sampler2D A,B,C,D,M;
+vec2 f(vec3 m){return(m.xy*2.-1.)*vec2(.27,.02);}
+void main(){if(t==0.){gl_FragColor=vec4(mix(texture2D(A,v),texture2D(C,v),n).rgb,1.);return;}
+vec3 m=texture2D(M,v).rgb;m=texture2D(M,v-(t-.5)*f(m)).rgb;m=texture2D(M,v-(t-.5)*f(m)).rgb;vec2 d=f(m),a=v-t*d,b=v+(1.-t)*d;
+float x=(1.-t)*clamp(m.b*2.,.02,1.),y=t*clamp(2.-m.b*2.,.02,1.);y/=x+y;
+vec3 c=mix(texture2D(A,a),texture2D(B,b),y).rgb;if(n>0.)c=mix(c,mix(texture2D(C,a),texture2D(D,b),y).rgb,n);gl_FragColor=vec4(c,1.);}`;
 function initSpin(){sg=sc.getContext('webgl',{alpha:false,antialias:false});if(!sg){s2=sc.getContext('2d');return}const g=sg,sh=(t,c)=>{const o=g.createShader(t);g.shaderSource(o,c);g.compileShader(o);return o},p=g.createProgram();g.attachShader(p,sh(g.VERTEX_SHADER,VS));g.attachShader(p,sh(g.FRAGMENT_SHADER,FS));g.linkProgram(p);g.useProgram(p);
- g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);const l=g.getAttribLocation(p,'p');g.enableVertexAttribArray(l);g.vertexAttribPointer(l,2,g.FLOAT,false,0,0);for(const k of'nAC')su[k]=g.getUniformLocation(p,k);g.uniform1i(su.A,0);g.uniform1i(su.C,2);g.viewport(0,0,sc.width,sc.height);for(const s of SP){s.tx={};s.q={}}}
+ g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);const l=g.getAttribLocation(p,'p');g.enableVertexAttribArray(l);g.vertexAttribPointer(l,2,g.FLOAT,false,0,0);for(const k of'tnABCDM')su[k]=g.getUniformLocation(p,k);[...'ABCDM'].forEach((k,i)=>g.uniform1i(su[k],i));g.viewport(0,0,sc.width,sc.height);for(const s of SP){s.tx={};s.q={}}}
 sc.addEventListener('webglcontextlost',e=>e.preventDefault());sc.addEventListener('webglcontextrestored',()=>{initSpin();if(ang)kick()});
-/* primero 24 vistas repartidas, luego se completan los huecos; siempre antes las más cercanas al ángulo actual */
-function loadSpin(k){const S=SP[k];if(S.on)return;S.on=1;const left=[...Array(K).keys()].slice(),lv=j=>j%4===0?0:j%2===0?1:2;let ok=0;
- const next=()=>{if(!left.length)return;const c=ang/STEP,d=j=>{const x=mod(j-c,K);return Math.min(x,K-x)};left.sort((a,b)=>lv(b)-lv(a)||d(b)-d(a));const j=left.pop(),im=new Image;
-  im.onload=()=>{S.im[j]=im;if(++ok===24&&!k){has.spin=1;ui()}if(view==='torre'){if(ang)kick();else if(sg&&!k)want(0,0)}next()};im.onerror=next;im.src=url(k,j)};for(let i=0;i<4;i++)next()}
+const lejos=j=>{const x=mod(j-ang/STEP,K);return Math.min(x,K-x)};
+/* se bajan siempre primero las vistas más cercanas al ángulo actual: el giro avanza sin saltear ninguna */
+function loadSpin(k){const S=SP[k];if(S.on)return;S.on=1;const left=[...Array(K).keys()],tries={};
+ const next=()=>{if(!left.length)return;let m=0;for(let i=1;i<left.length;i++)if(lejos(left[i])<lejos(left[m]))m=i;const j=left.splice(m,1)[0],im=new Image;
+  im.onload=()=>{S.im[j]=im;if(++S.n>=30&&SP[0].n>=30&&!has.spin){has.spin=1;ui()}if(view==='torre'){if(ang)kick();else if(sg)want(k,1)}next()};im.onerror=()=>{if((tries[j]=(tries[j]||0)+1)<3)left.push(j);else S.mal[j]=1;setTimeout(next,400)};im.src=url(k,j)};for(let i=0;i<5;i++)next()}
 /* solo las vistas cercanas viven en la memoria gráfica */
-function want(k,dir){const S=SP[k],c=Math.floor(ang/STEP),L=[0,1,dir<0?-1:2,dir<0?-2:3,dir<0?-3:4,dir<0?2:-1];for(const o of L){let j=mod(c+o,K),s=o>0?1:-1;for(let i=0;i<4&&!S.im[j];i++)j=mod(j+s,K);if(S.im[j]&&!S.tx[j]&&!S.q[j]&&Object.keys(S.q).length<2){S.q[j]=1;const put=b=>{if(!sg||!S.q[j])return;const g=sg,t=g.createTexture();g.activeTexture(g.TEXTURE4);g.bindTexture(g.TEXTURE_2D,t);g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,b);for(const[a,v]of[[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,a,v);S.tx[j]=t;delete S.q[j];if(!ang&&!S.w){S.w=1;g.drawArrays(g.TRIANGLES,0,3)}if(b.close)b.close();
-   const c=ang/STEP,d=i=>{const x=mod(i-c,K);return Math.min(x,K-x)},ks=Object.keys(S.tx).map(Number);if(ks.length>14){const f=ks.sort((a,b)=>d(b)-d(a))[0];g.deleteTexture(S.tx[f]);delete S.tx[f]}kick()};
+function want(k,dir){const S=SP[k],c=Math.floor(ang/STEP+1e-4),L=dir<0?[0,1,-1,-2,-3,-4,-5,2]:[0,1,2,3,4,5,6,-1];for(const o of L){const j=mod(c+o,K);if(S.im[j]&&!S.tx[j]&&!S.q[j]&&Object.keys(S.q).length<4){S.q[j]=1;const put=b=>{if(!sg||!S.q[j])return;const g=sg,t=g.createTexture();g.activeTexture(g.TEXTURE7);g.bindTexture(g.TEXTURE_2D,t);g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,b);for(const[a,v]of[[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,a,v);S.tx[j]=t;delete S.q[j];if(b.close)b.close();
+   const ks=Object.keys(S.tx).map(Number);if(ks.length>14){const f=ks.sort((a,b)=>lejos(b)-lejos(a))[0];g.deleteTexture(S.tx[f]);delete S.tx[f]}if(ang||S.n)kick()};
    self.createImageBitmap?createImageBitmap(S.im[j]).then(put,()=>put(S.im[j])):put(S.im[j])}}}
-function pair(S){const c=ang/STEP,ks=Object.keys(S.tx).map(Number);if(!ks.length)return null;let a=ks[0],b=a,da=1e9,db=1e9;for(const j of ks){const x=mod(c-j+1e-6,K),y=mod(j-c-1e-6,K);if(x<da){da=x;a=j}if(y<db){db=y;b=j}}return{a,b,da,db}}
-/* pinta el ángulo actual; false si aún no hay ninguna vista cargada */
+/* pinta el ángulo actual; false si todavía falta alguna de las vistas que necesita */
 function spin(){ang=mod(ang,360);if(ang<.02||ang>359.98){ang=0;sc.classList.remove('on');return true}
- if(s2){const f=SP[0].im[Math.round(ang/STEP)%K];if(!f)return false;s2.globalAlpha=1;s2.drawImage(f,0,0,sc.width,sc.height);sc.classList.add('on');return true}
- if(night>0)loadSpin(1);want(0,vel);if(night>0)want(1,vel);const p=pair(SP[0]);if(!p||Math.min(p.da,p.db)>8)return false;
- const g=sg,q=pair(SP[1]),bind=(i,t)=>{g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,t)};
- let{a,b,da,db}=p,nn=0;if(night>0&&q&&SP[1].tx[a]&&SP[1].tx[b])nn=night;else if(night>0&&q){const A=Object.keys(SP[1].tx).map(Number).filter(j=>SP[0].tx[j]);if(A.length){const c=ang/STEP;a=A.reduce((m,j)=>mod(c-j+1e-6,K)<mod(c-m+1e-6,K)?j:m);b=A.reduce((m,j)=>mod(j-c-1e-6,K)<mod(m-c-1e-6,K)?j:m);da=mod(c-a+1e-6,K);db=mod(b-c-1e-6,K);if(Math.min(da,db)<8)nn=night;else({a,b,da,db}=p)}}
- if(da>K/2)a=b,da=-db;if(db>K/2)b=a,db=-da;const j=db<da?b:a;
- bind(0,SP[0].tx[j]);bind(2,SP[nn?1:0].tx[j]);g.uniform1f(su.n,nn);g.drawArrays(g.TRIANGLES,0,3);sc.classList.add('on');return true}
+ const c=ang/STEP,i=Math.floor(c+1e-3)%K,j=(i+1)%K;let t=Math.max(0,c-i);if(t<.004||t>1)t=0;
+ if(s2){const f=SP[0].im[Math.round(c)%K];if(!f)return false;s2.drawImage(f,0,0,sc.width,sc.height);sc.classList.add('on');return true}
+ const dir=vel||goal-turnA;if(night>0)loadSpin(1);want(0,dir);want(2,dir);if(night>0)want(1,dir);
+ const D=SP[0],N=SP[1],M=SP[2],g=sg,roto=D.mal[i]||D.mal[j]||M.mal[i];let a=D.tx[i],b=D.tx[j],m=M.tx[i],p=N.tx[i],q=N.tx[j],n=night;
+ if(roto||N.mal[i]||N.mal[j]){t=0;a=a||b;b=a;p=p||q;if(!a){const ks=Object.keys(D.tx).map(Number).sort((x,y)=>lejos(x)-lejos(y));if(!ks.length)return false;a=D.tx[ks[0]];p=null}if(!p)n=0}
+ else if(!a||t&&(!b||!m)||n>0&&(!p||t&&!q))return false;
+ [a,b||a,n?p:a,n?q||p:a,m||a].forEach((x,u)=>{g.activeTexture(g.TEXTURE0+u);g.bindTexture(g.TEXTURE_2D,x)});g.uniform1f(su.t,t);g.uniform1f(su.n,n);g.drawArrays(g.TRIANGLES,0,3);sc.classList.add('on');return true}
 /* movimiento: el ángulo persigue al dedo, conserva la inercia y termina suavemente en la foto más cercana */
 let goal=0,vel=0,mraf=0,mt=0,still=true;
 function kick(){if(!mraf){mt=0;mraf=requestAnimationFrame(tick)}}
 function tick(now){mraf=0;if(view!=='torre'||busy)return;const dt=mt?Math.min(50,now-mt):16;mt=now;const held=P.size>0;
  if(!held){if(Math.abs(vel)>4&&!calm){const q=Math.exp(-dt/420);goal+=vel*.42*(1-q);vel*=q}else{vel=0;goal+=(Math.round(goal/REST)*REST-goal)*(1-Math.exp(-dt/160))}}
- const gap=goal-turnA;turnA+=gap*(1-Math.exp(-dt/55));const rest=!held&&!vel&&Math.abs(Math.round(turnA/REST)*REST-turnA)<.03;if(rest){turnA=goal=mod(Math.round(turnA/REST)*REST,360)}
- const keep=ang;ang=turnA;if(!spin())ang=keep;if(rest){if(!still){still=true;draw();$('floors').style.visibility=''}return}
+ const keep=turnA;turnA+=(goal-turnA)*(1-Math.exp(-dt/55));const rest=!held&&!vel&&Math.abs(Math.round(turnA/REST)*REST-turnA)<.03;if(rest){turnA=goal=Math.round(turnA/REST)*REST}
+ ang=turnA;const listo=spin();if(!listo){ang=turnA=keep;const f=goal-keep;if(Math.abs(f)>45&&!held)goal=keep+Math.sign(f)*45}if(rest&&listo){turnA=goal=ang;if(!still){still=true;draw();$('floors').style.visibility=''}return}
  mraf=requestAnimationFrame(tick)}
-let turnA=0;function turn(d){pickUnit(null);if(still){still=false;turnA=goal=ang;$('floors').style.visibility='hidden'}loadSpin(0);goal+=d;kick()}
+let turnA=0;function turn(d){pickUnit(null);if(still){still=false;turnA=goal=ang;$('floors').style.visibility='hidden'}loadSpin(0);loadSpin(2);goal+=d;kick()}
 function stopSpin(){cancelAnimationFrame(mraf);mraf=0;vel=goal=turnA=ang=0;still=true;$('floors').style.visibility='';sc.classList.remove('on')}
 initSpin();
 /* ---------- selección de piso ---------- */
@@ -93,7 +99,7 @@ addEventListener('pointermove',e=>{if(!P.has(e.pointerId)){if(e.pointerType==='m
  if(P.size===2){const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);zoom(d/pinch,(a[0]+b[0])/2,(a[1]+b[1])/2);pinch=d;return}
  if(view==='torre'&&cam.s<1.05){mv.push([e.timeStamp,dx]);if(mv.length>12)mv.shift();turn(-dx*DEG())}else{cam.x+=dx;cam.y+=dy;place()}});
 const DEG=()=>Math.min(.32,150/innerWidth);
-const up=e=>{if(!P.delete(e.pointerId))return;if(!P.size){stage.classList.remove('drag');if(moved<7&&e.type==='pointerup'){const t=document.elementFromPoint(e.clientX,e.clientY),p=t&&t.closest('#floors path');if(p){pickUnit(p.dataset.u)}else if(view==='torre'&&t&&!t.closest('#card'))pickUnit(null)}else if(view==='torre'){const r=mv.filter(m=>e.timeStamp-m[0]<90);vel=r.length>1?Math.max(-260,Math.min(260,-r.reduce((a,m)=>a+m[1],0)*DEG()*1000/Math.max(24,e.timeStamp-r[0][0]))):0;if(Math.abs(vel)>4){const v=vel;vel=(Math.round((goal+v*.42)/REST)*REST-goal)/.42;if(vel*v<0)vel=0}kick()}}};
+const up=e=>{if(!P.delete(e.pointerId))return;if(!P.size){stage.classList.remove('drag');if(moved<7&&e.type==='pointerup'){const t=document.elementFromPoint(e.clientX,e.clientY),p=t&&t.closest('#floors path');if(p){pickUnit(p.dataset.u)}else if(view==='torre'&&t&&!t.closest('#card'))pickUnit(null)}else if(view==='torre'){const r=mv.filter(m=>e.timeStamp-m[0]<90);vel=r.length>1?Math.max(-200,Math.min(200,-r.reduce((a,m)=>a+m[1],0)*DEG()*1000/Math.max(24,e.timeStamp-r[0][0]))):0;if(Math.abs(vel)>4){const v=vel;vel=(Math.round((goal+v*.42)/REST)*REST-goal)/.42;if(vel*v<0)vel=0}kick()}}};
 addEventListener('pointerup',up);addEventListener('pointercancel',up);
 function zoom(k,x,y){const s=Math.min(3.2,Math.max(1,cam.s*k));k=s/cam.s;cam.x=x-(x-cam.x)*k;cam.y=y-(y-cam.y)*k;cam.s=s;place()}
 stage.addEventListener('wheel',e=>{e.preventDefault();if(!busy)zoom(Math.exp(-e.deltaY*.0016),e.clientX,e.clientY)},{passive:false});
@@ -133,5 +139,5 @@ document.querySelectorAll('[data-wa]').forEach(a=>a.href=wa(saludo+'Quiero más 
 $('hour').addEventListener('input',hour);let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(async()=>{if(wide()===MOV&&!document.querySelector('dialog[open]'))return location.reload();pickUnit(null);await show();fit();dirty=true},120)});
 function route(first){const h=location.hash.slice(1);let v='torre',n=null;if(h.startsWith('depto-')&&UN[h.slice(6)]){v='depto';n=h.slice(6)}else if(h==='proyecto')v=h;if(first){view=v;if(n)unit=n}else if(v!==view||n&&n!==unit)go(v,n)}
 addEventListener('hashchange',function f(){busy?setTimeout(f,200):route(false)});
-route(true);ui();hour();show().then(()=>{$('load').classList.add('off');setTimeout(()=>{loadSpin(0)},1200)}).catch(()=>$('load').textContent='No se pudieron cargar las imágenes. Recargá la página.');
+route(true);ui();hour();show().then(()=>{$('load').classList.add('off');setTimeout(()=>{loadSpin(0);loadSpin(2)},250)}).catch(()=>$('load').textContent='No se pudieron cargar las imágenes. Recargá la página.');
 }
