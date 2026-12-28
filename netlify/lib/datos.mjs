@@ -157,7 +157,7 @@ export function limpiarLocal(l) {
     directo: l?.directo === true, alias: str(l?.alias, 30), titular: str(l?.titular, 60),
     pedidoMinimo: N(l?.pedidoMinimo),
     // Modo mesa: cuántas mesas con QR tiene el local (0 = apagado).
-    mesas: l?.directo === true ? 0 : Math.min(80, Math.max(0, Math.floor(Number(l?.mesas) || 0))),
+    mesas: !MESAS || l?.directo === true ? 0 : Math.min(80, Math.max(0, Math.floor(Number(l?.mesas) || 0))),
     categorias: (Array.isArray(l?.categorias) ? l.categorias : []).slice(0, 40).map((c, i) => ({
       id: str(c?.id, 40) || `c${i}`, nombre: str(c?.nombre, 60),
       items: (Array.isArray(c?.items) ? c.items : []).slice(0, 120).map(limpiarItem).filter((x) => x.nombre),
@@ -170,6 +170,8 @@ export function limpiarLocal(l) {
 
 /** Transferencia al alias del local en los locales directos. Apagada: por ahora se paga solo en efectivo. */
 const TRANSFERENCIA = false;
+/** Pedidos desde la mesa con QR: apagado para todos los locales. */
+const MESAS = process.env.MESAS === "1";
 /** Formas de pago que acepta el local para un pedido con envío o retiro. La primera es la de siempre. */
 export const pagosDe = (l) => l.directo ? (TRANSFERENCIA && l.alias && l.titular ? ["efectivo", "transferencia"] : ["efectivo"]) : l.efectivo ? ["efectivo"] : ["mp"];
 /** ¿Lo ven los clientes? Los ocultos y los que esperan aprobación, no. */

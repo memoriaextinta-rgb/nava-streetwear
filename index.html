@@ -2621,31 +2621,6 @@ function mesasHtml(ms) {
       <small>${x.pagada ? `✅ Pagó ${$m(x.pagada.total)}${x.pagada.via === "mp" ? " con Mercado Pago" : " al mozo"}` : `${x.pedidos} pedido${x.pedidos === 1 ? "" : "s"} · cuenta ${$m(x.total)}`}</small></div>
       <div class="row" style="gap:6px;flex:none">${x.llamado ? `<button class="btn sm" data-mesa="atendido" data-n="${x.n}">Ya fui</button>` : ""}${x.pedidos ? `<button class="btn ok sm" data-mesa="cobrada" data-n="${x.n}">Cobrada</button>` : ""}</div></div>`).join("")}</div>`;
 }
-const cargarQr = () => window.qrcode ? Promise.resolve() : new Promise((ok, mal) => {
-  const s = document.createElement("script"); s.src = "/vendor/qrcode/qrcode.js";
-  s.onload = ok; s.onerror = () => mal(new Error("No se pudo cargar el generador de QR. Probá de nuevo."));
-  document.head.append(s);
-});
-/** Hoja para imprimir con un QR por mesa (cada uno abre la carta de esa mesa). */
-async function imprimirQrMesas(l) {
-  const w = window.open("", "_blank");
-  if (!w) return toast("Tu navegador bloqueó la ventana. Permití ventanas emergentes y probá de nuevo.", 5000);
-  try { await cargarQr(); } catch (e) { w.close(); return toast(e.message, 4000); }
-  const tarjetas = Array.from({ length: l.mesas }, (_, i) => i + 1).map((n) => {
-    const q = qrcode(0, "M"); q.addData(`${location.origin}/m/${l.slug}/${n}`); q.make();
-    return `<div class="t"><div class="loc">${E(l.nombre)}</div><div class="n">Mesa ${n}</div>${q.createSvgTag({ cellSize: 6, margin: 2, scalable: true })}<div class="tx">Escaneá para ver la carta, pedir, llamar al mozo y pagar</div><div class="sv">Seven</div></div>`;
-  }).join("");
-  w.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QR de mesas · ${E(l.nombre)}</title><style>
-    @page{size:A4;margin:10mm}body{font-family:system-ui,-apple-system,sans-serif;margin:0;padding:10px;background:#fff;color:#111}
-    .bar{text-align:center;margin-bottom:12px}.bar button{font:inherit;font-size:17px;font-weight:700;padding:12px 22px;border-radius:12px;border:0;background:#111;color:#fff}.bar p{color:#555;margin:8px 0 0}
-    .g{display:grid;grid-template-columns:repeat(2,1fr);gap:6mm}
-    .t{border:1.5px dashed #999;border-radius:5mm;padding:4mm;text-align:center;break-inside:avoid;page-break-inside:avoid}
-    .t svg{width:48mm;height:48mm;display:block;margin:2mm auto}
-    .loc{font-weight:700;font-size:13pt}.n{font-size:24pt;font-weight:800;line-height:1.1}.tx{font-size:10pt}.sv{font-size:8.5pt;color:#777;margin-top:1.5mm}
-    @media print{.bar{display:none}body{padding:0}}
-  </style></head><body><div class="bar"><button onclick="print()">🖨️ Imprimir</button><p>Recortá por la línea punteada y pegá cada QR en su mesa.</p></div><div class="g">${tarjetas}</div></body></html>`);
-  w.document.close();
-}
 let avisoMpRef = null;
 async function vPanelLocal() {
   document.title = "Mi local · Seven";
@@ -2796,21 +2771,10 @@ async function vPanelLocal() {
           : `<div class="notice warn">💳 <b>Elegí cómo cobrar.</b> Conectá tu Mercado Pago o pedinos cobrar en efectivo. Hasta entonces no te entran pedidos.</div><p class="small">Conectá tu cuenta para cobrar los pedidos online. La plata entra directo a tu Mercado Pago${data.comision ? `; Seven se queda con el ${data.comision}% de la comida` : " y recibís el total de la comida: Seven no te cobra comisión"}. No nos pasás ninguna contraseña: autorizás desde Mercado Pago.</p>
             ${data.oauth ? `<button class="btn acc block" id="mpon" style="margin-top:8px">Conectar Mercado Pago</button>` : `<div class="notice warn">La conexión con Mercado Pago todavía no está habilitada. Mientras tanto podés cobrar en efectivo.</div>`}${pideEfectivo(l)}`}
       </div>`;
-      pb.innerHTML += `<div class="box"><h3>🍽️ Pedidos desde la mesa</h3><p class="small muted">Poné un QR en cada mesa: el cliente escanea, pide desde el celular, llama al mozo y paga la cuenta al final${l.mp ? " con Mercado Pago (o al mozo, como siempre)" : " (al mozo)"}. Los pedidos te llegan acá con el número de mesa. La bebida con alcohol se sigue pidiendo al mozo.</p>
-        <label class="f"><span>¿Cuántas mesas tenés? <i>(0 = apagado, hasta 80)</i></span><div class="row"><input class="in grow" type="number" inputmode="numeric" min="0" max="80" id="nmesas" value="${l.mesas || 0}"><button class="btn sm" id="gmesas">Guardar</button></div></label>
-        ${l.mesas ? `<button class="btn acc block" id="qrmesas">🖨️ Imprimir los QR de las ${l.mesas} mesas</button><p class="small" style="margin:8px 0 0"><a href="/m/${E(l.slug)}/1" target="_blank" rel="noopener">Ver cómo lo ve el cliente (mesa 1)</a></p>` : ""}</div>
-      <div class="box"><h3>Tu link</h3><p class="small muted">Compartilo en Instagram y WhatsApp: abre directo tu carta.</p>
+      pb.innerHTML += `<div class="box"><h3>Tu link</h3><p class="small muted">Compartilo en Instagram y WhatsApp: abre directo tu carta.</p>
         <div class="row"><input class="in grow" readonly value="${E(location.origin + "/r/" + l.slug)}" id="milink"><button class="btn sm" id="copiar">Copiar</button></div></div>`;
       $("#mpon")?.addEventListener("click", async (e) => { e.target.disabled = true; try { const d = await api("local/mp/conectar", { method: "POST", token: tok }); location.href = d.url; } catch (err) { toast(err.message, 4000); e.target.disabled = false; } });
       $("#mpoff")?.addEventListener("click", async () => { if (!confirm(l.propio ? "¿Desconectar Mercado Pago? Tu local deja de aparecer en Seven hasta que conectes una cuenta o te activemos el cobro en efectivo." : "¿Desconectar Mercado Pago? Dejás de recibir pedidos por Seven hasta que conectes una cuenta o te activemos el cobro en efectivo.")) return; await api("local/mp/desconectar", { method: "POST", token: tok }).catch((e) => toast(e.message)); await cargar(); });
-      $("#gmesas").onclick = async (e) => {
-        const n = Number($("#nmesas").value);
-        if (!Number.isInteger(n) || n < 0 || n > 80) return toast("Poné un número de mesas entre 0 y 80.");
-        e.target.disabled = true;
-        try { await api("local/carta", { method: "PUT", token: tok, body: { mesas: n } }); toast(n ? `Listo: ${n} mesas con QR` : "Pedidos desde la mesa apagados"); await cargar(); }
-        catch (err) { toast(err.message, 4000); e.target.disabled = false; }
-      };
-      $("#qrmesas")?.addEventListener("click", () => imprimirQrMesas(l));
       $("#copiar").onclick = () => { navigator.clipboard?.writeText($("#milink").value).then(() => toast("Link copiado"), () => { $("#milink").select(); }); };
     }
   };
