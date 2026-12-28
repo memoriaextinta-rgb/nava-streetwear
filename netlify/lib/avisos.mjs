@@ -64,7 +64,7 @@ export async function avisarPedido(p, recordatorio = false) {
     const cant = p.items.reduce((a, x) => a + x.q, 0);
     await enviar(p.slug, {
       title: `${recordatorio ? "⏰ Sigue sin aceptar: pedido" : "🔔 Pedido nuevo"} #${p.id.slice(-4).toUpperCase()}`,
-      body: `${p.cliente.nombre} · ${cant} producto${cant === 1 ? "" : "s"} · ${p.aConfirmar ? "precio a confirmar" : $m(p.subtotal)}${p.pagado ? " · pagado con MP" : ""}\n${p.entrega === "envio" ? `Envío a ${p.direccion}` : p.entrega === "mesa" ? `🍽️ Mesa ${p.mesa}` : "Retira en el local"}`,
+      body: `${p.cliente.nombre} · ${cant} producto${cant === 1 ? "" : "s"} · ${p.aConfirmar ? "precio a confirmar" : $m(p.subtotal)}${p.pagado ? " · pagado con MP" : p.pago === "efectivo" ? " · paga en efectivo" : ""}\n${p.entrega === "envio" ? `Envío a ${p.direccion}` : p.entrega === "mesa" ? `🍽️ Mesa ${p.mesa}` : "Retira en el local"}`,
       id: p.id, corto: p.id.slice(-4).toUpperCase(), pagado: Boolean(p.pagado),
       token: makeToken("notif", p.id, p.slug),
     });
@@ -78,6 +78,7 @@ export async function avisarCliente(p) {
     const n = `#${p.id.slice(-4).toUpperCase()}`, url = `/pedido/${p.id}?k=${p.k}`, tag = "mipedido-" + p.id;
     await enviar(pedPush(p.id), p.estado === "pago_pendiente"
       ? { title: `✅ ${p.local.nombre} aceptó tu pedido`, body: `Pagá ${$m(p.subtotal + (p.tarifa || 0))} ahora para que lo empiecen a preparar. Tenés 10 minutos.`, tag, url, fijo: true }
+      : p.estado !== "cancelado" ? { title: `✅ ${p.local.nombre} aceptó tu pedido`, body: `Ya lo están preparando. Pagás ${$m(p.subtotal + (p.tarifa || 0) + (p.envio || 0))} en efectivo ${p.entrega === "envio" ? "cuando te llegue" : "al retirarlo"}.`, tag, url }
       : { title: `❌ Tu pedido ${n} se canceló`, body: "Tocá para ver el detalle.", tag, url });
   } catch (err) { console.error("aviso al cliente", err); }
 }

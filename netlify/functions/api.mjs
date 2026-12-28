@@ -6,6 +6,7 @@ import {
 } from "../lib/base.mjs";
 import { abierto, ajustes, cambiarLocales, cuitValido, limpiarAjustes, limpiarLocal, locales, mezclarLocales, publico, visible } from "../lib/datos.mjs";
 import * as altas from "../lib/altas.mjs";
+import { deudas, saldar } from "../lib/deudas.mjs";
 import { callback, comisionPct, cuenta, desconectar, linkConectar, oauthListo, preferencia } from "../lib/mp.mjs";
 import { accion, conFee, crear, esDelRep, leer, listar, reembolsado, verificarPago, vistaCliente, vistaRep } from "../lib/pedidos.mjs";
 import * as avisos from "../lib/avisos.mjs";
@@ -56,7 +57,7 @@ async function rutas(req, partes) {
     const vis = ls.filter(visible);
     const mps = await Promise.all(vis.map((l) => mpEstado(l.slug)));
     // Un local sumado desde la app sin Mercado Pago conectado no aparece (por ejemplo, si lo desconectó).
-    const lista = vis.map((l, i) => [l, mps[i]]).filter(([l, mp]) => !l.dueno || mp);
+    const lista = vis.map((l, i) => [l, mps[i]]).filter(([l, mp]) => !l.dueno || mp || l.efectivo);
     return json({ ajustes: aj, locales: lista.map(([l, mp]) => ({ ...publico(l, mp), abierto: abierto(l) })) });
   }
   if (a === "pedidos" && !b && m === "POST") {
@@ -234,7 +235,7 @@ async function rutas(req, partes) {
       const [aj, ls, rs] = await Promise.all([ajustes(), locales(), reps.todos()]);
       const mps = await Promise.all(ls.map((l) => mpEstado(l.slug)));
       return json({
-        ajustes: aj, repartidores: rs.map(reps.vista), comision: comisionPct(), oauth: oauthListo(),
+        ajustes: aj, repartidores: rs.map(reps.vista), comision: comisionPct(), oauth: oauthListo(), deudas: await deudas(),
         locales: ls.map(({ pw, ...l }, i) => ({ ...l, tieneClave: Boolean(pw), mp: mps[i] })),
       });
     }
@@ -263,12 +264,13 @@ async function rutas(req, partes) {
         // Conectar Mercado Pago es obligatorio para publicar un local que se sumó desde la app.
         for (const l of nuevos) {
           if (!l.dueno || l.pendiente || !prev.find((x) => x.slug === l.slug)?.pendiente) continue;
-          if (!(await mpEstado(l.slug))) fail(400, `${l.nombre} todavía no conectó su Mercado Pago: es obligatorio para publicarlo.`);
+          if (!l.efectivo && !(await mpEstado(l.slug))) fail(400, `${l.nombre} todavía no conectó su Mercado Pago: conectalo o marcá «Solo efectivo» para publicarlo.`);
         }
         return nuevos;
       });
       return json({ ok: true });
     }
+    if (b === "saldar" && m === "POST") { const d = await body(req); return json(await saldar(str(d.slug, 40), d.ids)); }
     if (b === "mp-link" && m === "POST") {
       const slug = str((await body(req)).slug, 40), l = (await locales()).find((x) => x.slug === slug);
       if (!l) fail(404, "Primero guardá el local.");
@@ -338,7 +340,7 @@ async function rutas(req, partes) {
       }
       return json({
         local: { ...publico(l, await mpEstado(l.slug)), categorias: l.categorias, abierto: abierto(l), propio: Boolean(l.dueno) },
-        oauth: oauthListo(), comision: comisionPct(), mesas: l.mesas ? await mesas.delLocal(l) : [],
+        oauth: oauthListo(), comision: comisionPct(), deuda: (await deudas(l.slug))[l.slug]?.total || 0, mesas: l.mesas ? await mesas.delLocal(l) : [],
         pedidos: ps.map((p) => ({ ...vistaCliente(p), cliente: p.cliente, direccion: p.direccion, referencia: p.referencia, nota: p.nota, zona: p.zona?.nombre || "", rep: p.rep, rep2: p.rep2 || null, reparto: p.reparto })),
       });
     }

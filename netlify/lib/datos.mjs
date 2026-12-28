@@ -150,6 +150,8 @@ export function limpiarLocal(l) {
     pausado: l?.pausado === true, oculto: l?.oculto === true, retiro: l?.retiro !== false,
     // Kiosco o almacén: no cocina, así que al cliente se le dice «están preparando» en vez de «cocinando».
     kiosco: l?.kiosco === true,
+    // Solo efectivo: no usa Mercado Pago; se cobra todo al entregar o al retirar. Lo activa el admin.
+    efectivo: l?.efectivo === true,
     pedidoMinimo: N(l?.pedidoMinimo),
     // Modo mesa: cuántas mesas con QR tiene el local (0 = apagado).
     mesas: Math.min(80, Math.max(0, Math.floor(Number(l?.mesas) || 0))),

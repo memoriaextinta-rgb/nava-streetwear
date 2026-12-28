@@ -27,7 +27,7 @@ export async function delMes(mesTxt, nombres = {}) {
   const porDia = Array.from({ length: r.dias }, (_, i) => ({ dia: i + 1, pedidos: 0, ventas: 0 }));
   const porHora = Array.from({ length: 24 }, (_, h) => ({ hora: h, pedidos: 0 }));
   const locs = new Map(), prods = new Map();
-  const t = { entregados: 0, cancelados: 0, enCurso: 0, ventas: 0, pagadoMp: 0, comision: 0, envios: 0, montoEnvios: 0, retiros: 0, mesas: 0, aConfirmar: 0, tarifas: 0 };
+  const t = { entregados: 0, cancelados: 0, enCurso: 0, ventas: 0, pagadoMp: 0, comision: 0, envios: 0, montoEnvios: 0, retiros: 0, mesas: 0, aConfirmar: 0, tarifas: 0, tarifasEfectivo: 0 };
   for (const p of ps) {
     if (p.estado === "pago_pendiente") continue; // nunca se pagó: no es un pedido real
     const L = locs.get(p.slug) || { slug: p.slug, nombre: nombres[p.slug] || p.local?.nombre || p.slug, pedidos: 0, ventas: 0, pagadoMp: 0, comision: 0, cancelados: 0 };
@@ -48,6 +48,7 @@ export async function delMes(mesTxt, nombres = {}) {
       t.tarifas += tarifa; t.comision += fee; L.comision += fee;
       if (p.pagoVia !== "mozo") { t.pagadoMp += comida; L.pagadoMp += comida; }
     }
+    else if (p.pago === "efectivo") t.tarifasEfectivo += tarifa;
     if (p.entrega === "envio") { t.envios++; t.montoEnvios += p.envio || 0; } else if (p.entrega === "mesa") t.mesas++; else t.retiros++;
     const f = new Date(p.creado), d = +fechaAR.format(f).slice(8, 10);
     porDia[d - 1].pedidos++; porDia[d - 1].ventas += comida;
