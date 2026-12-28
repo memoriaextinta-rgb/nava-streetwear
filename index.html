@@ -580,6 +580,8 @@ function horarioTxt(l) {
 }
 const abreTxt = (l) => (l.horario && !l.turnos?.length ? l.horario.abre : "");
 /** Se puede pedir online: con Mercado Pago conectado (se paga cuando el local acepta) o si el local cobra solo en efectivo. */
+/** WhatsApp a Seven para que un local pase a cobrar en efectivo (lo activa el admin). */
+const pideEfectivo = (l) => APP?.ajustes?.whatsapp ? `<a class="btn ghost block" data-pideef style="margin-top:8px" target="_blank" rel="noopener" href="${wa(APP.ajustes.whatsapp, `Hola Seven! Quiero cobrar en efectivo en ${l.nombre}.`)}">💵 Prefiero cobrar en efectivo</a>` : `<p class="small muted" style="margin-top:8px">¿Preferís cobrar en efectivo? Escribinos y lo activamos.</p>`;
 const vende = (l) => l.mp === true || l.efectivo === true || l.directo === true;
 /** Lo que se paga en efectivo al recibir o retirar: comida, tarifa y envío. */
 /** Comprobante de un pedido directo: lo muestra el repartidor en el local. Es lo que pidió el cliente, no una prueba de pago. */
@@ -1734,7 +1736,7 @@ async function vSumarLocal() {
     <p>Recibí pedidos de ${E(aj.ciudad)} desde Seven. Para el local es gratis: te llevás el 100% de lo que vendés.</p></section></div>
     <div class="box" style="margin-top:14px"><div class="lines small">
       <div class="line">📝 <div class="grow"><b>1. Cargás los datos</b><small>Un minuto, sin crear contraseña.</small></div></div>
-      <div class="line">💳 <div class="grow"><b>2. Conectás tu Mercado Pago <span class="obl">Obligatorio</span></b><small>Los pagos de tus pedidos se depositan ahí automáticamente.</small></div></div>
+      <div class="line">💳 <div class="grow"><b>2. Elegís cómo cobrar</b><small>Con Mercado Pago (la plata entra directo a tu cuenta) o en efectivo.</small></div></div>
       <div class="line">📋 <div class="grow"><b>3. Armás tu carta</b><small>Desde tu panel, con precios y fotos.</small></div></div>
       <div class="line">🚀 <div class="grow"><b>4. Te publicamos</b><small>Lo revisamos y empezás a recibir pedidos.</small></div></div>
     </div></div>`;
@@ -1765,7 +1767,7 @@ async function vSumarLocal() {
         <label class="f"><span>Una frase sobre tu local <i>(opcional)</i></span><input class="in" id="s-descripcion" maxlength="200" value="${E(f.descripcion)}" placeholder="Ej.: Pizzas a la piedra desde 1998"></label>
         <label class="chk"><input type="checkbox" id="s-acepta" ${f.acepta ? "checked" : ""}> <span>Soy el dueño o encargado del local y acepto los <a href="/terminos" target="_blank">términos</a>.</span></label>
         <p class="hint">En Seven no se venden bebidas alcohólicas.</p>
-        <div class="notice info" style="margin-top:12px">💳 <b>Vas a tener que conectar tu Mercado Pago.</b> Es obligatorio: ahí se depositan automáticamente los pagos de tus pedidos. Tené a mano tu cuenta.</div>
+        <div class="notice info" style="margin-top:12px">💳 <b>Cobrás como prefieras.</b> Con Mercado Pago conectás tu cuenta desde tu panel. Si querés cobrar en efectivo, escribinos y lo activamos.</div>
         ${msg ? `<div class="err-msg">${E(msg)}</div>` : ""}
         <button class="btn acc block" id="s-enviar" style="margin-top:16px">Sumar mi local</button>
       </div></div>`;
@@ -1817,7 +1819,7 @@ async function vConectarMp() {
   if (info.conectado) { ls.del("mplink"); return caja(okHtml(info.nombre)); }
   const aviso = { cancelado: "No se conectó: cancelaste en Mercado Pago. Probá de nuevo.", vencido: "Tardó demasiado. Tocá el botón de nuevo.", error: "Mercado Pago no respondió. Probá de nuevo en un rato." }[listo] || "";
   caja(`<div style="display:flex;justify-content:center">${logoHtml(info, 64)}</div>
-    <h1 style="margin-top:12px">Conectá tu Mercado Pago</h1><span class="obl">Obligatorio</span>
+    <h1 style="margin-top:12px">Conectá tu Mercado Pago</h1>
     <p class="s">Es para <b>${E(info.nombre)}</b> en Seven. Los pagos de tus pedidos <b>se depositarán automáticamente en tu cuenta de Mercado Pago</b>.</p>
     ${aviso ? `<div class="notice warn" style="text-align:left;margin-top:12px">${E(aviso)}</div>` : ""}
     <div class="lines small" style="text-align:left;margin-top:14px">
@@ -2676,6 +2678,7 @@ async function vPanelLocal() {
     return;
   }
   salirBtn("local");
+  if (!APP) await cargarApp().catch(() => {}); // WhatsApp de Seven, para «Prefiero cobrar en efectivo»
   const q = new URLSearchParams(location.search);
   const mpVuelta = q.get("mp");
   if (mpVuelta && mpVuelta !== "ok") {
@@ -2738,7 +2741,7 @@ async function vPanelLocal() {
           <label class="chk" style="margin:0"><input type="checkbox" id="pausa" ${l.pausado ? "checked" : ""}> Pausar pedidos</label>
           <span class="muted small">Hoy: ${hoy.length} entregados</span></div>
         ${l.pendiente ? `<div class="notice info"><b>⏳ Tu local está en revisión.</b> Todavía no aparece en Seven. Para publicarte falta:
-          <div class="lista-pasos"><div>${l.efectivo || l.directo ? "✅ No necesitás Mercado Pago" : `${l.mp ? "✅" : "⬜"} Conectar tu Mercado Pago <i>(obligatorio)</i>`}</div><div>${l.categorias.some((c) => c.items.length) ? "✅" : "⬜"} Cargar tu carta</div><div>⬜ Que lo revisemos (te avisamos por WhatsApp)</div></div>
+          <div class="lista-pasos"><div>${l.efectivo || l.directo ? "✅ No necesitás Mercado Pago" : `${l.mp ? "✅" : "⬜"} Elegir cómo cobrar: conectá Mercado Pago o pedinos efectivo`}</div><div>${l.categorias.some((c) => c.items.length) ? "✅" : "⬜"} Cargar tu carta</div><div>⬜ Que lo revisemos (te avisamos por WhatsApp)</div></div>
           <div class="btns" style="margin-top:8px">${vende(l) ? "" : `<button class="btn acc sm" id="irmp">💳 Conectar Mercado Pago</button>`}<button class="btn ${l.mp ? "acc" : "ghost"} sm" id="ircarta">📋 Armar mi carta</button></div></div>` : ""}
         ${l.pausado ? `<div class="notice warn">Tu local aparece como pausado: nadie puede hacer pedidos.</div>` : ""}
         ${pushOn === null ? "" : pushOn ? `<div class="notice ok row between" style="gap:8px"><span>🔔 Notificaciones activadas en este celular.</span><span class="row" style="gap:6px;flex:none"><button class="btn sm" id="pprobar">Probar</button><button class="btn ghost sm" id="poff">Quitar</button></span></div>`
@@ -2790,8 +2793,8 @@ async function vPanelLocal() {
             <p class="small muted">Si se cancela un pedido pagado, el reembolso lo hacés vos: le transferís la comida al cliente a su alias. No uses «Devolver» en Mercado Pago. La tarifa de Seven no se devuelve.</p>
             <p class="small muted">${data.comision ? `Seven descuenta automáticamente una comisión del ${data.comision}% de la comida por cada venta.` : "Recibís el total de la comida: Seven no te cobra comisión (cobra una tarifa de servicio al cliente)."} El envío no pasa por Mercado Pago: lo cobra quien entrega.</p>
             <button class="btn bad sm" id="mpoff" style="margin-top:6px">Desconectar</button>`
-          : `<div class="notice warn">💳 <b>Obligatorio.</b> Conectá tu Mercado Pago: ahí se depositan automáticamente los pagos de tus pedidos.</div><p class="small">Conectá tu cuenta para cobrar los pedidos online. La plata entra directo a tu Mercado Pago${data.comision ? `; Seven se queda con el ${data.comision}% de la comida` : " y recibís el total de la comida: Seven no te cobra comisión"}. No nos pasás ninguna contraseña: autorizás desde Mercado Pago.</p>
-            ${data.oauth ? `<button class="btn acc block" id="mpon" style="margin-top:8px">Conectar Mercado Pago</button>` : `<div class="notice warn">La conexión con Mercado Pago todavía no está habilitada. Hasta que la conectes no te entran pedidos: todos se pagan con Mercado Pago.</div>`}`}
+          : `<div class="notice warn">💳 <b>Elegí cómo cobrar.</b> Conectá tu Mercado Pago o pedinos cobrar en efectivo. Hasta entonces no te entran pedidos.</div><p class="small">Conectá tu cuenta para cobrar los pedidos online. La plata entra directo a tu Mercado Pago${data.comision ? `; Seven se queda con el ${data.comision}% de la comida` : " y recibís el total de la comida: Seven no te cobra comisión"}. No nos pasás ninguna contraseña: autorizás desde Mercado Pago.</p>
+            ${data.oauth ? `<button class="btn acc block" id="mpon" style="margin-top:8px">Conectar Mercado Pago</button>` : `<div class="notice warn">La conexión con Mercado Pago todavía no está habilitada. Mientras tanto podés cobrar en efectivo.</div>`}${pideEfectivo(l)}`}
       </div>`;
       pb.innerHTML += `<div class="box"><h3>🍽️ Pedidos desde la mesa</h3><p class="small muted">Poné un QR en cada mesa: el cliente escanea, pide desde el celular, llama al mozo y paga la cuenta al final${l.mp ? " con Mercado Pago (o al mozo, como siempre)" : " (al mozo)"}. Los pedidos te llegan acá con el número de mesa. La bebida con alcohol se sigue pidiendo al mozo.</p>
         <label class="f"><span>¿Cuántas mesas tenés? <i>(0 = apagado, hasta 80)</i></span><div class="row"><input class="in grow" type="number" inputmode="numeric" min="0" max="80" id="nmesas" value="${l.mesas || 0}"><button class="btn sm" id="gmesas">Guardar</button></div></label>
@@ -2799,7 +2802,7 @@ async function vPanelLocal() {
       <div class="box"><h3>Tu link</h3><p class="small muted">Compartilo en Instagram y WhatsApp: abre directo tu carta.</p>
         <div class="row"><input class="in grow" readonly value="${E(location.origin + "/r/" + l.slug)}" id="milink"><button class="btn sm" id="copiar">Copiar</button></div></div>`;
       $("#mpon")?.addEventListener("click", async (e) => { e.target.disabled = true; try { const d = await api("local/mp/conectar", { method: "POST", token: tok }); location.href = d.url; } catch (err) { toast(err.message, 4000); e.target.disabled = false; } });
-      $("#mpoff")?.addEventListener("click", async () => { if (!confirm(l.propio ? "¿Desconectar Mercado Pago? Es obligatorio: tu local deja de aparecer en Seven hasta que conectes una cuenta." : "¿Desconectar Mercado Pago? Dejás de recibir pedidos por Seven hasta que conectes una cuenta: todos se pagan antes.")) return; await api("local/mp/desconectar", { method: "POST", token: tok }).catch((e) => toast(e.message)); await cargar(); });
+      $("#mpoff")?.addEventListener("click", async () => { if (!confirm(l.propio ? "¿Desconectar Mercado Pago? Tu local deja de aparecer en Seven hasta que conectes una cuenta o te activemos el cobro en efectivo." : "¿Desconectar Mercado Pago? Dejás de recibir pedidos por Seven hasta que conectes una cuenta o te activemos el cobro en efectivo.")) return; await api("local/mp/desconectar", { method: "POST", token: tok }).catch((e) => toast(e.message)); await cargar(); });
       $("#gmesas").onclick = async (e) => {
         const n = Number($("#nmesas").value);
         if (!Number.isInteger(n) || n < 0 || n > 80) return toast("Poné un número de mesas entre 0 y 80.");
@@ -2835,14 +2838,15 @@ async function vPanelLocal() {
     await cargar().catch(() => {});
   };
   alSalir(() => { app.onclick = null; });
-  /** Aviso de Mercado Pago: conectarlo es obligatorio y los pagos se depositan ahí solos. */
+  /** Aviso de Mercado Pago: los pagos se depositan ahí solos (o el local pide cobrar en efectivo). */
   function avisoMp() {
     const m = modal(`<div class="sh-in" style="padding-top:26px;text-align:center" id="avisomp"><div style="font-size:48px;line-height:1">💳</div>
-      <h2>Conectá tu Mercado Pago</h2><span class="obl">Obligatorio</span>
+      <h2>Conectá tu Mercado Pago</h2>
       <p style="margin:12px 0 0">Los pagos de tus pedidos <b>se depositarán automáticamente en tu cuenta de Mercado Pago</b>. No tenés que hacer nada más: cada venta te llega sola.</p>
-      <p class="small muted" style="margin:10px 0 0">Se abre la página web de Mercado Pago (es normal): iniciá sesión con la cuenta donde querés recibir la plata y tocá «Autorizar». No nos pasás ninguna contraseña.${data.local.pendiente ? " Sin esto no podemos publicar tu local." : ""}</p>
+      <p class="small muted" style="margin:10px 0 0">Se abre la página web de Mercado Pago (es normal): iniciá sesión con la cuenta donde querés recibir la plata y tocá «Autorizar». No nos pasás ninguna contraseña.${data.local.pendiente ? " Para publicarte tenés que conectarlo o pedirnos cobrar en efectivo." : ""}</p>
       ${data.oauth ? `<button class="btn acc block" id="mpgo" style="margin-top:16px">Conectar Mercado Pago</button>`
         : `<div class="notice warn" style="margin-top:14px;text-align:left">La conexión se habilita en los próximos días. Te avisamos por WhatsApp para que la hagas.</div>`}
+      ${pideEfectivo(data.local)}
       <button class="btn ghost block" id="mplater" style="margin-top:8px">${data.oauth ? "Más tarde" : "Entendido"}</button></div>`);
     $("#mplater", m.el).onclick = m.close;
     $("#mpgo", m.el)?.addEventListener("click", async (e) => {
@@ -3018,7 +3022,7 @@ async function vAdmin() {
         e.preventDefault(); const l = LS[+b.dataset.mplink]; b.disabled = true;
         try {
           const d = await A("admin/mp-link", { method: "POST", body: { slug: l.slug } });
-          const msg = `Hola! Te paso el link para conectar el Mercado Pago de ${l.nombre} a Seven 🐈‍⬛\n${d.link}\nTocalo, entrá con tu cuenta de Mercado Pago y tocá «Autorizar». Es obligatorio: ahí se depositan automáticamente los pagos de tus pedidos. El link vale 7 días.`;
+          const msg = `Hola! Te paso el link para conectar el Mercado Pago de ${l.nombre} a Seven 🐈‍⬛\n${d.link}\nTocalo, entrá con tu cuenta de Mercado Pago y tocá «Autorizar». Ahí se depositan automáticamente los pagos de tus pedidos. El link vale 7 días.`;
           modal(`<div class="sh-in" style="padding-top:22px;text-align:center"><h2>Link para conectar Mercado Pago</h2><p class="muted small">Para ${E(l.nombre)}. Lo abre desde el celular y conecta su cuenta sin entrar al panel. Vale 7 días.</p>
             ${l.whatsapp ? `<a class="btn wa block" target="_blank" rel="noopener" href="${wa(l.whatsapp, msg)}">${IC.wa} Enviar por WhatsApp</a>` : ""}
             <button class="btn ghost block" id="mpl-copiar" style="margin-top:10px">Copiar link</button><div style="height:16px"></div></div>`);
