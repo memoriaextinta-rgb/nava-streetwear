@@ -5,13 +5,14 @@
 // Pedidos sin repartidor: a los 3 minutos se lo ofrece al repartidor activo con menos viajes del día, y
 // cada 2 minutos al siguiente, hasta que alguien lo tome. Si a los 10 minutos sigue sin nadie, avisa al local y al
 // admin; repite a los 30, a los 60 y después cada hora, hasta las 6 horas.
+// Locales directos: si en 45 minutos nadie lo toma, se cancela solo (el cliente todavía no pagó nada).
 import { db } from "./base.mjs";
 import { avisarAutoCancel, avisarCancelado, avisarDemora, avisarPedido, avisarSinRepartidor, ofrecerPedido, olvidarCliente, VIGIA } from "./avisos.mjs";
 import { accion, guardar, leer, listar, PLAZO_PAGO, verificarPago, VIGIA_PAGO, VIGIA_REP } from "./pedidos.mjs";
 import { todos } from "./repartidores.mjs";
 
 const MIN = 60e3;
-const CADA = 2 * MIN, DEMORA = 5 * MIN, CANCELAR = 15 * MIN;
+const CADA = 2 * MIN, DEMORA = 5 * MIN, CANCELAR = 15 * MIN, SIN_NADIE = 45 * MIN;
 const OFRECER = 3 * MIN, SIGUIENTE = 2 * MIN, OLVIDAR = 60 * MIN;
 const SIN_REP = [10, 30, 60, 120, 180, 240, 300, 360].map((m) => m * MIN);
 const fechaAR = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires" });
@@ -76,6 +77,11 @@ async function sinRepartidor(ahora) {
     const [v, r] = await Promise.all([db().get(b.key, { type: "json" }), leer(id)]);
     const edad = ahora - (v?.t || 0);
     if (!v || !r?.data || r.data.estado !== "buscando") { await db().delete(b.key); continue; }
+    if (r.data.directo && !r.data.rep && edad >= SIN_NADIE) {
+      await db().delete(b.key);
+      try { await avisarAutoCancel(await accion(id, "auto", "cancelar")); n++; } catch (err) { console.error("cancelación sin repartidor", id, err.message); }
+      continue;
+    }
     const avisosRep = SIN_REP.filter((t) => edad >= t).length;
     if (avisosRep > (v.avisos || 0)) {
       const ultimo = avisosRep === SIN_REP.length;

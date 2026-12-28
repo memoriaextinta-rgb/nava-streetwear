@@ -92,7 +92,7 @@ async function rutas(req, partes) {
   if (a === "pedidos" && b && c === "push" && m === "POST") {
     const r = await leer(b); const k = new URL(req.url).searchParams.get("k") || "";
     if (!r || !safeEqual(k, r.data.k)) fail(404, "No encontramos ese pedido.");
-    if (!["nuevo", "pago_pendiente"].includes(r.data.estado)) fail(409, "Este pedido ya no necesita avisos.");
+    if (!["nuevo", "pago_pendiente"].includes(r.data.estado) && !(r.data.directo && r.data.estado === "buscando")) fail(409, "Este pedido ya no necesita avisos.");
     await avisos.suscribir(avisos.pedPush(b), (await body(req)).sub);
     return json({ ok: true });
   }
@@ -279,13 +279,6 @@ async function rutas(req, partes) {
         return nuevos;
       });
       return json({ ok: true });
-    }
-    // Pedido de un local directo: lo confirma el admin (el local no usa Seven).
-    if (b === "confirmar" && m === "POST") {
-      const id = str((await body(req)).id, 20), r = await leer(id);
-      if (!r?.data.directo) fail(404, "Ese pedido lo tiene que aceptar el local.");
-      const p = await accion(id, "local", "aceptar", r.data.slug);
-      return json({ ok: true, estado: p.estado });
     }
     if (b === "saldar" && m === "POST") { const d = await body(req); return json(await saldar(str(d.slug, 40), d.ids)); }
     if (b === "mp-link" && m === "POST") {

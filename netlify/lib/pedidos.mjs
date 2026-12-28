@@ -1,9 +1,10 @@
 // Pedidos: creación con precios del servidor, vistas según quién mira (cliente, local, repartidor) y cambios de estado.
 import { db, fail, randomId, str, timeId } from "./base.mjs";
 import { abierto, ajustes, linea, locales, pagosDe, repartidoresPara, tarifaDe, ubicacion, visible } from "./datos.mjs";
-import { avisarCancelado, avisarCanceladoRep, avisarCliente, avisarPagado, avisarPedido, avisarTransferido, olvidarCliente } from "./avisos.mjs";
+import { avisarCancelado, avisarCanceladoRep, avisarCliente, avisarNuevoDirecto, avisarPagado, avisarPedido, avisarTransferido, olvidarCliente } from "./avisos.mjs";
 import { cuenta, pagoAprobado } from "./mp.mjs";
 import { anotarDeuda } from "./deudas.mjs";
+import { todos } from "./repartidores.mjs";
 
 const key = (id) => `pedidos/${id}`;
 /** Pedidos que esperan repartidor; los revisa vigia.mjs cada minuto. */
@@ -79,11 +80,15 @@ export async function crear(b) {
     pagoEnvio: pago === "efectivo" ? "efectivo" : "transferencia",
     ...(l.directo ? { directo: true, cobro: { alias: l.alias, titular: l.titular } } : {}),
     pago, pagado: false, mpFee: 0, tarifa: tarifaDe(aj, subtotal),
-    estado: "nuevo", reparto: null, rep: null, rep2: null,
-    historial: [{ e: "nuevo", t: Date.now() }],
+    // Local directo: no usa Seven, así que nadie lo tiene que aceptar: va derecho a los repartidores.
+    estado: l.directo ? "buscando" : "nuevo", reparto: l.directo ? "app" : null, rep: null, rep2: null,
+    historial: [{ e: l.directo ? "buscando" : "nuevo", t: Date.now() }],
   };
   await guardar(p, null);
-  await avisarPedido(p);
+  if (l.directo) {
+    await vigilarRep(p);
+    await avisarNuevoDirecto(p, (await todos()).filter((r) => r.estado === "activo" && r.alias).map((r) => r.id));
+  } else await avisarPedido(p);
   return p;
 }
 
@@ -210,7 +215,7 @@ const LOCAL = {
   // Las mesas pagan al final: pasan derecho a preparación.
   aceptar: [["nuevo"], "preparando", (p) => { if (p.pago === "mp") { p.estado = "pago_pendiente"; p.pagarAntes = Date.now() + PLAZO_PAGO; }
     // En efectivo no hay pago que esperar: si es con envío, ya se le busca repartidor.
-    else if ((p.pago === "efectivo" || p.directo) && p.entrega === "envio") { p.estado = "buscando"; p.reparto = "app"; } }],
+    else if (p.pago === "efectivo" && p.entrega === "envio") { p.estado = "buscando"; p.reparto = "app"; } }],
   propio: [["preparando", "buscando"], "en_camino", (p) => { p.reparto = "propio"; p.rep = null; p.rep2 = null; unSolo(p); }],
   buscar: [["preparando"], "buscando", (p) => { p.reparto = "app"; }],
   listo: [["preparando"], "listo"],
@@ -228,6 +233,8 @@ const REP = {
   en_camino: [["asignado"], "en_camino"],
   entregado: [["en_camino", "asignado"], "entregado"],
   soltar: [["asignado", "buscando"], "buscando"],
+  // Local directo: el repartidor llegó y está cerrado o no tiene lo que pidieron.
+  nohay: [["asignado"], "cancelado"],
   // Pedido grande sin segundo repartidor: el que ya lo tomó lo lleva solo (el cliente paga un envío).
   solo: [["buscando"], "asignado"],
 };
@@ -252,12 +259,15 @@ export async function accion(id, quien, acc, actor, extra = {}) {
   if (quien === "rep" && acc === "tomar" && esDelRep(p, actor.id)) fail(409, "Ya tomaste este pedido: esperá al otro repartidor.");
   // Ya cobró su envío y la tarifa: si lo suelta, el próximo repartidor no cobraría.
   if (quien === "rep" && acc === "soltar" && p.transferido) fail(409, "El cliente ya te transfirió: para dejar este pedido, hablá con Seven.");
+  if (quien === "rep" && acc === "nohay" && (!p.directo || p.rep?.id !== actor.id)) fail(403, "Este pedido no lo podés cancelar vos.");
   if (quien === "rep" && acc === "solo" && (p.cupos !== 2 || p.rep?.id !== actor.id || p.rep2)) fail(409, "Este pedido ya no espera a otro repartidor. Actualizá la pantalla.");
   if (quien === "local" && acc === "servido" && p.entrega !== "mesa") fail(400, "Este pedido no es de una mesa.");
   if (quien === "local" && acc === "listo" && p.entrega !== "retiro") fail(400, "Este pedido es con envío.");
   if (quien === "local" && (acc === "buscar" || acc === "propio") && p.entrega !== "envio") fail(400, "Este pedido es para retirar en el local.");
   if (quien === "cliente" && acc === "cancelar" && p.pagado) fail(409, "Este pedido ya está pagado, así que no se puede cancelar. Si tenés un problema, escribile al local por WhatsApp.");
-  if (!t[0].includes(p.estado)) fail(409, quien === "cliente" && acc === "cancelar"
+  // En un local directo se puede cancelar hasta que lo toma un repartidor.
+  const sinTomar = quien === "cliente" && acc === "cancelar" && p.directo && p.estado === "buscando" && !p.rep;
+  if (!t[0].includes(p.estado) && !sinTomar) fail(409, p.directo && quien === "cliente" ? "Un repartidor ya está yendo a comprar tu pedido, así que no se puede cancelar desde acá." : quien === "cliente" && acc === "cancelar"
     ? p.estado === "pago_pendiente" ? "El local ya aceptó tu pedido, así que no se puede cancelar desde acá. Si no lo vas a querer, no lo pagues: se cancela solo."
     : "El local ya aceptó tu pedido y lo está preparando: para cancelarlo, escribile por WhatsApp."
     : `El pedido está «${ESTADOS[p.estado]}». Actualizá la pantalla.`);
@@ -288,8 +298,8 @@ export async function accion(id, quien, acc, actor, extra = {}) {
   if (p.estado === "buscando") await vigilarRep(p);
   if (p.estado === "pago_pendiente") { await db().setJSON(VIGIA_PAGO + p.id, { t: Date.now() }); await avisarCliente(p); }
   if (p.pago === "efectivo" || p.directo) {
-    // Con transferencia, el cliente paga cuando ya hay repartidor: ahí se le vuelve a avisar.
-    if (acc === "aceptar" || (p.pago === "transferencia" && p.estado === "asignado" && r.data.estado === "buscando")) await avisarCliente(p);
+    // Local directo: se le avisa cuando ya hay repartidor.
+    if (acc === "aceptar" || (p.directo && p.estado === "asignado" && r.data.estado === "buscando")) await avisarCliente(p);
     if (p.estado === "entregado") { await anotarDeuda(p); await olvidarCliente(p.id).catch((err) => console.error(err)); }
   }
   if (p.estado === "cancelado" && quien !== "cliente") { await avisarCliente(p); await avisarCanceladoRep(p); }
