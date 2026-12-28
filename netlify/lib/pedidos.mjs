@@ -152,6 +152,17 @@ export async function transferido(id) {
   return p;
 }
 
+/** El repartidor ya volvió al local con la plata (o con la comida) de un pedido directo. */
+export async function volvio(id, repId) {
+  const r = await leer(id); if (!r) fail(404, "No encontramos ese pedido.");
+  const p = r.data;
+  if (p.rep?.id !== repId) fail(403, "Ese pedido lo tiene otro repartidor.");
+  if (!p.vuelta) fail(409, "Eso ya estaba marcado. Actualizá la pantalla.");
+  p.vuelta = ""; p.volvio = Date.now();
+  await guardar(p, r.etag);
+  return p;
+}
+
 /** El local marca que ya le transfirió el reembolso al cliente. */
 export async function reembolsado(id, slug) {
   const r = await leer(id); if (!r || r.data.slug !== slug) fail(404, "No encontramos ese pedido.");
@@ -188,8 +199,7 @@ export function vistaRep(p, repId) {
     // Pedido grande: van 2. El primero que lo toma es el principal (cobra la comida si no está pagada).
     dos: p.cupos === 2, faltaUno: p.cupos === 2 && !p.rep2, yaVa: p.cupos === 2 && p.rep ? p.rep.nombre.split(" ")[0] : "",
     principal: p.rep?.id === repId, companero: mio && otro ? { nombre: otro.nombre, wa: otro.wa } : null,
-    // Local directo en efectivo: cuánto tiene que adelantar el que lo tome.
-    directo: p.directo === true, adelanta: p.directo && p.pago === "efectivo" ? p.subtotal : 0,
+    directo: p.directo === true, vuelta: p.rep?.id === repId ? p.vuelta || "" : "",
     ...(mio ? { cobro: p.directo ? p.cobro : null, transferido: p.transferido || 0, repNombre: p.rep?.nombre || "", cliente: p.cliente, direccion: p.direccion, ubic: p.ubic || null, referencia: p.referencia, nota: p.nota, items: p.items, pago: p.pago, pagado: p.pagado, subtotal: p.subtotal, tarifa: p.tarifa || 0, aConfirmar: p.aConfirmar, pagoEnvio: p.pagoEnvio || "efectivo" } : {}),
   };
 }
@@ -235,6 +245,8 @@ const REP = {
   soltar: [["asignado", "buscando"], "buscando"],
   // Local directo: el repartidor llegó y está cerrado o no tiene lo que pidieron.
   nohay: [["asignado"], "cancelado"],
+  // El cliente no aparece o no paga: la comida vuelve al local.
+  norecibe: [["en_camino"], "cancelado"],
   // Pedido grande sin segundo repartidor: el que ya lo tomó lo lleva solo (el cliente paga un envío).
   solo: [["buscando"], "asignado"],
 };
@@ -259,7 +271,7 @@ export async function accion(id, quien, acc, actor, extra = {}) {
   if (quien === "rep" && acc === "tomar" && esDelRep(p, actor.id)) fail(409, "Ya tomaste este pedido: esperá al otro repartidor.");
   // Ya cobró su envío y la tarifa: si lo suelta, el próximo repartidor no cobraría.
   if (quien === "rep" && acc === "soltar" && p.transferido) fail(409, "El cliente ya te transfirió: para dejar este pedido, hablá con Seven.");
-  if (quien === "rep" && acc === "nohay" && (!p.directo || p.rep?.id !== actor.id)) fail(403, "Este pedido no lo podés cancelar vos.");
+  if (quien === "rep" && (acc === "nohay" || acc === "norecibe") && (!p.directo || p.rep?.id !== actor.id)) fail(403, "Este pedido no lo podés cancelar vos.");
   if (quien === "rep" && acc === "solo" && (p.cupos !== 2 || p.rep?.id !== actor.id || p.rep2)) fail(409, "Este pedido ya no espera a otro repartidor. Actualizá la pantalla.");
   if (quien === "local" && acc === "servido" && p.entrega !== "mesa") fail(400, "Este pedido no es de una mesa.");
   if (quien === "local" && acc === "listo" && p.entrega !== "retiro") fail(400, "Este pedido es con envío.");
@@ -267,12 +279,14 @@ export async function accion(id, quien, acc, actor, extra = {}) {
   if (quien === "cliente" && acc === "cancelar" && p.pagado) fail(409, "Este pedido ya está pagado, así que no se puede cancelar. Si tenés un problema, escribile al local por WhatsApp.");
   // En un local directo se puede cancelar hasta que lo toma un repartidor.
   const sinTomar = quien === "cliente" && acc === "cancelar" && p.directo && p.estado === "buscando" && !p.rep;
-  if (!t[0].includes(p.estado) && !sinTomar) fail(409, p.directo && quien === "cliente" ? "Un repartidor ya está yendo a comprar tu pedido, así que no se puede cancelar desde acá." : quien === "cliente" && acc === "cancelar"
+  if (!t[0].includes(p.estado) && !sinTomar) fail(409, p.directo && quien === "cliente" ? "Un repartidor ya está yendo a buscar tu pedido, así que no se puede cancelar desde acá." : quien === "cliente" && acc === "cancelar"
     ? p.estado === "pago_pendiente" ? "El local ya aceptó tu pedido, así que no se puede cancelar desde acá. Si no lo vas a querer, no lo pagues: se cancela solo."
     : "El local ya aceptó tu pedido y lo está preparando: para cancelarlo, escribile por WhatsApp."
     : `El pedido está «${ESTADOS[p.estado]}». Actualizá la pantalla.`);
   p.estado = t[1]; t[2]?.(p);
-  if (p.estado === "cancelado") p.canceladoPor = quien;
+  if (p.estado === "cancelado") p.canceladoPor = acc === "norecibe" ? "norecibe" : quien;
+  // Local directo en efectivo: entrega la comida sin cobrar. Al repartidor le queda volver con la plata (o con la comida, si no se entregó).
+  if (p.directo && p.pago === "efectivo" && p.rep && r.data.estado === "en_camino" && p.estado !== "en_camino") p.vuelta = p.estado === "entregado" ? "plata" : "comida";
   if (quien === "rep" && acc === "tomar" && !actor.alias) fail(400, "Antes de tomar pedidos cargá tu alias de Mercado Pago (arriba en tu pantalla).");
   if (quien === "rep" && acc === "tomar") {
     const yo = { id: actor.id, nombre: actor.nombre, wa: actor.wa, alias: actor.alias };

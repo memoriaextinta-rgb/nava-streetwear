@@ -146,7 +146,7 @@ export async function avisarNuevoDirecto(p, repIds) {
   try {
     await Promise.all(repIds.map((id) => enviar(repPush(id), {
       title: `🛵 Pedido nuevo de ${p.local.nombre}`,
-      body: `Zona ${p.zona?.nombre || "—"} · ganás ${$m(p.envioRep ?? p.envio ?? 0)}.${p.pago === "efectivo" ? ` Pagás ${$m(p.subtotal)} en el local y el cliente te lo devuelve.` : ""} Abrí Seven y tomalo.`,
+      body: `Zona ${p.zona?.nombre || "—"} · ganás ${$m(p.envioRep ?? p.envio ?? 0)}.${p.pago === "efectivo" ? " Retirás, cobrás y volvés a pagarle al local." : ""} Abrí Seven y tomalo.`,
       tag: "oferta-" + p.id, url: "/reparto", fijo: true,
     })));
   } catch (err) { console.error("aviso a repartidores", err); }
@@ -162,9 +162,9 @@ export async function avisarTransferido(p) {
 /** Avisa a los repartidores que tenían el pedido que se canceló. */
 export async function avisarCanceladoRep(p) {
   try {
-    await Promise.all((p.canceladoPor === "rep" ? [p.rep2] : [p.rep, p.rep2]).filter(Boolean).map((r) => enviar(repPush(r.id), {
+    await Promise.all((["rep", "norecibe"].includes(p.canceladoPor) ? [p.rep2] : [p.rep, p.rep2]).filter(Boolean).map((r) => enviar(repPush(r.id), {
       title: `❌ Pedido #${p.id.slice(-4).toUpperCase()} cancelado`,
-      body: `${p.canceladoPor === "local" ? `Lo canceló ${p.local?.nombre || "el local"}` : p.canceladoPor === "rep" ? "El local no lo pudo hacer" : "Lo canceló Seven"}. No lo lleves; si ya lo retiraste, devolvelo al local.`,
+      body: `${p.canceladoPor === "local" ? `Lo canceló ${p.local?.nombre || "el local"}` : p.canceladoPor === "rep" ? "El local no lo pudo hacer" : p.canceladoPor === "norecibe" ? "El cliente no lo recibió" : "Lo canceló Seven"}. No lo lleves; si ya lo retiraste, devolvelo al local.`,
       tag: "cancelado-" + p.id, url: "/reparto", fijo: true,
     })));
   } catch (err) { console.error("aviso de cancelación al repartidor", err); }

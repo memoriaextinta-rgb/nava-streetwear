@@ -54,7 +54,7 @@ export function limpiarAjustes(a) {
     tarifaMin: Math.min(20000, a?.tarifaMin == null ? 800 : N(a.tarifaMin)),
     tarifaMax: Math.min(50000, a?.tarifaMax == null ? 3000 : N(a.tarifaMax)),
     // Pedido grande: desde este monto de comida lo llevan 2 repartidores (cada uno cobra su envío). 0 = apagado.
-    // Locales directos: tope de comida para pagar en efectivo, porque la adelanta el repartidor. 0 = sin tope.
+    // Locales directos: tope de comida para pagar en efectivo, porque el local la entrega antes de cobrar. 0 = sin tope.
     topeEfectivo: Math.min(5000000, a?.topeEfectivo == null ? 30000 : N(a.topeEfectivo)),
     pedidoGrande: Math.min(5000000, a?.pedidoGrande == null ? 70000 : N(a.pedidoGrande)),
     zonas: (Array.isArray(a?.zonas) ? a.zonas : []).slice(0, 40).map((z, i) => ({
@@ -155,7 +155,7 @@ export function limpiarLocal(l) {
     // Solo efectivo: no usa Mercado Pago; se cobra todo al entregar o al retirar. Lo activa el admin.
     efectivo: l?.efectivo === true && l?.directo !== true,
     // Directo: el local no usa Seven. El admin confirma, el repartidor retira y el local cobra en el momento:
-    // en efectivo que adelanta el repartidor (o por transferencia a su alias, si se activa TRANSFERENCIA).
+    // en efectivo, cuando el repartidor vuelve de entregar (o por transferencia a su alias, si se activa TRANSFERENCIA).
     directo: l?.directo === true, alias: str(l?.alias, 30), titular: str(l?.titular, 60),
     pedidoMinimo: N(l?.pedidoMinimo),
     // Modo mesa: cuántas mesas con QR tiene el local (0 = apagado).
