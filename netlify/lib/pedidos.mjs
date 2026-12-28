@@ -13,6 +13,10 @@ export const VIGIA_REP = "vigiarep/";
 export const VIGIA_PAGO = "vigiapago/";
 /** Cuánto tiene el cliente para pagar desde que el local acepta. */
 export const PLAZO_PAGO = 10 * 60e3;
+/** Pedidos directos en su primer minuto; vigia.mjs los pasa a los repartidores si nadie tiene la app abierta. */
+export const VIGIA_ESPERA = "vigiaespera/";
+/** Local directo: cuánto tiene el cliente para arrepentirse. Después pasa a los repartidores y ya no lo puede cancelar. */
+const ESPERA = Number(process.env.ESPERA_CANCELAR_MS) || 60e3;
 export const ESTADOS = {
   pago_pendiente: "Esperando el pago", nuevo: "Pedido recibido", preparando: "En preparación",
   buscando: "Buscando repartidor", asignado: "Repartidor asignado", listo: "Listo para retirar",
@@ -79,15 +83,31 @@ export async function crear(b) {
     pagoEnvio: pago === "efectivo" ? "efectivo" : "transferencia",
     ...(l.directo ? { directo: true, cobro: { alias: l.alias, titular: l.titular } } : {}),
     pago, pagado: false, mpFee: 0, tarifa: tarifaDe(aj, subtotal),
-    // Local directo: no usa Seven, así que nadie lo tiene que aceptar: va derecho a los repartidores.
-    estado: l.directo ? "buscando" : "nuevo", reparto: l.directo ? "app" : null, rep: null, rep2: null,
-    historial: [{ e: l.directo ? "buscando" : "nuevo", t: Date.now() }],
+    // Local directo: no usa Seven, así que nadie lo tiene que aceptar: pasado el minuto para cancelar, va derecho a los repartidores (liberar).
+    ...(l.directo ? { salta: Date.now() + ESPERA } : {}),
+    estado: "nuevo", reparto: l.directo ? "app" : null, rep: null, rep2: null,
+    historial: [{ e: "nuevo", t: Date.now() }],
   };
   await guardar(p, null);
-  if (l.directo) {
-    await vigilarRep(p);
-    await avisarNuevoDirecto(p, (await todos()).filter((r) => r.estado === "activo" && r.alias).map((r) => r.id));
-  } else await avisarPedido(p);
+  if (l.directo) await db().setJSON(VIGIA_ESPERA + p.id, { t: Date.now() });
+  else await avisarPedido(p);
+  return p;
+}
+
+/** Pedido directo al que ya se le pasó el minuto para cancelar y todavía no salió a los repartidores. */
+export const vencido = (p, ahora = Date.now()) => p.directo === true && p.estado === "nuevo" && (p.salta || 0) <= ahora;
+/**
+ * Pasa a los repartidores un pedido directo con el minuto cumplido. Lo llaman la pantalla del cliente, la de los
+ * repartidores y el revisor: el primero que guarda es el único que avisa.
+ */
+export async function liberar(id, ahora = Date.now()) {
+  const r = await leer(id); if (!r) return null;
+  const p = r.data;
+  if (!vencido(p, ahora)) return p;
+  p.estado = "buscando"; p.historial.push({ e: "buscando", t: Date.now() });
+  try { await guardar(p, r.etag); } catch { return (await leer(id)).data; }
+  await vigilarRep(p);
+  await avisarNuevoDirecto(p, (await todos()).filter((x) => x.estado === "activo" && x.alias).map((x) => x.id));
   return p;
 }
 
@@ -118,6 +138,7 @@ export const conFee = async (p, fee) => { const r = await leer(p.id); if (r.data
 export async function verificarPago(id) {
   const r = await leer(id); if (!r) return null;
   let p = r.data;
+  if (vencido(p)) return liberar(id);
   // Pagó después de que el pedido se canceló: el local le debe el reembolso.
   const tarde = p.estado === "cancelado" && p.pago === "mp" && !p.pagado && Date.now() - new Date(p.creado) < 6 * 3600e3;
   if (p.estado !== "pago_pendiente" && !tarde) return p;
@@ -183,7 +204,7 @@ export const vistaCliente = (p) => ({
   aConfirmar: p.aConfirmar, entrega: p.entrega, envio: p.envio, zona: p.zona?.nombre || "", pago: p.pago, pagado: p.pagado, tarifa: p.tarifa || 0,
   mesa: p.mesa || null, pagoEnvio: p.pagoEnvio || "efectivo", canceladoPor: p.canceladoPor || "", pagoFalta: p.estado === "pago_pendiente" && p.pagarAntes ? Math.max(0, Math.ceil((p.pagarAntes - Date.now()) / 60e3)) : null, eta: p.eta || null, etaFalta: p.eta ? Math.round((p.eta - Date.now()) / 60000) : null, etaMin: p.etaMin || null, reparto: p.reparto || null,
   // El alias del local se muestra recién cuando un repartidor tomó el pedido: antes no hay que transferir nada.
-  directo: p.directo === true, transferido: p.transferido || 0, cobro: p.directo && p.pago === "transferencia" && p.rep && ["asignado", "en_camino"].includes(p.estado) ? p.cobro : null,
+  directo: p.directo === true, cancelaFalta: p.directo && p.estado === "nuevo" ? Math.max(0, Math.ceil(((p.salta || 0) - Date.now()) / 1000)) : null, transferido: p.transferido || 0, cobro: p.directo && p.pago === "transferencia" && p.rep && ["asignado", "en_camino"].includes(p.estado) ? p.cobro : null,
   rep: repCliente(p, p.rep), rep2: repCliente(p, p.rep2), cupos: p.cupos || 1, envioRep: p.envioRep ?? p.envio,
   creado: p.creado, historial: p.historial,
   devolucion: p.devolucion ? { estado: p.devolucion.estado, via: p.devolucion.via || "mp", monto: p.devolucion.monto || 0, id: p.devolucion.id || "" } : null,
@@ -272,13 +293,13 @@ export async function accion(id, quien, acc, actor, extra = {}) {
   if (quien === "rep" && acc === "soltar" && p.transferido) fail(409, "El cliente ya te transfirió: para dejar este pedido, hablá con Seven.");
   if (quien === "rep" && (acc === "nohay" || acc === "norecibe") && (!p.directo || p.rep?.id !== actor.id)) fail(403, "Este pedido no lo podés cancelar vos.");
   if (quien === "rep" && acc === "solo" && (p.cupos !== 2 || p.rep?.id !== actor.id || p.rep2)) fail(409, "Este pedido ya no espera a otro repartidor. Actualizá la pantalla.");
+  if (quien === "local" && acc === "aceptar" && p.directo) fail(409, "Este pedido va directo a los repartidores: no hace falta aceptarlo.");
   if (quien === "local" && acc === "servido" && p.entrega !== "mesa") fail(400, "Este pedido no es de una mesa.");
   if (quien === "local" && acc === "listo" && p.entrega !== "retiro") fail(400, "Este pedido es con envío.");
   if (quien === "local" && (acc === "buscar" || acc === "propio") && p.entrega !== "envio") fail(400, "Este pedido es para retirar en el local.");
   if (quien === "cliente" && acc === "cancelar" && p.pagado) fail(409, "Este pedido ya está pagado, así que no se puede cancelar. Si tenés un problema, escribile al local por WhatsApp.");
-  // En un local directo se puede cancelar hasta que lo toma un repartidor.
-  const sinTomar = quien === "cliente" && acc === "cancelar" && p.directo && p.estado === "buscando" && !p.rep;
-  if (!t[0].includes(p.estado) && !sinTomar) fail(409, p.directo && quien === "cliente" ? "Un repartidor ya está yendo a buscar tu pedido, así que no se puede cancelar desde acá." : quien === "cliente" && acc === "cancelar"
+  // Local directo: el cliente cancela solo durante el primer minuto, antes de que les llegue a los repartidores.
+  if (!t[0].includes(p.estado) || (quien === "cliente" && vencido(p))) fail(409, p.directo && quien === "cliente" ? p.estado === "cancelado" ? "Este pedido ya está cancelado." : "Ya pasó el minuto para cancelar: tu pedido ya está con los repartidores." : quien === "cliente" && acc === "cancelar"
     ? p.estado === "pago_pendiente" ? "El local ya aceptó tu pedido, así que no se puede cancelar desde acá. Si no lo vas a querer, no lo pagues: se cancela solo."
     : "El local ya aceptó tu pedido y lo está preparando: para cancelarlo, escribile por WhatsApp."
     : `El pedido está «${ESTADOS[p.estado]}». Actualizá la pantalla.`);

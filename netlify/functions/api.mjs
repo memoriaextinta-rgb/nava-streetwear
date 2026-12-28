@@ -8,7 +8,7 @@ import { abierto, ajustes, cambiarLocales, cuitValido, limpiarAjustes, limpiarLo
 import * as altas from "../lib/altas.mjs";
 import { deRep, deudas, saldar } from "../lib/deudas.mjs";
 import { callback, comisionPct, cuenta, desconectar, linkConectar, oauthListo, preferencia } from "../lib/mp.mjs";
-import { accion, conFee, crear, esDelRep, leer, listar, reembolsado, verificarPago, vistaCliente, vistaRep, transferido, volvio } from "../lib/pedidos.mjs";
+import { accion, conFee, crear, esDelRep, leer, listar, reembolsado, verificarPago, vistaCliente, vistaRep, transferido, volvio, liberar, vencido } from "../lib/pedidos.mjs";
 import * as avisos from "../lib/avisos.mjs";
 import * as clientes from "../lib/clientes.mjs";
 import { esAdmin, guardarAdmins, leerAdmins } from "../lib/admins.mjs";
@@ -405,8 +405,10 @@ async function rutas(req, partes) {
   if (a === "rep") {
     const r = await sesion(req, "rep");
     if (!b && m === "GET") {
-      const ps = await listar((p) => p.estado === "buscando" || (p.vuelta && p.rep?.id === r.id) || (esDelRep(p, r.id) && (ACTIVOS.has(p.estado)
+      let ps = await listar((p) => p.estado === "buscando" || vencido(p) || (p.vuelta && p.rep?.id === r.id) || (esDelRep(p, r.id) && (ACTIVOS.has(p.estado)
         || (p.estado === "cancelado" && Date.now() - (p.historial.at(-1)?.t || 0) < 3600e3))), 60);
+      // Pedidos directos con el minuto para cancelar ya cumplido: pasan a los repartidores ahora.
+      if (ps.some((p) => vencido(p))) ps = (await Promise.all(ps.map((p) => vencido(p) ? liberar(p.id) : p))).filter((p) => p?.estado !== "nuevo");
       // Sesión que se renueva sola: si ya pasó un día desde la última, le damos una nueva de 30 días.
       const t = readToken(req), renovar = t.exp - Date.now() < (REP_DIAS - 1) * 864e5 ? makeToken("rep", r.id, r.v, REP_DIAS * 24) : undefined;
       return json({ yo: reps.vista(r), deuda: (await deudas(deRep(r.id)))[deRep(r.id)]?.total || 0, pedidos: ps.map((p) => vistaRep(p, r.id)), renovar });

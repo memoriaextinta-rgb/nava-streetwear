@@ -5,10 +5,10 @@
 // Pedidos sin repartidor: a los 3 minutos se lo ofrece al repartidor activo con menos viajes del día, y
 // cada 2 minutos al siguiente, hasta que alguien lo tome. Si a los 10 minutos sigue sin nadie, avisa al local y al
 // admin; repite a los 30, a los 60 y después cada hora, hasta las 6 horas.
-// Locales directos: si en 45 minutos nadie lo toma, se cancela solo (el cliente todavía no pagó nada).
+// Locales directos: cumplido el minuto para cancelar, el pedido pasa a los repartidores (si no lo pasó antes la app). Si en 45 minutos nadie lo toma, se cancela solo (el cliente todavía no pagó nada).
 import { db } from "./base.mjs";
 import { avisarAutoCancel, avisarCancelado, avisarDemora, avisarPedido, avisarSinRepartidor, ofrecerPedido, olvidarCliente, VIGIA } from "./avisos.mjs";
-import { accion, guardar, leer, listar, PLAZO_PAGO, verificarPago, VIGIA_PAGO, VIGIA_REP } from "./pedidos.mjs";
+import { accion, guardar, leer, liberar, listar, PLAZO_PAGO, verificarPago, VIGIA_ESPERA, VIGIA_PAGO, VIGIA_REP } from "./pedidos.mjs";
 import { todos } from "./repartidores.mjs";
 
 const MIN = 60e3;
@@ -106,7 +106,21 @@ async function sinRepartidor(ahora) {
   return n;
 }
 
+async function enEspera(ahora) {
+  const { blobs } = await db().list({ prefix: VIGIA_ESPERA });
+  let n = 0;
+  for (const b of blobs) {
+    const id = b.key.slice(VIGIA_ESPERA.length);
+    try {
+      const p = await liberar(id, ahora);
+      if (p?.estado === "nuevo") continue; // todavía en su minuto
+      await db().delete(b.key); n++;
+    } catch (err) { console.error("pedido en espera", id, err.message); }
+  }
+  return n;
+}
+
 /** Una pasada (corre cada minuto). Devuelve cuántos avisos o acciones hizo. */
 export async function revisar(ahora = Date.now()) {
-  return (await sinAceptar(ahora)) + (await sinPagar(ahora)) + (await sinRepartidor(ahora));
+  return (await enEspera(ahora)) + (await sinAceptar(ahora)) + (await sinPagar(ahora)) + (await sinRepartidor(ahora));
 }
