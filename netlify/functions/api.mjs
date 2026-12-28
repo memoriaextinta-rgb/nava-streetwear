@@ -6,9 +6,9 @@ import {
 } from "../lib/base.mjs";
 import { abierto, ajustes, cambiarLocales, cuitValido, limpiarAjustes, limpiarLocal, locales, mezclarLocales, publico, visible } from "../lib/datos.mjs";
 import * as altas from "../lib/altas.mjs";
-import { deudas, saldar } from "../lib/deudas.mjs";
+import { deRep, deudas, saldar } from "../lib/deudas.mjs";
 import { callback, comisionPct, cuenta, desconectar, linkConectar, oauthListo, preferencia } from "../lib/mp.mjs";
-import { accion, conFee, crear, esDelRep, leer, listar, reembolsado, verificarPago, vistaCliente, vistaRep } from "../lib/pedidos.mjs";
+import { accion, conFee, crear, esDelRep, leer, listar, reembolsado, verificarPago, vistaCliente, vistaRep, transferido } from "../lib/pedidos.mjs";
 import * as avisos from "../lib/avisos.mjs";
 import * as clientes from "../lib/clientes.mjs";
 import { esAdmin, guardarAdmins, leerAdmins } from "../lib/admins.mjs";
@@ -57,7 +57,7 @@ async function rutas(req, partes) {
     const vis = ls.filter(visible);
     const mps = await Promise.all(vis.map((l) => mpEstado(l.slug)));
     // Un local sumado desde la app sin Mercado Pago conectado no aparece (por ejemplo, si lo desconectó).
-    const lista = vis.map((l, i) => [l, mps[i]]).filter(([l, mp]) => !l.dueno || mp || l.efectivo);
+    const lista = vis.map((l, i) => [l, mps[i]]).filter(([l, mp]) => !l.dueno || mp || l.efectivo || l.directo);
     return json({ ajustes: aj, locales: lista.map(([l, mp]) => ({ ...publico(l, mp), abierto: abierto(l) })) });
   }
   if (a === "pedidos" && !b && m === "POST") {
@@ -83,6 +83,11 @@ async function rutas(req, partes) {
     const p = await accion(b, "cliente", "cancelar");
     await avisos.avisarCancelado(p);
     return json(vistaCliente(p));
+  }
+  if (a === "pedidos" && b && c === "transferi" && m === "POST") {
+    const r = await leer(b); const k = (await body(req)).k || "";
+    if (!r || !safeEqual(k, r.data.k)) fail(404, "No encontramos ese pedido.");
+    return json(vistaCliente(await transferido(b)));
   }
   if (a === "pedidos" && b && c === "push" && m === "POST") {
     const r = await leer(b); const k = new URL(req.url).searchParams.get("k") || "";
@@ -257,6 +262,11 @@ async function rutas(req, partes) {
       // `base` es la lista como estaba al abrir el panel. Sin ella (una pestaña vieja) no se puede saber qué cambió.
       if (!Array.isArray(d.locales) || !Array.isArray(d.base)) fail(409, "Hay una versión nueva del panel. Actualizá la página y volvé a guardar.");
       const enviados = d.locales.slice(0, 200).map(limpiarLocal), slugs = enviados.map((l) => l.slug);
+      for (const l of enviados) if (l.directo && (l.alias || l.titular)) {
+        l.alias = reps.alias(l.alias);
+        if (!l.alias) fail(400, `${l.nombre}: el alias tiene que tener de 6 a 20 letras, números o puntos (o un CBU/CVU de 22 números).`);
+        if (l.titular.length < 3) fail(400, `${l.nombre}: escribí a nombre de quién está el alias.`);
+      }
       if (enviados.some((l) => !l.slug || !l.nombre)) fail(400, "Cada local necesita nombre y dirección web (slug).");
       if (new Set(slugs).size !== slugs.length) fail(400, "Hay dos locales con la misma dirección web.");
       await cambiarLocales(async (prev) => {
@@ -264,11 +274,18 @@ async function rutas(req, partes) {
         // Conectar Mercado Pago es obligatorio para publicar un local que se sumó desde la app.
         for (const l of nuevos) {
           if (!l.dueno || l.pendiente || !prev.find((x) => x.slug === l.slug)?.pendiente) continue;
-          if (!l.efectivo && !(await mpEstado(l.slug))) fail(400, `${l.nombre} todavía no conectó su Mercado Pago: conectalo o marcá «Solo efectivo» para publicarlo.`);
+          if (!l.efectivo && !l.directo && !(await mpEstado(l.slug))) fail(400, `${l.nombre} todavía no conectó su Mercado Pago: conectalo o elegí otra forma de cobro para publicarlo.`);
         }
         return nuevos;
       });
       return json({ ok: true });
+    }
+    // Pedido de un local directo: lo confirma el admin (el local no usa Seven).
+    if (b === "confirmar" && m === "POST") {
+      const id = str((await body(req)).id, 20), r = await leer(id);
+      if (!r?.data.directo) fail(404, "Ese pedido lo tiene que aceptar el local.");
+      const p = await accion(id, "local", "aceptar", r.data.slug);
+      return json({ ok: true, estado: p.estado });
     }
     if (b === "saldar" && m === "POST") { const d = await body(req); return json(await saldar(str(d.slug, 40), d.ids)); }
     if (b === "mp-link" && m === "POST") {
@@ -399,7 +416,7 @@ async function rutas(req, partes) {
         || (p.estado === "cancelado" && Date.now() - (p.historial.at(-1)?.t || 0) < 3600e3))), 60);
       // Sesión que se renueva sola: si ya pasó un día desde la última, le damos una nueva de 30 días.
       const t = readToken(req), renovar = t.exp - Date.now() < (REP_DIAS - 1) * 864e5 ? makeToken("rep", r.id, r.v, REP_DIAS * 24) : undefined;
-      return json({ yo: reps.vista(r), pedidos: ps.map((p) => vistaRep(p, r.id)), renovar });
+      return json({ yo: reps.vista(r), deuda: (await deudas(deRep(r.id)))[deRep(r.id)]?.total || 0, pedidos: ps.map((p) => vistaRep(p, r.id)), renovar });
     }
     if (b === "pedido" && m === "POST") {
       const d = await body(req); const p = await accion(str(d.id, 20), "rep", str(d.accion, 20), r, { min: d.min });

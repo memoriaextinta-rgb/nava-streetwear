@@ -38,7 +38,7 @@ async function responder(accion, d) {
     const r = await fetch("/api/notif", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + d.token }, body: JSON.stringify({ accion }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) { titulo = `#${d.corto} · No se pudo`; cuerpo = j.error || "Abrí el panel para ver el pedido."; }
-    else if (accion === "aceptar") { titulo = `#${d.corto} · Pedido aceptado ✅`; cuerpo = j.estado === "pago_pendiente" ? "Ahora paga el cliente. No lo prepares todavía: te avisamos cuando pague." : "Ya figura «En preparación»."; }
+    else if (accion === "aceptar") { titulo = `#${d.corto} · Pedido aceptado ✅`; cuerpo = j.estado === "pago_pendiente" ? "Ahora paga el cliente. No lo prepares todavía: te avisamos cuando pague." : j.estado === "buscando" ? "Ya estamos buscando un repartidor." : "Ya figura «En preparación»."; }
     else {
       titulo = `#${d.corto} · Pedido cancelado`;
       const dv = j.devolucion;

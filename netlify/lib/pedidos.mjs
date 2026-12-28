@@ -1,7 +1,7 @@
 // Pedidos: creación con precios del servidor, vistas según quién mira (cliente, local, repartidor) y cambios de estado.
 import { db, fail, randomId, str, timeId } from "./base.mjs";
-import { abierto, ajustes, linea, locales, repartidoresPara, tarifaDe, ubicacion, visible } from "./datos.mjs";
-import { avisarCancelado, avisarCanceladoRep, avisarCliente, avisarPagado, avisarPedido, olvidarCliente } from "./avisos.mjs";
+import { abierto, ajustes, linea, locales, pagosDe, repartidoresPara, tarifaDe, ubicacion, visible } from "./datos.mjs";
+import { avisarCancelado, avisarCanceladoRep, avisarCliente, avisarPagado, avisarPedido, avisarTransferido, olvidarCliente } from "./avisos.mjs";
 import { cuenta, pagoAprobado } from "./mp.mjs";
 import { anotarDeuda } from "./deudas.mjs";
 
@@ -36,7 +36,7 @@ export async function crear(b) {
   if (!l) fail(404, "Ese local ya no está en la app.");
   // Los pedidos se pagan antes con Mercado Pago: sin cuenta conectada el local no vende (salvo desde la mesa o si es solo efectivo).
   const mp = await cuenta(l.slug);
-  if (!mp && !l.efectivo && (l.dueno || b.mesa == null)) fail(409, `${l.nombre} no está tomando pedidos en este momento.`);
+  if (!mp && !l.efectivo && !l.directo && (l.dueno || b.mesa == null)) fail(409, `${l.nombre} no está tomando pedidos en este momento.`);
   if (!abierto(l)) fail(409, l.pausado ? `${l.nombre} no está tomando pedidos en este momento.` : `${l.nombre} está cerrado ahora.`);
   const lines = Array.isArray(b.items) ? b.items.slice(0, 40) : [];
   if (!lines.length) fail(400, "Agregá al menos un producto.");
@@ -48,9 +48,11 @@ export async function crear(b) {
   if (b.visto != null && Number(b.visto) !== subtotal) fail(409, `${l.nombre} cambió un precio recién. Revisá el nuevo total y volvé a tocar el botón.`);
   if (b.mesa != null) return crearMesa(b, l, items, aConfirmar, subtotal);
   // Si el local cambió la forma de cobro mientras el cliente armaba el pedido, se le avisa antes de pedir.
-  if (b.pago != null && (b.pago === "efectivo") !== l.efectivo) fail(409, `${l.nombre} cambió la forma de pago recién. Revisala y volvé a tocar el botón.`);
+  const pagos = pagosDe(l), pago = b.pago == null ? pagos[0] : pagos.includes(b.pago) ? b.pago : "";
+  if (!pago) fail(409, `${l.nombre} cambió la forma de pago recién. Revisala y volvé a tocar el botón.`);
   if (aConfirmar) fail(400, `«${items.find((x) => !(x.precio > 0)).nombre}» todavía no tiene precio, así que no se puede pagar ni pedir. Sacalo del pedido para seguir.`);
   if (l.pedidoMinimo && subtotal < l.pedidoMinimo) fail(400, `El pedido mínimo en ${l.nombre} es de $${l.pedidoMinimo.toLocaleString("es-AR")}.`);
+  if (l.directo && pago === "efectivo" && aj.topeEfectivo && subtotal > aj.topeEfectivo) fail(400, `En ${l.nombre} se puede pagar en efectivo hasta $${aj.topeEfectivo.toLocaleString("es-AR")} de productos.${pagos.includes("transferencia") ? " Elegí transferencia." : ""}`);
   const c = b.cliente || {};
   const nombre = str(c.nombre, 60), wa = str(c.wa, 20).replace(/\D/g, "");
   if (nombre.length < 2) fail(400, "Escribí tu nombre.");
@@ -74,8 +76,9 @@ export async function crear(b) {
     cliente: { nombre, wa }, direccion, ubic: retiro ? null : ubicacion(b.ubic), referencia: str(b.referencia, 140), nota: str(b.nota, 300),
     // La comida se paga con Mercado Pago cuando el local acepta (nadie paga un pedido que no le van a hacer); el envío, por transferencia al alias del repartidor.
     // Local solo efectivo: se paga todo junto (comida, tarifa y envío) al recibirlo.
-    pagoEnvio: l.efectivo ? "efectivo" : "transferencia",
-    pago: l.efectivo ? "efectivo" : "mp", pagado: false, mpFee: 0, tarifa: tarifaDe(aj, subtotal),
+    pagoEnvio: pago === "efectivo" ? "efectivo" : "transferencia",
+    ...(l.directo ? { directo: true, cobro: { alias: l.alias, titular: l.titular } } : {}),
+    pago, pagado: false, mpFee: 0, tarifa: tarifaDe(aj, subtotal),
     estado: "nuevo", reparto: null, rep: null, rep2: null,
     historial: [{ e: "nuevo", t: Date.now() }],
   };
@@ -133,6 +136,17 @@ export async function verificarPago(id) {
  */
 const reembolso = (p) => ({ estado: "pendiente", via: "local", monto: p.subtotal, t: Date.now() });
 
+/** El cliente avisa que ya transfirió (local directo). Es solo un aviso: el local tiene que ver la plata en su cuenta. */
+export async function transferido(id) {
+  const r = await leer(id), p = r.data;
+  if (!p.directo || p.pago !== "transferencia" || !["asignado", "en_camino"].includes(p.estado)) fail(409, "Este pedido no espera una transferencia. Actualizá la pantalla.");
+  if (p.transferido) return p;
+  p.transferido = Date.now();
+  await guardar(p, r.etag);
+  await avisarTransferido(p);
+  return p;
+}
+
 /** El local marca que ya le transfirió el reembolso al cliente. */
 export async function reembolsado(id, slug) {
   const r = await leer(id); if (!r || r.data.slug !== slug) fail(404, "No encontramos ese pedido.");
@@ -153,6 +167,8 @@ export const vistaCliente = (p) => ({
   id: p.id, estado: p.estado, estadoTxt: ESTADOS[p.estado], local: p.local, items: p.items, subtotal: p.subtotal,
   aConfirmar: p.aConfirmar, entrega: p.entrega, envio: p.envio, zona: p.zona?.nombre || "", pago: p.pago, pagado: p.pagado, tarifa: p.tarifa || 0,
   mesa: p.mesa || null, pagoEnvio: p.pagoEnvio || "efectivo", canceladoPor: p.canceladoPor || "", pagoFalta: p.estado === "pago_pendiente" && p.pagarAntes ? Math.max(0, Math.ceil((p.pagarAntes - Date.now()) / 60e3)) : null, eta: p.eta || null, etaFalta: p.eta ? Math.round((p.eta - Date.now()) / 60000) : null, etaMin: p.etaMin || null, reparto: p.reparto || null,
+  // El alias del local se muestra recién cuando un repartidor tomó el pedido: antes no hay que transferir nada.
+  directo: p.directo === true, transferido: p.transferido || 0, cobro: p.directo && p.pago === "transferencia" && p.rep && ["asignado", "en_camino"].includes(p.estado) ? p.cobro : null,
   rep: repCliente(p, p.rep), rep2: repCliente(p, p.rep2), cupos: p.cupos || 1, envioRep: p.envioRep ?? p.envio,
   creado: p.creado, historial: p.historial,
   devolucion: p.devolucion ? { estado: p.devolucion.estado, via: p.devolucion.via || "mp", monto: p.devolucion.monto || 0, id: p.devolucion.id || "" } : null,
@@ -167,7 +183,9 @@ export function vistaRep(p, repId) {
     // Pedido grande: van 2. El primero que lo toma es el principal (cobra la comida si no está pagada).
     dos: p.cupos === 2, faltaUno: p.cupos === 2 && !p.rep2, yaVa: p.cupos === 2 && p.rep ? p.rep.nombre.split(" ")[0] : "",
     principal: p.rep?.id === repId, companero: mio && otro ? { nombre: otro.nombre, wa: otro.wa } : null,
-    ...(mio ? { cliente: p.cliente, direccion: p.direccion, ubic: p.ubic || null, referencia: p.referencia, nota: p.nota, items: p.items, pago: p.pago, pagado: p.pagado, subtotal: p.subtotal, tarifa: p.tarifa || 0, aConfirmar: p.aConfirmar, pagoEnvio: p.pagoEnvio || "efectivo" } : {}),
+    // Local directo en efectivo: cuánto tiene que adelantar el que lo tome.
+    directo: p.directo === true, adelanta: p.directo && p.pago === "efectivo" ? p.subtotal : 0,
+    ...(mio ? { cobro: p.directo ? p.cobro : null, transferido: p.transferido || 0, repNombre: p.rep?.nombre || "", cliente: p.cliente, direccion: p.direccion, ubic: p.ubic || null, referencia: p.referencia, nota: p.nota, items: p.items, pago: p.pago, pagado: p.pagado, subtotal: p.subtotal, tarifa: p.tarifa || 0, aConfirmar: p.aConfirmar, pagoEnvio: p.pagoEnvio || "efectivo" } : {}),
   };
 }
 
@@ -192,7 +210,7 @@ const LOCAL = {
   // Las mesas pagan al final: pasan derecho a preparación.
   aceptar: [["nuevo"], "preparando", (p) => { if (p.pago === "mp") { p.estado = "pago_pendiente"; p.pagarAntes = Date.now() + PLAZO_PAGO; }
     // En efectivo no hay pago que esperar: si es con envío, ya se le busca repartidor.
-    else if (p.pago === "efectivo" && p.entrega === "envio") { p.estado = "buscando"; p.reparto = "app"; } }],
+    else if ((p.pago === "efectivo" || p.directo) && p.entrega === "envio") { p.estado = "buscando"; p.reparto = "app"; } }],
   propio: [["preparando", "buscando"], "en_camino", (p) => { p.reparto = "propio"; p.rep = null; p.rep2 = null; unSolo(p); }],
   buscar: [["preparando"], "buscando", (p) => { p.reparto = "app"; }],
   listo: [["preparando"], "listo"],
@@ -232,6 +250,8 @@ export async function accion(id, quien, acc, actor, extra = {}) {
   if (quien === "local" && p.slug !== actor) fail(403, "Ese pedido es de otro local.");
   if (quien === "rep" && acc !== "tomar" && !esDelRep(p, actor.id)) fail(403, "Ese pedido lo tiene otro repartidor.");
   if (quien === "rep" && acc === "tomar" && esDelRep(p, actor.id)) fail(409, "Ya tomaste este pedido: esperá al otro repartidor.");
+  // Ya cobró su envío y la tarifa: si lo suelta, el próximo repartidor no cobraría.
+  if (quien === "rep" && acc === "soltar" && p.transferido) fail(409, "El cliente ya te transfirió: para dejar este pedido, hablá con Seven.");
   if (quien === "rep" && acc === "solo" && (p.cupos !== 2 || p.rep?.id !== actor.id || p.rep2)) fail(409, "Este pedido ya no espera a otro repartidor. Actualizá la pantalla.");
   if (quien === "local" && acc === "servido" && p.entrega !== "mesa") fail(400, "Este pedido no es de una mesa.");
   if (quien === "local" && acc === "listo" && p.entrega !== "retiro") fail(400, "Este pedido es con envío.");
@@ -267,8 +287,9 @@ export async function accion(id, quien, acc, actor, extra = {}) {
   await guardar(p, r.etag);
   if (p.estado === "buscando") await vigilarRep(p);
   if (p.estado === "pago_pendiente") { await db().setJSON(VIGIA_PAGO + p.id, { t: Date.now() }); await avisarCliente(p); }
-  if (p.pago === "efectivo") {
-    if (acc === "aceptar") await avisarCliente(p);
+  if (p.pago === "efectivo" || p.directo) {
+    // Con transferencia, el cliente paga cuando ya hay repartidor: ahí se le vuelve a avisar.
+    if (acc === "aceptar" || (p.pago === "transferencia" && p.estado === "asignado" && r.data.estado === "buscando")) await avisarCliente(p);
     if (p.estado === "entregado") { await anotarDeuda(p); await olvidarCliente(p.id).catch((err) => console.error(err)); }
   }
   if (p.estado === "cancelado" && quien !== "cliente") { await avisarCliente(p); await avisarCanceladoRep(p); }

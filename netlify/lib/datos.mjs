@@ -54,6 +54,8 @@ export function limpiarAjustes(a) {
     tarifaMin: Math.min(20000, a?.tarifaMin == null ? 800 : N(a.tarifaMin)),
     tarifaMax: Math.min(50000, a?.tarifaMax == null ? 3000 : N(a.tarifaMax)),
     // Pedido grande: desde este monto de comida lo llevan 2 repartidores (cada uno cobra su envío). 0 = apagado.
+    // Locales directos: tope de comida para pagar en efectivo, porque la adelanta el repartidor. 0 = sin tope.
+    topeEfectivo: Math.min(5000000, a?.topeEfectivo == null ? 30000 : N(a.topeEfectivo)),
     pedidoGrande: Math.min(5000000, a?.pedidoGrande == null ? 70000 : N(a.pedidoGrande)),
     zonas: (Array.isArray(a?.zonas) ? a.zonas : []).slice(0, 40).map((z, i) => ({
       id: str(z?.id, 30) || `z${i + 1}`, nombre: str(z?.nombre, 60), envio: N(z?.envio),
@@ -147,14 +149,17 @@ export function limpiarLocal(l) {
       .filter((t) => HORA.test(t?.abre || "") && HORA.test(t?.cierra || ""))
       .map((t) => ({ dias: (Array.isArray(t.dias) ? t.dias : []).map(Number).filter((d) => d >= 0 && d <= 6), abre: t.abre, cierra: t.cierra })),
     horarioTexto: str(l?.horarioTexto, 80),
-    pausado: l?.pausado === true, oculto: l?.oculto === true, retiro: l?.retiro !== false,
+    pausado: l?.pausado === true, oculto: l?.oculto === true, retiro: l?.retiro !== false && l?.directo !== true,
     // Kiosco o almacén: no cocina, así que al cliente se le dice «están preparando» en vez de «cocinando».
     kiosco: l?.kiosco === true,
     // Solo efectivo: no usa Mercado Pago; se cobra todo al entregar o al retirar. Lo activa el admin.
-    efectivo: l?.efectivo === true,
+    efectivo: l?.efectivo === true && l?.directo !== true,
+    // Directo: el local no usa Seven. El admin confirma, el repartidor retira y el local cobra en el momento:
+    // por transferencia del cliente a su alias, o en efectivo que adelanta el repartidor.
+    directo: l?.directo === true, alias: str(l?.alias, 30), titular: str(l?.titular, 60),
     pedidoMinimo: N(l?.pedidoMinimo),
     // Modo mesa: cuántas mesas con QR tiene el local (0 = apagado).
-    mesas: Math.min(80, Math.max(0, Math.floor(Number(l?.mesas) || 0))),
+    mesas: l?.directo === true ? 0 : Math.min(80, Math.max(0, Math.floor(Number(l?.mesas) || 0))),
     categorias: (Array.isArray(l?.categorias) ? l.categorias : []).slice(0, 40).map((c, i) => ({
       id: str(c?.id, 40) || `c${i}`, nombre: str(c?.nombre, 60),
       items: (Array.isArray(c?.items) ? c.items : []).slice(0, 120).map(limpiarItem).filter((x) => x.nombre),
@@ -165,14 +170,16 @@ export function limpiarLocal(l) {
   };
 }
 
+/** Formas de pago que acepta el local para un pedido con envío o retiro. La primera es la de siempre. */
+export const pagosDe = (l) => l.directo ? (l.alias && l.titular ? ["efectivo", "transferencia"] : ["efectivo"]) : l.efectivo ? ["efectivo"] : ["mp"];
 /** ¿Lo ven los clientes? Los ocultos y los que esperan aprobación, no. */
 export const visible = (l) => !l.oculto && !l.pendiente;
 
 /** Versión pública de un local: sin contraseña ni productos ocultos. */
 export function publico(l, mp = false) {
-  const { pw, dueno, ...rest } = l;
+  const { pw, dueno, alias, titular, ...rest } = l;
   return {
-    ...rest, mp,
+    ...rest, mp, transferencia: l.directo && Boolean(alias && titular),
     categorias: l.categorias.map((c) => ({ ...c, items: c.items.filter((x) => !x.oculto) })).filter((c) => c.items.length),
   };
 }

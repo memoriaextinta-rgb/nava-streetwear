@@ -48,7 +48,7 @@ export async function delMes(mesTxt, nombres = {}) {
       t.tarifas += tarifa; t.comision += fee; L.comision += fee;
       if (p.pagoVia !== "mozo") { t.pagadoMp += comida; L.pagadoMp += comida; }
     }
-    else if (p.pago === "efectivo") t.tarifasEfectivo += tarifa;
+    else if (p.pago === "efectivo" || p.directo) t.tarifasEfectivo += tarifa;
     if (p.entrega === "envio") { t.envios++; t.montoEnvios += p.envio || 0; } else if (p.entrega === "mesa") t.mesas++; else t.retiros++;
     const f = new Date(p.creado), d = +fechaAR.format(f).slice(8, 10);
     porDia[d - 1].pedidos++; porDia[d - 1].ventas += comida;

@@ -62,10 +62,11 @@ export async function avisarPedido(p, recordatorio = false) {
   try {
     if (!recordatorio) await db().setJSON(VIGIA + p.id, { t: Date.now() });
     const cant = p.items.reduce((a, x) => a + x.q, 0);
-    await enviar(p.slug, {
-      title: `${recordatorio ? "⏰ Sigue sin aceptar: pedido" : "🔔 Pedido nuevo"} #${p.id.slice(-4).toUpperCase()}`,
-      body: `${p.cliente.nombre} · ${cant} producto${cant === 1 ? "" : "s"} · ${p.aConfirmar ? "precio a confirmar" : $m(p.subtotal)}${p.pagado ? " · pagado con MP" : p.pago === "efectivo" ? " · paga en efectivo" : ""}\n${p.entrega === "envio" ? `Envío a ${p.direccion}` : p.entrega === "mesa" ? `🍽️ Mesa ${p.mesa}` : "Retira en el local"}`,
-      id: p.id, corto: p.id.slice(-4).toUpperCase(), pagado: Boolean(p.pagado),
+    // Local directo: no usa Seven, así que el pedido lo confirma el admin.
+    await enviar(p.directo ? ADMIN_PUSH : p.slug, {
+      title: `${recordatorio ? "⏰ Sigue sin aceptar: pedido" : "🔔 Pedido nuevo"} #${p.id.slice(-4).toUpperCase()}${p.directo ? ` · ${p.local.nombre}` : ""}`,
+      body: `${p.cliente.nombre} · ${cant} producto${cant === 1 ? "" : "s"} · ${p.aConfirmar ? "precio a confirmar" : $m(p.subtotal)}${p.pagado ? " · pagado con MP" : p.pago === "efectivo" ? " · paga en efectivo" : p.pago === "transferencia" ? " · por transferencia" : ""}\n${p.entrega === "envio" ? `Envío a ${p.direccion}` : p.entrega === "mesa" ? `🍽️ Mesa ${p.mesa}` : "Retira en el local"}`,
+      id: p.id, corto: p.id.slice(-4).toUpperCase(), directo: p.directo === true, pagado: Boolean(p.pagado),
       token: makeToken("notif", p.id, p.slug),
     });
   } catch (err) { console.error("aviso de pedido", err); }
@@ -78,7 +79,10 @@ export async function avisarCliente(p) {
     const n = `#${p.id.slice(-4).toUpperCase()}`, url = `/pedido/${p.id}?k=${p.k}`, tag = "mipedido-" + p.id;
     await enviar(pedPush(p.id), p.estado === "pago_pendiente"
       ? { title: `✅ ${p.local.nombre} aceptó tu pedido`, body: `Pagá ${$m(p.subtotal + (p.tarifa || 0))} ahora para que lo empiecen a preparar. Tenés 10 minutos.`, tag, url, fijo: true }
-      : p.estado !== "cancelado" ? { title: `✅ ${p.local.nombre} aceptó tu pedido`, body: `Ya lo están preparando. Pagás ${$m(p.subtotal + (p.tarifa || 0) + (p.envio || 0))} en efectivo ${p.entrega === "envio" ? "cuando te llegue" : "al retirarlo"}.`, tag, url }
+      : p.directo && p.pago === "transferencia" && p.estado !== "cancelado" ? p.estado === "asignado"
+        ? { title: `📲 Tu pedido ${n} ya tiene repartidor: transferí ahora`, body: `${$m(p.subtotal)} al local y ${$m((p.tarifa || 0) + (p.envio || 0))} por el envío y la tarifa. Tocá para ver los alias.`, tag, url, fijo: true }
+        : { title: `✅ Tu pedido ${n} está confirmado`, body: "Buscamos un repartidor. No transfieras todavía: te avisamos.", tag, url }
+      : p.estado !== "cancelado" ? { title: p.directo ? `✅ Tu pedido ${n} está confirmado` : `✅ ${p.local.nombre} aceptó tu pedido`, body: `${p.directo ? "Buscamos un repartidor." : "Ya lo están preparando."} Pagás ${$m(p.subtotal + (p.tarifa || 0) + (p.envio || 0))} en efectivo ${p.entrega === "envio" ? "cuando te llegue" : "al retirarlo"}.`, tag, url }
       : { title: `❌ Tu pedido ${n} se canceló`, body: "Tocá para ver el detalle.", tag, url });
   } catch (err) { console.error("aviso al cliente", err); }
 }
@@ -112,6 +116,11 @@ export async function avisarMesa(slug, n, motivo) {
 export async function avisarCancelado(p, auto = false) {
   try {
     const dev = p.devolucion ? ` Ya estaba pagado: transferile ${$m(p.devolucion.monto)} al cliente (entrá al panel).` : "";
+    if (p.directo) {
+      // Al admin ya le llega un aviso aparte cuando se cancela solo, y no hace falta si lo canceló él.
+      if (!auto) await enviar(ADMIN_PUSH, { title: `❌ Pedido #${p.id.slice(-4).toUpperCase()} de ${p.local.nombre} cancelado`, body: `${p.cliente.nombre} lo canceló.`, tag: "cancelado-" + p.id, url: "/admin" });
+      return;
+    }
     await enviar(p.slug, {
       title: `❌ Pedido #${p.id.slice(-4).toUpperCase()} cancelado`,
       body: auto === "tarde" ? `${p.cliente.nombre} pagó un pedido que ya estaba cancelado.${dev} No lo prepares.` : auto === "pago" ? `${p.cliente.nombre} no pagó en 10 minutos. No lo prepares.` : auto === "admin" ? `Lo canceló Seven.${dev} No lo prepares.` : auto ? `Se canceló solo porque no lo aceptaste en 15 minutos.${dev} No lo prepares.` : `${p.cliente.nombre} canceló su pedido.${dev} No lo prepares.`,
@@ -133,6 +142,13 @@ export async function ofrecerPedido(p, repId) {
   } catch (err) { console.error("oferta a repartidor", err); return 0; }
 }
 
+/** Avisa a los repartidores que el cliente dice que ya transfirió. */
+export async function avisarTransferido(p) {
+  try {
+    await Promise.all([p.rep, p.rep2].filter(Boolean).map((r) => enviar(repPush(r.id), { title: `📲 Pedido #${p.id.slice(-4).toUpperCase()}: el cliente ya transfirió`, body: `Fijate que te haya llegado lo tuyo y que ${p.local.nombre} vea la plata en su cuenta.`, tag: "transf-" + p.id, url: "/reparto", fijo: true })));
+  } catch (err) { console.error("aviso de transferencia", err); }
+}
+
 /** Avisa a los repartidores que tenían el pedido que se canceló. */
 export async function avisarCanceladoRep(p) {
   try {
@@ -150,8 +166,8 @@ export async function avisarSinRepartidor(p, min, ultimo = false) {
   const falta = p.rep ? "le falta el segundo repartidor" : "no tiene repartidor", fin = ultimo ? " Es el último aviso." : "";
   try {
     await Promise.all([
-      enviar(p.slug, { title: `🛵 El pedido ${n} ${falta}`, body: `Hace ${hace} que está pagado. Podés llevarlo vos («Lo llevo yo igual») o cancelarlo desde el panel.${fin}`, tag: "sinrep-" + p.id, url: "/local", fijo: true }),
-      enviar(ADMIN_PUSH, { title: `⚠️ Pedido ${n} de ${p.local?.nombre || p.slug}: ${falta}`, body: `Hace ${hace} que está pagado. Conseguí un repartidor o hablá con el local.${fin}`, tag: "sinrep-" + p.id, url: "/admin", fijo: true }),
+      p.directo ? 0 : enviar(p.slug, { title: `🛵 El pedido ${n} ${falta}`, body: `Hace ${hace} que está pagado. Podés llevarlo vos («Lo llevo yo igual») o cancelarlo desde el panel.${fin}`, tag: "sinrep-" + p.id, url: "/local", fijo: true }),
+      enviar(ADMIN_PUSH, { title: `⚠️ Pedido ${n} de ${p.local?.nombre || p.slug}: ${falta}`, body: `Hace ${hace} que espera. Conseguí un repartidor o ${p.directo ? "cancelalo y avisale al cliente" : "hablá con el local"}.${fin}`, tag: "sinrep-" + p.id, url: "/admin", fijo: true }),
     ]);
   } catch (err) { console.error("aviso sin repartidor", err); }
 }
@@ -161,6 +177,7 @@ export const avisarRep = (repId, texto) => enviar(repPush(repId), { title: "🐈
 
 /** Avisa al admin que un local lleva `min` minutos sin aceptar un pedido. */
 export async function avisarDemora(p, min) {
+  if (p.directo) return; // lo confirma el admin: ya recibe los recordatorios
   try {
     await enviar(ADMIN_PUSH, {
       title: `⚠️ ${p.local?.nombre || p.slug} no aceptó un pedido`,
