@@ -155,7 +155,7 @@ export function limpiarLocal(l) {
     // Solo efectivo: no usa Mercado Pago; se cobra todo al entregar o al retirar. Lo activa el admin.
     efectivo: l?.efectivo === true && l?.directo !== true,
     // Directo: el local no usa Seven. El admin confirma, el repartidor retira y el local cobra en el momento:
-    // por transferencia del cliente a su alias, o en efectivo que adelanta el repartidor.
+    // en efectivo que adelanta el repartidor (o por transferencia a su alias, si se activa TRANSFERENCIA).
     directo: l?.directo === true, alias: str(l?.alias, 30), titular: str(l?.titular, 60),
     pedidoMinimo: N(l?.pedidoMinimo),
     // Modo mesa: cuántas mesas con QR tiene el local (0 = apagado).
@@ -170,8 +170,10 @@ export function limpiarLocal(l) {
   };
 }
 
+/** Transferencia al alias del local en los locales directos. Apagada: por ahora se paga solo en efectivo. */
+const TRANSFERENCIA = false;
 /** Formas de pago que acepta el local para un pedido con envío o retiro. La primera es la de siempre. */
-export const pagosDe = (l) => l.directo ? (l.alias && l.titular ? ["efectivo", "transferencia"] : ["efectivo"]) : l.efectivo ? ["efectivo"] : ["mp"];
+export const pagosDe = (l) => l.directo ? (TRANSFERENCIA && l.alias && l.titular ? ["efectivo", "transferencia"] : ["efectivo"]) : l.efectivo ? ["efectivo"] : ["mp"];
 /** ¿Lo ven los clientes? Los ocultos y los que esperan aprobación, no. */
 export const visible = (l) => !l.oculto && !l.pendiente;
 
@@ -179,7 +181,7 @@ export const visible = (l) => !l.oculto && !l.pendiente;
 export function publico(l, mp = false) {
   const { pw, dueno, alias, titular, ...rest } = l;
   return {
-    ...rest, mp, transferencia: l.directo && Boolean(alias && titular),
+    ...rest, mp, transferencia: pagosDe(l).includes("transferencia"),
     categorias: l.categorias.map((c) => ({ ...c, items: c.items.filter((x) => !x.oculto) })).filter((c) => c.items.length),
   };
 }
