@@ -2923,9 +2923,17 @@ async function vAdmin() {
     const LS = structuredClone(data.locales), base = structuredClone(data.locales); // base: para guardar solo lo que cambiaste acá
     const cartas = {};
     const pend = LS.filter((l) => l.pendiente).length;
-    pb.innerHTML = `${pend ? `<div class="notice warn" style="margin-top:12px">🏪 ${pend === 1 ? "Hay 1 local nuevo" : `Hay ${pend} locales nuevos`} esperando tu aprobación.</div>` : ""}<p class="muted small" style="margin:12px 0 0">Cada local tiene su link <b>${E(location.origin)}/r/&lt;dirección&gt;</b>. Ocultá los que todavía no aceptaron.</p><div id="ll"></div>
+    const pt = data.ajustes.pausaTotal;
+    pb.innerHTML = `<div class="notice ${pt ? "bad" : "ok"}" id="pausatotal" style="margin-top:12px">${pt ? "⏸️ <b>Todos los locales están pausados.</b> Nadie puede hacer pedidos." : "▶️ <b>Seven está tomando pedidos</b>, menos en los locales pausados."}
+        <button class="btn ${pt ? "ok" : "bad"} sm block" id="bpausatotal" style="margin-top:10px">${pt ? "▶️ Reactivar los locales" : "⏸️ Pausar todos los locales"}</button></div>${pend ? `<div class="notice warn" style="margin-top:12px">🏪 ${pend === 1 ? "Hay 1 local nuevo" : `Hay ${pend} locales nuevos`} esperando tu aprobación.</div>` : ""}<p class="muted small" style="margin:12px 0 0">Cada local tiene su link <b>${E(location.origin)}/r/&lt;dirección&gt;</b>. Ocultá los que todavía no aceptaron.</p><div id="ll"></div>
       <button class="btn ghost block" id="nuevo" style="margin-top:12px">+ Agregar local</button>
       <div class="bar" style="position:sticky;padding:16px 0"><button class="btn acc" id="glocales" style="justify-content:center">Guardar locales</button></div>`;
+    $("#bpausatotal").onclick = async (e) => {
+      if (!confirm(pt ? "¿Reactivar? Los locales que no estén pausados uno por uno empiezan a tomar pedidos de verdad." : "¿Pausar todos los locales? Nadie va a poder pedir.")) return;
+      e.target.disabled = true;
+      try { data.ajustes.pausaTotal = (await A("admin/pausa", { method: "POST", body: { pausa: !pt } })).pausaTotal; toast(data.ajustes.pausaTotal ? "Todos los locales pausados" : "Locales reactivados"); await cargarApp(true).catch(() => {}); pintar(); }
+      catch (err) { toast(err.message, 4000); e.target.disabled = false; }
+    };
     const pint = () => {
       $("#ll").innerHTML = LS.map((l, i) => `<details class="ed" data-i="${i}" ${l._open ? "open" : ""}><summary>${logoHtml(l, 40)}<span class="grow">${E(l.nombre || "Nuevo local")}<br><span class="muted small">${l.pendiente ? "<b>⏳ Para aprobar</b>" : l.oculto ? "Oculto" : l.pausado ? "Pausado" : "Visible"} · ${l.directo ? "lo retira el repartidor" : l.efectivo ? "solo efectivo" : l.mp ? "MP conectado" : "sin MP"} · ${l.dueno ? "entra con Google" : l.tieneClave ? "con clave" : "sin clave"}</span></span></summary>
         ${l.pendiente ? `<div class="notice info" style="margin-top:12px"><b>Se sumó desde la app.</b> Revisá los datos y la carta (${l.categorias.reduce((a, c) => a + c.items.length, 0)} productos). Al aprobarlo aparece para todos.

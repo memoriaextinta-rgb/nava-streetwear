@@ -39,6 +39,7 @@ export async function crear(b) {
   const [locs, aj] = await Promise.all([locales(), ajustes()]);
   const l = locs.find((x) => x.slug === str(b.slug, 40) && visible(x));
   if (!l) fail(404, "Ese local ya no está en la app.");
+  if (aj.pausaTotal) fail(409, `${l.nombre} no está tomando pedidos en este momento.`);
   // Los pedidos se pagan antes con Mercado Pago: sin cuenta conectada el local no vende (salvo desde la mesa o si es solo efectivo).
   const mp = await cuenta(l.slug);
   if (!mp && !l.efectivo && !l.directo && (l.dueno || b.mesa == null)) fail(409, `${l.nombre} no está tomando pedidos en este momento.`);

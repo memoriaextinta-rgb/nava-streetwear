@@ -44,6 +44,8 @@ export function limpiarAjustes(a) {
     cupo: Math.min(500, Math.max(1, N(a?.cupo) || 25)),
     // Mientras sea true la app muestra un aviso de vista previa y no se indexa en buscadores.
     muestra: a?.muestra !== false,
+    // Pausa general: ningún local toma pedidos hasta que el admin la saca (pestaña Locales). Arranca puesta.
+    pausaTotal: a?.pausaTotal !== false,
     // Seven no acepta efectivo: un texto viejo que todavía lo ofrezca se reemplaza.
     pagoEnvio: /efectivo/i.test(str(a?.pagoEnvio, 200)) || !str(a?.pagoEnvio, 200) ? "El envío se paga aparte, por transferencia al alias del repartidor." : str(a.pagoEnvio, 200),
     // Tarifa de servicio: la paga el cliente junto con la comida (solo con Mercado Pago) y es la ganancia de la app.

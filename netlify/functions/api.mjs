@@ -58,7 +58,7 @@ async function rutas(req, partes) {
     const mps = await Promise.all(vis.map((l) => mpEstado(l.slug)));
     // Un local sumado desde la app sin Mercado Pago conectado no aparece (por ejemplo, si lo desconectó).
     const lista = vis.map((l, i) => [l, mps[i]]).filter(([l, mp]) => !l.dueno || mp || l.efectivo || l.directo);
-    return json({ ajustes: aj, locales: lista.map(([l, mp]) => ({ ...publico(l, mp), abierto: abierto(l) })) });
+    return json({ ajustes: aj, locales: lista.map(([l, mp]) => ({ ...publico(l, mp), ...(aj.pausaTotal ? { pausado: true, abierto: false } : { abierto: abierto(l) }) })) });
   }
   if (a === "pedidos" && !b && m === "POST") {
     const d = await body(req);
@@ -255,7 +255,12 @@ async function rutas(req, partes) {
       if (algo && !aj.responsable.nombre) fail(400, "Responsable: falta el nombre o la razón social.");
       if (algo && !cuitValido(String(r.cuit || "").replace(/\D/g, ""))) fail(400, "Responsable: el CUIT/CUIL no es válido (11 números).");
       if (algo && !aj.responsable.contacto) fail(400, "Responsable: falta un mail o teléfono de contacto.");
+      aj.pausaTotal = (await ajustes()).pausaTotal; // se cambia solo con su botón
       await db().setJSON("ajustes", aj); return json({ ok: true });
+    }
+    if (b === "pausa" && m === "POST") {
+      const aj = await ajustes(); aj.pausaTotal = (await body(req)).pausa !== false;
+      await db().setJSON("ajustes", aj); return json({ pausaTotal: aj.pausaTotal });
     }
     if (b === "locales" && m === "PUT") {
       const d = await body(req);
