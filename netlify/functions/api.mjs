@@ -4,7 +4,7 @@ import crypto from "node:crypto";
 import {
   HttpError, adminPassword, body, checkPw, db, fail, fotos, hashPw, json, makeToken, pause, readToken, safeEqual, str, verToken,
 } from "../lib/base.mjs";
-import { abierto, ajustes, cambiarLocales, cuitValido, limpiarAjustes, limpiarLocal, locales, mezclarLocales, publico, visible } from "../lib/datos.mjs";
+import { abierto, ajustes, cambiarLocales, cuitValido, limpiarAjustes, limpiarLocal, locales, mezclarLocales, publico, SOLO_DIRECTO, visible } from "../lib/datos.mjs";
 import * as altas from "../lib/altas.mjs";
 import { deRep, deudas, saldar } from "../lib/deudas.mjs";
 import { callback, comisionPct, cuenta, desconectar, linkConectar, oauthListo, preferencia } from "../lib/mp.mjs";
@@ -240,7 +240,7 @@ async function rutas(req, partes) {
       const [aj, ls, rs] = await Promise.all([ajustes(), locales(), reps.todos()]);
       const mps = await Promise.all(ls.map((l) => mpEstado(l.slug)));
       return json({
-        ajustes: aj, repartidores: rs.map(reps.vista), comision: comisionPct(), oauth: oauthListo(), deudas: await deudas(),
+        ajustes: aj, repartidores: rs.map(reps.vista), comision: comisionPct(), oauth: oauthListo(), soloDirecto: SOLO_DIRECTO, deudas: await deudas(),
         locales: ls.map(({ pw, ...l }, i) => ({ ...l, tieneClave: Boolean(pw), mp: mps[i] })),
       });
     }

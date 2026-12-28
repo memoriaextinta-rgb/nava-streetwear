@@ -147,17 +147,17 @@ export function limpiarLocal(l) {
       .filter((t) => HORA.test(t?.abre || "") && HORA.test(t?.cierra || ""))
       .map((t) => ({ dias: (Array.isArray(t.dias) ? t.dias : []).map(Number).filter((d) => d >= 0 && d <= 6), abre: t.abre, cierra: t.cierra })),
     horarioTexto: str(l?.horarioTexto, 80),
-    pausado: l?.pausado === true, oculto: l?.oculto === true, retiro: l?.retiro !== false && l?.directo !== true,
+    pausado: l?.pausado === true, oculto: l?.oculto === true, retiro: l?.retiro !== false && !esDirecto(l),
     // Kiosco o almacén: no cocina, así que al cliente se le dice «están preparando» en vez de «cocinando».
     kiosco: l?.kiosco === true,
     // Solo efectivo: no usa Mercado Pago; se cobra todo al entregar o al retirar. Lo activa el admin.
-    efectivo: l?.efectivo === true && l?.directo !== true,
+    efectivo: l?.efectivo === true && !esDirecto(l),
     // Directo: el local no usa Seven. El admin confirma, el repartidor retira y el local cobra en el momento:
     // en efectivo, cuando el repartidor vuelve de entregar (o por transferencia a su alias, si se activa TRANSFERENCIA).
-    directo: l?.directo === true, alias: str(l?.alias, 30), titular: str(l?.titular, 60),
+    directo: esDirecto(l), alias: str(l?.alias, 30), titular: str(l?.titular, 60),
     pedidoMinimo: N(l?.pedidoMinimo),
     // Modo mesa: cuántas mesas con QR tiene el local (0 = apagado).
-    mesas: !MESAS || l?.directo === true ? 0 : Math.min(80, Math.max(0, Math.floor(Number(l?.mesas) || 0))),
+    mesas: !MESAS || esDirecto(l) ? 0 : Math.min(80, Math.max(0, Math.floor(Number(l?.mesas) || 0))),
     categorias: (Array.isArray(l?.categorias) ? l.categorias : []).slice(0, 40).map((c, i) => ({
       id: str(c?.id, 40) || `c${i}`, nombre: str(c?.nombre, 60),
       items: (Array.isArray(c?.items) ? c.items : []).slice(0, 120).map(limpiarItem).filter((x) => x.nombre),
@@ -168,6 +168,12 @@ export function limpiarLocal(l) {
   };
 }
 
+/**
+ * Todos los locales trabajan en modo directo: el dueño no usa la app, el repartidor retira, cobra en efectivo y
+ * vuelve a pagarle. Con SOLO_DIRECTO=0 vuelve a elegirse la forma de cobro local por local.
+ */
+export const SOLO_DIRECTO = process.env.SOLO_DIRECTO !== "0";
+const esDirecto = (l) => SOLO_DIRECTO || l?.directo === true;
 /** Transferencia al alias del local en los locales directos. Apagada: por ahora se paga solo en efectivo. */
 const TRANSFERENCIA = false;
 /** Pedidos desde la mesa con QR: apagado para todos los locales. */

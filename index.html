@@ -1671,7 +1671,7 @@ async function vInscripcion() {
   const pintar = (err = {}, msg = "") => {
     app.innerHTML = `<div class="wrap" style="padding-bottom:60px">
       <div class="heroband"><section class="hero"><img class="gatito-rep" src="${CAT_SALUDA}" alt=""><h1>Repartí con <em>Seven</em></h1>
-        <p>Llevá pedidos de los locales de ${E(aj.ciudad)} cuando quieras. Ganás ${zs.length ? `entre ${$m(Math.min(...zs))} y ${$m(Math.max(...zs))}` : "el envío"} por viaje: lo paga el cliente por transferencia a tu alias de Mercado Pago.</p></section></div>
+        <p>Llevá pedidos de los locales de ${E(aj.ciudad)} cuando quieras. Ganás ${zs.length ? `entre ${$m(Math.min(...zs))} y ${$m(Math.max(...zs))}` : "el envío"} por viaje: te lo paga el cliente en efectivo, junto con el pedido.</p></section></div>
       <div class="box" style="margin-top:14px"><div class="lines small">
         <div class="line">🛵 <div class="grow"><b>Moto o bici</b><small>En bici también podés, ideal para el centro.</small></div></div>
         <div class="line">⏰ <div class="grow"><b>Vos elegís cuándo</b><small>Entrás a la app y tomás los pedidos que te convienen.</small></div></div>
@@ -1747,9 +1747,9 @@ async function vSumarLocal() {
     <p>Recibí pedidos de ${E(aj.ciudad)} desde Seven. Para el local es gratis: te llevás el 100% de lo que vendés.</p></section></div>
     <div class="box" style="margin-top:14px"><div class="lines small">
       <div class="line">📝 <div class="grow"><b>1. Cargás los datos</b><small>Un minuto, sin crear contraseña.</small></div></div>
-      <div class="line">💳 <div class="grow"><b>2. Elegís cómo cobrar</b><small>Con Mercado Pago (la plata entra directo a tu cuenta) o en efectivo.</small></div></div>
-      <div class="line">📋 <div class="grow"><b>3. Armás tu carta</b><small>Desde tu panel, con precios y fotos.</small></div></div>
-      <div class="line">🚀 <div class="grow"><b>4. Te publicamos</b><small>Lo revisamos y empezás a recibir pedidos.</small></div></div>
+      <div class="line">📋 <div class="grow"><b>2. Armás tu carta</b><small>Desde tu panel, con precios y fotos.</small></div></div>
+      <div class="line">🚀 <div class="grow"><b>3. Te publicamos</b><small>Lo revisamos y aparecés en Seven.</small></div></div>
+      <div class="line">🛵 <div class="grow"><b>4. Va el repartidor</b><small>Retira el pedido, le cobra al cliente en efectivo y vuelve a pagarte. No tenés que confirmar nada en la app.</small></div></div>
     </div></div>`;
   if (!cuentaOn()) {
     app.innerHTML = `<div class="wrap" style="padding-bottom:60px">${hero}<div class="box" style="margin-top:12px;text-align:center"><p>Escribinos y te sumamos.</p>
@@ -1778,7 +1778,7 @@ async function vSumarLocal() {
         <label class="f"><span>Una frase sobre tu local <i>(opcional)</i></span><input class="in" id="s-descripcion" maxlength="200" value="${E(f.descripcion)}" placeholder="Ej.: Pizzas a la piedra desde 1998"></label>
         <label class="chk"><input type="checkbox" id="s-acepta" ${f.acepta ? "checked" : ""}> <span>Soy el dueño o encargado del local y acepto los <a href="/terminos" target="_blank">términos</a>.</span></label>
         <p class="hint">En Seven no se venden bebidas alcohólicas.</p>
-        <div class="notice info" style="margin-top:12px">💳 <b>Cobrás como prefieras.</b> Con Mercado Pago conectás tu cuenta desde tu panel. Si querés cobrar en efectivo, escribinos y lo activamos.</div>
+        <div class="notice info" style="margin-top:12px">💵 <b>Cobrás en efectivo.</b> El repartidor retira el pedido, se lo cobra al cliente y vuelve a pagarte.</div>
         ${msg ? `<div class="err-msg">${E(msg)}</div>` : ""}
         <button class="btn acc block" id="s-enviar" style="margin-top:16px">Sumar mi local</button>
       </div></div>`;
@@ -1963,7 +1963,7 @@ async function vReparto() {
     app.innerHTML = `<div class="wrap" style="padding-bottom:60px">
       <div class="ptop row between"><div><div class="muted small">${E(yo.vehiculo)} · ${yo.entregas || 0} entregas</div><h1>Hola, ${E(yo.nombre.split(" ")[0])}</h1></div>${sonidoBtn()}</div>
       ${yo.alias ? `<div class="muted small" style="margin-top:-4px">Tu alias de Mercado Pago: <b>${E(yo.alias)}</b> · <button class="link small" id="alias-cambiar">Cambiar</button></div>`
-        : `<div class="box aliasbox"><b>Cargá tu alias de Mercado Pago</b><p class="small muted">Es obligatorio para tomar pedidos: los clientes que pagan por transferencia te mandan el envío ahí.</p>
+        : `<div class="box aliasbox"><b>Cargá tu alias de Mercado Pago</b><p class="small muted">Es obligatorio para tomar pedidos.</p>
           <div class="row" style="gap:8px"><input class="in grow" id="alias-in" placeholder="ej.: juan.perez.mp" autocapitalize="off" spellcheck="false"><button class="btn acc sm" id="alias-ok">Guardar</button></div></div>`}
       ${data.deuda ? `<div class="notice warn" id="repdeuda">Le debés a Seven <b>${$m(data.deuda)}</b> de tarifas que ya cobraste.</div>` : ""}
       <div id="reppush"></div>
@@ -2598,7 +2598,8 @@ function cardPedidoLocal(p) {
   const envio = p.entrega === "envio" ? p.envio : 0;
   const cobrar = p.pagado ? 0 : p.subtotal + (p.pago === "efectivo" ? p.tarifa || 0 : 0);
   let acc = "";
-  if (p.directo && p.estado === "nuevo") acc = "";
+  // Directo: lo maneja el repartidor. El local solo puede avisar que no lo puede hacer, antes de que lo retiren.
+  if (p.directo) acc = ["nuevo", "buscando", "asignado"].includes(p.estado) ? `<button class="btn bad sm" data-a="cancelar" data-id="${p.id}">Cancelar</button>` : "";
   else if (p.estado === "nuevo") acc = `<button class="btn acc" data-a="aceptar" data-id="${p.id}">${p.pago === "mp" ? "Aceptar pedido" : "Aceptar y preparar"}</button><button class="btn bad sm" data-a="cancelar" data-id="${p.id}">Rechazar</button>`;
   else if (p.estado === "preparando") acc = p.entrega === "envio"
     ? `<button class="btn" data-a="propio" data-id="${p.id}">🛵 Lo llevo con mi cadete</button><button class="btn acc" data-a="buscar" data-id="${p.id}">Pedir repartidor</button><button class="btn bad sm" data-a="cancelar" data-id="${p.id}">Cancelar</button>`
@@ -2616,7 +2617,7 @@ function cardPedidoLocal(p) {
       ${p.entrega === "envio" ? `<div><span>Dirección</span><b>${E(p.direccion)}${p.referencia ? ` <span class="muted">(${E(p.referencia)})</span>` : ""}</b></div>` : ""}
       <div><span>Comida</span><b>${p.aConfirmar ? "Precio a confirmar con el cliente" : $m(p.subtotal)} ${p.pagado ? `<span class="pill ok">${p.entrega === "mesa" ? "Pagado" : "Pagado con MP"}</span>` : p.estado === "pago_pendiente" ? '<span class="pill pago_pendiente">Esperando pago</span>' : p.entrega === "mesa" ? '<span class="pill">Va a la cuenta de la mesa</span>' : `<span class="pill">${p.pago === "mp" ? p.estado === "nuevo" ? "Paga cuando lo aceptes" : "Sin pagar" : p.pago === "efectivo" ? "Efectivo" : "Cobrar al entregar"}</span>`}</b></div>
       ${p.entrega === "envio" ? `<div><span>Envío</span><b>${$m(envio)} <span class="muted">(lo cobra quien entrega · ${p.pagoEnvio === "transferencia" ? "por transferencia" : "en efectivo"})</span></b></div>` : ""}
-      ${p.pago === "efectivo" ? `<div><span>Tarifa de Seven</span><b>${$m(p.tarifa || 0)} <span class="muted">(se cobra con la comida; después nos la pasás)</span></b></div><div><span>${p.entrega === "envio" ? "Paga el cliente" : "Cobrale al cliente"}</span><b>💵 ${$m(totalEfectivo(p))} en efectivo</b></div>${p.rep ? `<div><span>El repartidor te trae</span><b>${$m(cobrar)}</b></div>` : ""}` : ""}
+      ${p.pago === "efectivo" ? `<div><span>Tarifa de Seven</span><b>${$m(p.tarifa || 0)} <span class="muted">(${p.directo ? "la cobra el repartidor" : "se cobra con la comida; después nos la pasás"})</span></b></div><div><span>${p.entrega === "envio" ? "Paga el cliente" : "Cobrale al cliente"}</span><b>💵 ${$m(totalEfectivo(p))} en efectivo</b></div>${p.rep ? `<div><span>El repartidor te trae</span><b>${$m(cobrar)}</b></div>` : ""}` : ""}
       ${p.rep ? `<div><span>Repartidor${p.rep2 ? "es" : ""}</span><b>${[p.rep, p.rep2].filter(Boolean).map((r) => `${E(r.nombre)} · <a href="${wa(r.wa)}" target="_blank" rel="noopener">WhatsApp</a>`).join("<br>")}</b></div>` : ""}
       ${p.cupos === 2 && p.entrega === "envio" && p.reparto !== "propio" ? `<div><span>Pedido grande</span><b>👥 Lo llevan 2 repartidores${p.estado === "buscando" && p.rep ? " · falta uno" : ""}</b></div>` : ""}
       ${p.reparto === "propio" ? `<div><span>Reparto</span><b>Tu cadete${!p.pagado && !p.aConfirmar ? ` cobra ${$m(cobrar + envio)}` : ""}</b></div>` : ""}
@@ -2731,9 +2732,9 @@ async function vPanelLocal() {
           <div class="lista-pasos"><div>${l.efectivo || l.directo ? "✅ No necesitás Mercado Pago" : `${l.mp ? "✅" : "⬜"} Elegir cómo cobrar: conectá Mercado Pago o pedinos efectivo`}</div><div>${l.categorias.some((c) => c.items.length) ? "✅" : "⬜"} Cargar tu carta</div><div>⬜ Que lo revisemos (te avisamos por WhatsApp)</div></div>
           <div class="btns" style="margin-top:8px">${vende(l) ? "" : `<button class="btn acc sm" id="irmp">💳 Conectar Mercado Pago</button>`}<button class="btn ${l.mp ? "acc" : "ghost"} sm" id="ircarta">📋 Armar mi carta</button></div></div>` : ""}
         ${l.pausado ? `<div class="notice warn">Tu local aparece como pausado: nadie puede hacer pedidos.</div>` : ""}
-        ${pushOn === null ? "" : pushOn ? `<div class="notice ok row between" style="gap:8px"><span>🔔 Notificaciones activadas en este celular.</span><span class="row" style="gap:6px;flex:none"><button class="btn sm" id="pprobar">Probar</button><button class="btn ghost sm" id="poff">Quitar</button></span></div>`
+        ${pushOn === null || l.directo ? "" : pushOn ? `<div class="notice ok row between" style="gap:8px"><span>🔔 Notificaciones activadas en este celular.</span><span class="row" style="gap:6px;flex:none"><button class="btn sm" id="pprobar">Probar</button><button class="btn ghost sm" id="poff">Quitar</button></span></div>`
           : `<div class="box pushbox"><img src="${CAT_ANOTA}" alt=""><div><b>Recibí los pedidos como notificación</b><p class="small muted">Te avisa aunque tengas el celular bloqueado, y podés aceptar o cancelar desde la notificación.</p><button class="btn acc sm" id="pon">🔔 Activar notificaciones</button></div></div>`}
-        ${!pushOn && (!audioCtx || audioCtx.state !== "running") ? `<div class="notice info">Tocá <b>Activar sonido</b> para que suene cuando entra un pedido. Dejá esta pantalla abierta.</div>` : ""}
+        ${!l.directo && !pushOn && (!audioCtx || audioCtx.state !== "running") ? `<div class="notice info">Tocá <b>Activar sonido</b> para que suene cuando entra un pedido. Dejá esta pantalla abierta.</div>` : ""}
         ${mesasHtml(data.mesas || [])}
         ${reemb.length ? `<div class="sec" id="reembsec"><h2>💸 Reembolsos por transferir (${reemb.length})</h2></div>${reemb.map((p) => `<div class="ord s-cancelado"><div class="row between"><h3>#${corto(p.id)} · ${E(p.cliente.nombre)}</h3><b>${$m(p.devolucion.monto)}</b></div>
           <p class="small" style="margin:6px 0 10px">El pedido se canceló y ya estaba pagado. Pedile el alias y transferile <b>${$m(p.devolucion.monto)}</b> (la tarifa de Seven no se devuelve). <b>No uses «Devolver» en Mercado Pago.</b></p><div class="btns">${botonesReembolso(p)}</div></div>`).join("")}` : ""}
@@ -2948,8 +2949,8 @@ async function vAdmin() {
         <label class="f"><span>Texto del horario <i>(opcional)</i></span><input class="in" data-i="${i}" data-f="horarioTexto" value="${E(l.horarioTexto)}" placeholder="Ej.: Jueves a domingo de 20:30 a 23:30"></label>
         <label class="f"><span>Pedido mínimo <i>(0 = sin mínimo)</i></span><input class="in" inputmode="numeric" data-i="${i}" data-f="pedidoMinimo" value="${l.pedidoMinimo || ""}"></label>
         ${l.directo ? "" : `<label class="chk"><input type="checkbox" data-i="${i}" data-b="retiro" ${l.retiro ? "checked" : ""}> Acepta retiro en el local</label>`}
-        <label class="f"><span>Cómo cobra</span><select class="in" data-cobro="${i}">${[["mp", "Mercado Pago"], ["efectivo", "Solo efectivo"], ["directo", "Lo retira el repartidor"]].map(([v, t]) => `<option value="${v}" ${v === (l.directo ? "directo" : l.efectivo ? "efectivo" : "mp") ? "selected" : ""}>${t}</option>`).join("")}</select>
-          <div class="hint">${l.directo ? "El local no usa Seven: el cliente tiene 1 minuto para cancelar y después el pedido va directo a los repartidores. El que lo toma retira la comida con el comprobante, le cobra al cliente en efectivo, vuelve a pagarle al local y después te pasa tu tarifa. Arreglalo antes con el local. Sin retiro ni mesas." : l.efectivo ? "El cliente paga todo al recibirlo. El local cobra tu tarifa y después te la pasa." : "El cliente paga cuando el local acepta. Tu tarifa te llega sola."}</div></label>
+        ${data.soloDirecto ? `<div class="notice info" data-solodir style="margin-top:12px">🛵 <b>Lo retira el repartidor.</b> El local no usa Seven ni confirma nada: el cliente tiene 1 minuto para cancelar, el repartidor retira con el comprobante, cobra en efectivo, vuelve a pagarle al local y después te pasa tu tarifa.</div>` : `<label class="f"><span>Cómo cobra</span><select class="in" data-cobro="${i}">${[["mp", "Mercado Pago"], ["efectivo", "Solo efectivo"], ["directo", "Lo retira el repartidor"]].map(([v, t]) => `<option value="${v}" ${v === (l.directo ? "directo" : l.efectivo ? "efectivo" : "mp") ? "selected" : ""}>${t}</option>`).join("")}</select>
+          <div class="hint">${l.directo ? "El local no usa Seven: el cliente tiene 1 minuto para cancelar y después el pedido va directo a los repartidores. El que lo toma retira la comida con el comprobante, le cobra al cliente en efectivo, vuelve a pagarle al local y después te pasa tu tarifa. Arreglalo antes con el local. Sin retiro ni mesas." : l.efectivo ? "El cliente paga todo al recibirlo. El local cobra tu tarifa y después te la pasa." : "El cliente paga cuando el local acepta. Tu tarifa te llega sola."}</div></label>`}
         <label class="chk"><input type="checkbox" data-i="${i}" data-b="kiosco" ${l.kiosco ? "checked" : ""}> <span>Es kiosco o almacén<br><span class="muted small">No cocina: al cliente le dice «Están preparando tu pedido».</span></span></label>
         <label class="chk"><input type="checkbox" data-i="${i}" data-b="pausado" ${l.pausado ? "checked" : ""}> Pausado (no toma pedidos)</label>
         <label class="chk"><input type="checkbox" data-i="${i}" data-b="oculto" ${l.oculto ? "checked" : ""}> Oculto (no aparece en la app)</label>
@@ -3184,7 +3185,7 @@ async function vAdmin() {
         <div class="grid2"><label class="f"><span>Tu WhatsApp <i>(recibe las solicitudes de repartidores)</i></span><input class="in" id="a-wa" inputmode="tel" value="${E(aj.whatsapp)}" placeholder="549…"></label><label class="f"><span>Cupo de repartidores</span><input class="in" id="a-cupo" inputmode="numeric" value="${aj.cupo}"></label></div>
         <label class="f"><span>ID de cliente de Google <i>(para «Entrar con Google»; vacío = apagado)</i></span><input class="in" id="a-gid" value="${E(aj.googleClientId || "")}" placeholder="123456-abc.apps.googleusercontent.com"></label>
         <label class="f"><span>Cuentas de Google administradoras <i>(una por línea, hasta 5; ven la pestaña 👑 Admin en su perfil)</i></span><textarea class="in" id="a-admins" rows="2" autocapitalize="off" spellcheck="false">${E(admins.join("\n"))}</textarea><div class="hint">Es privado: no se muestra en la app.</div></label>
-        <div class="f" style="margin-bottom:0"><span>Tarifa de servicio <i>(la paga el cliente con Mercado Pago; es tu ganancia)</i></span></div>
+        <div class="f" style="margin-bottom:0"><span>Tarifa de servicio <i>(la paga el cliente; es tu ganancia)</i></span></div>
         <div class="grid3"><label class="f"><span>% de la comida</span><input class="in" id="a-tpct" inputmode="decimal" value="${aj.tarifaPct}"></label>
           <label class="f"><span>Mínimo $</span><input class="in" id="a-tmin" inputmode="numeric" value="${aj.tarifaMin}"></label>
           <label class="f"><span>Máximo $</span><input class="in" id="a-tmax" inputmode="numeric" value="${aj.tarifaMax}"></label></div>
