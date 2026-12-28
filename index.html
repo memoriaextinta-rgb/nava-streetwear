@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es-AR"><head><meta charset="utf-8">
+<title>Casa Laguna | Recorrido interactivo</title>
+<meta name="description" content="Casa moderna de dos plantas en barrio privado: girala, entrá caminando, recorré todos los ambientes y abrí los planos con medidas.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#fbfcfa">
+<meta property="og:type" content="website"><meta property="og:title" content="Casa Laguna | Recorrido interactivo"><meta property="og:description" content="Girá la casa y entrá a recorrerla caminando."><meta property="og:image" content="https://casa-laguna-demo.netlify.app/portada.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5f4b'/%3E%3Cpath d='M7 15h13v10H7zM13 8h13v7H13z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body data-v="casa">
+<main id="stage" aria-label="Vista interactiva de la casa">
+  <div id="world">
+    <img id="day" alt="Casa Laguna de día" draggable="false"><img id="night" alt="" draggable="false">
+    <canvas id="spin"></canvas>
+    <div id="pins"></div>
+  </div>
+</main>
+<p id="load" role="status">Preparando la casa…</p>
+<header>
+  <button id="home" type="button"><b>Casa Laguna</b><span>Casa en barrio privado</span></button>
+  <nav aria-label="Secciones"><button type="button" data-go="casa">Casa</button><button type="button" data-go="pb">Planta baja</button><button type="button" data-go="pa">Planta alta</button><button type="button" data-go="patio">Patio</button></nav>
+  <button class="sec" type="button" data-plano="pb" id="bplanos">Planos</button>
+</header>
+<section id="panel" aria-label="Información">
+<div id="card"></div>
+<div id="foot"><label class="time"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><input class="hora" type="range" min="0" max="100" value="0" aria-label="Hora del día"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M20 14.5A8.5 8.5 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/></svg></label><small>Proyecto de muestra. Imágenes ilustrativas.</small></div>
+</section>
+<dialog id="room" aria-labelledby="rname"><div class="top"><div><h2 id="rname"></h2><p id="rtext"></p></div><button id="close" class="x" type="button" aria-label="Cerrar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button></div>
+  <div id="visor"><canvas id="pano" tabindex="0" aria-label="Vista de 360 grados. Arrastrá para mirar. Con las flechas arriba y abajo caminás."></canvas><div id="pasos"></div><div id="pie"><p>Mantené apretado para caminar o tocá el piso</p><button id="andar" type="button" aria-label="Caminar hacia adelante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 11l7-7 7 7"/></svg></button></div></div>
+  <div id="mini"><img id="mimg" alt=""><i id="cono"></i></div>
+  <footer><button id="prev" type="button" aria-label="Ambiente anterior">‹</button><select id="ir" aria-label="Elegir ambiente"></select><button id="next" type="button" aria-label="Ambiente siguiente">›</button><label class="time"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><input class="hora" type="range" min="0" max="100" value="0" aria-label="Hora del día"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M20 14.5A8.5 8.5 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/></svg></label></footer>
+</dialog>
+<dialog id="plano" aria-label="Planos con medidas"><div class="ptop"><div class="tabs"><button type="button" data-plano="pb">Planta baja</button><button type="button" data-plano="pa">Planta alta</button><button type="button" data-plano="lote">Lote</button></div><button class="sec" id="pzoom" type="button">Ampliar</button><button id="pclose" class="x" type="button" aria-label="Cerrar los planos"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button></div><figure id="pfig"><img id="pimg" alt=""></figure><p><span>Plano ilustrativo, no apto para obra.</span><a href="planos-casa-laguna.pdf" download>Descargar PDF</a></p></dialog>
+<script src="config.js"></script><script src="app.js"></script>
+</body></html>
