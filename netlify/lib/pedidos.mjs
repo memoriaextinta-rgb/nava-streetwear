@@ -53,7 +53,6 @@ export async function crear(b) {
   if (!pago) fail(409, `${l.nombre} cambió la forma de pago recién. Revisala y volvé a tocar el botón.`);
   if (aConfirmar) fail(400, `«${items.find((x) => !(x.precio > 0)).nombre}» todavía no tiene precio, así que no se puede pagar ni pedir. Sacalo del pedido para seguir.`);
   if (l.pedidoMinimo && subtotal < l.pedidoMinimo) fail(400, `El pedido mínimo en ${l.nombre} es de $${l.pedidoMinimo.toLocaleString("es-AR")}.`);
-  if (l.directo && pago === "efectivo" && aj.topeEfectivo && subtotal > aj.topeEfectivo) fail(400, `En ${l.nombre} se puede pagar en efectivo hasta $${aj.topeEfectivo.toLocaleString("es-AR")} de productos.${pagos.includes("transferencia") ? " Elegí transferencia." : ""}`);
   const c = b.cliente || {};
   const nombre = str(c.nombre, 60), wa = str(c.wa, 20).replace(/\D/g, "");
   if (nombre.length < 2) fail(400, "Escribí tu nombre.");

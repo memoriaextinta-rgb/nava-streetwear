@@ -1383,10 +1383,9 @@ function abrirCarrito() {
     const dosReps = f.entrega === "envio" && !aConf && aj.pedidoGrande > 0 && sub >= aj.pedidoGrande;
     const envio = f.entrega === "envio" && zona ? zona.envio * (dosReps ? 2 : 1) : 0;
     const sePaga = vende(l) && !aConf, tarifa = sePaga ? tarifaDe(aj, sub) : 0;
-    // Local directo: el cliente elige. El efectivo tiene tope porque el local la entrega antes de cobrar.
-    const pasaTope = l.directo && aj.topeEfectivo > 0 && sub > aj.topeEfectivo;
-    if (l.directo) f.pago = pasaTope && l.transferencia ? "transferencia" : f.pago === "transferencia" && l.transferencia ? "transferencia" : "efectivo";
-    const pagoNo = pasaTope && !l.transferencia, enEfectivo = l.directo ? f.pago === "efectivo" : l.efectivo;
+    // Local directo: el cliente elige.
+    if (l.directo) f.pago = f.pago === "transferencia" && l.transferencia ? "transferencia" : "efectivo";
+    const enEfectivo = l.directo ? f.pago === "efectivo" : l.efectivo;
     const totalEf = $m(sub + tarifa + envio), cuandoEf = f.entrega === "envio" ? "cuando te llegue" : "al retirarlo";
     const minimoFalta = !aConf && l.pedidoMinimo && sub < l.pedidoMinimo;
     $("#cbody", m.el).innerHTML = `${avisoCambio()}
@@ -1407,8 +1406,8 @@ function abrirCarrito() {
         <div class="hint">Así el repartidor llega sin perderse.</div>`
         : `<div class="notice" style="margin-top:12px">Lo retirás en <b>${E(l.direccion || l.nombre)}</b>. Te avisamos cuando esté listo.</div>`}
       ${l.directo ? `<div style="margin-top:20px;font-weight:700">¿Cómo pagás?</div>
-        ${l.transferencia ? `<div class="seg" style="margin-top:8px"><button data-p="efectivo" class="${enEfectivo ? "on" : ""}" ${pasaTope ? "disabled" : ""}>💵 Efectivo</button><button data-p="transferencia" class="${enEfectivo ? "" : "on"}">📲 Transferencia</button></div>` : `<div class="notice" style="margin-top:8px">💵 En efectivo, cuando te llegue.</div>`}
-        ${pasaTope ? `<div class="${pagoNo ? "notice warn" : "hint"}" id="f-tope">En efectivo se puede hasta ${$m(aj.topeEfectivo)} de productos.${pagoNo ? " Sacá algo para poder pedir." : ""}</div>` : ""}` : ""}
+        ${l.transferencia ? `<div class="seg" style="margin-top:8px"><button data-p="efectivo" class="${enEfectivo ? "on" : ""}">💵 Efectivo</button><button data-p="transferencia" class="${enEfectivo ? "" : "on"}">📲 Transferencia</button></div>` : `<div class="notice" style="margin-top:8px">💵 En efectivo, cuando te llegue.</div>`}
+        ` : ""}
       <div style="margin-top:20px;font-weight:700">Tus datos</div>
       <label class="f"><span>Nombre</span><input class="in ${errores.nombre ? "err" : ""}" id="f-nombre" maxlength="60" autocomplete="name" value="${E(f.nombre)}"></label>
       <label class="f"><span>WhatsApp</span><input class="in ${errores.wa ? "err" : ""}" id="f-wa" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="3774 123456" value="${E(f.wa)}"><div class="hint">Con característica, sin 0 ni 15. El local te escribe si hace falta.</div></label>
@@ -1432,7 +1431,7 @@ function abrirCarrito() {
       ${!l.abierto ? `<div class="notice warn">${E(l.nombre)} está cerrado ahora${abreTxt(l) ? `: abre a las ${E(abreTxt(l))}` : ""}. Vas a poder enviar el pedido cuando abra.</div>` : ""}
       ${msg ? `<div class="err-msg">${E(msg)}</div>` : ""}
       <div style="height:6px"></div>`;
-    $("#cfoot", m.el).innerHTML = `<button class="btn block acc" id="enviar" ${!l.abierto || minimoFalta || pagoNo || !sePaga ? "disabled" : ""}>${sePaga ? `Hacer el pedido · ${enEfectivo ? `${totalEf} en efectivo` : l.directo ? totalEf : $m(sub + tarifa)}` : "No se puede pedir todavía"}</button>`;
+    $("#cfoot", m.el).innerHTML = `<button class="btn block acc" id="enviar" ${!l.abierto || minimoFalta || !sePaga ? "disabled" : ""}>${sePaga ? `Hacer el pedido · ${enEfectivo ? `${totalEf} en efectivo` : l.directo ? totalEf : $m(sub + tarifa)}` : "No se puede pedir todavía"}</button>`;
     // eventos
     $$(".qty button", m.el).forEach((b) => b.onclick = () => {
       const it = cart.items[+b.dataset.i]; it.q = Math.min(30, it.q + +b.dataset.d);
@@ -3210,7 +3209,6 @@ async function vAdmin() {
           <label class="f"><span>Mínimo $</span><input class="in" id="a-tmin" inputmode="numeric" value="${aj.tarifaMin}"></label>
           <label class="f"><span>Máximo $</span><input class="in" id="a-tmax" inputmode="numeric" value="${aj.tarifaMax}"></label></div>
         <div class="hint" id="a-tej"></div>
-        <label class="f"><span>Tope en efectivo $ <i>(locales donde retira el repartidor: hasta cuánto de comida se puede pagar en efectivo; 0 = sin tope)</i></span><input class="in" id="a-tope" inputmode="numeric" value="${aj.topeEfectivo || 0}"></label>
         <label class="f"><span>Pedido grande desde $ <i>(desde ese monto de comida lo llevan 2 repartidores y el cliente paga 2 envíos; 0 = apagado)</i></span><input class="in" id="a-grande" inputmode="numeric" value="${aj.pedidoGrande || 0}"></label>
         <label class="f"><span>Cómo se paga el envío</span><input class="in" id="a-pago" value="${E(aj.pagoEnvio)}"></label>
         <label class="chk"><input type="checkbox" id="a-muestra" ${aj.muestra ? "checked" : ""}> Vista previa (muestra un aviso arriba y no aparece en Google). Sacalo cuando lances.</label></div>
@@ -3253,7 +3251,7 @@ async function vAdmin() {
     };
     const leer = () => {
       admins = $("#a-admins").value.split(/[\s,;]+/).filter(Boolean); aj.nombre = $("#a-nombre").value; aj.ciudad = $("#a-ciudad").value; aj.whatsapp = $("#a-wa").value;
-      aj.cupo = Number($("#a-cupo").value) || 25; aj.pagoEnvio = $("#a-pago").value; aj.googleClientId = $("#a-gid").value.trim(); aj.tarifaPct = Number($("#a-tpct").value.replace(",", ".")) || 0; aj.tarifaMin = Number($("#a-tmin").value.replace(/\D/g, "")) || 0; aj.tarifaMax = Number($("#a-tmax").value.replace(/\D/g, "")) || 0; aj.muestra = $("#a-muestra").checked; aj.topeEfectivo = Number($("#a-tope").value.replace(/\D/g, "")) || 0; aj.pedidoGrande = Number($("#a-grande").value.replace(/\D/g, "")) || 0;
+      aj.cupo = Number($("#a-cupo").value) || 25; aj.pagoEnvio = $("#a-pago").value; aj.googleClientId = $("#a-gid").value.trim(); aj.tarifaPct = Number($("#a-tpct").value.replace(",", ".")) || 0; aj.tarifaMin = Number($("#a-tmin").value.replace(/\D/g, "")) || 0; aj.tarifaMax = Number($("#a-tmax").value.replace(/\D/g, "")) || 0; aj.muestra = $("#a-muestra").checked; aj.pedidoGrande = Number($("#a-grande").value.replace(/\D/g, "")) || 0;
       aj.responsable = { nombre: $("#a-rnom").value, cuit: $("#a-rcuit").value, contacto: $("#a-rcon").value, domicilio: $("#a-rdom").value };
     };
     pint();

@@ -54,8 +54,6 @@ export function limpiarAjustes(a) {
     tarifaMin: Math.min(20000, a?.tarifaMin == null ? 800 : N(a.tarifaMin)),
     tarifaMax: Math.min(50000, a?.tarifaMax == null ? 3000 : N(a.tarifaMax)),
     // Pedido grande: desde este monto de comida lo llevan 2 repartidores (cada uno cobra su envío). 0 = apagado.
-    // Locales directos: tope de comida para pagar en efectivo, porque el local la entrega antes de cobrar. 0 = sin tope.
-    topeEfectivo: Math.min(5000000, a?.topeEfectivo == null ? 30000 : N(a.topeEfectivo)),
     pedidoGrande: Math.min(5000000, a?.pedidoGrande == null ? 70000 : N(a.pedidoGrande)),
     zonas: (Array.isArray(a?.zonas) ? a.zonas : []).slice(0, 40).map((z, i) => ({
       id: str(z?.id, 30) || `z${i + 1}`, nombre: str(z?.nombre, 60), envio: N(z?.envio),
