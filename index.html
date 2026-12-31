@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es-AR"><head><meta charset="utf-8"><title>Loteo Ruta 126</title>
+<meta name="claude:search" content="Recorrido 3D de un loteo sobre la Ruta Provincial 126, en Curuzú Cuatiá. Empieza en la vista de satélite, baja hasta el campo y muestra cada lote con su número, medidas y estado. Se puede elegir un lote, mirarlo de arriba, recorrer vistas de 360 grados y ver fotos del lugar.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="description" content="Recorrido 3D del loteo sobre la Ruta 126, en Curuzú Cuatiá. Medidas y estado de cada lote.">
+<meta property="og:title" content="Loteo Ruta 126, Curuzú Cuatiá">
+<meta property="og:description" content="Recorrido 3D: elegí un lote y mirá sus medidas.">
+<meta property="og:image" content="https://loteo-ruta-126-demo.netlify.app/portada.jpg">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="estilo.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"}}</script>
+</head><body data-v="intro">
+<canvas id="c" tabindex="0" aria-label="Mapa 3D del loteo. Arrastrá para moverte, usá la rueda o dos dedos para acercarte."></canvas>
+<div id="nums" aria-hidden="true"></div>
+<div id="tag" hidden></div>
+<div id="carga" role="status"><b>Loteo Ruta 126</b><span id="pct">Cargando el terreno</span><i><u id="barra"></u></i></div>
+<header>
+  <button id="volver" class="pill" type="button" hidden>Volver</button>
+  <nav aria-label="Secciones"><button type="button" data-go="loteo">Loteo</button><button type="button" data-go="vistas">Vistas</button><button type="button" data-go="fotos">Fotos</button><button type="button" data-go="ubicacion">Ubicación</button></nav>
+  <button id="wa" class="pill negro" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3Z"/><path style="fill:none;stroke:#1b1a18;stroke-width:1.8;stroke-linecap:round" d="M8.5 10.5h7M8.5 13.5h4.5"/></svg><span>Consultar</span></button>
+</header>
+<button id="saltar" class="pill" type="button">Saltar</button>
+<section id="pie"><h1>Loteo Ruta 126</h1><p>Curuzú Cuatiá, Corrientes</p><div id="filtros" role="group" aria-label="Mostrar lotes por estado"></div></section>
+<p id="tip">Tocá un lote para ver sus medidas</p>
+<div id="mov" role="group" aria-label="Mover la vista"><button type="button" data-m="mas" aria-label="Acercar">+</button><button type="button" data-m="menos" aria-label="Alejar">−</button><button type="button" data-m="giro" aria-label="Girar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2-5M19 4v4h-4"/></svg></button></div>
+<aside id="ficha" aria-live="polite" hidden></aside>
+<div id="flechas" hidden><button type="button" id="ant" aria-label="Vista anterior">‹</button><button type="button" id="sig" aria-label="Vista siguiente">›</button></div>
+<p id="pievista" hidden></p>
+<div id="mini" hidden></div>
+<div id="pines" hidden></div>
+<dialog id="dfotos" aria-label="Fotos del lugar"><button type="button" class="pill cerrar" data-x>Cerrar</button><div id="tira"></div><div class="nav"><button type="button" id="fant" aria-label="Foto anterior">‹</button><button type="button" id="fsig" aria-label="Foto siguiente">›</button></div></dialog>
+<dialog id="dcons" aria-labelledby="dct"><h2 id="dct">Consultar</h2><p id="dcp"></p><textarea id="msj" rows="4" aria-label="Mensaje"></textarea><div class="fila"><button type="button" class="pill" data-x>Cerrar</button><button type="button" class="pill negro" id="copiar">Copiar mensaje</button></div></dialog>
+<small id="nota">Demostración. Imagen 3D ilustrativa. Medidas según plano. Satélite: contiene datos modificados de Copernicus Sentinel 2026.</small>
+<script type="module" src="app.js"></script>
+</body></html>
