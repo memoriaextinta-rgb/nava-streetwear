@@ -46,12 +46,12 @@ dialog{border:0;border-radius:18px;background:var(--papel);color:var(--tinta);pa
 .cerrar{position:absolute;z-index:2;right:16px;top:calc(14px + var(--s))}.nav{position:absolute;left:0;right:0;bottom:calc(24px + var(--b));display:flex;gap:12px;justify-content:center}
 @media(max-width:760px){
  header{grid-template-columns:1fr auto;left:10px;right:10px;top:calc(10px + var(--s));row-gap:8px}#volver{grid-column:1;grid-row:2;}#wa{grid-column:2;grid-row:1;padding:0 13px}nav{grid-column:1;grid-row:1;gap:4px;overflow-x:auto;scrollbar-width:none}nav button{padding:0 11px;font-size:15px;flex:none}#wa span{display:none}
- #pie{left:14px;right:72px;bottom:calc(48px + var(--b))}#nota{left:14px;right:14px}#tip{right:auto;left:14px;bottom:auto;top:calc(66px + var(--s))}#mov{right:12px;bottom:calc(48px + var(--b))}
+ #pie{left:14px;right:72px;bottom:calc(58px + var(--b))}#nota{left:14px;right:14px}#tip{right:auto;left:14px;bottom:auto;top:calc(66px + var(--s))}#mov{right:12px;bottom:calc(58px + var(--b))}
  #filtros button{padding:0 11px;font-size:14px}
  #ficha{left:8px;right:8px;width:auto;top:auto;bottom:calc(8px + var(--b));max-height:60%;padding:16px;border-radius:18px}#ficha h2{font-size:27px;float:left}#ficha .est{justify-content:flex-end;min-height:30px;margin:0 0 8px}#ficha label{clear:both;position:absolute;clip-path:inset(50%)}#ficha dl>:nth-child(4){grid-column:span 2}dl{grid-template-columns:repeat(3,1fr);gap:8px 12px;margin-bottom:10px}dd{font-size:16px}#ficha select{margin-bottom:10px}
  #ficha .fila2{display:grid;grid-template-columns:1fr 1fr;gap:8px}#ficha .pill{padding:0 8px}
  [data-ficha] #mov,[data-ficha] #nota{display:none}
- #mini{width:150px;right:12px;bottom:calc(48px + var(--b))}#pievista{left:14px;right:170px;font-size:20px;bottom:calc(48px + var(--b))}
+ #mini{width:150px;right:12px;bottom:calc(58px + var(--b))}#pievista{left:14px;right:170px;font-size:20px;bottom:calc(58px + var(--b))}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:760px){#pines div:first-child::after{left:30%}#pines div:nth-child(3)::after{left:75%}}
